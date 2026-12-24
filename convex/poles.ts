@@ -6,7 +6,7 @@ import { clerkAgrees } from "./checks";
 import { machines } from "./machines";
 import { torn } from "./counts";
 import { totalOf } from "./totals";
-import { poleSummary, poleView, rulebook, score, tabPage, waitingMeeting, type FlyerView, type TabView } from "./views";
+import { foundFlyer, poleSummary, poleView, rulebook, score, tabPage, waitingMeeting, type FlyerView, type TabView } from "./views";
 
 /** Every pole that is up, newest meeting first. */
 export const street = query({
@@ -70,7 +70,53 @@ export const pole = query({
           : [],
       ),
       takeFirst: tabToTakeFirst(views),
+      made: await howItWasMade(ctx, meeting),
     };
+  },
+});
+
+/** The steps of the latest run that turned this meeting into a pole, oldest first, with how long each took. */
+async function howItWasMade(ctx: QueryCtx, meeting: Doc<"meetings">) {
+  const latest = await ctx.db
+    .query("runs")
+    .withIndex("by_meeting", (q) => q.eq("meetingId", meeting._id))
+    .order("desc")
+    .take(12);
+  const start = latest.findIndex((run) => run.step === "listening");
+  return latest
+    .slice(0, start + 1)
+    .reverse()
+    .flatMap((run) => (run.step === "posted" || run.ms === undefined ? [] : [{ step: run.step, ms: run.ms, detail: run.detail ?? null }]));
+}
+
+/** Searches the words on every flyer that is up: its headline, what it does, and the agenda's own titles. */
+export const search = query({
+  args: { text: v.string() },
+  returns: v.array(foundFlyer),
+  handler: async (ctx, { text }) => {
+    const wanted = text.trim().slice(0, 80);
+    if (wanted.length < 2) return [];
+    const flyers = await ctx.db
+      .query("flyers")
+      .withSearchIndex("words", (q) => q.search("searchText", wanted))
+      .take(24);
+    const up = flyers.filter((flyer) => flyer.state.kind === "posted" || flyer.state.kind === "flagged").slice(0, 10);
+    return await Promise.all(
+      up.map(async (flyer) => {
+        const meeting = await ctx.db.get("meetings", flyer.meetingId);
+        const city = meeting ? await ctx.db.get("cities", meeting.cityId) : null;
+        return {
+          id: flyer._id,
+          key: meeting?.key ?? "",
+          city: city?.name ?? "",
+          date: meeting?.date ?? "",
+          headline: flyer.headline,
+          outcomeWord: flyer.outcome.word,
+          ayes: flyer.outcome.ayes,
+          noes: flyer.outcome.noes,
+        };
+      }),
+    );
   },
 });
 

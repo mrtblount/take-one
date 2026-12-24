@@ -127,6 +127,8 @@ export const poleView = v.object({
   held: v.array(v.object({ id: v.string(), fileNumber: v.union(v.string(), v.null()), title: v.string(), reasons: v.array(v.string()) })),
   // The tab to point a newcomer at: a dissenting member's own words on the most divided vote.
   takeFirst: v.union(v.string(), v.null()),
+  // How the run that made this pole went, step by step: "listening", "reading", "writing", "cutting".
+  made: v.array(v.object({ step: v.string(), ms: v.number(), detail: v.union(v.string(), v.null()) })),
   note: v.optional(v.string()),
 });
 
@@ -183,6 +185,18 @@ export const rulebook = v.object({
   ),
 });
 
+/** A flyer found by searching the words on every pole. */
+export const foundFlyer = v.object({
+  id: v.string(),
+  key: v.string(),
+  city: v.string(),
+  date: v.string(),
+  headline: v.string(),
+  outcomeWord: v.string(),
+  ayes: v.number(),
+  noes: v.number(),
+});
+
 /** A meeting the app has seen on a clerk's calendar and nobody has brought the recording for yet. */
 export const waitingMeeting = v.object({ city: v.string(), date: v.string(), title: v.string(), playerUrl: v.string() });
 
@@ -208,6 +222,7 @@ export const score = v.object({
 export type Vote = Infer<typeof vote>;
 export type Rulebook = Infer<typeof rulebook>;
 export type WaitingMeeting = Infer<typeof waitingMeeting>;
+export type FoundFlyer = Infer<typeof foundFlyer>;
 export type Score = Infer<typeof score>;
 export type Paper = Infer<typeof paper>;
 export type TimedWord = Infer<typeof timedWord>;

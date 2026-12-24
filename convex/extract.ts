@@ -25,7 +25,7 @@ export const MODELS = {
 
 const RULES = `You help turn one city council vote into a flyer a resident can read in ten seconds.
 You are given the agenda's own text for the item and what members said about it before they voted.
-Write only what those sources support.
+Write only what those sources support. Use American spelling.
 
 headline: at most 8 words, in the plain words a neighbour would use. No legal terms, no file numbers,
 no full stop, sentence case. It names what the item is about. It does not say who voted how or

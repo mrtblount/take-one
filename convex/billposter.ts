@@ -72,16 +72,18 @@ export const stage = internalMutation({
   handler: async (ctx, { meetingId, status }): Promise<Unheard[]> => {
     const meeting = await ctx.db.get("meetings", meetingId);
     if (!meeting) throw new Error("The meeting is gone.");
-    await logStage(ctx, meetingId, status);
+    const runId = await logStage(ctx, meetingId, status);
     await ctx.db.patch("meetings", meetingId, { status });
     if (status !== "listening") return [];
     const audio = await ctx.db
       .query("audioChunks")
       .withIndex("by_meeting", (q) => q.eq("meetingKey", meeting.key))
       .take(200);
-    return audio
+    const unheard = audio
       .filter((chunk) => !chunk.heard)
       .map(({ meetingKey, index, offsetMs, storageId, format }) => ({ meetingKey, index, offsetMs, storageId, format }));
+    await ctx.db.patch("runs", runId, { detail: String(unheard.length) });
+    return unheard;
   },
 });
 
@@ -98,7 +100,7 @@ async function logStage(ctx: Pick<AppCtx<DataModel>, "db">, meetingId: Id<"meeti
     .order("desc")
     .first();
   if (last?.status === "running") await ctx.db.patch("runs", last._id, { status: "done", ms: now - last.startedAt });
-  await ctx.db.insert("runs", { meetingId, step: next, status: next === "posted" ? "done" : "running", startedAt: now, ms: next === "posted" ? 0 : undefined });
+  return await ctx.db.insert("runs", { meetingId, step: next, status: next === "posted" ? "done" : "running", startedAt: now, ms: next === "posted" ? 0 : undefined });
 }
 
 /** Everything the reader needs, and nothing about what happened: the words, the roster, the public agenda. */
@@ -231,6 +233,15 @@ export const draft = internalMutation({
         const heard = decision.votes.find((vote) => vote.memberId === member.slug);
         await ctx.db.insert("tabs", { flyerId: id, meetingId, memberId: member._id, order: heard?.call ?? 100 + seat, ...tabOf(heard, reading, decision) });
       }
+    }
+    // The public log of the run says how much the reader found.
+    const lastRun = await ctx.db
+      .query("runs")
+      .withIndex("by_meeting", (q) => q.eq("meetingId", meetingId))
+      .order("desc")
+      .first();
+    if (lastRun?.step === "reading") {
+      await ctx.db.patch("runs", lastRun._id, { detail: `${reading.rollCalls.length} roll calls, ${flyerIds.length} decisions` });
     }
     return flyerIds;
   },
