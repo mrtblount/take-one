@@ -33,6 +33,7 @@ dist-ssr
 
 # Private working files of the build agents (not part of the product)
 .claude/run-notes.md
+.claude/launch.md
 .claude/tools/
 .claude/research/
 .claude/reference/
