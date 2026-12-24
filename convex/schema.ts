@@ -58,7 +58,9 @@ export default defineSchema({
     paper,
     rollCall: v.number(),
     voteAtMs: v.number(),
+    // The stretch in which the item was debated, and who held the floor in it, worked out by code from the chair's words.
     floor: span,
+    turns: v.array(v.object({ member: v.string(), startMs: v.number(), endMs: v.number() })),
     state: flyerState,
     searchText: v.string(),
   })
@@ -93,7 +95,8 @@ export default defineSchema({
 
   // One visitor tearing one tab. Counted by the aggregate component (counts.ts), never by reading rows.
   tears: defineTable({ tabId: v.id("tabs"), flyerId: v.id("flyers"), meetingId: v.id("meetings"), visitor: v.string() })
-    .index("by_visitor_tab", ["visitor", "tabId"]),
+    .index("by_visitor_tab", ["visitor", "tabId"])
+    .index("by_meeting", ["meetingId"]),
 
   // A reader saying a flyer or a tab is wrong. Filed with Sentry as feedback (corrections.ts).
   corrections: defineTable({

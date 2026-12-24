@@ -13,6 +13,7 @@ import { findQuote, numbersAreSourced, quoteIsPlayable, saysNothingAboutVotes, t
 import { flyer } from "./flyers";
 import { internalMutation, internalQuery } from "./functions";
 import { findTurns, readMeeting, toExport, type Decision, type MemberVote, type Reading } from "./reader";
+import { torn } from "./counts";
 import { clipPlan, clipsCut } from "./tabs";
 import { bump } from "./totals";
 import type { Paper } from "./views";
@@ -141,9 +142,17 @@ export const read = internalAction({
     const started = Date.now();
     const { words, roster, agenda } = await ctx.runQuery(internal.billposter.material, { meetingId });
     const reading = readMeeting(words, roster, agenda);
+    // Who held the floor before each vote, worked out by code from the chair's words. Only a turn the
+    // member opened by answering the chair is kept: a quote can only ever come from one of these.
+    const turns = reading.decisions.map((decision) =>
+      findTurns(words, roster, decision.floor)
+        .filter((turn) => turn.acknowledged)
+        .map((turn) => ({ member: turn.memberId, startMs: turn.span.startMs, endMs: turn.span.endMs })),
+    );
     return await ctx.runMutation(internal.billposter.draft, {
       meetingId,
       json: JSON.stringify(reading),
+      turns,
       words: words.length,
       ms: Date.now() - started,
     });
@@ -152,8 +161,15 @@ export const read = internalAction({
 
 /** Turns what the reader found into drafted flyers and their tabs. Votes on procedure stay off the pole. */
 export const draft = internalMutation({
-  args: { meetingId: v.id("meetings"), json: v.string(), words: v.number(), ms: v.number() },
-  handler: async (ctx, { meetingId, json, words, ms }): Promise<Id<"flyers">[]> => {
+  args: {
+    meetingId: v.id("meetings"),
+    json: v.string(),
+    // For each decision in the reading, in order: the turns members took before the vote.
+    turns: v.array(v.array(v.object({ member: v.string(), startMs: v.number(), endMs: v.number() }))),
+    words: v.number(),
+    ms: v.number(),
+  },
+  handler: async (ctx, { meetingId, json, turns, words, ms }): Promise<Id<"flyers">[]> => {
     const meeting = await ctx.db.get("meetings", meetingId);
     if (!meeting) throw new Error("The meeting is gone.");
     const reading = JSON.parse(json) as Reading;
@@ -175,9 +191,12 @@ export const draft = internalMutation({
     const titleOf = new Map(lines.map((line) => [line.lineId, line.title]));
 
     // Divided votes lead the pole; items passed together go last.
-    const decisions = reading.decisions.filter((decision) => decision.motion !== "procedural").sort((a, b) => interest(b) - interest(a));
+    const decisions = reading.decisions
+      .map((decision, index) => ({ decision, floorTurns: turns[index] ?? [] }))
+      .filter(({ decision }) => decision.motion !== "procedural")
+      .sort((a, b) => interest(b.decision) - interest(a.decision));
     const flyerIds: Id<"flyers">[] = [];
-    for (const [order, decision] of decisions.entries()) {
+    for (const [order, { decision, floorTurns }] of decisions.entries()) {
       const rollCall = reading.rollCalls[decision.rollCall];
       const items = decision.items.map((item) => ({
         lineId: item.lineId,
@@ -205,6 +224,7 @@ export const draft = internalMutation({
           rollCall: decision.rollCall,
           voteAtMs: rollCall.span.startMs,
           floor: { startMs: decision.floor.startMs, endMs: decision.floor.endMs },
+          turns: floorTurns,
           searchText: [headline, ...items.map((item) => `${item.fileNumber ?? ""} ${item.title}`)].join(" "),
         },
         { type: "DRAFT" },
@@ -327,14 +347,11 @@ async function turnsOf(db: Parameters<typeof loadWords>[0], row: Doc<"flyers">, 
     .withIndex("by_city", (q) => q.eq("cityId", meeting.cityId))
     .take(60);
   const words = await loadWords(db, meeting.key, row.floor.startMs, row.voteAtMs);
-  if (words.length === 0) return [];
-  const roster = members.map((member) => ({ id: member.slug, name: member.name, lastName: member.lastName }));
-  const floor = { from: 0, to: words.length, startMs: words[0].s, endMs: words[words.length - 1].e };
-  return findTurns(words, roster, floor).flatMap((turn) => {
-    const member = members.find((candidate) => candidate.slug === turn.memberId);
-    if (!member || !turn.acknowledged) return [];
-    const spoken = words.slice(turn.span.from, turn.span.to);
-    return [{ member, startMs: turn.span.startMs, endMs: turn.span.endMs, words: spoken, text: spoken.map((word) => word.w).join(" ") }];
+  return row.turns.flatMap((turn) => {
+    const member = members.find((candidate) => candidate.slug === turn.member);
+    if (!member) return [];
+    const spoken = words.filter((word) => word.s >= turn.startMs && word.e <= turn.endMs);
+    return [{ member, startMs: turn.startMs, endMs: turn.endMs, words: spoken, text: spoken.map((word) => word.w).join(" ") }];
   });
 }
 
@@ -506,6 +523,15 @@ export const reset = internalMutation({
       }
       await bump(ctx.db, `flyers:${row.state.kind}`, -1);
       await flyer.purge(ctx, row._id, { force: true });
+    }
+    // The old tabs are gone, so the tears that pointed at them go too, from the table and from the count.
+    const tears = await ctx.db
+      .query("tears")
+      .withIndex("by_meeting", (q) => q.eq("meetingId", meeting._id))
+      .take(1000);
+    for (const tear of tears) {
+      await torn.deleteIfExists(ctx, tear);
+      await ctx.db.delete("tears", tear._id);
     }
     await ctx.db.patch("meetings", meeting._id, { status: "waiting", flyers: 0, tabs: 0, lead: undefined });
     return flyers.length;
