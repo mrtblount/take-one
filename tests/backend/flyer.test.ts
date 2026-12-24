@@ -195,6 +195,17 @@ describe("the rules decide what goes up", () => {
     });
   });
 
+  it("ends a run whose every flyer was held as an empty pole that says why", async () => {
+    const { t, meetingId, flyerId } = await drafted(9);
+    await t.mutation(internal.billposter.check, { flyerId });
+    expect(await t.mutation(internal.billposter.staple, { meetingId })).toEqual({ posted: 0, held: 1 });
+    const pole = await t.query(api.poles.pole, { key: KEY });
+    expect(pole?.flyers).toEqual([]);
+    // The run is over: the page stops saying the pole is going up.
+    expect(pole?.stage).toBe("posted");
+    expect(pole?.held).toEqual([expect.objectContaining({ reasons: ["8 ayes were heard, 0 answers were unclear, and the clerk announced 9."] })]);
+  });
+
   it("will not post a flyer until every tab has its audio", async () => {
     const { t, meetingId, flyerId, stateOf } = await drafted();
     await t.mutation(internal.billposter.check, { flyerId });

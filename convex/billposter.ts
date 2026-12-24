@@ -319,8 +319,9 @@ export const draft = internalMutation({
       .order("desc")
       .first();
     if (lastRun?.step === "reading") {
-      const heardTwoWays = disputes.length > 0 ? `, ${disputes.length} answers heard two ways` : "";
-      await ctx.db.patch("runs", lastRun._id, { detail: `${reading.rollCalls.length} roll calls, ${flyerIds.length} decisions${heardTwoWays}` });
+      const some = (count: number, thing: string) => `${count} ${thing}${count === 1 ? "" : "s"}`;
+      const heardTwoWays = disputes.length > 0 ? `, ${some(disputes.length, "answer")} heard two ways` : "";
+      await ctx.db.patch("runs", lastRun._id, { detail: `${some(reading.rollCalls.length, "roll call")}, ${some(flyerIds.length, "decision")}${heardTwoWays}` });
     }
     return flyerIds;
   },
@@ -572,11 +573,13 @@ export const staple = internalMutation({
       } else if (row.state.kind === "posted" || row.state.kind === "flagged") up.push(row);
     }
     const held = flyers.filter((row) => row.state.kind === "held").length;
-    // With nothing up yet, the meeting is not a pole yet: it goes on waiting for its audio.
-    if (up.length === 0) return { posted: 0, held };
+    // With nothing up yet and flyers still waiting for their audio, the meeting is not a pole yet.
+    const waiting = flyers.some((row) => row.state.kind === "checked" || row.state.kind === "drafted");
+    if (up.length === 0 && waiting) return { posted: 0, held };
     const meeting = await ctx.db.get("meetings", meetingId);
     const city = meeting ? await ctx.db.get("cities", meeting.cityId) : null;
     const lead = up.find((row) => row.kind === "decision");
+    // When every flyer was held, the run is still over: the pole stands empty, and says what was held and why.
     await logStage(ctx, meetingId, "posted");
     await ctx.db.patch("meetings", meetingId, {
       status: "posted",

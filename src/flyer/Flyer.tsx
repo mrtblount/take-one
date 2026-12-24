@@ -30,6 +30,14 @@ type Props = {
   arrived?: boolean;
 };
 
+/** What one roll call did to several items at once, to match the stamp. */
+function decidedTogether({ passed, word }: FlyerView["outcome"]): string {
+  if (!passed) return "These failed together, on one roll call.";
+  // A bill "ordered published" has passed the first of its two votes.
+  if (word === "ORDERED PUBLISHED") return "These cleared a first vote together, on one roll call.";
+  return "These passed together, on one roll call.";
+}
+
 /** One decision, photocopied and stapled up: what it does, how it came out, and a tab for every vote. */
 export function Flyer({
   pole,
@@ -101,7 +109,7 @@ export function Flyer({
               <p className="flyer-gist">
                 {flyer.gist}
                 {flyer.together &&
-                  " These passed together, on one roll call. The words are the clerk’s, cut short. Press one to read it in full."}
+                  ` ${decidedTogether(flyer.outcome)} The words are the clerk’s, cut short. Press one to read it in full.`}
               </p>
               <p className="flyer-file">
                 {flyer.stage && <>{flyer.stage}. </>}
