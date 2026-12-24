@@ -157,6 +157,18 @@ export const listenAgainTo = internalAction({
   },
 });
 
+/**
+ * Hears a short piece of audio and returns the words with their timings. For checking a cut clip, or
+ * anything else made from the recordings, when nobody is there to listen to it.
+ */
+export const hearThis = internalAction({
+  args: { audio: v.string(), format: v.string(), model: v.optional(v.string()) },
+  handler: async (_ctx, { audio, format, model }) => {
+    const body = await hear(audio, format, model ?? GATEWAY_MODEL);
+    return (body.words ?? []).map((word) => ({ w: word.word.trim(), s: Math.round(word.start * 1000), e: Math.round(word.end * 1000) }));
+  },
+});
+
 /** One request to the gateway's transcription endpoint, asking for a timing on every word. */
 async function hear(audio: string, format: string, model: string) {
   const response = await fetch(GATEWAY_URL, {
