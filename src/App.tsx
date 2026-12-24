@@ -16,6 +16,22 @@ import { Ground } from "./scene/Ground";
 import { Masthead } from "./scene/Masthead";
 import { TearProvider } from "./tear/TearProvider";
 
+/** Where the router keeps how far down each page was left. */
+const PLACES = "take-one/places";
+
+// Going back, or reloading, returns to that place. A page opened afresh starts at its top, but to the
+// router it looks the same, so what it remembers from before is forgotten here.
+const [opened] = performance.getEntriesByType(
+  "navigation",
+) as PerformanceNavigationTiming[];
+if (opened?.type === "navigate") {
+  try {
+    sessionStorage.removeItem(PLACES);
+  } catch {
+    // Nothing is kept in this browser, so there is nothing to forget.
+  }
+}
+
 /** What every page shares: the street around the pole, the tab in the visitor's hand, and their pocket. */
 function Frame() {
   return (
@@ -26,7 +42,7 @@ function Frame() {
       </main>
       <Ground />
       <Pocket />
-      <ScrollRestoration />
+      <ScrollRestoration storageKey={PLACES} />
     </TearProvider>
   );
 }
@@ -36,6 +52,8 @@ const DEV_PAGES = import.meta.env.DEV
   ? [
       { path: "/dev/many", lazy: () => import("./dev/Many") },
       { path: "/dev/tabs", lazy: () => import("./dev/Tabs") },
+      { path: "/dev/going-up", lazy: () => import("./dev/GoingUp") },
+      { path: "/dev/statements", lazy: () => import("./dev/Statements") },
     ]
   : [];
 const SHARE_PICTURE = import.meta.env.DEV

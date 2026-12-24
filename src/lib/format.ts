@@ -13,20 +13,36 @@ const LONG = written({
 });
 const SHORT = written({ month: "long", day: "numeric", year: "numeric" });
 
-const WEEKDAY_AND_DAY = written({ weekday: "long", month: "long", day: "numeric" });
+const WEEKDAY_AND_DAY = written({
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+});
 
 /** "Monday" */
 export const weekday = (date: string) => WEEKDAY.format(day(date));
 /** "Monday, December 14": the day of a meeting, said the same way however long ago it was. */
-export const weekdayAndDay = (date: string) => WEEKDAY_AND_DAY.format(day(date));
+export const weekdayAndDay = (date: string) =>
+  WEEKDAY_AND_DAY.format(day(date));
 /** "Monday, December 14, 2026" */
 export const longDate = (date: string) => LONG.format(day(date));
 /** "December 14, 2026" */
 export const shortDate = (date: string) => SHORT.format(day(date));
 
+const MONTH_AND_DAY = written({ month: "short", day: "numeric" });
+
+/** "Dec 14" and "2026", for a sign with no room to spare. */
+export const dayAndYear = (date: string) => ({
+  day: MONTH_AND_DAY.format(day(date)),
+  year: date.slice(0, 4),
+});
+
 /** "1 tab", "13 tabs" */
 export const count = (n: number, one: string, many = `${one}s`) =>
   `${n} ${n === 1 ? one : many}`;
+
+/** A last name in two parts is printed on two lines. */
+export const partsOf = (name: string) => name.split(/[\s-]/);
 
 /** "3 hours 47 minutes" */
 export function duration(ms: number): string {

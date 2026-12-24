@@ -72,6 +72,8 @@ function spoil(tab: TabView, flyer: number, i: number): TabView {
   return { ...tab, id };
 }
 
+const NOBODY: ReadonlySet<string> = new Set();
+
 const crowd = (pole: PoleView): PoleView => ({
   ...pole,
   flyers: VARIANTS.map((variant, n) => {
@@ -80,6 +82,7 @@ const crowd = (pole: PoleView): PoleView => ({
       ...real,
       ...variant,
       id: `test-${n}`,
+      order: n,
       outcome: {
         ...real.outcome,
         word: WORDS[n % WORDS.length],
@@ -90,7 +93,7 @@ const crowd = (pole: PoleView): PoleView => ({
         .map((tab, i) => spoil(tab, n, i)),
     };
   }),
-  takeFirst: "fx-1762-gilmore-test-0",
+  takeFirst: pole.takeFirst && `${pole.takeFirst}-test-0`,
   held: [
     {
       id: "held-1",
@@ -122,6 +125,15 @@ const NUMBERS: Score["rows"] = ["First", "Second", "Third"].map((city, i) => ({
   missed: 2 - i,
 }));
 
+function Crowd({ pole }: { pole: PoleView }) {
+  return (
+    <Flyers
+      pole={pole}
+      up={{ flyers: pole.flyers, arrived: NOBODY, busy: false }}
+    />
+  );
+}
+
 export function Component() {
   const pole = usePole("denver-13100");
   return (
@@ -133,7 +145,7 @@ export function Component() {
       }
     >
       <title>Layout test | Take One</title>
-      {pole && <Flyers pole={crowd(pole)} />}
+      {pole && <Crowd pole={crowd(pole)} />}
       <Notice name="test score" paper="canary">
         <p>Layout test. These numbers are invented.</p>
         <ScoreTable rows={NUMBERS} />

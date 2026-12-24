@@ -1,6 +1,7 @@
 import { player } from "../audio/player";
 import { useClip } from "../audio/usePlayer";
 import type { VoicedTab } from "../flyer/votes";
+import { count } from "../lib/format";
 
 type Props = { tab: VoicedTab; className?: string };
 
@@ -18,14 +19,15 @@ export function PlayButton({ tab, className }: Props) {
       </p>
     );
   }
-  const seconds = Math.round(tab.clipMs / 1000);
+  // The shortest answers are over in half a second. Nobody presses a button that promises none.
+  const seconds = Math.max(1, Math.round(tab.clipMs / 1000));
   const words = {
     playing: "Pause",
     loading: "Pause",
     paused: "Carry on",
     ended: "Play again",
     blocked: "Press to play",
-    idle: `Play (${seconds} seconds)`,
+    idle: `Play (${count(seconds, "second")})`,
   };
   return (
     <button

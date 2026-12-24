@@ -7,8 +7,9 @@ import { tornSheet } from "../paper/edges";
 import { seedOf } from "../paper/random";
 import { CopyLink } from "./CopyLink";
 import { FlyingStrip } from "./FlyingStrip";
-import { Said } from "./Said";
 import { PlayButton } from "./PlayButton";
+import { Said } from "./Said";
+import { RecordsDiffer, Settled } from "./Settled";
 import { useTearing, type Grip } from "./tearing";
 
 /** How long a tab stays in the hand once the voice has finished. */
@@ -99,6 +100,8 @@ export function HeldSlip({ page, grip, leaving, onGone }: Props) {
           </div>
           <div className="slip-body">
             <Said tab={tab} />
+            <Settled page={page} />
+            <RecordsDiffer tab={tab} />
             <div className="slip-foot">
               <PlayButton tab={tab} />
               <CopyLink tabId={tab.id} />

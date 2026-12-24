@@ -13,7 +13,7 @@ type Scrap = {
 };
 
 /** Copy paper after a few summers. */
-const FADED = {
+export const FADED = {
   pink: "#c99aa9",
   canary: "#c9bc80",
   green: "#9fb18b",

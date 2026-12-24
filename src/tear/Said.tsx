@@ -14,6 +14,7 @@ const said = (words: TimedWord[], ms: number) =>
  * What a member said, printed so that it can be followed by ear or read in silence. Each word goes
  * from faint to black as it is spoken; then the clerk calls the name, the member answers, and the
  * vote lands. With no remark, the roll call is all there is, so it is set as large as a remark.
+ * When it was the clerk who read the vote out, nobody is quoted: only whose voice it is, and for whom.
  */
 export function Said({ tab }: { tab: VoicedTab }) {
   const { id, remark, answer, lastName } = tab;
@@ -42,13 +43,20 @@ export function Said({ tab }: { tab: VoicedTab }) {
           ))}
         </blockquote>
       ) : (
-        <p className="said-none">
-          No remark on this tab. This is the roll call.
-        </p>
+        answer.saidBy === "member" && (
+          <p className="said-none">
+            No remark on this tab. This is the roll call.
+          </p>
+        )
       )}
       <div className="said-vote">
-        <dl className="said-call" data-large={!remark || undefined}>
-          {answer.saidBy === "member" && (
+        {answer.saidBy === "clerk" ? (
+          <p className="said-clerk">
+            The voice is the clerk&rsquo;s, reading out how {lastName} votes on
+            this item.
+          </p>
+        ) : (
+          <dl className="said-call" data-large={!remark || undefined}>
             <div>
               <dt>The clerk</dt>
               <dd>
@@ -57,18 +65,20 @@ export function Said({ tab }: { tab: VoicedTab }) {
                 </Spoken>
               </dd>
             </div>
-          )}
-          <div>
-            <dt>
-              {answer.saidBy === "clerk" ? "Read out by the clerk" : lastName}
-            </dt>
-            <dd>
-              <Spoken toCome={!answered} now={live && answered}>
-                {answer.heard}
-              </Spoken>
-            </dd>
-          </div>
-        </dl>
+            <div>
+              <dt>{lastName}</dt>
+              <dd>
+                {answer.heard ? (
+                  <Spoken toCome={!answered} now={live && answered}>
+                    {answer.heard}
+                  </Spoken>
+                ) : (
+                  <i>not made out</i>
+                )}
+              </dd>
+            </div>
+          </dl>
+        )}
         <div className="said-box">
           {answered && <Stamp className="said-stamp">{voteWord(tab)}</Stamp>}
         </div>

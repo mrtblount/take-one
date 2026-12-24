@@ -42,7 +42,7 @@
       background: none;
     }
   }
-  .pole > :is(.flyer, .notice),
+  .pole > :is(.hung, .notice),
   .pole > section > .notice,
   .stack {
     width: var(--flyer-w);
@@ -66,20 +66,110 @@
     margin-inline: auto;
   }
 
-  /* Flyers hang down the pole, each tucked under the tabs of the one above, except where the cue
-     needs bare wood to be written on. */
-  .stack > .flyer {
-    translate: calc(var(--shift) * 12px) 0;
+  /* How a flyer hangs is worked out in src/flyer/hang.ts. This turns it into a place on the pole: cut
+     to its own width, over towards one side, its top under the tabs of the flyer above. A phone has
+     hardly any wood to spare, so there everything leans less and nothing wanders off the edge. */
+  .stack {
+    position: relative;
   }
-  .stack > .flyer[data-tucked] {
-    margin-top: -34px;
+  .stack:not(.how) {
+    container: stack / inline-size;
   }
-  .stack > .flyer[data-cued] + .flyer {
-    margin-top: 96px;
+  .hung {
+    position: relative;
+    --lean: 0.42;
   }
-  .flyer[data-cued] + .notice,
-  .stack:has(> .flyer[data-cued]:last-child) + .notice {
+  .stack > .hung {
+    --room: 3px;
+    --is: calc(1 - (1 - var(--cut-to)) * 0.24);
+    width: calc(100% * var(--is));
+    margin-inline: calc(var(--room) * -1) auto;
+  }
+  .stack > .hung[data-side="right"] {
+    margin-inline: auto calc(var(--room) * -1);
+  }
+  .hung[data-tucked] {
+    margin-top: calc(var(--tuck) * -1);
+  }
+  /* While a pole is going up, the first one there has nothing above it yet. */
+  .stack > .hung:first-child,
+  .stack > .job + .hung {
+    margin-top: 0;
+  }
+  /* Blank paper for the tabs of the flyer above to hang over. */
+  .hung[data-tucked] .flyer-sheet {
+    padding-top: calc(4.4cqi + var(--tuck) + 12px);
+  }
+  /* The cue is written on bare wood, so the next flyer keeps clear of it. */
+  .hung[data-cued] + .hung {
+    margin-top: 112px;
+  }
+  .hung[data-cued] + .hung .flyer-sheet {
+    padding-top: calc(4.4cqi + 14px);
+  }
+  .hung[data-cued] + .notice,
+  .stack:has(> .hung[data-cued]:last-child) + .notice {
     margin-top: 124px;
+  }
+  @media (width >= 48rem) {
+    .hung {
+      --lean: 1;
+    }
+    .stack > .hung {
+      --room: 14px;
+      --is: var(--cut-to);
+    }
+    /* A narrower pole. However the flyers are cut, a big council's tabs must still take a hand. */
+    @container stack (width < 570px) {
+      .stack > .hung {
+        --is: calc(1 - (1 - var(--cut-to)) * 0.1);
+      }
+    }
+  }
+
+  /* Older paper lies under every flyer that is up now, so new always covers old. */
+  .older {
+    position: absolute;
+    z-index: 1;
+    width: 48%;
+    pointer-events: none;
+  }
+  .older[data-at="beside"] {
+    top: 26%;
+  }
+  /* It shows as far as there is wood beside the flyer to show it on, and no further. */
+  .hung {
+    --peek: calc((1 - var(--is, 1)) * 80% + 6px);
+  }
+  @media (width >= 48rem) {
+    .hung {
+      --peek: calc((1 - var(--is, 1)) * 80% + 26px);
+    }
+  }
+  .hung[data-side="left"] > .older[data-side="left"],
+  .hung[data-side="right"] > .older[data-side="right"] {
+    --peek: 8px;
+  }
+  .older[data-side="left"] {
+    left: calc(var(--peek) * -1);
+  }
+  .older[data-side="right"] {
+    right: calc(var(--peek) * -1);
+  }
+  .older[data-at="below"] {
+    bottom: 6px;
+  }
+  .older[data-at="below"][data-side="left"] {
+    left: calc(var(--peek) * -0.5);
+  }
+  .older[data-at="below"][data-side="right"] {
+    right: calc(var(--peek) * -0.5);
+  }
+  .staple {
+    position: absolute;
+    z-index: 10;
+    width: 22px;
+    pointer-events: none;
   }
 
   /* A plain typed sheet. */
@@ -162,13 +252,75 @@
     text-transform: uppercase;
     white-space: nowrap;
   }
-  .blade small {
+  .blade small,
+  .day-plate small {
     font-size: 0.55em;
     vertical-align: 0.6em;
+  }
+  /* The day of the meeting, on a smaller sign bolted under the first, the other way round. */
+  .day-plate {
+    display: block;
+    width: fit-content;
+    padding: 0.3em 0.62em 0.16em;
+    border: 2px solid #1d1d1c;
+    outline: 2px solid var(--color-chalk);
+    background: var(--color-chalk);
+    color: #1d1d1c;
+    font-family: var(--font-sign);
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .blade + .day-plate {
+    margin: 4px 0 0 9px;
+  }
+  .plate {
+    display: block;
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .plate u {
+    font-weight: 700;
+    text-underline-offset: 0.16em;
+  }
+  /* A pole that is being put up has the road crew's boards out. */
+  .plate-going-up {
+    --board: repeating-linear-gradient(
+      -52deg,
+      #1d1d1c 0 9px,
+      var(--color-chalk) 9px 18px
+    );
+    width: fit-content;
+    max-width: 200px;
+    margin-top: 6px;
+    padding: 17px 9px 14px;
+    outline: 2px solid #1d1d1c;
+    background:
+      var(--board) 0 0 / 100% 10px no-repeat,
+      var(--board) 0 100% / 100% 10px no-repeat,
+      var(--color-chalk);
+    color: #1d1d1c;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .plate-going-up b {
+    display: block;
+    margin-bottom: 0.12em;
+    font-size: 1.36em;
+    font-weight: 850;
+    text-transform: uppercase;
   }
 
   .meeting p {
     margin-top: 12px;
+  }
+  .meeting .plate-going-up {
+    margin-top: 16px;
   }
   .decisions {
     margin-top: 14px;
@@ -178,14 +330,18 @@
     font-weight: 700;
     cursor: pointer;
   }
+  /* A long pole has a long list. It runs out in a fade while there is more of it below. */
   .decisions ol {
-    max-height: calc(100svh - 330px);
-    padding: 0 8px 4px 1.5em;
+    position: relative;
+    max-height: calc(100svh - 326px);
+    padding: 0 6px 30px 1.7em;
     overflow-y: auto;
     list-style: decimal;
+    scrollbar-width: none;
+    mask-image: linear-gradient(#000 calc(100% - 34px), transparent);
   }
   .decisions li {
-    margin-top: 0.55em;
+    margin-top: 0.62em;
     line-height: 1.25;
   }
   .meeting .decisions p {
@@ -195,12 +351,25 @@
     font-weight: 700;
     text-decoration-line: underline;
   }
+  /* The flyer in front of the reader, blacked out like the word being spoken. */
+  .decisions li[data-here] a {
+    background: var(--color-toner);
+    box-shadow:
+      0.22em 0 0 var(--color-toner),
+      -0.14em 0 0 var(--color-toner);
+    color: var(--color-chalk);
+    text-decoration-line: none;
+    box-decoration-break: clone;
+  }
 
-  /* The next poles. On a phone, a photocopied picture stapled near the foot of this one. */
+  /* The next poles. On a phone, a photocopied picture stapled near the foot of this one. The wires and
+     the poles share one set of measurements, so the wires always meet the crossarms. */
   .distance {
+    --lift: -66px;
     position: relative;
+    display: flow-root;
     width: var(--flyer-w);
-    height: 372px;
+    min-height: 494px;
     margin: 30px auto 0;
     overflow: clip;
     background: var(--color-sky) var(--tx-paper, none);
@@ -208,9 +377,10 @@
   }
   .wires {
     position: absolute;
-    inset: 0;
+    top: var(--lift);
+    left: 0;
     width: 100%;
-    height: 100%;
+    height: 460px;
     fill: none;
     stroke: #2a2927;
     stroke-width: 1.6;
@@ -219,11 +389,16 @@
     vector-effect: non-scaling-stroke;
   }
   .far-pole {
+    /* How thick it looks, how far across it stands, where its top is, and how far below that its sign. */
     --far: 32px;
+    --at: 10%;
+    --top: 104px;
+    --sign: 124px;
     position: absolute;
-    top: 14%;
+    z-index: 3;
+    top: calc(var(--top) + var(--lift));
     bottom: 0;
-    left: 13%;
+    left: var(--at);
     display: block;
     width: var(--far);
     background: #57504a
@@ -235,15 +410,24 @@
       );
     color: #3a3632;
   }
-  .far-pole + .far-pole {
+  .far-pole:nth-of-type(2) {
     --far: 20px;
-    top: 24%;
-    left: 84%;
+    --at: 46%;
+    --top: 178px;
+    --sign: 160px;
+    z-index: 2;
+  }
+  .far-pole:nth-of-type(3) {
+    --far: 13px;
+    --at: 90%;
+    --top: 224px;
+    --sign: 222px;
+    z-index: 1;
   }
   /* Whatever is stapled to it, one scrap of colour for each flyer. */
   .far-papers {
     position: absolute;
-    top: calc(30% + 124px);
+    top: calc(var(--sign) + 128px);
     left: 50%;
     display: grid;
     gap: 3px;
@@ -265,39 +449,82 @@
     width: calc(var(--far) * 4.6);
     translate: -50% 0;
   }
-  .far-pole .blade {
+  .far-signs {
     position: absolute;
-    top: 30%;
+    top: var(--sign);
     left: calc(100% - 3px);
+    display: block;
+    color: var(--color-toner);
+    white-space: nowrap;
   }
-  .far-pole + .far-pole .blade {
-    top: 60%;
+  /* Narrow enough to stay clear of the pole behind it. */
+  .far-signs .plate:not(.plate-going-up) {
+    max-width: 92px;
+    margin-left: 12px;
+    text-wrap: balance;
+    white-space: normal;
+  }
+  .far-signs .plate-going-up {
+    width: max-content;
+    max-width: 176px;
+    white-space: normal;
+  }
+  .far-pole:nth-of-type(2) .blade {
+    font-size: 19px;
+  }
+  .far-pole:nth-of-type(2) .day-plate {
+    font-size: 17px;
+  }
+  /* The furthest one stands by the edge, so its signs point back this way. */
+  .far-pole:nth-of-type(3) .far-signs {
     right: calc(100% - 3px);
     left: auto;
+    display: grid;
+    justify-items: end;
+    text-align: right;
+  }
+  .far-pole:nth-of-type(3) .blade {
     font-size: 17px;
+  }
+  .far-pole:nth-of-type(3) .day-plate {
+    margin: 4px 9px 0 0;
+    font-size: 16px;
+  }
+  .far-pole:nth-of-type(n + 2) .plate:not(.plate-going-up) {
+    max-width: none;
+    white-space: nowrap;
+  }
+  .far-pole:nth-of-type(3) .plate:not(.plate-going-up) {
+    margin: 8px 12px 0 0;
   }
   .far-pole:hover .blade {
     background: var(--color-chalk);
     color: #1d1d1c;
   }
-  .far-note {
-    position: absolute;
-    top: calc(30% + 46px);
-    left: calc(100% + 9px);
-    color: var(--color-toner);
-    font-size: 14px;
-    line-height: 1.35;
-    white-space: nowrap;
+  /* A board on the nearest pole, naming the ones that are too far off to make out. */
+  .further {
+    position: relative;
+    z-index: 4;
+    width: fit-content;
+    margin: 498px 0 26px calc(10% - 10px);
+    padding: 11px 14px 9px;
+    border: 2px solid #1d1d1c;
+    outline: 2px solid var(--color-chalk);
+    background: var(--color-chalk);
+    color: #1d1d1c;
+    font-size: 15px;
+    line-height: 1.3;
   }
-  .far-note u {
-    font-weight: 700;
-    text-underline-offset: 0.16em;
+  .further p {
+    margin-bottom: 0.3em;
+    font-size: 1.1em;
+    font-weight: 800;
+    text-transform: uppercase;
   }
-  .far-pole + .far-pole .far-note {
-    top: calc(60% + 38px);
-    right: calc(100% + 9px);
-    left: auto;
-    text-align: right;
+  .further a {
+    display: block;
+    padding-block: 0.3em;
+    text-decoration-line: underline;
   }
 
   /* Pavement: poured in slabs, with weeds where the pole goes in. */
@@ -412,40 +639,35 @@
     }
 
     .distance {
+      --lift: 0px;
       width: auto;
-      height: auto;
       margin: 0;
       background: none;
       rotate: none;
     }
-    .wires {
-      height: 460px;
-    }
     .far-pole {
-      top: 104px;
-      left: 16%;
+      --sign: 196px;
     }
-    .far-pole + .far-pole {
-      top: 178px;
-      left: 80%;
+    .far-pole:nth-of-type(2) {
+      --sign: 262px;
     }
-    .far-pole .blade {
-      top: 210px;
+    .far-pole:nth-of-type(3) {
+      --sign: 356px;
     }
-    .far-note {
-      top: 257px;
+    /* Less street to stand on, so the far ones move apart and the last sign gets smaller. */
+    @media (width < 80rem) {
+      .far-pole:nth-of-type(2) {
+        --at: 43%;
+      }
+      .far-pole:nth-of-type(3) {
+        --at: 93%;
+      }
+      .far-pole:nth-of-type(3) .blade {
+        font-size: 15px;
+      }
     }
-    .far-papers {
-      top: 340px;
-    }
-    .far-pole + .far-pole .far-papers {
-      top: 372px;
-    }
-    .far-pole + .far-pole .blade {
-      top: 262px;
-    }
-    .far-pole + .far-pole .far-note {
-      top: 300px;
+    .further {
+      margin-top: 716px;
     }
   }
 }

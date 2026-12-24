@@ -18,6 +18,7 @@ export default defineConfig([
       // Agent tooling and private notes, not part of the app.
       ".claude",
       ".agents",
+      ".playwright-mcp",
     ],
   },
   {

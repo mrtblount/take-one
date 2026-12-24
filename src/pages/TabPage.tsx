@@ -1,9 +1,11 @@
 import { Link, useParams } from "react-router";
 import type { TabPage as TabPageView, TabView } from "../../convex/views";
-import { useTab, useTornCounts } from "../data/hooks";
+import { useAnnounced, useTab, useTornCounts } from "../data/hooks";
 import { FlagButton } from "../flag/FlagButton";
+import { missing } from "../flyer/caveats";
+import { Result } from "../flyer/Result";
 import { Stamp } from "../flyer/Stamp";
-import { hasVoice, voteWord } from "../flyer/votes";
+import { blankReason, hasVoice, notMadeOut, voteWord } from "../flyer/votes";
 import { clock, count, shortDate } from "../lib/format";
 import { tornSheet } from "../paper/edges";
 import { seedOf } from "../paper/random";
@@ -13,6 +15,8 @@ import { Staple } from "../scene/Staple";
 import { CopyLink } from "../tear/CopyLink";
 import { PlayButton } from "../tear/PlayButton";
 import { Said } from "../tear/Said";
+import { Settled } from "../tear/Settled";
+import { widthOf } from "../type/advance";
 import { WoodType } from "../type/WoodType";
 import { checksOf } from "./checks";
 import { Nothing } from "./Nothing";
@@ -24,6 +28,7 @@ export function TabPage() {
   if (page === null) return <Nothing title="This tab is gone." />;
   return (
     <Scene
+      here={page?.meeting.key}
       loading={page === undefined}
       beside={page && <WhatThisIs page={page} />}
     >
@@ -64,7 +69,7 @@ function LooseTab({ page }: { page: TabPageView }) {
         className="loose-paper sheet"
         style={{ clipPath: tornSheet(seedOf(tab.id), "top", 20, 44) }}
       >
-        <WoodType as="h1" className="toner" height={0.44}>
+        <WoodType as="h1" className="toner" height={0.2} largest={0.3}>
           {tab.memberName}
         </WoodType>
         <p className="loose-on">
@@ -79,6 +84,8 @@ function LooseTab({ page }: { page: TabPageView }) {
         {hasVoice(page) ? (
           <>
             <Said tab={page.tab} />
+            <Settled page={page} />
+            <TwoRecords tab={tab} />
             <div className="loose-controls">
               <PlayButton tab={page.tab} className="block-button" />
               <CopyLink
@@ -104,12 +111,43 @@ function LooseTab({ page }: { page: TabPageView }) {
   );
 }
 
+/** The two records of one vote, stamped at the same size. */
+function TwoRecords({ tab }: { tab: TabView }) {
+  const { vote, clerkVote, answer, checks } = tab;
+  if (checks.matchesClerk !== false || !vote || !clerkVote) return null;
+  const heard = voteWord({ vote, answer });
+  const written = voteWord({ vote: clerkVote, answer: null });
+  // The letters of both are as large as the longer word allows, so that neither looks like the answer.
+  const largest = 1 / Math.max(widthOf(heard), widthOf(written));
+  return (
+    <div className="two-records">
+      <dl>
+        <div>
+          <dt>In the recording</dt>
+          <dd>
+            <Stamp largest={largest}>{heard}</Stamp>
+          </dd>
+        </div>
+        <div>
+          <dt>In the clerk&rsquo;s written record</dt>
+          <dd>
+            <Stamp largest={largest}>{written}</Stamp>
+          </dd>
+        </div>
+      </dl>
+      <p>Take One shows both and does not say which is right.</p>
+    </div>
+  );
+}
+
 /** A tab with nothing to play: either a check failed, or the clerk never called this member. */
 function Silent({ tab }: { tab: TabView }) {
   if (tab.state === "blank" || tab.vote === null) {
     return (
       <div className="silent">
-        <p>This tab is blank. {tab.blankReason}</p>
+        <p>
+          This tab is blank. {tab.note} {blankReason(tab)}
+        </p>
         <p>Take One does not guess.</p>
       </div>
     );
@@ -126,20 +164,20 @@ function Silent({ tab }: { tab: TabView }) {
 }
 
 function Checks({ page }: { page: TabPageView }) {
-  const checks = checksOf(page);
+  const announced = useAnnounced(page.meeting.key, page.flyer.id);
   return (
     <Notice name={`${page.tab.id} checks`} className="checks">
       <WoodType as="h2" height={0.2} maxLines={1}>
         What was checked
       </WoodType>
       <ul>
-        {checks.map(({ text, detail, passed }) => (
+        {checksOf(page, announced).map(({ text, detail, passed }) => (
           <li key={text} data-passed={passed}>
             <span className="sr-only">
               {passed === true
                 ? "Passed: "
                 : passed === false
-                  ? "Differs: "
+                  ? "Did not pass: "
                   : "Not checked: "}
             </span>
             {text}
@@ -152,20 +190,22 @@ function Checks({ page }: { page: TabPageView }) {
 }
 
 /** The flyer this tab came off, without its fringe. */
-function CameFrom({ page: { tab, flyer, meeting } }: { page: TabPageView }) {
+function CameFrom({
+  page: { tab, flyer, meeting, city },
+}: {
+  page: TabPageView;
+}) {
+  const caveat = missing(notMadeOut(flyer.outcome, city));
   return (
     <Notice name={`${tab.id} from`} paper={flyer.paper} torn="bottom">
       <p>It came off this flyer</p>
       <WoodType as="h2" className="toner">
         {flyer.headline}
       </WoodType>
-      <p>{flyer.gist}</p>
-      <div className="flyer-result">
-        <Stamp>{flyer.outcome.word}</Stamp>
-        <p className="flyer-count toner">
-          {flyer.outcome.ayes} <small>to</small> {flyer.outcome.noes}
-        </p>
-      </div>
+      {flyer.gist && <p>{flyer.gist}</p>}
+      <Result outcome={flyer.outcome}>
+        {caveat && <p className="caveats">{caveat}</p>}
+      </Result>
       <p>
         <Link to={`/pole/${meeting.key}#${flyer.id}`}>
           See how everyone voted

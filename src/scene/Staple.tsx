@@ -1,13 +1,24 @@
-type Props = { className?: string; turn: number };
+type Props = {
+  /** Which way it was turned when it went in. */
+  turn: number;
+  className?: string;
+  /** Where it went in, in hundredths of the flyer's width. Without these, `className` places it. */
+  x?: number;
+  y?: number;
+};
 
 /** A heavy staple, part steel and part rust, biting into the paper. */
-export function Staple({ className = "", turn }: Props) {
+export function Staple({ className = "", turn, x, y }: Props) {
   return (
     <svg
       aria-hidden
-      className={`pointer-events-none absolute z-10 w-[22px] ${className}`}
+      className={`staple ${className}`}
       viewBox="0 0 22 8"
-      style={{ rotate: `${turn}deg` }}
+      style={{
+        rotate: `${turn.toFixed(0)}deg`,
+        left: x === undefined ? undefined : `${x.toFixed(1)}cqi`,
+        top: y === undefined ? undefined : `${y.toFixed(1)}cqi`,
+      }}
     >
       <path
         d="M1.500 5.600H20.500"

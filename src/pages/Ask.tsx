@@ -6,6 +6,7 @@ import { typed } from "../lib/form";
 import { count as plural, shortDate } from "../lib/format";
 import { Notice } from "../scene/Notice";
 import { Scene } from "../scene/Scene";
+import { Tally } from "../scene/Tally";
 import { WoodType } from "../type/WoodType";
 
 type Progress =
@@ -14,7 +15,9 @@ type Progress =
 /** Ask for a town. One field, one optional note, and how many have been asked for so far. */
 export function Ask() {
   const { count, ask } = useAsk();
-  const cities = useStreet()?.length;
+  const street = useStreet();
+  // One city can have several poles, one for each meeting.
+  const cities = new Set(street?.map(({ city }) => city.slug)).size;
   const waiting = useWaiting();
   const [progress, setProgress] = useState<Progress>({ step: "writing" });
 
@@ -35,7 +38,7 @@ export function Ask() {
   return (
     <Scene
       beside={
-        cities && (
+        cities > 0 && (
           <p>
             {plural(cities, "city has", "cities have")} a pole so far. Say which
             town should be next.
@@ -133,35 +136,5 @@ export function Waiting({ meetings }: { meetings: WaitingMeeting[] }) {
         ))}
       </ul>
     </Notice>
-  );
-}
-
-/** Past this many the marks stop being quicker to read than the number. */
-const MOST_MARKS = 60;
-
-/** The count kept by hand: four strokes and a bar for every five. */
-function Tally({ count }: { count: number }) {
-  if (count === 0 || count > MOST_MARKS) return null;
-  const fives = Array.from({ length: Math.ceil(count / 5) }, (_, i) =>
-    Math.min(5, count - i * 5),
-  );
-  return (
-    <div aria-hidden className="tally">
-      {fives.map((marks, i) => (
-        <svg key={i} viewBox="0 0 62 48">
-          {[
-            "M10 7L8 42",
-            "M22 5L21 43",
-            "M34 8L33 41",
-            "M46 6L45 43",
-            "M2 34L57 13",
-          ]
-            .slice(0, marks)
-            .map((d) => (
-              <path key={d} d={d} />
-            ))}
-        </svg>
-      ))}
-    </div>
   );
 }

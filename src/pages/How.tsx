@@ -32,6 +32,9 @@ const STEPS = [
   ["Check everything.", "Then cut the audio and post."],
 ];
 
+const FAST =
+  "Once a recording has been transcribed, a four-hour meeting is read, checked, cut and posted in about a minute, all inside Convex.";
+
 const CHECKS = [
   [
     "The words are there.",
@@ -41,6 +44,10 @@ const CHECKS = [
   [
     "The count adds up.",
     "Ayes, noes and absences equal the seats, and the ayes equal the number the clerk announces out loud.",
+  ],
+  [
+    "Three speech models listen to every roll call.",
+    "An answer they hear two ways is not taken as heard: the clerk's count has to settle it, or the tab is left blank.",
   ],
   [
     "The headline invents nothing.",
@@ -99,6 +106,7 @@ export function How() {
               </li>
             ))}
           </ol>
+          <p>{FAST}</p>
         </Sheet>
 
         {rules && (

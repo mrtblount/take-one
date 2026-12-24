@@ -1,5 +1,5 @@
-import type { TabPage, TabView, Vote } from "../../convex/views";
-import { voteWord } from "../flyer/votes";
+import type { TabPage } from "../../convex/views";
+import { notMadeOut, onRecord } from "../flyer/votes";
 import { count } from "../lib/format";
 
 export type Check = {
@@ -9,58 +9,78 @@ export type Check = {
   passed: boolean | null;
 };
 
-/** "an aye", "a nay" */
-const oneVote = (vote: Vote) => {
-  const word = voteWord({ vote, answer: null }).toLowerCase();
-  return `${/^[aeiou]/.test(word) ? "an" : "a"} ${word}`;
-};
-
-/** What was checked before this tab went up, in plain words. */
-export function checksOf({ tab, flyer: { outcome } }: TabPage): Check[] {
-  const { checks, vote, settledBy, remark } = tab;
+/**
+ * What was checked before this tab went up, in plain words. `announced` is the count the clerk read
+ * out, such as "12 ayes": null when none was made out, undefined while it is still on its way.
+ */
+export function checksOf(
+  page: TabPage,
+  announced: string | null | undefined,
+): Check[] {
+  const { checks, vote, remark } = page.tab;
   const roster: Check = {
     text: "This member is on the roster.",
     passed: checks.nameOnRoster,
   };
-
-  // A blank tab claims nothing, so all there is to show is the check that failed.
+  // A blank tab claims nothing, so all there is to show is the check that failed. The reason is above.
   if (vote === null)
     return [
       roster,
-      { text: tab.blankReason ?? "A check failed.", passed: false },
+      { text: "This answer could not be settled.", passed: false },
     ];
 
   const words: Check = {
-    text: "These words are in the recording, in this member's turn.",
+    text: "These words are in the recording, in this member’s turn.",
     passed: checks.quoteFound === true && checks.inOwnTurn === true,
   };
-  const ayes = count(outcome.ayes, "aye");
-  const tally: Check = {
-    text: `The votes add up to the count the clerk announced: ${ayes}.`,
-    detail:
-      settledBy === "count"
-        ? `The answer was unclear. The clerk announced ${ayes}, and only ${oneVote(vote)} makes that count.`
-        : undefined,
+  return [
+    ...(remark ? [words] : []),
+    roster,
+    ...(announced === undefined ? [] : [countCheck(page, announced)]),
+    clerkCheck(page),
+  ];
+}
+
+/** The votes heard against the count the clerk read out. */
+function countCheck(
+  { flyer: { outcome }, city }: TabPage,
+  announced: string | null,
+): Check {
+  if (announced === null)
+    return {
+      text: "The clerk’s count of ayes was not made out, so it could not be compared.",
+      passed: null,
+    };
+  const blank = notMadeOut(outcome, city);
+  if (blank === 0)
+    return {
+      text: `The votes add up to the count the clerk announced: ${announced}.`,
+      passed: true,
+    };
+  return {
+    text: `The clerk announced ${announced}. The tabs do not contradict it.`,
+    detail: `${count(outcome.ayes, "aye was", "ayes were")} made out on this flyer, and ${count(blank, "answer was", "answers were")} not.`,
     passed: true,
   };
-  return [...(remark ? [words] : []), roster, tally, clerkCheck(tab, vote)];
 }
 
 /** The clerk's written record against the recording. When they differ, both are shown and neither is picked. */
-function clerkCheck({ checks, clerkVote, answer }: TabView, vote: Vote): Check {
-  if (checks.matchesClerk === null) {
+function clerkCheck({ tab }: TabPage): Check {
+  const { checks, vote, clerkVote, answer } = tab;
+  if (checks.matchesClerk === null)
     return {
-      text: "This clerk publishes no record of single votes to compare with.",
+      text: "This tab has not been compared with the clerk’s written record.",
       passed: null,
     };
-  }
   if (checks.matchesClerk)
-    return { text: "The clerk's record agrees.", passed: true };
+    return { text: "The clerk’s written record agrees.", passed: true };
   const readOut = answer?.saidBy === "clerk" ? ", read out by the clerk" : "";
-  const written = clerkVote ? oneVote(clerkVote) : "no vote";
   return {
-    text: "The recording and the clerk's record differ.",
-    detail: `The recording has ${oneVote(vote)}${readOut}. The clerk's record has ${written}.`,
+    text: "The recording and the clerk’s written record differ.",
+    detail:
+      vote && clerkVote
+        ? `The recording says ${onRecord(vote)}${readOut}. The record says ${onRecord(clerkVote)}.`
+        : undefined,
     passed: false,
   };
 }

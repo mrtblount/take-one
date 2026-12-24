@@ -100,6 +100,8 @@ function createPlayer() {
         warmed.delete(url),
       );
     },
+    /** Nobody is being listened to, so another sound would not talk over them. */
+    isQuiet: () => status !== "playing" && status !== "loading",
     statusOf: (id: string): Status => (clip?.id === id ? status : "idle"),
     /** Milliseconds into the clip, or null when this clip is not under way. */
     momentIn: (id: string) =>

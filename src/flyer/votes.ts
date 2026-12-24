@@ -1,4 +1,5 @@
-import type { TabPage, TabView, Vote } from "../../convex/views";
+import type { FlyerView, TabPage, TabView, Vote } from "../../convex/views";
+import { count } from "../lib/format";
 
 const WORDS: Record<Vote, string> = {
   aye: "Aye",
@@ -22,6 +23,28 @@ export function voteWord({
     : WORDS[vote];
 }
 
+/** The one vote that makes a count come out: "only a nay makes that count". */
+const ONE: Record<Vote, string> = {
+  aye: "an aye",
+  no: "a nay",
+  absent: "an absence",
+  abstain: "an abstention",
+  excused: "an excused absence",
+  recused: "a recusal",
+};
+
+const ON_RECORD: Record<Vote, string> = {
+  aye: "aye",
+  no: "nay",
+  absent: "absent",
+  abstain: "abstained",
+  excused: "excused",
+  recused: "recused",
+};
+
+/** What a record says about a member: "The clerk's written record says absent." */
+export const onRecord = (vote: Vote) => ON_RECORD[vote];
+
 /** A tab with something to hear: it passed its checks, and there is a moment in the recording behind it. */
 export type VoicedTab = TabView & {
   vote: Vote;
@@ -37,3 +60,40 @@ export const hasVoice = (page: TabPage): page is VoicedPage =>
   page.tab.vote !== null &&
   page.tab.clipUrl !== null &&
   page.tab.answer !== null;
+
+type Outcome = TabPage["flyer"]["outcome"];
+
+/** Seats whose answer could not be made out. The counts beside the stamp leave them out. */
+export const notMadeOut = (
+  { ayes, noes, absent, abstain }: Outcome,
+  { seats }: TabPage["city"],
+) => Math.max(0, seats - ayes - noes - absent - abstain);
+
+/** Why a tab is blank, without the time to listen at: wherever this is printed, that is a link beside it. */
+export const blankReason = ({ blankReason: reason }: TabView) =>
+  (reason ?? "A check failed.").replace(/\s*Listen at [\d:]+\.?\s*$/, "");
+
+/**
+ * The number the clerk read out for a flyer, the way they would say it: "12 ayes". A flyer carries it
+ * when it was ayes. When only noes were read out, they are the noes on the flyer, as long as a vote
+ * was settled by them and no other answer is missing. Null when neither is known.
+ */
+export function announcedOn(
+  { tabs, outcome, checks }: FlyerView,
+  city: TabPage["city"],
+): string | null {
+  if (checks.announcedAyes !== null) return count(checks.announcedAyes, "aye");
+  const settled = tabs.some((tab) => tab.settledBy === "count");
+  return settled && notMadeOut(outcome, city) === 0
+    ? count(outcome.noes, "nay")
+    : null;
+}
+
+/** How a vote was settled when the answer itself was not clear. */
+export const settledByCount = (
+  vote: Vote,
+  announced: string | null | undefined,
+) =>
+  announced
+    ? `The clerk announced ${announced}, and only ${ONE[vote]} makes that count.`
+    : `Only ${ONE[vote]} makes the count the clerk announced.`;

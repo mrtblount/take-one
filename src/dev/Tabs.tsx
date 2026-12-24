@@ -1,12 +1,16 @@
 import type { TabPage, TabView } from "../../convex/views";
-import { useTab } from "../data/hooks";
-import { Scene } from "../scene/Scene";
+import { usePole } from "../data/hooks";
+import { pageOf } from "../data/pages";
+import { hasVoice } from "../flyer/votes";
 import { TabSheets } from "../pages/TabPage";
+import { Scene } from "../scene/Scene";
+import { useTearing } from "../tear/tearing";
 
-// Development only. The states a tab can be in that the fixture has no example of, made by altering
-// real tabs. Nothing here is a record of anything.
+// Development only. Every state a tab can be in, made by altering one real tab, so that none of them
+// has to be waited for. Nothing here is a record of anything.
 const heard = (tab: TabView, answer: Partial<NonNullable<TabView["answer"]>>) =>
   tab.answer && { ...tab.answer, ...answer };
+const TWO_WAYS = "One speech model heard “Aye” here and another heard “Nay”.";
 
 const VARIANTS: [string, (tab: TabView) => Partial<TabView>][] = [
   [
@@ -15,19 +19,48 @@ const VARIANTS: [string, (tab: TabView) => Partial<TabView>][] = [
       vote: "no",
       settledBy: "exception",
       remark: null,
-      answer: heard(tab, { saidBy: "clerk", heard: "no" }),
+      answer: heard(tab, { saidBy: "clerk", heard: "aye." }),
     }),
   ],
-  ["Settled by the count", () => ({ settledBy: "count" })],
+  [
+    "Their own exception",
+    (tab) => ({
+      vote: "no",
+      settledBy: "exception",
+      answer: heard(tab, {
+        heard: "No on 1123 and 1124. Aye on all other bills.",
+      }),
+    }),
+  ],
+  [
+    "Settled by the count",
+    (tab) => ({
+      settledBy: "count",
+      remark: null,
+      answer: heard(tab, { heard: "May" }),
+    }),
+  ],
+  [
+    "Heard two ways, settled by the count",
+    () => ({ settledBy: "count", note: TWO_WAYS }),
+  ],
+  [
+    "Not made out at all, settled by the count",
+    (tab) => ({
+      settledBy: "count",
+      remark: null,
+      answer: heard(tab, { heard: "" }),
+    }),
+  ],
   [
     "The records differ",
     (tab) => ({
-      clerkVote: "no",
+      clerkVote: "abstain",
       checks: { ...tab.checks, matchesClerk: false },
     }),
   ],
   [
-    "No clerk record",
+    "Not compared",
     (tab) => ({
       clerkVote: null,
       checks: { ...tab.checks, matchesClerk: null },
@@ -50,27 +83,59 @@ const VARIANTS: [string, (tab: TabView) => Partial<TabView>][] = [
       vote: null,
       settledBy: null,
       clipUrl: null,
-      answer: null,
       remark: null,
-      blankReason: "The answer was not clear in the recording.",
+      blankReason:
+        "The transcript has “Aye”, but the clerk announced 12 noes and only 11 can be accounted for, so at least one answer was misheard. Listen at 0:49:43.",
     }),
   ],
-  ["Clip will not load", () => ({ clipUrl: "/fixture/clips/missing.mp3" })],
+  [
+    "Blank, heard two ways",
+    () => ({
+      state: "blank",
+      vote: null,
+      settledBy: null,
+      clipUrl: null,
+      remark: null,
+      note: TWO_WAYS,
+      blankReason:
+        "The clerk announced 11 ayes and 10 were heard; more than one member could be the missing aye. Listen at 0:45:02.",
+    }),
+  ],
+  ["Clip will not load", () => ({ clipUrl: "/missing.mp3" })],
 ];
 
 export function Component() {
-  const page = useTab("fx-1762-flynn");
+  const pole = usePole("denver-13112");
+  const { hold } = useTearing();
+  const [flyer] = pole?.flyers ?? [];
+  const tab = flyer?.tabs.find((candidate) => candidate.remark);
   return (
     <Scene beside={<p>Layout test. One tab, altered. Not real records.</p>}>
-      {page &&
+      {pole &&
+        tab &&
         VARIANTS.map(([name, change], i) => {
-          const altered: TabPage = {
-            ...page,
-            tab: { ...page.tab, ...change(page.tab), id: `test-${i}` },
-          };
+          const page: TabPage = pageOf(pole, flyer, {
+            ...tab,
+            ...change(tab),
+            id: `test-${i}`,
+          });
           return (
-            <section key={name} aria-label={name} className="mb-24">
-              <TabSheets page={altered} />
+            <section
+              key={name}
+              id={`state-${i}`}
+              aria-label={name}
+              className="mb-24"
+            >
+              {hasVoice(page) && (
+                <button
+                  type="button"
+                  className="mx-auto mb-2 block bg-toner p-2 text-chalk"
+                  onClick={() => hold(page)}
+                >
+                  Hold: {name}
+                </button>
+              )}
+              <TabSheets page={page} />
             </section>
           );
         })}

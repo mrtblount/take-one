@@ -56,9 +56,9 @@
   .share-distance i {
     --far: 24px;
     position: absolute;
-    top: 96px;
+    top: 94px;
     bottom: 0;
-    left: 16%;
+    left: 10%;
     width: var(--far);
     color: #3a3632;
     background: #57504a
@@ -69,9 +69,14 @@
         rgb(0 0 0 / 0.4)
       );
   }
-  .share-distance i + i {
+  .share-distance i:nth-of-type(2) {
     --far: 15px;
     top: 168px;
-    left: 80%;
+    left: 45%;
+  }
+  .share-distance i:nth-of-type(3) {
+    --far: 10px;
+    top: 208px;
+    left: 90%;
   }
 }

@@ -26,6 +26,9 @@ export function Component() {
         <i>
           <Crossarm />
         </i>
+        <i>
+          <Crossarm />
+        </i>
       </div>
       <div className="pole share-pole" />
       <article className="flyer share-flyer" data-paper="canary">
@@ -59,6 +62,7 @@ export function Component() {
                     id={`share ${i}`}
                     name="Take one"
                     note={i % 4 === 1 ? "says why" : undefined}
+                    longer={i % 4 === 1}
                   />
                 )}
               </span>
@@ -69,7 +73,7 @@ export function Component() {
         <Staple className="top-[10px] right-[20px]" turn={24} />
       </article>
       <div className="share-loose" data-paper="canary">
-        <Strip id="share loose" name="Take one" note="says why" loose />
+        <Strip id="share loose" name="Take one" note="says why" longer loose />
       </div>
     </div>
   );

@@ -7,7 +7,7 @@ import { seedOf } from "../paper/random";
 import { Strip, TEAR_DEPTH } from "../tear/Strip";
 import { useTearGesture } from "../tear/useTearGesture";
 import { useTearing } from "../tear/tearing";
-import { voteWord, type VoicedPage } from "./votes";
+import { blankReason, voteWord, type VoicedPage } from "./votes";
 
 type Props = { page: VoicedPage; torn: boolean };
 
@@ -51,7 +51,7 @@ export function Tab({ page, torn }: Props) {
           {playing ? "stop" : "again"}
         </span>
       ) : (
-        <Strip id={tab.id} name={tab.lastName} note={note} />
+        <Strip id={tab.id} name={tab.lastName} note={note} longer={!!note} />
       )}
     </button>
   );
@@ -81,7 +81,7 @@ export function BlankTab({ tab, atMs }: { tab: TabView; atMs: number }) {
       href={tab.listenUrl}
       target="_blank"
       rel="noreferrer"
-      aria-label={`${tab.lastName} ${note}. This tab is blank. ${tab.blankReason ?? "A check failed."}`}
+      aria-label={`${tab.lastName} ${note}. This tab is blank. ${blankReason(tab)}`}
     >
       <VoteCell vote={null} word="" />
       <Strip id={tab.id} name={tab.lastName} note={note} />

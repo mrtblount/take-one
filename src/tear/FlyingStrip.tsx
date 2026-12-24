@@ -140,6 +140,7 @@ export function FlyingStrip({
         id={tab.id}
         name={tab.lastName}
         note={tab.remark ? "says why" : undefined}
+        longer={!!tab.remark}
         loose
       />
     </div>

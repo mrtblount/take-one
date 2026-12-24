@@ -9,6 +9,8 @@
 @import "./styles/pocket.css";
 @import "./styles/pages.css";
 @import "./styles/flag.css";
+@import "./styles/find.css";
+@import "./styles/going-up.css";
 
 @theme {
   /* The street is grey. The paper is the only thing with colour in it. */

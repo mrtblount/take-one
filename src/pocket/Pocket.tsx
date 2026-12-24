@@ -10,7 +10,7 @@ import { InHandContext, useTearing } from "../tear/tearing";
 import { putBack, usePocket, type Torn } from "./torn";
 
 /** How many tabs stick out before the rest are only counted. */
-const SHOWING = 7;
+const SHOWING = 6;
 
 /** A work-shirt pocket in the corner of every page, with the tabs this visitor has torn sticking out of it. */
 export function Pocket() {
@@ -82,6 +82,8 @@ function TrayTab({ torn, onLeave }: { torn: Torn; onLeave: () => void }) {
   // Asked for again, not kept: a tab that has been corrected since must not play its old voice.
   const page = useTab(torn.id);
   const { hold } = useTearing();
+  // Its flyer came down after it was torn, or the whole pole was put up again with new ones.
+  if (page === null) return <GoneTab torn={torn} />;
   return (
     <li
       className="tray-tab sheet"
@@ -112,6 +114,29 @@ function TrayTab({ torn, onLeave }: { torn: Torn; onLeave: () => void }) {
           </Link>
           <button type="button" onClick={() => putBack(torn.id)}>
             Put it back
+          </button>
+        </p>
+      </div>
+    </li>
+  );
+}
+
+/** A torn tab whose flyer is not up any more. It says so, claims nothing, and can go in the bin. */
+function GoneTab({ torn: { id, paper, name, headline } }: { torn: Torn }) {
+  return (
+    <li
+      className="tray-tab tray-gone sheet"
+      data-paper={paper}
+      style={{ clipPath: tornSheet(seedOf(id), "left", 9, 12) }}
+    >
+      <div>
+        <p className="tray-headline">
+          {name}, {headline}
+        </p>
+        <p>This tab&rsquo;s flyer is not on a pole any more.</p>
+        <p className="tray-actions">
+          <button type="button" onClick={() => putBack(id)}>
+            Put it in the bin
           </button>
         </p>
       </div>

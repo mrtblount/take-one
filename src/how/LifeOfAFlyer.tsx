@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import type { Paper } from "../../convex/views";
 import type { Rulebook } from "../data/types";
 import { seedOf } from "../paper/random";
@@ -61,7 +60,7 @@ export function LifeOfAFlyer({
                 ),
               ]}
               isDown={(step) => step.from === state.kind}
-              label={(step) => (isDrawn(step) ? null : `to ${step.to}: `)}
+              leadsAway={(step) => !isDrawn(step)}
             />
           </div>
         ))}
@@ -119,17 +118,30 @@ function Slip({ state: { kind, description, count } }: { state: State }) {
 type ArrowsProps = {
   steps: Step[];
   isDown: (step: Step) => boolean;
-  label?: (step: Step) => ReactNode;
+  /** It goes to a slip that is not next to this one, so its arrow points at that slip's name instead. */
+  leadsAway?: (step: Step) => boolean;
   /** For a detour: the end where its arrows bend over to the main line. */
   meetsLine?: "top" | "bottom";
 };
 
-/** The steps between two slips. Those going up come first, so that every arrowhead touches the slip it leads to. */
-function Arrows({ steps, isDown, label, meetsLine }: ArrowsProps) {
+const leadsNowhereElse = () => false;
+
+/**
+ * The steps between two slips. Those going up come first and those going down last, so that every
+ * arrowhead touches the slip it leads to. Between them are the ones that lead somewhere else.
+ */
+function Arrows({
+  steps,
+  isDown,
+  leadsAway = leadsNowhereElse,
+  meetsLine,
+}: ArrowsProps) {
   if (!steps.length) return null;
+  const between = steps.filter((step) => !leadsAway(step));
   const inOrder = [
-    ...steps.filter((step) => !isDown(step)),
-    ...steps.filter(isDown),
+    ...between.filter((step) => !isDown(step)),
+    ...steps.filter(leadsAway),
+    ...between.filter(isDown),
   ];
   const bends =
     meetsLine === "top" ? 0 : meetsLine === "bottom" ? inOrder.length - 1 : -1;
@@ -141,19 +153,33 @@ function Arrows({ steps, isDown, label, meetsLine }: ArrowsProps) {
           data-up={!isDown(step) || undefined}
           data-bends={i === bends ? meetsLine : undefined}
         >
-          <svg
-            aria-hidden
-            className="life-shaft"
-            viewBox="0 0 20 100"
-            preserveAspectRatio="none"
-          >
-            <path d="M11 1C5 28 15 62 10 99" />
-          </svg>
-          <svg aria-hidden className="life-head" viewBox="0 0 26 18">
-            <path d="M3 3C8 7 11 11 13.500 16C16 10 19 6 24 2" />
-          </svg>
+          {leadsAway(step) ? (
+            <svg aria-hidden className="life-away" viewBox="0 0 34 34">
+              <path d="M9 2C6 13 10 21 30 20" />
+              <path d="M21 11C25 14 28 17 31 20C27 22 24 25 22 29" />
+            </svg>
+          ) : (
+            <>
+              <svg
+                aria-hidden
+                className="life-shaft"
+                viewBox="0 0 20 100"
+                preserveAspectRatio="none"
+              >
+                <path d="M11 1C5 28 15 62 10 99" />
+              </svg>
+              <svg aria-hidden className="life-head" viewBox="0 0 26 18">
+                <path d="M3 3C8 7 11 11 13.500 16C16 10 19 6 24 2" />
+              </svg>
+            </>
+          )}
           {i === bends && (
-            <svg aria-hidden className="life-bend" viewBox="0 0 50 24">
+            <svg
+              aria-hidden
+              className="life-bend"
+              viewBox="0 0 50 24"
+              preserveAspectRatio="none"
+            >
               <path
                 d={
                   meetsLine === "top"
@@ -167,8 +193,7 @@ function Arrows({ steps, isDown, label, meetsLine }: ArrowsProps) {
             <span className="sr-only">
               From {step.from} to {step.to}:{" "}
             </span>
-            {label?.(step)}
-            {step.description}
+            {leadsAway(step) && <u>{step.to}.</u>} {step.description}
           </p>
           {step.whyNot && (
             <p className="life-refusal">

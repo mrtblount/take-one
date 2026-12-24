@@ -1,5 +1,6 @@
 import type { FlyerView, PoleView } from "../../convex/views";
 import { pageOf } from "../data/pages";
+import { partsOf } from "../lib/format";
 import { Cue } from "./Cue";
 import { BlankTab, QuietTab, Tab } from "./Tab";
 import { hasVoice } from "./votes";
@@ -30,8 +31,15 @@ export function Fringe({ pole, flyer, torn, cue }: Props) {
   const { tabs, voteAtMs } = flyer;
   const narrow = columns(tabs.length, PER_ROW.narrow);
   const wide = columns(tabs.length, PER_ROW.wide);
+  // The strips are cut long enough for the longest name to be read across a street.
+  const longest = Math.max(
+    ...tabs.flatMap((tab) => partsOf(tab.lastName).map((part) => part.length)),
+  );
   return (
-    <ul className="fringe" style={{ "--narrow": narrow, "--wide": wide }}>
+    <ul
+      className="fringe"
+      style={{ "--narrow": narrow, "--wide": wide, "--longest": longest }}
+    >
       {tabs.map((tab, i) => {
         const page = pageOf(pole, flyer, tab);
         return (

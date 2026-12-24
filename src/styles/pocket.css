@@ -82,6 +82,11 @@
     font-size: 17px;
     font-weight: 400;
   }
+  /* A longer word in the same room, on the same line. */
+  .pocket-tab b:not([data-vote="aye"], [data-vote="no"]) {
+    font-size: 9.5px;
+    line-height: 17px;
+  }
   .pocket-tab span {
     writing-mode: vertical-rl;
   }
@@ -165,6 +170,17 @@
     background: var(--color-toner);
     color: var(--paper);
     text-align: center;
+  }
+  /* Its flyer is down, so it is only a scrap now: washed out, with no vote on it. */
+  .tray-gone {
+    --fade: 74%;
+    grid-template-columns: 1fr;
+    font-size: 17px;
+    line-height: 1.25;
+  }
+  .tray-gone .tray-headline {
+    margin-bottom: 0.3em;
+    text-decoration: line-through;
   }
   .tray-name {
     font-size: 19px;
