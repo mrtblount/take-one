@@ -1,0 +1,201 @@
+// Votes a clerk or chair notes for a member inside the motion, instead of the member saying so in
+// their own answer: "to approve the consent calendar, noting Councilmember Houston's no on item 6.5".
+
+import type { Answer, Exception, Span } from "./types";
+import { notedAnswer } from "./answers";
+import { isTitle, matchName, type NameIndex } from "./names";
+import { isNumeric, spanOf, type Tokens } from "./text";
+
+/** A number as spoken, without the punctuation around it: "6.5", "2026-1123". */
+export function cleanNumber(raw: string): string {
+  return raw.replace(/^[#(]/, "").replace(/[.,;:?!)]+$/, "");
+}
+
+/**
+ * Read a list of item numbers starting at `at`: "item 6.5", "items 6.5 and 6.14", "1123 and 1124".
+ * A bare whole number after a numbered item takes its section: "6.6. 14" reads as 6.6 and 6.14.
+ * The list may run across a full stop when a number follows it, because speech models split numbers.
+ */
+export function readItemList(tok: Tokens, at: number, limit: number): { refs: string[]; to: number } {
+  const refs: string[] = [];
+  let i = at;
+  let section: string | null = null;
+  let to = at;
+  while (i < limit) {
+    const word = tok.plain[i];
+    if (isNumeric(tok.words[i].w)) {
+      const number = cleanNumber(tok.words[i].w);
+      const dotted = /^(\d{1,3})\.(\d{1,3})$/.exec(number);
+      if (dotted) {
+        section = dotted[1];
+        refs.push(number);
+      } else if (section !== null && /^\d{1,2}$/.test(number)) {
+        refs.push(`${section}.${number}`);
+      } else {
+        refs.push(number);
+      }
+      to = i + 1;
+      i++;
+      continue;
+    }
+    if (["item", "items", "bill", "bills", "number", "numbers", "resolution", "resolutions", "ordinance", "ordinances", "file", "files", "and", "or", "also"].includes(word)) {
+      i++;
+      continue;
+    }
+    break;
+  }
+  return { refs, to };
+}
+
+/** Read names starting at `at`: "Council Members Jenkins and Ramachandran". */
+function readNames(tok: Tokens, names: NameIndex, at: number, limit: number): { memberIds: string[]; to: number } {
+  const memberIds: string[] = [];
+  let i = at;
+  let to = at;
+  while (i < limit) {
+    const word = tok.plain[i];
+    if (isTitle(word) || word === "and" || word === "the") {
+      i++;
+      continue;
+    }
+    let found: { memberId: string; length: number } | null = null;
+    let joined = "";
+    for (let length = 1; length <= 2 && i + length <= limit; length++) {
+      joined += tok.plain[i + length - 1];
+      const match = matchName(names, joined);
+      if (match && match.strong) found = { memberId: match.memberId, length };
+    }
+    if (!found) break;
+    if (!memberIds.includes(found.memberId)) memberIds.push(found.memberId);
+    i += found.length;
+    to = i;
+    // The list ends with its sentence; what follows is the roll call itself.
+    if (tok.end[i - 1]) break;
+  }
+  return { memberIds, to };
+}
+
+/** The member a possessive names: "Houston's" -> Houston. */
+function possessive(tok: Tokens, names: NameIndex, at: number): string | null {
+  const raw = tok.words[at].w;
+  if (!/['’]s[.,;:]?$/i.test(raw)) return null;
+  const match = matchName(names, tok.plain[at].replace(/s$/, ""));
+  return match && match.strong ? match.memberId : null;
+}
+
+/** Words that may sit between a member's name and the answer noted for them: "Councilmember Gallo voting no". */
+const BETWEEN_NAME_AND_ANSWER = new Set(["voting", "votes", "voted", "is", "are", "was", "will", "be", "being", "as", "a", "an", "recording", "registering", "with", "also", "both"]);
+/** Words that may sit between the answer and the word that introduces the items: "recusing herself from item 6.9". */
+const BETWEEN_ANSWER_AND_ITEMS = new Set(["vote", "votes", "herself", "himself", "themselves", "themself", "itself"]);
+
+/** Read names backwards from `at`: "Councilmembers Fife and Gallo" ending at `at`. */
+function readNamesBefore(tok: Tokens, names: NameIndex, at: number, floor: number): { memberIds: string[]; from: number } {
+  const memberIds: string[] = [];
+  let i = at;
+  let from = at + 1;
+  while (i >= floor) {
+    const word = tok.plain[i];
+    if (isTitle(word) || word === "and") {
+      i--;
+      continue;
+    }
+    let found: { memberId: string; length: number } | null = null;
+    const one = matchName(names, word);
+    if (one && one.strong) found = { memberId: one.memberId, length: 1 };
+    if (i - 1 >= floor) {
+      const two = matchName(names, tok.plain[i - 1] + word);
+      if (two && two.strong && (!one || two.score >= one.score)) found = { memberId: two.memberId, length: 2 };
+    }
+    if (!found) break;
+    if (!memberIds.includes(found.memberId)) memberIds.unshift(found.memberId);
+    i -= found.length;
+    from = i + 1;
+    while (from > floor && isTitle(tok.plain[from - 1])) from--;
+  }
+  return { memberIds, from };
+}
+
+/**
+ * Find votes noted for named members between `from` and `to` (the clerk's statement of the motion).
+ * Only complete notes are returned: a member, an answer and at least one item number together.
+ */
+export function readNoted(tok: Tokens, names: NameIndex, from: number, to: number): Exception[] {
+  const found: Exception[] = [];
+  for (let a = from; a < to; a++) {
+    const answer: Answer | null = notedAnswer(tok.plain[a]);
+    if (answer === null) continue;
+    // Where the items are named: "<answer> [vote] on item ...", "recusing herself from item ...".
+    let on = a + 1;
+    while (on < to && BETWEEN_ANSWER_AND_ITEMS.has(tok.plain[on])) on++;
+    if (on >= to || !["on", "from", "for"].includes(tok.plain[on])) continue;
+    const items = readItemList(tok, on + 1, to);
+    if (items.refs.length === 0) continue;
+
+    let memberIds: string[] = [];
+    let start = a;
+    let end = items.to;
+    // "Houston's no on item 6.5"
+    if (a > from) {
+      const owner = possessive(tok, names, a - 1);
+      if (owner) {
+        memberIds = [owner];
+        start = a - 1;
+        while (start > from && isTitle(tok.plain[start - 1])) start--;
+      }
+    }
+    // "abstentions on item 6.14 from Council Members Jenkins and Ramachandran"
+    if (memberIds.length === 0 && items.to < to && ["from", "by", "for"].includes(tok.plain[items.to])) {
+      const who = readNames(tok, names, items.to + 1, to);
+      if (who.memberIds.length > 0) {
+        memberIds = who.memberIds;
+        end = who.to;
+      }
+    }
+    // "Councilmember Gallo voting no on item 5", "Councilmembers Fife and Gallo abstaining on item 3"
+    if (memberIds.length === 0) {
+      let k = a - 1;
+      while (k > from && BETWEEN_NAME_AND_ANSWER.has(tok.plain[k])) k--;
+      if (k >= from) {
+        const who = readNamesBefore(tok, names, k, from);
+        if (who.memberIds.length > 0) {
+          memberIds = who.memberIds;
+          start = who.from;
+        }
+      }
+    }
+    if (memberIds.length === 0) continue;
+    for (const memberId of memberIds) {
+      found.push({ memberId, answer, refs: items.refs, evidence: spanOf(tok.words, start, end), saidBy: "clerk" });
+    }
+    a = Math.max(a, end - 1);
+  }
+  return found;
+}
+
+const ABSTAIN_WORDS = new Set(["abstain", "abstains", "abstained", "abstaining", "abstention", "abstentions", "recuse", "recuses", "recused", "recusing", "recusal", "recusals"]);
+const NO_WORDS = new Set(["no", "nos", "noes", "nay", "nays"]);
+
+/**
+ * Words between `from` and `to` that note someone's vote but were not read by `readNoted`: an
+ * abstention or a no with no member or no item that code could make out. A motion that carries such
+ * a note cannot be turned into votes by code, because somebody's vote differs and it is not known
+ * whose or on what.
+ */
+export function unreadNotes(tok: Tokens, from: number, to: number, read: Exception[]): Span[] {
+  const spans: Span[] = [];
+  for (let a = from; a < to; a++) {
+    const word = tok.plain[a];
+    let noting = ABSTAIN_WORDS.has(word);
+    if (!noting && NO_WORDS.has(word)) {
+      const next = a + 1 < to ? tok.plain[a + 1] : "";
+      const after = a + 2 < to ? tok.plain[a + 2] : "";
+      const before = a > from ? tok.plain[a - 1] : "";
+      const owned = a > from && /['’]s[.,;:]?$/i.test(tok.words[a - 1].w);
+      noting = owned || ["voting", "votes", "voted", "registering", "recording", "noting"].includes(before) || ((next === "vote" || next === "votes") && ["on", "from", "for", "by"].includes(after)) || (next === "on" && !tok.end[a]);
+    }
+    if (!noting) continue;
+    if (read.some((exception) => a >= exception.evidence.from && a < exception.evidence.to)) continue;
+    spans.push(spanOf(tok.words, Math.max(from, a - 4), Math.min(to, a + 6)));
+  }
+  return spans;
+}

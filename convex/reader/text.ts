@@ -15,6 +15,8 @@ export function plain(text: string): string {
 const ABBREVIATIONS = new Set(["mr", "mrs", "ms", "dr", "jr", "sr", "st", "vs"]);
 
 function endsSentence(raw: string): boolean {
+  // A bracketed note stands alone: "(unclear)", "[inaudible]".
+  if (/^[([].*[)\]]$/.test(raw)) return true;
   if (!/[.?!]["'”’)\]]*$/.test(raw)) return false;
   return !ABBREVIATIONS.has(plain(raw));
 }
@@ -56,7 +58,7 @@ export function tokenize(words: Word[]): Tokens {
     end[i] = endsSentence(raw);
     comma[i] = /[,;:]["'”’)\]]*$/.test(raw);
     dash[i] = /[—–]["'”’)\]]*$/.test(raw) || /--$/.test(raw);
-    cap[i] = /^["'“‘(\[]*[A-Z]/.test(raw);
+    cap[i] = /^["'“‘([]*[A-Z]/.test(raw);
     sentStart[i] = start;
     if (end[i]) start = i + 1;
   }

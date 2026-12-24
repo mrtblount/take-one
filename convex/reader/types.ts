@@ -3,8 +3,11 @@
 // Everything under convex/reader/ is plain code with no Convex or Node imports, so the same functions
 // run inside a Convex function, in a test, and in a script. Nothing here calls a model.
 
-/** A word and when it is spoken, in milliseconds from the start of the recording. `sp` is a speaker label, when the transcript has one. */
-export type Word = { w: string; s: number; e: number; sp?: string };
+/**
+ * A word and when it is spoken, in milliseconds from the start of the recording. `sp` is a speaker
+ * label, when the transcript has one. `unsure`: another speech model heard this word differently.
+ */
+export type Word = { w: string; s: number; e: number; sp?: string; unsure?: boolean };
 
 /** A seated member of the council. */
 export type Member = { id: string; name: string; lastName: string; aliases?: string[] };
@@ -71,6 +74,8 @@ export type Announcement = {
   resultWords: string | null;
   /** Counts announced item by item: "Bill 1123, aye 6, 3 nos. All other bills, 9 ayes." */
   byRef: { ref: string; ayes: number | null; noes: number | null }[];
+  /** Members the clerk names straight after a count: "7 ayes, 1 no. Gallo." */
+  named?: { answer: Answer; memberIds: string[] }[];
 };
 
 export type RollCall = {
@@ -87,6 +92,12 @@ export type RollCall = {
   announcement: Announcement | null;
   /** Exceptions noted in the motion or by the clerk rather than in a member's own answer. */
   exceptions: Exception[];
+  /**
+   * Words that state someone's vote on particular items in a form code could not read: a note in the
+   * motion ("with two abstentions"), or a statement inside the roll call whose speaker is not clear.
+   * When there are any, code does not turn this roll call into decisions.
+   */
+  unreadNotes?: Span[];
   /** Plain-words notes on anything that did not parse cleanly. */
   problems: string[];
 };
@@ -156,6 +167,8 @@ export type Turn = {
   cueText: string;
   /** True when the member's first words acknowledge the chair ("Thank you, Madam President"). */
   acknowledged: boolean;
+  /** The words of that acknowledgement, when there is one. */
+  ackText?: string;
 };
 
 /** A model's suggestion for what an unlinked roll call was on. Code checks every part of it against the words. */

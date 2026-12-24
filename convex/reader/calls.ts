@@ -1,0 +1,543 @@
+// Reading the calls of one roll call: a name, then what came back.
+//
+// A clerk's roll call is a run of very short sentences: "Flynn? Aye. Hines? Aye." This file reads one
+// such run word by word. It does not decide where a roll call starts or ends (rollcalls.ts does), and it
+// does not decide who an unrecognisable name belongs to (the calling order does, also in rollcalls.ts).
+
+import type { Answer } from "./types";
+import { answerOf, spokenAnswerOf } from "./answers";
+import { isTitle, matchName, soundOfDigits, type NameIndex, type NameMatch } from "./names";
+import { bare, isNumeric, sentenceEnd, startsSentence, type Tokens } from "./text";
+
+/** A name the clerk called, as far as the words alone show it. */
+export type CallShape = {
+  /** First word of the call, titles included ("Council Member Flynn?" starts at "Council"). */
+  at: number;
+  nameFrom: number;
+  nameTo: number;
+  /** Position just past the name and any office word after it ("Lavelle, President."). */
+  next: number;
+  match: NameMatch | null;
+  calledAs: string;
+  hasTitle: boolean;
+  /**
+   * bare: the name is the whole sentence. answer: the answer follows in the same sentence ("Brown, aye.").
+   * stated: the clerk states it ("Fife is excused."). dash: the clerk broke off ("Watson—").
+   * address: the name is followed by other words ("Chair Jenkins, motion passes...").
+   */
+  shape: "bare" | "answer" | "stated" | "dash" | "address";
+  answerAt: number | null;
+  answer: Answer | null;
+};
+
+/** An answer that applies to named items only, as a member says it: "No on 1123 and 1124." */
+export type SpokenException = { answer: Answer; refs: string[]; from: number; to: number };
+
+/** One call as read from the words, before anyone decides who an unclear name is. */
+export type ParsedCall = {
+  memberId: string | null;
+  score: number;
+  /** True when the spelling alone identifies the member. */
+  sure: boolean;
+  matchedBy: "name" | "position" | null;
+  /** The member a weak spelling match points at, kept until the calling order confirms or rejects it. */
+  leaning: string | null;
+  nameFrom: number;
+  nameTo: number;
+  calledAs: string;
+  hasTitle: boolean;
+  answer: Answer | null;
+  heard: string | null;
+  answerFrom: number | null;
+  answerTo: number | null;
+  /** A word in the answer's place that does not settle the answer: not an answer word ("Right.", "May."), or one that is `unsure`. */
+  unclear: string | null;
+  unclearAt: number | null;
+  /** The unclear word is an answer word that another speech model heard differently. */
+  unsure: boolean;
+  /** The clerk broke off or corrected herself straight after this name. */
+  falseStart: boolean;
+  /** An answer with no name in front of it. */
+  orphan: boolean;
+  exceptions: SpokenException[];
+};
+
+/** Words that are never a member's name, however they are capitalised. */
+const NOT_A_NAME = new Set([
+  "thank",
+  "thanks",
+  "you",
+  "sorry",
+  "okay",
+  "ok",
+  "yep",
+  "yeah",
+  "yes",
+  "no",
+  "right",
+  "sure",
+  "great",
+  "good",
+  "alright",
+  "all",
+  "so",
+  "and",
+  "well",
+  "um",
+  "uh",
+  "oh",
+  "please",
+  "pardon",
+  "excuse",
+  "hello",
+  "hi",
+  "hey",
+  "what",
+  "huh",
+  "done",
+  "second",
+  "seconded",
+  "moved",
+  "motion",
+  "here",
+  "present",
+  "council",
+  "clerk",
+  "madam",
+  "secretary",
+  "president",
+  "chair",
+  "may",
+  "the",
+  "that",
+  "this",
+  "there",
+  "then",
+  "now",
+  "next",
+  "one",
+  "two",
+  "we",
+  "i",
+  "im",
+  "he",
+  "she",
+  "they",
+  "it",
+  "its",
+  "is",
+  "are",
+  "was",
+  "did",
+  "do",
+  "does",
+  "can",
+  "could",
+  "would",
+  "will",
+  "go",
+  "going",
+  "okay",
+  "correct",
+  "perfect",
+  "wait",
+  "hold",
+  "item",
+  "items",
+  "bill",
+  "bills",
+  "vote",
+  "votes",
+  "voting",
+  "aye",
+  "ayes",
+  "nay",
+  "nays",
+  "abstain",
+  "absent",
+  "excused",
+  "passes",
+  "passed",
+  "carried",
+  "agreed",
+  "anyone",
+  "anything",
+  "nothing",
+  "none",
+  "apologies",
+  "mister",
+  "mr",
+  "mrs",
+  "ms",
+  "miss",
+  "sir",
+  "maam",
+]);
+
+/** Words of apology or correction: what follows them is a fresh start ("sorry, Sawyer?"). */
+const APOLOGY = new Set(["sorry", "pardon", "apologies", "correction", "oops", "rather"]);
+
+/** Words a clerk uses to state a member's standing instead of waiting for an answer. */
+const STATED: Record<string, Answer> = { excused: "excused", absent: "absent", present: "present", recused: "recused" };
+
+function looksLikeName(tok: Tokens, from: number, to: number): boolean {
+  if (to <= from || to - from > 2) return false;
+  for (let i = from; i < to; i++) {
+    const word = bare(tok.words[i].w);
+    if (!/^[A-Z][A-Za-zÀ-ÿ'’-]{2,}$/.test(word)) return false;
+    if (NOT_A_NAME.has(tok.plain[i]) || answerOf(word) !== null || isTitle(tok.plain[i])) return false;
+  }
+  return true;
+}
+
+/** True when the sentence starting at `at` is one answer word and nothing else: "Aye." */
+export function isAnswerSentence(tok: Tokens, at: number): boolean {
+  if (at >= tok.words.length || !startsSentence(tok, at)) return false;
+  return tok.end[at] && answerOf(tok.words[at].w) !== null;
+}
+
+/**
+ * Try to read a called name starting at `at`: optional "and", optional titles, then the name.
+ * Returns null when the words there are not a call. An unrecognised name is returned with `match: null`
+ * when it is shaped like one ("Mr. Conkell?", "Idris?").
+ */
+export function tryCall(tok: Tokens, names: NameIndex, at: number, limit: number): CallShape | null {
+  const count = Math.min(limit, tok.words.length);
+  let j = at;
+  if (j < count && tok.plain[j] === "and" && !tok.end[j]) j++;
+  let hasTitle = false;
+  while (j < count && isTitle(tok.plain[j]) && !tok.end[j]) {
+    hasTitle = true;
+    j++;
+  }
+  if (j >= count) return null;
+
+  // The name: up to three words, none of them an answer or a title, all inside one sentence.
+  let best: { length: number; match: NameMatch } | null = null;
+  let joined = "";
+  for (let length = 1; length <= 3 && j + length <= count; length++) {
+    const k = j + length - 1;
+    const word = tok.plain[k];
+    if (word.length === 0 || isTitle(word) || NOT_A_NAME.has(word) || answerOf(tok.words[k].w) !== null) break;
+    // Speech models write names with a capital. A lower-case word is talk, or a note like "(unclear)".
+    if (!tok.cap[k] && !/^\d+$/.test(word)) break;
+    joined += hasTitle ? soundOfDigits(word) : word;
+    const match = matchName(names, joined);
+    if (match && (!best || match.score > best.match.score + 1e-9 || (match.score >= best.match.score - 1e-9 && length > best.length))) {
+      best = { length, match };
+    }
+    if (tok.end[k] || tok.dash[k] || tok.comma[k]) break;
+  }
+
+  let nameTo: number;
+  let match: NameMatch | null = null;
+  if (best) {
+    nameTo = j + best.length;
+    match = best.match;
+  } else {
+    // Not a spelling of anyone seated. Take it as a name only if it is shaped like one.
+    let k = j;
+    while (k < count && k - j < 2 && !tok.end[k] && !tok.comma[k] && !tok.dash[k]) k++;
+    nameTo = Math.min(k + 1, count);
+    if (!looksLikeName(tok, j, nameTo)) return null;
+  }
+
+  // An office word after the name belongs to the call: "Mr. Lavelle, President."
+  let next = nameTo;
+  while (next < count && !tok.end[next - 1] && !tok.dash[next - 1] && isTitle(tok.plain[next])) next++;
+
+  const calledAs = tok.words
+    .slice(j, nameTo)
+    .map((w) => bare(w.w))
+    .join(" ");
+  const shape: CallShape = { at, nameFrom: j, nameTo, next, match, calledAs, hasTitle, shape: "bare", answerAt: null, answer: null };
+
+  if (tok.end[next - 1]) return shape;
+  if (tok.dash[next - 1]) return { ...shape, shape: "dash" };
+  if (next >= count) return null;
+
+  // "Council Member Brown, aye."
+  const said = spokenAnswerOf(tok.words[next].w);
+  if (said !== null && tok.end[next]) return { ...shape, shape: "answer", answerAt: next, answer: said };
+
+  // "Councilmember Fife is excused." / "is also excused."
+  if (tok.plain[next] === "is" || tok.plain[next] === "was") {
+    let k = next + 1;
+    if (k < count && (tok.plain[k] === "also" || tok.plain[k] === "still" || tok.plain[k] === "currently")) k++;
+    if (k < count) {
+      const stated = STATED[tok.plain[k]];
+      if (stated) return { ...shape, shape: "stated", answerAt: k, answer: stated };
+    }
+    return null;
+  }
+
+  if (tok.comma[next - 1] && match) return { ...shape, shape: "address" };
+  return null;
+}
+
+/**
+ * Read "<answer> on <items>" from `at` to the end of its sentence. `isDefault`: "Aye on all other bills."
+ * `unreadable`: the member states a vote on something code cannot identify ("No on the budget bills.",
+ * "Aye on everything except the last two.").
+ */
+function readExceptionClause(tok: Tokens, at: number): { answer: Answer; refs: string[]; isDefault: boolean; unreadable: boolean; to: number } | null {
+  const answer = answerOf(tok.words[at].w);
+  if (answer === null || at + 1 >= tok.words.length || tok.plain[at + 1] !== "on" || tok.end[at]) return null;
+  const to = sentenceEnd(tok, at);
+  const refs: string[] = [];
+  let isDefault = false;
+  let carvedOut = false;
+  for (let i = at + 2; i < to; i++) {
+    if (["except", "excepting", "excluding", "but", "besides"].includes(tok.plain[i])) carvedOut = true;
+  }
+  for (let i = at + 2; i < to; i++) {
+    const word = tok.plain[i];
+    if (isNumeric(tok.words[i].w)) {
+      refs.push(tok.words[i].w.replace(/^[#(]/, "").replace(/[.,;:?!)]+$/, ""));
+      continue;
+    }
+    if (["item", "items", "bill", "bills", "number", "numbers", "resolution", "resolutions", "ordinance", "file", "the", "and", "or", "also"].includes(word)) continue;
+    if (["all", "other", "others", "everything", "else", "rest", "remainder", "remaining", "balance"].includes(word)) {
+      isDefault = true;
+      continue;
+    }
+    // The first other word after a reference starts a description ("the capital budget").
+    if (refs.length > 0 || isDefault) break;
+  }
+  if (carvedOut || (refs.length === 0 && !isDefault)) return { answer, refs: [], isDefault: false, unreadable: true, to };
+  // "No on 1123, aye on the rest.": the sentence goes on with another answer, which is read next.
+  let until = to;
+  for (let i = at + 2; i + 1 < to; i++) {
+    if (answerOf(tok.words[i].w) !== null && tok.plain[i + 1] === "on") {
+      until = i;
+      break;
+    }
+  }
+  return { answer, refs: isDefault ? [] : refs, isDefault, unreadable: false, to: until };
+}
+
+/** How many words of other talk may sit between a name and the answer that belongs to it. */
+const ATTACH_WITHIN = 3;
+
+function blankCall(nameFrom: number, nameTo: number, calledAs: string): ParsedCall {
+  return {
+    memberId: null,
+    score: 0,
+    sure: false,
+    matchedBy: null,
+    leaning: null,
+    nameFrom,
+    nameTo,
+    calledAs,
+    hasTitle: false,
+    answer: null,
+    heard: null,
+    answerFrom: null,
+    answerTo: null,
+    unclear: null,
+    unclearAt: null,
+    unsure: false,
+    falseStart: false,
+    orphan: false,
+    exceptions: [],
+  };
+}
+
+/** The calls of one roll call, and any statement of a vote on named items whose speaker is not clear. */
+export type ParsedCalls = { calls: ParsedCall[]; strays: { from: number; to: number }[] };
+
+/** Read every call between `from` and `to`. Words that are neither a name nor an answer are skipped as interruptions. */
+export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: number): ParsedCalls {
+  const calls: ParsedCall[] = [];
+  const strays: { from: number; to: number }[] = [];
+  let waiting: ParsedCall | null = null;
+  let current: ParsedCall | null = null;
+  let gap = 0;
+  // Whether everything since the name was hesitation ("um", "uh"). Real words between a name and an
+  // answer mean the answer may belong to a name that was lost in them.
+  let gapIsFiller = true;
+  let i = from;
+  let fresh = startsSentence(tok, from);
+
+  const giveAnswer = (call: ParsedCall, answer: Answer, at: number, until: number) => {
+    if (tok.words[at].unsure) {
+      // Another speech model heard this answer differently. It is kept as what was heard, and it does
+      // not settle the vote: only the announced count can.
+      call.answer = null;
+      call.heard = null;
+      call.answerFrom = null;
+      call.answerTo = null;
+      call.unclear = bare(tok.words[at].w);
+      call.unclearAt = at;
+      call.unsure = true;
+      return;
+    }
+    call.answer = answer;
+    call.heard = tok.words
+      .slice(at, until)
+      .map((w) => w.w)
+      .join(" ");
+    call.answerFrom = at;
+    call.answerTo = until;
+    call.unclear = null;
+    call.unclearAt = null;
+    call.unsure = false;
+  };
+
+  // A call must end by `to`, but telling what kind it is may need the few words after it
+  // ("And Chair Jenkins, motion passes...").
+  const look = Math.min(tok.words.length, to + 12);
+  const within = (shape: CallShape) => shape.next <= to && (shape.answerAt === null || shape.answerAt < to);
+
+  while (i < to) {
+    if (fresh) {
+      const shape = tryCall(tok, names, i, look);
+      if (shape && within(shape) && acceptable(tok, shape, look)) {
+        const call = blankCall(shape.nameFrom, shape.nameTo, shape.calledAs);
+        call.hasTitle = shape.hasTitle;
+        if (shape.match) {
+          call.score = shape.match.score;
+          if (shape.match.strong) {
+            call.memberId = shape.match.memberId;
+            call.sure = true;
+            call.matchedBy = "name";
+          } else {
+            call.leaning = shape.match.memberId;
+          }
+        }
+        calls.push(call);
+        current = call;
+        gap = 0;
+        gapIsFiller = true;
+        if (shape.answerAt !== null && shape.answer !== null) {
+          giveAnswer(call, shape.answer, shape.answerAt, shape.answerAt + 1);
+          waiting = null;
+          i = shape.answerAt + 1;
+          fresh = tok.end[i - 1];
+          if (shape.shape === "stated") {
+            // The rest of the sentence ("for now") is not an answer to anything.
+            i = sentenceEnd(tok, shape.answerAt);
+            fresh = true;
+          }
+        } else {
+          call.falseStart = shape.shape === "dash";
+          waiting = call;
+          i = shape.next;
+          fresh = true;
+          if (shape.shape === "address") break;
+        }
+        continue;
+      }
+
+      const clause = readExceptionClause(tok, i);
+      if (clause && current && gap > 0 && !gapIsFiller) {
+        // Other words came between the last name and this statement ("Ms. No on item 1123..."): a name
+        // may have been lost there, so it is not clear whose statement this is.
+        strays.push({ from: i, to: clause.to });
+        i = clause.to;
+        fresh = true;
+        continue;
+      }
+      if (clause && current) {
+        // An unreadable clause is kept with no item numbers: the member voted differently on something
+        // unknown. So is one whose answer word another speech model heard differently.
+        if (clause.isDefault) giveAnswer(current, clause.answer, i, clause.to);
+        else current.exceptions.push({ answer: clause.answer, refs: tok.words[i].unsure ? [] : clause.refs, from: i, to: clause.to });
+        if (waiting === current) waiting = clause.isDefault ? null : waiting;
+        gap = 0;
+        gapIsFiller = true;
+        i = clause.to;
+        fresh = true;
+        continue;
+      }
+
+      if (tok.end[i]) {
+        const canWait = waiting !== null && (gap === 0 || (gap <= ATTACH_WITHIN && gapIsFiller));
+        const answer = canWait && gap === 0 ? spokenAnswerOf(tok.words[i].w) : answerOf(tok.words[i].w);
+        if (answer !== null) {
+          if (canWait && waiting) {
+            giveAnswer(waiting, answer, i, i + 1);
+            waiting = null;
+          } else {
+            const orphan = blankCall(i, i, "");
+            orphan.orphan = true;
+            giveAnswer(orphan, answer, i, i + 1);
+            calls.push(orphan);
+            current = orphan;
+          }
+          gap = 0;
+          i++;
+          fresh = true;
+          continue;
+        }
+        // One word in the answer's place that is not an answer: "Flynn. Right."
+        if (waiting && gap === 0 && waiting.unclear === null && !waiting.falseStart && isUnclearAnswer(tok, i)) {
+          waiting.unclear = bare(tok.words[i].w);
+          waiting.unclearAt = i;
+          gap++;
+          i++;
+          fresh = true;
+          continue;
+        }
+      }
+    }
+
+    // Other talk. After a word of apology the clerk starts again: "Watson— sorry, Sawyer?"
+    if (APOLOGY.has(tok.plain[i]) && tok.comma[i] && i + 1 < to) {
+      const again = tryCall(tok, names, i + 1, look);
+      if (again && within(again) && acceptable(tok, again, look)) {
+        if (waiting) waiting.falseStart = true;
+        gap++;
+        i++;
+        fresh = true;
+        continue;
+      }
+    }
+    // Talk after a member's name that states a vote on something in words code does not read ("Aye.
+    // Except no on the budget."): that member voted differently on something unknown.
+    if (current && !current.orphan && i + 1 < to) {
+      const stated = answerOf(tok.words[i].w);
+      const carves = tok.plain[i] === "except" || tok.plain[i] === "excepting";
+      if (carves || (stated !== null && tok.plain[i + 1] === "on" && !tok.end[i])) {
+        const until = Math.min(sentenceEnd(tok, i), to);
+        if (gap > 0 && !gapIsFiller) strays.push({ from: i, to: until });
+        else if (!current.exceptions.some((exception) => exception.refs.length === 0)) current.exceptions.push({ answer: stated ?? "no", refs: [], from: i, to: until });
+        // The rest of that sentence is part of the same statement.
+        i = until;
+        fresh = true;
+        continue;
+      }
+    }
+    if (!["um", "uh", "oh", "er", "ah", "hmm"].includes(tok.plain[i])) gapIsFiller = false;
+    gap++;
+    fresh = tok.end[i];
+    i++;
+  }
+  return { calls, strays };
+}
+
+/** Whether a name-shaped stretch counts as a call inside a roll call. */
+export function acceptable(tok: Tokens, shape: CallShape, limit: number): boolean {
+  if (shape.shape === "address") {
+    // "And Chair Jenkins, motion passes with a vote of 7 ayes": the last name, and no answer was caught.
+    if (!shape.match) return false;
+    const until = Math.min(limit, shape.next + 8, tok.words.length);
+    for (let i = shape.next; i < until; i++) {
+      if (tok.plain[i] === "motion" || tok.plain[i] === "passes" || tok.plain[i] === "fails" || tok.plain[i] === "carries") return true;
+    }
+    return false;
+  }
+  if (shape.match) return true;
+  // An unrecognised name: believable after a title, or when an answer follows straight away.
+  if (shape.shape === "answer") return shape.hasTitle;
+  if (shape.shape === "bare") return shape.hasTitle || isAnswerSentence(tok, shape.next);
+  return false;
+}
+
+/** A single-word sentence that could be a misheard answer rather than talk. */
+function isUnclearAnswer(tok: Tokens, at: number): boolean {
+  if (!startsSentence(tok, at) || !tok.end[at]) return false;
+  const word = tok.plain[at];
+  if (word.length === 0 || /^\d+$/.test(word)) return false;
+  return !["thank", "thanks", "sorry", "okay", "ok", "um", "uh", "oh", "well", "so", "and", "alright", "please", "pardon", "what", "huh", "second", "wait"].includes(word);
+}

@@ -1,42 +1,12 @@
-// PLACEHOLDER so the backend compiles while the reader is being written. The reader replaces this file
-// and keeps these five names and signatures.
-import type {
-  AgendaLine,
-  Decision,
-  DecisionsExport,
-  LinkProposal,
-  Member,
-  Reading,
-  RollCall,
-  Span,
-  Turn,
-  Word,
-} from "./types";
+// The transcript reader: plain code that reads a word-timed transcript of a council meeting and works
+// out every roll-call vote. No Convex or Node imports, and no model calls, anywhere under this folder.
 
 export type * from "./types";
 
-export function findRollCalls(_words: Word[], _roster: Member[]): RollCall[] {
-  return [];
-}
-
-export function readMeeting(words: Word[], roster: Member[], _agenda: AgendaLine[]): Reading {
-  return { rollCalls: findRollCalls(words, roster), decisions: [], unlinked: [] };
-}
-
-export function findTurns(_words: Word[], _roster: Member[], _floor: Span): Turn[] {
-  return [];
-}
-
-export function checkLinkProposal(
-  _words: Word[],
-  _roster: Member[],
-  _agenda: AgendaLine[],
-  _reading: Reading,
-  _proposal: LinkProposal,
-): { ok: boolean; decisions: Decision[]; reasons: string[] } {
-  return { ok: false, decisions: [], reasons: ["The reader is not written yet."] };
-}
-
-export function toExport(meetingKey: string, _reading: Reading): DecisionsExport {
-  return { meetingKey, decisions: [] };
-}
+export { findRollCalls } from "./rollcalls";
+export { readMeeting, toExport } from "./read";
+export { findTurns } from "./turns";
+export { checkLinkProposal } from "./proposal";
+export { answerOf } from "./answers";
+export { matchClerkRows, normaliseClerkRecord, clerkAnswer, sameVote, voteKind, memberForClerkName } from "./match";
+export type { ClerkItem, ClerkMatch, ClerkRow, ClerkVote } from "./match";

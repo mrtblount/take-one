@@ -1,0 +1,233 @@
+// Turning a roll call and the agenda lines it was on into decisions: one member's vote per seat,
+// the tally, the announced count, the result and the checks.
+//
+// One roll call is usually one decision. It becomes several when members vote differently on some of
+// the items ("No on 1123 and 1124. Aye on all other bills."): each such item gets its own decision
+// with its own tally, and the rest stay together.
+
+import type { Answer, Decision, Exception, MemberVote, RollCall, Span } from "./types";
+import type { AgendaIndex } from "./agenda";
+import { settleVotes, type Counts, type Evidence, type Settled } from "./count";
+import type { Link, LinkedItem } from "./link";
+import type { Analysis } from "./rollcalls";
+import { clock, spanOf, textOf } from "./text";
+
+type Unit = { key: string; items: LinkedItem[] };
+
+/** Items that share an agenda number are one unit ("item 5.3" and the resolutions listed under it). */
+function unitsOf(index: AgendaIndex, items: LinkedItem[]): Unit[] {
+  const units: Unit[] = [];
+  for (const item of items) {
+    const key = index.numberOf.get(item.lineId) ?? `line:${item.lineId}`;
+    const unit = units.find((u) => u.key === key);
+    if (unit) unit.items.push(item);
+    else units.push({ key, items: [item] });
+  }
+  return units;
+}
+
+/**
+ * Which unit a spoken reference names. "outside": it names an agenda line that is not part of this
+ * vote. "unknown": it names nothing on the agenda.
+ */
+export function resolveRef(index: AgendaIndex, units: Unit[], ref: string): { unit: Unit } | "outside" | "unknown" {
+  if (/^\d{1,3}\.\d{1,3}$/.test(ref)) {
+    const unit = units.find((u) => u.key === ref);
+    if (unit) return { unit };
+    return index.numbers.has(ref) ? "outside" : "unknown";
+  }
+  const digits = ref.replace(/\D/g, "");
+  if (digits.length === 0) return "unknown";
+  const matches = units.filter((unit) =>
+    unit.items.some((item) => {
+      if (!item.fileNumber) return false;
+      const whole = item.fileNumber.replace(/\D/g, "");
+      const groups = item.fileNumber.match(/\d+/g) ?? [];
+      const last = groups.length > 0 ? groups[groups.length - 1] : "";
+      return whole === digits || last === digits || (digits.length > whole.length && digits.endsWith(whole) && digits.length - whole.length <= 2);
+    }),
+  );
+  if (matches.length === 1) return { unit: matches[0] };
+  if (matches.length > 1) return "unknown";
+  return index.fullDigits.has(digits) || index.suffix.has(digits) ? "outside" : "unknown";
+}
+
+function tallyOf(votes: MemberVote[]): Decision["tally"] {
+  const tally = { ayes: 0, noes: 0, abstain: 0, excused: 0, absent: 0, blank: 0 };
+  for (const vote of votes) {
+    switch (vote.vote) {
+      case "aye":
+        tally.ayes++;
+        break;
+      case "no":
+        tally.noes++;
+        break;
+      case "abstain":
+      case "recused":
+      case "present":
+        tally.abstain++;
+        break;
+      case "excused":
+        tally.excused++;
+        break;
+      case "absent":
+        tally.absent++;
+        break;
+      default:
+        tally.blank++;
+    }
+  }
+  return tally;
+}
+
+function anyCount(counts: Counts | null): boolean {
+  return counts !== null && (counts.ayes !== null || counts.noes !== null);
+}
+
+/** Build the decisions one linked vote roll call makes. */
+export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall: RollCall, link: Link): { decisions: Decision[]; notes: string[] } {
+  const words = analysis.tok.words;
+  const roster = analysis.roster;
+  const rc = rollCall.index;
+  const baseEvidence = analysis.evidence[rc];
+  const baseSettled = analysis.settled[rc];
+  const callOf = analysis.callOf[rc];
+  const notes: string[] = [...link.notes];
+  const announcement = rollCall.announcement;
+  const units = unitsOf(index, link.items);
+
+  // Votes that apply to some items only, said by the member or noted by the clerk.
+  const exceptions: Exception[] = [...rollCall.exceptions];
+  for (const call of rollCall.calls) for (const exception of call.exceptions) exceptions.push(exception);
+  const byUnit = new Map<string, Exception[]>();
+  const unsettled = new Map<string, string>();
+  for (const exception of exceptions) {
+    const name = roster.find((member) => member.id === exception.memberId)?.lastName ?? exception.memberId;
+    let placed = 0;
+    const loose: string[] = [];
+    for (const ref of exception.refs) {
+      const where = resolveRef(index, units, ref);
+      if (typeof where === "string") {
+        loose.push(ref);
+        if (where === "outside") notes.push(`A vote of “${exception.answer}” was noted for ${name} on ${ref}, which is not among the items of this roll call.`);
+        else notes.push(`A vote of “${exception.answer}” was noted for ${name} on “${ref}”, which matches nothing on the agenda.`);
+        continue;
+      }
+      const list = byUnit.get(where.unit.key) ?? [];
+      if (!list.some((other) => other.memberId === exception.memberId)) list.push(exception);
+      byUnit.set(where.unit.key, list);
+      placed++;
+    }
+    if (placed === 0) {
+      // We know this member voted differently on something, and not on what. Their vote on the rest cannot be stated.
+      unsettled.set(exception.memberId, loose.length > 0 ? `A vote of “${exception.answer}” was noted for this member on an item that could not be identified (“${loose.join(", ")}”).` : `This member stated a vote of “${exception.answer}” on items that could not be identified.`);
+    }
+  }
+
+  const topCounts: Counts | null = announcement
+    ? { ayes: announcement.ayes, noes: announcement.noes, abstain: announcement.abstain, excused: announcement.excused, absent: announcement.absent, present: announcement.present }
+    : null;
+  const countsForUnit = (unit: Unit): Counts | null => {
+    if (!announcement) return null;
+    for (const entry of announcement.byRef) {
+      const where = resolveRef(index, [unit], entry.ref);
+      if (typeof where !== "string") return { ayes: entry.ayes, noes: entry.noes, abstain: null, excused: null, absent: null, present: null };
+    }
+    return null;
+  };
+
+  const excepted = units.filter((unit) => byUnit.has(unit.key));
+  const rest = units.filter((unit) => !byUnit.has(unit.key));
+  const groups: { items: LinkedItem[]; overrides: Exception[]; counts: Counts | null; isRest: boolean }[] = [];
+  for (const unit of excepted) groups.push({ items: unit.items, overrides: byUnit.get(unit.key) ?? [], counts: countsForUnit(unit), isRest: false });
+  if (rest.length > 0) {
+    let counts: Counts | null = anyCount(topCounts) ? topCounts : null;
+    if (counts === null && excepted.length === 0 && rest.length === 1) counts = countsForUnit(rest[0]);
+    groups.push({ items: rest.flatMap((unit) => unit.items), overrides: [], counts, isRest: true });
+  }
+
+  const floor: Span = spanOf(words, Math.min(link.floorFrom, rollCall.lead.from), rollCall.lead.from);
+  const decisions: Decision[] = [];
+  for (const group of groups) {
+    const override = new Map<string, Exception>();
+    for (const exception of group.overrides) override.set(exception.memberId, exception);
+    let settled: Settled[];
+    if (override.size === 0) {
+      // The roll call as answered. It was checked against the announced count when it was read; only
+      // re-check when the count for this decision is a different one.
+      settled = group.counts !== null && group.counts !== topCounts ? settleVotes(baseEvidence, group.counts) : baseSettled.map((s) => ({ ...s }));
+    } else if (group.counts !== null) {
+      const evidence: Evidence[] = roster.map((member, m) => {
+        const exception = override.get(member.id);
+        if (!exception) return baseEvidence[m];
+        return { kind: "heard", answer: exception.answer, word: textOf(words, exception.evidence.from, exception.evidence.to), source: "exception" };
+      });
+      settled = settleVotes(evidence, group.counts);
+    } else {
+      settled = roster.map((member, m) => {
+        const exception = override.get(member.id);
+        return exception ? { vote: exception.answer, settledBy: "exception" as const, blank: null } : { ...baseSettled[m] };
+      });
+    }
+
+    const votes: MemberVote[] = roster.map((member, m) => {
+      const callIndex = callOf[m];
+      const call = callIndex === null ? null : rollCall.calls[callIndex];
+      const exception = override.get(member.id) ?? null;
+      const listenAt = clock(call ? call.name.startMs : rollCall.span.startMs);
+      let vote: Answer | null = settled[m].vote;
+      let settledBy = settled[m].settledBy;
+      let blankReason: string | null = settled[m].blank !== null ? `${settled[m].blank} Listen at ${listenAt}.` : null;
+      if (vote !== null && exception === null && unsettled.has(member.id)) {
+        vote = null;
+        settledBy = null;
+        blankReason = `${unsettled.get(member.id)} Listen at ${clock(rollCall.lead.startMs)}.`;
+      }
+      if (vote === null && blankReason === null) blankReason = `The words do not settle this vote. Listen at ${listenAt}.`;
+      // The member's own voice: their answer in the roll call, or their own statement of an exception.
+      const ownException = exception !== null && exception.saidBy === "member";
+      const answerSpan = ownException ? exception.evidence : exception !== null ? null : call ? call.answerSpan : null;
+      return {
+        memberId: member.id,
+        vote,
+        blankReason,
+        call: callIndex,
+        nameAtMs: call ? call.name.startMs : null,
+        answerAtMs: answerSpan ? answerSpan.startMs : null,
+        answerEndMs: answerSpan ? answerSpan.endMs : null,
+        calledAs: call ? call.calledAs : null,
+        heard: ownException ? textOf(words, exception.evidence.from, exception.evidence.to) : call ? call.heard : null,
+        settledBy,
+        exceptionEvidence: exception ? exception.evidence : null,
+      };
+    });
+
+    const tally = tallyOf(votes);
+    const counts = group.counts;
+    let matches: boolean | null = null;
+    if (counts !== null && (counts.ayes !== null || counts.noes !== null)) {
+      matches = (counts.ayes === null || counts.ayes === tally.ayes) && (counts.noes === null || counts.noes === tally.noes);
+      if (matches && counts.abstain !== null && counts.abstain !== tally.abstain) matches = false;
+      if (matches && counts.excused !== null && counts.absent === null && counts.excused !== tally.excused + tally.absent) matches = false;
+    }
+    decisions.push({
+      rollCall: rc,
+      kind: group.items.length > 1 ? "together" : "decision",
+      motion: link.motion,
+      motionText: link.motionText,
+      items: group.items.map((item) => ({ lineId: item.lineId, fileNumber: item.fileNumber, how: item.how, evidence: item.evidence })),
+      votes,
+      tally,
+      announcedAyes: counts ? counts.ayes : null,
+      announcedNoes: counts ? counts.noes : null,
+      result: announcement ? announcement.result : null,
+      resultWords: announcement ? announcement.resultWords : null,
+      checks: {
+        everyoneAccountedFor: votes.every((vote) => vote.vote !== null || vote.blankReason !== null),
+        matchesAnnouncement: matches,
+      },
+      floor,
+    });
+  }
+  return { decisions, notes };
+}
