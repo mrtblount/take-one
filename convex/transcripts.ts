@@ -61,7 +61,7 @@ export const progress = internalQuery({
       chunks: chunks.length,
       words: chunks.reduce((n, c) => n + c.words.length, 0),
       costUsd: chunks.reduce((n, c) => n + (c.costUsd ?? 0), 0),
-      lastMs: chunks.length ? Math.max(...chunks.map((c) => c.words.at(-1)?.e ?? 0)) : 0,
+      lastMs: chunks.length ? Math.max(...chunks.map((c) => c.words[c.words.length - 1]?.e ?? 0)) : 0,
     };
   },
 });
