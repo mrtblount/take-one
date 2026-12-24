@@ -33,7 +33,7 @@ const STEPS = [
 ];
 
 const FAST =
-  "Once a recording has been transcribed, a four-hour meeting is read, checked, cut and posted in about a minute, all inside Convex.";
+  "All of it happens inside Convex. A 57-minute meeting went from uploaded audio to a posted pole in 41 seconds. A four-hour meeting that had already been transcribed took about a minute.";
 
 const CHECKS = [
   [
@@ -43,11 +43,11 @@ const CHECKS = [
   ["The name is on the roster."],
   [
     "The count adds up.",
-    "Ayes, noes and absences equal the seats, and the ayes equal the number the clerk announces out loud.",
+    "Ayes, noes and absences equal the seats, and they agree with the number the clerk announces out loud.",
   ],
   [
     "Three speech models listen to every roll call.",
-    "An answer they hear two ways is not taken as heard: the clerk's count has to settle it, or the tab is left blank.",
+    "An answer they hear two ways is not taken as heard: the clerk's count has to settle it, or the tab is left blank. A second hearing can take a vote away. It never adds one.",
   ],
   [
     "The headline invents nothing.",
@@ -55,7 +55,7 @@ const CHECKS = [
   ],
   [
     "The clerk agrees.",
-    "Where a clerk publishes votes, every tab is compared with the record. A difference is shown, not hidden.",
+    "Where a clerk publishes votes, every tab is compared with the record. A difference is shown, not hidden. If the record says something else was decided, the flyer comes down.",
   ],
 ];
 
@@ -63,6 +63,8 @@ const LIMITS = [
   "It works only on recordings, not live meetings.",
   "It needs a roll call. A voice vote has no individual voices to find.",
   "Three cities so far: Denver, Pittsburgh and Oakland.",
+  "Outside Denver most tabs play only the roll call. A member's reasons are quoted only when code can tell whose turn it was.",
+  "A motion that adopts only some of the items put to it sounds the same as one that adopts them all. Where a clerk publishes a record, that flyer comes down.",
   "Someone has to bring each recording. Take One does not fetch them by itself.",
   "Nobody outside the project has checked the voices by ear yet.",
 ];

@@ -17,7 +17,7 @@ const said = (words: TimedWord[], ms: number) =>
  * When it was the clerk who read the vote out, nobody is quoted: only whose voice it is, and for whom.
  */
 export function Said({ tab }: { tab: VoicedTab }) {
-  const { id, remark, answer, lastName } = tab;
+  const { id, remark, answer, lastName, note } = tab;
   const words = remark?.words ?? NO_WORDS;
   const callAt = remark ? words[words.length - 1].e + GAP_MS : 0;
 
@@ -68,7 +68,10 @@ export function Said({ tab }: { tab: VoicedTab }) {
             <div>
               <dt>{lastName}</dt>
               <dd>
-                {answer.heard ? (
+                {note ? (
+                  // The speech models wrote different words here. No one of them is printed as hers.
+                  <i>heard two ways</i>
+                ) : answer.heard ? (
                   <Spoken toCome={!answered} now={live && answered}>
                     {answer.heard}
                   </Spoken>
