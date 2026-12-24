@@ -206,36 +206,49 @@ export const clipsToCut = internalQuery({
   },
 });
 
-/** A one-time address the cutting room uploads a clip to. */
-export const clipUploadUrl = internalMutation({
-  args: {},
-  handler: async (ctx) => await ctx.storage.generateUploadUrl(),
+/** One-time addresses the cutting room uploads clips to, one per clip. */
+export const clipUploadUrls = internalMutation({
+  args: { count: v.number() },
+  handler: async (ctx, { count }) => {
+    const urls: string[] = [];
+    for (let i = 0; i < Math.min(count, 100); i++) urls.push(await ctx.storage.generateUploadUrl());
+    return urls;
+  },
 });
 
-/** Attaches a cut clip to its tab. When it was the last one, the meeting's run is told to go on. */
-export const attachClip = internalMutation({
+/** Attaches cut clips to their tabs. When no tab of the meeting is still waiting, its run is told to go on. */
+export const attachClips = internalMutation({
   args: {
-    tabId: v.id("tabs"),
-    storageId: v.id("_storage"),
-    ms: v.number(),
-    answerOffsetMs: v.number(),
-    remarkOffsetMs: v.union(v.number(), v.null()),
+    clips: v.array(
+      v.object({
+        tabId: v.id("tabs"),
+        storageId: v.id("_storage"),
+        ms: v.number(),
+        answerOffsetMs: v.number(),
+        remarkOffsetMs: v.union(v.number(), v.null()),
+      }),
+    ),
   },
-  handler: async (ctx, { tabId, ...clip }) => {
-    const tab = await ctx.db.get("tabs", tabId);
-    if (!tab) throw new Error("No such tab.");
-    if (tab.clip) await ctx.storage.delete(tab.clip.storageId);
-    await ctx.db.patch("tabs", tabId, { clip });
+  handler: async (ctx, { clips }) => {
+    let meetingId: Id<"meetings"> | null = null;
+    for (const { tabId, ...clip } of clips) {
+      const tab = await ctx.db.get("tabs", tabId);
+      if (!tab) continue;
+      if (tab.clip) await ctx.storage.delete(tab.clip.storageId);
+      await ctx.db.patch("tabs", tabId, { clip });
+      meetingId = tab.meetingId;
+    }
+    if (!meetingId) return { left: 0 };
+    const namespace = meetingId;
     const tabs = await ctx.db
       .query("tabs")
-      .withIndex("by_meeting", (q) => q.eq("meetingId", tab.meetingId))
+      .withIndex("by_meeting", (q) => q.eq("meetingId", namespace))
       .take(600);
-    const waiting = tabs.filter((other) => other._id !== tabId && other.vote !== null && other.clip === null && other.answer !== null);
-    if (waiting.length > 0) return { left: waiting.length };
-    const meeting = await ctx.db.get("meetings", tab.meetingId);
-    if (meeting?.workflowId && meeting.status === "cutting") {
+    const left = tabs.filter((tab) => tab.vote !== null && tab.clip === null && clipPlan(tab) !== null).length;
+    const meeting = await ctx.db.get("meetings", meetingId);
+    if (left === 0 && meeting?.workflowId && meeting.status === "cutting") {
       await sendEvent(ctx, components.workflow, { ...clipsCut, workflowId: meeting.workflowId, value: { clips: tabs.length } });
     }
-    return { left: 0 };
+    return { left };
   },
 });
