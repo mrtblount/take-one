@@ -1,40 +1,106 @@
-# Welcome to your Convex + React (Vite) app
+# Take One
 
-This is a [Convex](https://convex.dev/) project created with [`npm create convex`](https://www.npmjs.com/package/create-convex).
+**Your city council's last meeting as flyers on a telephone pole. Each flyer is one decision and
+each tear-off tab is one member's vote. Tear a tab and hear that member say it, and why, in their
+own voice from the recording.**
 
-After the initial setup (<2 minutes) you'll have a working full-stack app using:
+<!-- TBD: screenshot of the street -->
 
-- Convex as your backend (database, server logic)
-- [React](https://react.dev/) as your frontend (web page interactivity)
-- [Vite](https://vitest.dev/) for optimized web hosting
-- [Tailwind](https://tailwindcss.com/) for building great looking accessible UI
+A council meeting runs three or four hours. What was decided is in a video and a PDF. The next
+morning a resident who cares about one thing wants three answers: what was decided, how did my
+council member vote, and what reason did they give. Take One answers with the recording itself.
 
-## Get started
+- Live: TBD
+- Build log: [hackathon.md](hackathon.md)
+- How it is scored, written before any code: [eval/README.md](eval/README.md)
+- The backend, file by file: [convex/README.md](convex/README.md)
 
-If you just cloned this codebase and didn't use `npm create convex`, run:
+Built for [Build Break](https://buildbreak.sh), December 2026.
 
-```
+## How a meeting becomes a pole
+
+1. **Someone brings the recording.** A person downloads it from the city's public player.
+2. **Listen.** AssemblyAI transcribes it with the millisecond each word starts and ends.
+3. **Find the roll calls.** Plain code. A roll call is a run of names, each followed by an answer.
+   The code matches each name to the roster, reads each answer and the count the clerk announces,
+   and ties the vote to an agenda item.
+4. **Find what each member said.** The chair names each member before they speak. Code splits the
+   debate into turns; a model picks one passage from each member's turn.
+5. **Write the flyer.** A model writes a headline in plain words. It is not asked how anyone voted.
+6. **Check everything**, then cut each tab's audio from the recording and post.
+
+## A model proposes. Code checks.
+
+| Check | What it means |
+|---|---|
+| The words are there | Every quote is found word for word in the transcript, inside a turn that code gave to that member. |
+| The name is on the roster | Every tab belongs to a seated member, and every seat has a tab. |
+| The count adds up | The ayes heard agree with the number the clerk announces out loud. |
+| The headline invents nothing | Any number in it appears in the agenda, the item's own documents, or the debate. It says nothing about how the vote went. |
+| The clerk agrees | Where a clerk publishes votes, every tab is compared with the record. A difference is shown, not hidden. |
+
+The checks are plain functions in [`convex/checks.ts`](convex/checks.ts). A flyer's life is a state
+machine ([`convex/flyers.ts`](convex/flyers.ts)) and the checks are its guards, so a flyer that
+fails one cannot reach the pole by any path. When a check fails for one member, that tab is printed
+blank with the time to listen at. Take One does not guess.
+
+## How well it works
+
+TBD: the table, with the counts behind every percentage.
+
+The evaluation was fixed before the reader was written: twelve meetings from Denver, Pittsburgh and
+Oakland, read blind (the recording, the public agenda and the roster) and scored against the clerks'
+own records of every vote. [eval/README.md](eval/README.md) has the list, the scoring, and notes on
+everything that did not go to plan.
+
+## What it is built on
+
+**Convex** is the whole backend: database, file storage for the clips, scheduled work, HTTP, and the
+site itself.
+
+| Convex piece | Job |
+|---|---|
+| `@convex-dev/workflow` | One durable run per meeting: listen, read, write, check, wait for the audio, post. |
+| `@convex-dev/state-machines` | The life of a flyer. The checks are its guards. The diagram on the "how it works" page is drawn from the same rules. |
+| `@convex-dev/aggregate` | Tabs torn per tab, flyer and pole, live, without reading rows. |
+| `@convex-dev/rate-limiter` | Tearing, flagging and asking need no sign-in, so each is limited per visitor. |
+| `@convex-dev/presence` | Who is standing at a pole right now. |
+| `@convex-dev/static-hosting` | The site. |
+| AI Gateway | Every model call, with no provider keys. |
+
+**Partners**
+
+| Partner | Job | Where |
+|---|---|---|
+| AssemblyAI | Hears the recording: every word with its timing. Its own API adds speaker labels and takes the members' names as key terms. | [`convex/assemblyai.ts`](convex/assemblyai.ts) |
+| Firecrawl | Reads the document a clerk attaches to an item (a staff presentation, a bill request), so a flyer can say what the item does. | [`convex/firecrawl.ts`](convex/firecrawl.ts) |
+| Sentry | One trace per meeting across every step. A reader's "this is wrong" is filed as feedback beside it. The nightly job checks in. | [`convex/sentry.ts`](convex/sentry.ts), [`convex/corrections.ts`](convex/corrections.ts) |
+
+## What it cannot do yet
+
+- It works on recordings, not live meetings.
+- It needs a roll call. A voice vote has no individual voices to find.
+- Three cities so far: Denver, Pittsburgh and Oakland.
+- Someone has to bring each recording. The video host these cities use asks robots to stay out
+  (its `robots.txt` disallows automated clients), so Take One does not fetch recordings by itself.
+- Cutting the audio runs on a laptop (`scripts/cut-clips.mjs`), not in the cloud.
+- Nobody outside the project has checked the voices by ear yet.
+
+## Run it
+
+```sh
 npm install
-npm run dev
+npx convex dev            # creates a development deployment and pushes the backend
+npm run dev               # the site, with hot reload
+npm test                  # the checks, the backend's rules and the reader, on real excerpts
 ```
 
-If you're reading this README on GitHub and want to use this template, run:
+Bringing a meeting in is described in [convex/README.md](convex/README.md).
 
-```
-npm create convex@latest -- -t react-vite
-```
+## Before this
 
-## Learn more
-
-To learn more about developing your project with Convex, check out:
-
-- The [Tour of Convex](https://docs.convex.dev/get-started) for a thorough introduction to Convex principles.
-- The rest of [Convex docs](https://docs.convex.dev/) to learn about all Convex features.
-- [Stack](https://stack.convex.dev/) for in-depth articles on advanced topics.
-
-## Join the community
-
-Join thousands of developers building full-stack apps with Convex:
-
-- Join the [Convex Discord community](https://convex.dev/community) to get help in real-time.
-- Follow [Convex on GitHub](https://github.com/convex/), star and contribute to the open-source implementation of Convex.
+[Council Data Project](https://councildataproject.org) indexed and transcribed council meetings for
+search. [citymeetings.nyc](https://citymeetings.nyc) breaks New York City meetings into chapters
+with summaries. [MeetingBank](https://meetingbank.github.io) is a research dataset of meetings and
+summaries. Take One does one narrower thing: for each vote, each member's own answer and own words,
+checked by code against the recording and, where there is one, against the clerk's record.

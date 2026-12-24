@@ -1,0 +1,456 @@
+/* The pages that are not flyers: one tab, how it works, asking for a town. */
+@layer components {
+  .block-button {
+    min-height: 48px;
+    padding: 0.62em 1em 0.5em;
+    border: 2px solid var(--color-toner);
+    background: var(--color-toner);
+    color: var(--paper);
+    font-family: var(--font-sign);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .block-button:hover {
+    background: transparent;
+    color: var(--color-toner);
+  }
+  .block-button-plain {
+    background: transparent;
+    color: var(--color-toner);
+  }
+  .block-button-plain:hover {
+    background: var(--color-toner);
+    color: var(--paper);
+  }
+
+  .loose-tab {
+    position: relative;
+    width: var(--flyer-w);
+    margin-inline: auto;
+    rotate: -0.8deg;
+  }
+  .loose-tab::before {
+    content: "";
+    position: absolute;
+    inset: 26px -2px 0 6px;
+    background: rgb(8 5 3 / 0.7);
+    filter: blur(11px);
+    translate: 5px 12px;
+  }
+  .loose-paper {
+    position: relative;
+    container-type: inline-size;
+    padding: 58px 6cqi 30px;
+    padding-inline: clamp(20px, 6%, 44px);
+    font-family: var(--font-typed);
+  }
+  .loose-on {
+    margin-top: 14px;
+    font-size: 18px;
+    line-height: 1.3;
+  }
+  .loose-tab .said-words {
+    padding-top: 22px;
+    font-size: clamp(27px, 6.6cqi, 42px);
+    line-height: 1.22;
+  }
+  .loose-tab .said-none {
+    padding-top: 22px;
+    font-size: 20px;
+  }
+  .loose-tab .said-vote {
+    margin-top: 24px;
+  }
+  .loose-tab .said-call {
+    font-size: 20px;
+  }
+  .loose-tab .said-call[data-large] dt {
+    font-size: 18px;
+  }
+  .loose-tab .said-call[data-large] dd {
+    font-size: clamp(32px, 7.4cqi, 46px);
+  }
+  .loose-tab .said-box {
+    width: clamp(150px, 34cqi, 220px);
+    height: clamp(112px, 25cqi, 166px);
+  }
+  .loose-tab .said-stamp {
+    width: clamp(144px, 32cqi, 208px);
+  }
+  .loose-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 26px;
+  }
+  .loose-controls .block-button:first-child {
+    flex: 1 0 200px;
+  }
+  .loose-listen {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 20px;
+    margin-top: 20px;
+    font-size: 16px;
+  }
+  .silent {
+    display: grid;
+    gap: 14px;
+    margin-top: 24px;
+    font-size: 20px;
+    line-height: 1.3;
+  }
+  .silent .stamp {
+    width: 200px;
+  }
+
+  .sheet a {
+    text-decoration-line: underline;
+  }
+
+  /* A check that passed is punched, the way a conductor punches a ticket. */
+  .checks ul,
+  .punched {
+    display: grid;
+    gap: 0.9em;
+    margin-top: 0.5em;
+  }
+  .checks li,
+  .punched li {
+    position: relative;
+    padding-left: 42px;
+  }
+  .checks li::before,
+  .punched li::before {
+    content: "";
+    position: absolute;
+    top: 0.02em;
+    left: 4px;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: #2b241e;
+    box-shadow:
+      inset 1.5px 2.5px 3px rgb(0 0 0 / 0.75),
+      0.5px 1px 0 rgb(255 255 255 / 0.8);
+  }
+  .checks li:not([data-passed="true"])::before {
+    background: none;
+    box-shadow: none;
+    border: 2px dashed var(--color-toner);
+  }
+  .checks small {
+    display: block;
+    margin-top: 0.2em;
+    font-size: 0.92em;
+  }
+
+  /* How it works: six sheets, each a little over the next. */
+  .stack.how {
+    display: grid;
+    gap: 26px;
+  }
+  .how section {
+    scroll-margin-top: 20px;
+  }
+  .how .notice {
+    margin-top: 0;
+  }
+  .how section:nth-child(4) .notice {
+    width: 93%;
+  }
+  .how section:nth-child(3) .notice {
+    margin-left: auto;
+  }
+  .how section:nth-child(6) .notice {
+    width: 88%;
+    margin-left: auto;
+  }
+  .how .notice-sheet {
+    gap: 1.1em;
+    padding: 40px clamp(20px, 6cqi, 40px) 34px;
+    font-size: clamp(16.5px, 1.3vw, 19px);
+  }
+  .how strong {
+    font-weight: 400;
+    border-bottom: 2px solid;
+  }
+  .steps {
+    counter-reset: step;
+    border-bottom: 4px solid;
+  }
+  .steps li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 0.52em 1fr;
+    align-items: center;
+    column-gap: 22px;
+    padding-block: 13px;
+    border-top: 4px solid;
+  }
+  .steps li::before {
+    content: counter(step);
+    min-width: 0.42em;
+    font-family: var(--font-wood);
+    font-size: 92px;
+    line-height: 0.74;
+  }
+  .steps li {
+    grid-template-columns: 44px 1fr;
+  }
+  .fails {
+    display: grid;
+    grid-template-columns: 1fr 74px;
+    align-items: start;
+    gap: 28px;
+  }
+  .blank-tab {
+    --tab-w: 66px;
+    --strip-h: 128px;
+    --cell-h: 46px;
+    margin: -8px 0 -60px;
+    rotate: 3deg;
+    filter: drop-shadow(3px 6px 4px rgb(8 5 3 / 0.4));
+  }
+  .ruled > li {
+    padding-block: 0.7em 0.55em;
+    border-top: 2px solid;
+  }
+  .held summary {
+    cursor: pointer;
+  }
+  .held p {
+    margin-block: 0.5em 0.8em;
+  }
+  .held-reasons {
+    margin-top: 0.3em;
+    padding-left: 1.1em;
+    font-size: 0.92em;
+    list-style: disc;
+  }
+
+  /* The score: numbers in wood type, and what each is out of in small print under it. */
+  .score {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .score :is(th, td) {
+    padding: 10px 8px 6px 0;
+    border-bottom: 2px solid;
+    font-size: 0.88em;
+    font-weight: 400;
+    line-height: 1.1;
+    text-align: left;
+    vertical-align: top;
+  }
+  .score thead :is(th, td) {
+    border-bottom-width: 5px;
+    font-family: var(--font-sign);
+    font-size: clamp(11.5px, 2.3cqi, 15px);
+    font-weight: 700;
+  }
+  .score tbody td {
+    padding-top: 9px;
+    font-family: var(--font-wood);
+    font-size: clamp(25px, 6cqi, 38px);
+    line-height: 0.85;
+    white-space: nowrap;
+  }
+  .score small {
+    display: block;
+    margin-top: 5px;
+    font-family: var(--font-typed);
+    font-size: clamp(11.5px, 2.2cqi, 14px);
+    line-height: 1;
+  }
+
+  /* The life of a flyer: slips of paper on the pole, and somebody's marker between them. */
+  .life {
+    position: relative;
+    padding: 34px 6px 30px;
+    background: rgb(16 11 8 / 0.62);
+    box-shadow: 0 0 22px 10px rgb(16 11 8 / 0.62);
+    color: var(--color-chalk);
+    font-family: var(--font-marker);
+  }
+  .life h2 {
+    font-size: clamp(46px, 11cqw, 76px);
+    line-height: 0.9;
+    rotate: -1.5deg;
+  }
+  .life-rules {
+    max-width: 34em;
+    margin: 12px 0 26px;
+    font-family: var(--font-sign);
+    font-size: 17px;
+    line-height: 1.35;
+  }
+  .life-drawing {
+    display: grid;
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+    column-gap: clamp(14px, 4cqw, 38px);
+  }
+  .life-slip {
+    position: relative;
+    grid-column: 1;
+    padding: 20px 14px 11px;
+    font-family: var(--font-typed);
+    font-size: clamp(14.5px, 1.2vw, 17px);
+    line-height: 1.25;
+  }
+  .life-slip h3 {
+    margin-bottom: 7px;
+    font-family: var(--font-wood);
+    font-size: clamp(38px, 3.6vw, 52px);
+    line-height: 0.76;
+    text-transform: uppercase;
+  }
+  .life-count {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 2px solid;
+  }
+  .detour {
+    display: flex;
+    flex-direction: column;
+    grid-column: 2;
+    padding-block: 62px 58px;
+  }
+  .life-arrows {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1;
+    gap: 14px;
+    padding: 8px 0 10px 8px;
+  }
+  .detour .life-arrows {
+    flex: 1;
+    padding-left: 0;
+  }
+  .life-arrows li {
+    position: relative;
+    flex: 1;
+    min-height: 64px;
+    padding: 6px 0 10px 38px;
+    font-size: clamp(21px, 1.8vw, 26px);
+    line-height: 1.06;
+  }
+  .life-shaft,
+  .life-head {
+    position: absolute;
+    left: 0;
+    width: 26px;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .life-shaft {
+    top: 0;
+    height: calc(100% - 4px);
+  }
+  .life-shaft path {
+    vector-effect: non-scaling-stroke;
+  }
+  .life-head {
+    bottom: 0;
+  }
+  [data-up] > .life-head {
+    top: 0;
+    bottom: auto;
+    rotate: 180deg;
+  }
+  /* A detour's arrow leaves or meets the main line at its side. */
+  .life-bend {
+    position: absolute;
+    left: -36px;
+    width: 50px;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  [data-bends="top"] > .life-bend {
+    top: -20px;
+  }
+  [data-bends="top"][data-up] > .life-head {
+    top: -21px;
+    left: -46px;
+    rotate: 90deg;
+  }
+  [data-bends="bottom"] > .life-bend {
+    bottom: -18px;
+  }
+  .life-refusal {
+    margin-top: 7px;
+    font-family: var(--font-sign);
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  .contents-list {
+    display: grid;
+    gap: 0.55em;
+  }
+  .contents-list a {
+    text-decoration-line: underline;
+  }
+  @media (width < 68rem) {
+    .contents-list {
+      display: none;
+    }
+  }
+
+  .ask .notice-sheet {
+    gap: 22px;
+    padding: 40px 28px 26px;
+  }
+  .ask-form,
+  .ask-done {
+    display: grid;
+    gap: 20px;
+  }
+  .ask-done .stamp {
+    width: min(100%, 230px);
+  }
+  .ask-form label {
+    display: grid;
+    gap: 6px;
+  }
+  .ask-form :is(input, textarea) {
+    width: 100%;
+    padding: 9px 8px 4px;
+    border-bottom: 4px solid;
+    background: rgb(255 255 255 / 0.3);
+    font-size: 23px;
+    line-height: 1.3;
+  }
+  .ask-form textarea {
+    resize: vertical;
+  }
+  .ask-form ::placeholder {
+    color: rgb(20 17 15 / 0.7);
+  }
+  .ask-count {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+  }
+  .tally {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .tally svg {
+    width: 50px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 4.5;
+    stroke-linecap: round;
+  }
+}

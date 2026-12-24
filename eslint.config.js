@@ -15,6 +15,9 @@ export default defineConfig([
       "postcss.config.js",
       "tailwind.config.js",
       "vite.config.ts",
+      // Agent tooling and private notes, not part of the app.
+      ".claude",
+      ".agents",
     ],
   },
   {
@@ -33,6 +36,7 @@ export default defineConfig([
         project: [
           "./tsconfig.node.json",
           "./tsconfig.app.json",
+          "./tsconfig.test.json",
           "./convex/tsconfig.json",
         ],
       },

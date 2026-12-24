@@ -1,0 +1,451 @@
+/* The street: the pole up close, the words beside it, the next poles further off, and the ground. */
+@layer components {
+  /* The grain is grown in src/paper/grow.ts. The shading across it is what makes the pole round. */
+  :root {
+    --bark:
+      linear-gradient(
+        90deg,
+        rgb(12 9 7 / 0.82),
+        rgb(12 9 7 / 0.36) 7%,
+        rgb(12 9 7 / 0.04) 22%,
+        rgb(255 246 232 / 0.1) 38%,
+        rgb(12 9 7 / 0.04) 60%,
+        rgb(12 9 7 / 0.42) 88%,
+        rgb(12 9 7 / 0.86)
+      ),
+      var(--tx-litter, none), var(--tx-wood, none);
+  }
+  .scene {
+    --flyer-w: min(100% - 14px, 640px);
+    position: relative;
+    padding-bottom: 80px;
+    overflow-x: clip;
+  }
+  .scene,
+  .pole {
+    background-color: var(--color-wood);
+    background-image: var(--bark);
+    background-size:
+      100% 100%,
+      max(100%, 640px) auto,
+      max(100%, 640px) auto;
+    background-position: 50% 0;
+  }
+  .pole {
+    position: relative;
+    isolation: isolate;
+    padding-bottom: 40px;
+  }
+  /* On a phone the pole is the page, so the scene around it is the wood. */
+  @media (width < 68rem) {
+    .pole {
+      background: none;
+    }
+  }
+  .pole > :is(.flyer, .notice),
+  .pole > section > .notice,
+  .stack {
+    width: var(--flyer-w);
+    margin-inline: auto;
+  }
+  /* Words written straight on the wood need it stained dark behind them. */
+  .beside {
+    min-height: 74px;
+    padding: 52px 14px 20px;
+    background: linear-gradient(
+      rgb(12 9 7 / 0.74),
+      rgb(12 9 7 / 0.66) calc(100% - 24px),
+      transparent
+    );
+    color: var(--color-chalk);
+    font-size: 15px;
+    line-height: 1.34;
+  }
+  .beside-words {
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  /* Flyers hang down the pole, each tucked under the tabs of the one above, except where the cue
+     needs bare wood to be written on. */
+  .stack > .flyer {
+    translate: calc(var(--shift) * 12px) 0;
+  }
+  .stack > .flyer[data-tucked] {
+    margin-top: -34px;
+  }
+  .stack > .flyer[data-cued] + .flyer {
+    margin-top: 96px;
+  }
+  .flyer[data-cued] + .notice,
+  .stack:has(> .flyer[data-cued]:last-child) + .notice {
+    margin-top: 124px;
+  }
+
+  /* A plain typed sheet. */
+  .notice {
+    position: relative;
+    margin-top: 40px;
+    rotate: var(--tilt);
+  }
+  .notice::before {
+    content: "";
+    position: absolute;
+    inset: 6px -1px 0 4px;
+    background: rgb(8 5 3 / 0.66);
+    filter: blur(8px);
+    translate: 3px 8px;
+  }
+  .notice-sheet {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.7em;
+    container: flyer / inline-size;
+    padding: 30px 24px 26px;
+    font-family: var(--font-typed);
+    font-size: 17px;
+    line-height: 1.35;
+  }
+
+  /* On a phone the statement is one short paragraph. With room beside the pole, its first sentence
+     becomes a block of wood type. */
+  @media (width < 68rem) {
+    .statement :is(h1, p, .wood-line) {
+      display: inline;
+      font: inherit;
+      text-transform: none;
+      white-space: normal;
+      -webkit-text-stroke: 0;
+    }
+  }
+
+  .masthead {
+    position: absolute;
+    z-index: 20;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 13px 14px 0;
+    color: var(--color-chalk);
+  }
+  .masthead-name {
+    font-family: var(--font-wood);
+    font-size: 30px;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .masthead nav {
+    display: flex;
+    gap: 16px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .masthead nav a {
+    text-decoration-line: underline;
+  }
+
+  /* A street sign: white on black, with the state set small and high like "ST" or "AVE". */
+  .blade {
+    width: fit-content;
+    padding: 0.36em 0.6em 0.26em;
+    border: 2px solid var(--color-chalk);
+    outline: 2px solid #1d1d1c;
+    background: #1d1d1c;
+    color: var(--color-chalk);
+    font-family: var(--font-sign);
+    font-size: 22px;
+    font-weight: 750;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .blade small {
+    font-size: 0.55em;
+    vertical-align: 0.6em;
+  }
+
+  .meeting p {
+    margin-top: 12px;
+  }
+  .decisions {
+    margin-top: 14px;
+  }
+  .decisions summary {
+    min-height: 32px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .decisions ol {
+    max-height: calc(100svh - 330px);
+    padding: 0 8px 4px 1.5em;
+    overflow-y: auto;
+    list-style: decimal;
+  }
+  .decisions li {
+    margin-top: 0.55em;
+    line-height: 1.25;
+  }
+  .meeting .decisions p {
+    margin-top: 0;
+  }
+  .decisions a {
+    font-weight: 700;
+    text-decoration-line: underline;
+  }
+
+  /* The next poles. On a phone, a photocopied picture stapled near the foot of this one. */
+  .distance {
+    position: relative;
+    width: var(--flyer-w);
+    height: 372px;
+    margin: 30px auto 0;
+    overflow: clip;
+    background: var(--color-sky) var(--tx-paper, none);
+    rotate: -0.8deg;
+  }
+  .wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: #2a2927;
+    stroke-width: 1.6;
+  }
+  .wires path {
+    vector-effect: non-scaling-stroke;
+  }
+  .far-pole {
+    --far: 32px;
+    position: absolute;
+    top: 14%;
+    bottom: 0;
+    left: 13%;
+    display: block;
+    width: var(--far);
+    background: #57504a
+      linear-gradient(
+        90deg,
+        rgb(0 0 0 / 0.35),
+        rgb(255 255 255 / 0.08) 35%,
+        rgb(0 0 0 / 0.4)
+      );
+    color: #3a3632;
+  }
+  .far-pole + .far-pole {
+    --far: 20px;
+    top: 24%;
+    left: 84%;
+  }
+  /* Whatever is stapled to it, one scrap of colour for each flyer. */
+  .far-papers {
+    position: absolute;
+    top: calc(30% + 124px);
+    left: 50%;
+    display: grid;
+    gap: 3px;
+    width: calc(var(--far) * 0.78);
+    translate: -50% 0;
+  }
+  .far-papers i {
+    height: calc(var(--far) * 0.9);
+    background:
+      repeating-linear-gradient(90deg, transparent 0 3px, #3a3632 3px 4px) 0
+        100% / 100% 26% no-repeat,
+      linear-gradient(var(--color-toner) 0 0) 50% 18% / 76% 22% no-repeat,
+      var(--paper);
+  }
+  .far-arm {
+    position: absolute;
+    top: calc(var(--far) * 0.5);
+    left: 50%;
+    width: calc(var(--far) * 4.6);
+    translate: -50% 0;
+  }
+  .far-pole .blade {
+    position: absolute;
+    top: 30%;
+    left: calc(100% - 3px);
+  }
+  .far-pole + .far-pole .blade {
+    top: 60%;
+    right: calc(100% - 3px);
+    left: auto;
+    font-size: 17px;
+  }
+  .far-pole:hover .blade {
+    background: var(--color-chalk);
+    color: #1d1d1c;
+  }
+  .far-note {
+    position: absolute;
+    top: calc(30% + 46px);
+    left: calc(100% + 9px);
+    color: var(--color-toner);
+    font-size: 14px;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .far-note u {
+    font-weight: 700;
+    text-underline-offset: 0.16em;
+  }
+  .far-pole + .far-pole .far-note {
+    top: calc(60% + 38px);
+    right: calc(100% + 9px);
+    left: auto;
+    text-align: right;
+  }
+
+  /* Pavement: poured in slabs, with weeds where the pole goes in. */
+  .ground {
+    position: relative;
+    z-index: 2;
+    padding: 34px 16px 96px;
+    border-top: 5px solid #c3c4be;
+    background:
+      linear-gradient(
+        104deg,
+        transparent 34%,
+        rgb(20 17 15 / 0.42) 34% calc(34% + 2px),
+        transparent calc(34% + 2px)
+      ),
+      linear-gradient(
+        76deg,
+        transparent 71%,
+        rgb(20 17 15 / 0.42) 71% calc(71% + 2px),
+        transparent calc(71% + 2px)
+      ),
+      var(--tx-paper, none), #a7a8a2;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .ground-print {
+    display: grid;
+    gap: 8px;
+    max-width: 60ch;
+  }
+  .rooftops {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    display: none;
+    width: 100%;
+    height: 170px;
+    fill: #b3b8b3;
+  }
+  .weeds {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    width: 100%;
+    height: 46px;
+    fill: none;
+    stroke: #363a30;
+    stroke-width: 2;
+  }
+
+  /* Room beside the pole: words on the left, the rest of the street on the right. */
+  @media (width >= 68rem) {
+    .scene {
+      --pole-w: min(47vw + 60px, 92svh, 860px);
+      --flyer-w: calc(var(--pole-w) - 76px);
+      display: grid;
+      padding-bottom: 0;
+      grid-template-columns: 1fr var(--pole-w) 1.3fr;
+      min-height: 100svh;
+      background:
+        var(--tx-paper, none) 0 0 / 760px,
+        var(--color-sky);
+    }
+    .rooftops {
+      display: block;
+    }
+    .pole {
+      grid-column: 2;
+      padding: 34px 0 110px;
+    }
+    .beside {
+      position: absolute;
+      top: 0;
+      right: 100%;
+      bottom: 0;
+      width: calc((100vw - var(--pole-w)) / 2.3);
+      padding: 104px 34px 0 40px;
+      background: none;
+      color: var(--color-toner);
+      font-size: clamp(16px, 1.32vw, 21px);
+      line-height: 1.4;
+    }
+    .beside-words {
+      position: sticky;
+      top: 32px;
+    }
+    .statement p {
+      margin-top: 18px;
+    }
+    .decisions {
+      font-size: 0.88em;
+    }
+    .ground {
+      padding: 40px 40px 90px;
+    }
+    .masthead {
+      padding: 26px 34px 0 40px;
+      color: var(--color-toner);
+    }
+    .masthead-name {
+      font-size: 34px;
+    }
+    .masthead nav {
+      gap: 24px;
+      font-size: 16px;
+    }
+    .pole > .notice {
+      width: min(var(--flyer-w), 470px);
+    }
+    .pole > .beside + .notice {
+      margin-top: 76px;
+    }
+
+    .distance {
+      width: auto;
+      height: auto;
+      margin: 0;
+      background: none;
+      rotate: none;
+    }
+    .wires {
+      height: 460px;
+    }
+    .far-pole {
+      top: 104px;
+      left: 16%;
+    }
+    .far-pole + .far-pole {
+      top: 178px;
+      left: 80%;
+    }
+    .far-pole .blade {
+      top: 210px;
+    }
+    .far-note {
+      top: 257px;
+    }
+    .far-papers {
+      top: 340px;
+    }
+    .far-pole + .far-pole .far-papers {
+      top: 372px;
+    }
+    .far-pole + .far-pole .blade {
+      top: 262px;
+    }
+    .far-pole + .far-pole .far-note {
+      top: 300px;
+    }
+  }
+}

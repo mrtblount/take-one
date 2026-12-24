@@ -36,7 +36,7 @@ export const checkIn = internalAction({
     if (!reporting) return null;
     Sentry.captureCheckIn(
       { monitorSlug: "nightly-look", status },
-      { schedule: { type: "crontab", value: "0 11 * * *" }, checkinMargin: 30, maxRuntime: 10 },
+      { schedule: { type: "crontab", value: "17 11 * * *" }, checkinMargin: 30, maxRuntime: 10 },
     );
     await Sentry.flush(2000);
     return null;

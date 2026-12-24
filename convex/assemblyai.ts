@@ -41,7 +41,7 @@ export const transcribeRecording = internalAction({
       speaker_labels: true,
       // The clerk says each member's name dozens of times; telling the model the names keeps them spelled right.
       keyterms_prompt: names.slice(0, 100),
-      webhook_url: `${process.env.CONVEX_SITE_URL}/assemblyai/done?meeting=${encodeURIComponent(meetingKey)}`,
+      webhook_url: `${env.CONVEX_SITE_URL}/assemblyai/done?meeting=${encodeURIComponent(meetingKey)}`,
       webhook_auth_header_name: "x-take-one",
       webhook_auth_header_value: callbackSecret(env.ASSEMBLYAI_API_KEY),
     });

@@ -1,0 +1,77 @@
+/* The share picture (Share.tsx), laid out for exactly 1200 by 630. */
+@layer components {
+  .share {
+    --pole-w: 800px;
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background:
+      var(--tx-paper, none) 0 0 / 760px,
+      var(--color-sky);
+  }
+  .share .share-pole {
+    position: absolute;
+    inset: 0 auto 0 48px;
+    width: 800px;
+    padding: 0;
+    background-color: var(--color-wood);
+    background-image: var(--bark);
+  }
+  .share .share-flyer {
+    position: absolute;
+    top: 26px;
+    left: 92px;
+    width: 712px;
+    rotate: -1.3deg;
+  }
+  .share-words {
+    padding-top: 22px;
+    font-size: 30px;
+    line-height: 1.24;
+  }
+  .share .fringe {
+    --strip-h: 158px;
+  }
+  .share .tab {
+    height: auto;
+  }
+  .share-loose {
+    --tab-w: 92px;
+    --strip-h: 214px;
+    position: absolute;
+    top: 236px;
+    left: 962px;
+    width: 92px;
+    color: var(--color-toner);
+    rotate: 24deg;
+  }
+  .share-distance {
+    position: absolute;
+    inset: 0 0 0 848px;
+  }
+  .share-distance .wires {
+    height: 420px;
+  }
+  .share-distance i {
+    --far: 24px;
+    position: absolute;
+    top: 96px;
+    bottom: 0;
+    left: 16%;
+    width: var(--far);
+    color: #3a3632;
+    background: #57504a
+      linear-gradient(
+        90deg,
+        rgb(0 0 0 / 0.35),
+        rgb(255 255 255 / 0.08) 35%,
+        rgb(0 0 0 / 0.4)
+      );
+  }
+  .share-distance i + i {
+    --far: 15px;
+    top: 168px;
+    left: 80%;
+  }
+}

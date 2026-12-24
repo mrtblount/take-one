@@ -1,0 +1,98 @@
+/* Saying that something is wrong, and the mark it leaves. */
+@layer components {
+  .flag-button {
+    margin-block: -5px;
+    padding-block: 5px;
+    font-family: var(--font-typed);
+    font-size: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .loose-tab .flag-button {
+    min-height: 36px;
+    margin-top: 6px;
+    font-size: 15px;
+  }
+
+  /* Somebody has been at this flyer with a marker. It can still be read and torn. */
+  .flyer-flagged {
+    margin: 2.4cqi 0 -1cqi;
+    font-family: var(--font-marker);
+    font-size: clamp(25px, 5.2cqi, 40px);
+    line-height: 1;
+    rotate: -1.6deg;
+    text-decoration: underline;
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.12em;
+  }
+
+  .flag-slip {
+    width: min(100vw - 24px, 430px);
+    margin: auto;
+    background: none;
+    color: var(--color-toner);
+    rotate: -0.8deg;
+  }
+  .flag-slip::backdrop {
+    background: rgb(12 9 7 / 0.72);
+  }
+  .flag-paper,
+  .flag-paper form {
+    display: grid;
+    gap: 18px;
+  }
+  .flag-paper {
+    padding: 26px 24px 24px;
+    font-family: var(--font-typed);
+    font-size: 18px;
+    line-height: 1.35;
+  }
+  .flag-paper fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+  }
+  .flag-paper legend {
+    margin-bottom: 8px;
+  }
+  .flag-note {
+    display: grid;
+    gap: 6px;
+  }
+  .flag-note textarea {
+    width: 100%;
+    padding: 8px;
+    border: 2px solid;
+    font-size: 17px;
+  }
+
+  /* A choice is made the way it is on paper: with a loop of marker round the words. */
+  .circled {
+    position: relative;
+    min-height: 44px;
+    padding: 10px 14px 6px;
+    font-size: 20px;
+    cursor: pointer;
+  }
+  .circled input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .circled:hover {
+    text-decoration: underline;
+  }
+  .circled:has(:checked) {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 48' preserveAspectRatio='none' fill='none' stroke='%2314110f' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M22 9C48 1 104 1 114 18C122 36 84 46 50 45C18 44 2 36 5 22C8 9 40 3 72 5'/%3E%3C/svg%3E")
+      center / 100% 100% no-repeat;
+  }
+  .circled:has(:focus-visible) {
+    outline: 3px solid var(--color-toner);
+  }
+
+  .people-here {
+    margin-top: 0.9em;
+    font-weight: 700;
+  }
+}
