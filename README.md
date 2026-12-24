@@ -4,7 +4,10 @@
 each tear-off tab is one member's vote. Tear a tab and hear that member say it, and why, in their
 own voice from the recording.**
 
-<!-- TBD: screenshot of the street -->
+![A pink flyer stapled to a telephone pole: "Services for residents of Park Avenue supportive housing, FAILED 0 to 12". One tab has been torn off, and beside the flyer is the member's own explanation, with the word being spoken marked.](docs/take-one.jpg)
+
+Denver City Council, December 21, 2026. The council voted a contract down 0 to 12. Tear Amanda
+Sandoval's tab and she says why: "it has nothing to do with the merits of the contract".
 
 A council meeting runs three or four hours. What was decided is in a video and a PDF. The next
 morning a resident who cares about one thing wants three answers: what was decided, how did my
