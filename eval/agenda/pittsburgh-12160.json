@@ -1,0 +1,690 @@
+{
+ "client": "pittsburgh",
+ "eventId": 12160,
+ "date": "2026-11-23",
+ "body": "City Council",
+ "mediaId": "7937",
+ "sourceUrl": "https://pittsburgh.legistar.com/MeetingDetail.aspx?LEGID=12160&GID=115&G=B84377D7-CD7F-434A-A5AB-A7BCD775D91D",
+ "lines": [
+  {
+   "id": "384348",
+   "order": 1,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ROLL CALL",
+   "matterType": null
+  },
+  {
+   "id": "384349",
+   "order": 2,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PLEDGE OF ALLEGIANCE",
+   "matterType": null
+  },
+  {
+   "id": "384350",
+   "order": 3,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "MOTION TO AMEND THE AGENDA",
+   "matterType": null
+  },
+  {
+   "id": "384351",
+   "order": 4,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS",
+   "matterType": null
+  },
+  {
+   "id": "384352",
+   "order": 5,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PUBLIC COMMENTS",
+   "matterType": null
+  },
+  {
+   "id": "384353",
+   "order": 6,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRESENTATION OF PAPERS",
+   "matterType": null
+  },
+  {
+   "id": "384354",
+   "order": 7,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILWOMAN DEBORAH L. GROSS PRESENTS:",
+   "matterType": null
+  },
+  {
+   "id": "384355",
+   "order": 8,
+   "agendaNumber": null,
+   "fileNumber": "2026-1179",
+   "title": "Resolution amending Resolution 765 of 2024, authorizing the Mayor and the Director of the Department of Innovation & Performance, on behalf of the City of Pittsburgh, to enter into an agreement or agreements or amendments thereto with Esri, granting uncapped, citywide access to Esri’s products, including ArcGIS Velocity, for all departments. This will allow the City to build and maintain an authoritative system of record. Expanding access to this system of record will enable the City to make data-driven decisions, share information across departments, and perform advanced analytics. It will also share information with the public, meeting the needs of the City of Pittsburgh, by increasing the total amount by One Million Eighty-Six Thousand One Hundred Thirty-Four Dollars and Seventy-Six Cents ($1,086,134.76) for a total cost-not-to-exceed Three Million Thirty-Six Thousand Seven Hundred Fifty-Nine Dollars and Seventy-Six Cents ($3,036,759.76) over ten (10) years, subject to future appropriation by City Council.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384356",
+   "order": 9,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILMAN KHARI MOSLEY PRESENTS:",
+   "matterType": null
+  },
+  {
+   "id": "384358",
+   "order": 10,
+   "agendaNumber": null,
+   "fileNumber": "2026-1180",
+   "title": "Resolution authorizing the Mayor, the Director of the Office of Management and Budget, and the Department of Public Safety to enter into an Agreement or Agreements with Allegheny County for the purpose of receiving grant funds in the amount of THIRTY-FIVE THOUSAND SEVEN HUNDRED AND FOURTEEN DOLLARS AND TWENTY-SEVEN CENTS ($35,714.27) to purchase emergency medical services equipment.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384359",
+   "order": 11,
+   "agendaNumber": null,
+   "fileNumber": "2026-1181",
+   "title": "Resolution adopting Plan Revision to the City of Pittsburgh’s Official Sewage Facilities Plan for 100 Ruskin Ave, Pittsburgh, PA 15213, at no cost to the City.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384360",
+   "order": 12,
+   "agendaNumber": null,
+   "fileNumber": "2026-1182",
+   "title": "Resolution adopting Plan Revision to the City of Pittsburgh’s Official Sewage Facilities Plan for 2315-2329 Wharton Street, Pittsburgh, PA 15203, at no cost to the City.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384361",
+   "order": 13,
+   "agendaNumber": null,
+   "fileNumber": "2026-1183",
+   "title": "Resolution amending Resolution No. 857 of 2023, effective December 27, 2023, entitled \"Resolution adopting and approving the 2024 Capital Budget, the proposed 2024 Community Development Program, and the 2024 through 2029 Capital Improvement Program\" by transferring Ten Thousand Dollars ($10,000.00) from NEIGHBORHOOD INITIATIVES FUND to PARK RECONSTRUCTION.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384362",
+   "order": 14,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILWOMAN ERIKA STRASSBURGER PRESENTS:",
+   "matterType": null
+  },
+  {
+   "id": "384363",
+   "order": 15,
+   "agendaNumber": null,
+   "fileNumber": "2026-1184",
+   "title": "Resolution realigning a total of Two Million Dollars ($2,000,000.00) between various accounts within the 2026 Operating Budget. This transfer is necessary for the 2026 close in order to meet expenditures for the remainder of the fiscal year.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384364",
+   "order": 16,
+   "agendaNumber": null,
+   "fileNumber": "2026-1185",
+   "title": "Resolution amending Resolution 680 of 2026, which reappropriated federal American Rescue Plan funding, by updating the approved projects as outlined in Exhibit A, version 13.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384365",
+   "order": 17,
+   "agendaNumber": null,
+   "fileNumber": "2026-1186",
+   "title": "Resolution further amending Resolution No. 886 of 2021, effective December 27, 2021, as amended, entitled “Resolution adopting and approving the 2022 Capital Budget and the 2022 Community Development Block Grant Program, and the 2022 through 2027 Capital Improvement Program” by reducing CAPITAL EQUIPMENT ACQUISITION by Eighty Seven Thousand One Hundred Ninety-Two Dollars and Seventy-Five Cents ($87,192.75), and increasing STREET RESURFACING by Ninety-Seven Thousand, Three Hundred Thirty-Three Dollars and Ten Cents ($97,333.10).",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384366",
+   "order": 18,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILMAN BOBBY WILSON PRESENTS:",
+   "matterType": null
+  },
+  {
+   "id": "384367",
+   "order": 19,
+   "agendaNumber": null,
+   "fileNumber": "2026-1187",
+   "title": "Resolution authorizing the Mayor and the Director of the Office of Management and Budget, to apply for grant funding from the Pennsylvania Department of Community and Economic Development (DCED)’s Local Share Account Statewide to provide funding for the Grandview Tree Shed Maintenance project. The grant proposal includes an ask not to exceed ONE MILLION ($1,000,000.00) dollars for this stated purpose.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384368",
+   "order": 20,
+   "agendaNumber": null,
+   "fileNumber": "2026-1188",
+   "title": "Resolution authorizing the Mayor and the Director of the Office of Management and Budget, to apply for grant funding from the Pennsylvania Department of Community and Economic Development (DCED)’s Local Share Account Statewide to provide funding for the renovation of the Boulevard of the Allies in the Central Business District. The grant proposal includes an ask not to exceed ONE MILLION ($1,000,000.00) dollars for this stated purpose.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384369",
+   "order": 21,
+   "agendaNumber": null,
+   "fileNumber": "2026-1189",
+   "title": "Resolution authorizing the Mayor and the Director of the Office of Management and Budget, to apply for grant funding from the Pennsylvania Department of Community and Economic Development (DCED)’s Local Share Account Statewide to provide funding for the purchase of Recycling and/or Refuse trucks. The grant proposal includes an ask not to exceed ONE MILLION ($1,000,000.00) dollars for this stated purpose.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384370",
+   "order": 22,
+   "agendaNumber": null,
+   "fileNumber": "2026-1190",
+   "title": "Resolution authorizing the Mayor and the Director of the Office of Management and Budget, to apply for grant funding from the Pennsylvania Department of Community and Economic Development (DCED)’s Local Share Account Statewide to provide funding for the purchase of equipment for the Pittsburgh Bureau of Fire. The grant proposal includes an ask not to exceed ONE MILLION ($1,000,000.00) dollars for this stated purpose.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384371",
+   "order": 23,
+   "agendaNumber": null,
+   "fileNumber": "2026-1208",
+   "title": "Resolution amending Resolution No. 407 approved July 8, 2026, providing for the implementation of a Residential Parking Permit Program (RPPP) Area \"HH\" in the Central Northside Community (Council District #1), to designate West North Avenue as a Hybrid Residential Permit Parking Area pursuant to Pittsburgh Code Chapter 549.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384372",
+   "order": 24,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILMAN R. DANIEL LAVELLE PRESENTS:",
+   "matterType": null
+  },
+  {
+   "id": "384373",
+   "order": 25,
+   "agendaNumber": null,
+   "fileNumber": "2026-1191",
+   "title": "Resolution appointing Vicky Butch to the Citizen Police Review Board as the representative for the City Council Law Enforcement Professional #2 seat with a term to expire November 20, 2030.",
+   "matterType": "Appointment-Requiring Vote"
+  },
+  {
+   "id": "384374",
+   "order": 26,
+   "agendaNumber": null,
+   "fileNumber": "2026-1192",
+   "title": "Communication from Rea Price, Director of the Office of Management and Budget, submitting to City Council the attached status update from the Grants Office for the week ended November 20, 2026.",
+   "matterType": "Communication"
+  },
+  {
+   "id": "384375",
+   "order": 27,
+   "agendaNumber": null,
+   "fileNumber": "2026-1193",
+   "title": "Communication from Rea Price, Director of the Office of Management and Budget, submitting the weekly report of all purchases exceeding $5,000 made through cooperative purchasing agreements, pursuant to § 218.04 of the City Code, for the week ended November 20, 2026.",
+   "matterType": "Communication"
+  },
+  {
+   "id": "384376",
+   "order": 28,
+   "agendaNumber": null,
+   "fileNumber": "2026-1194",
+   "title": "Communication from Rea Price, Director of the Office of Management and Budget, submitting the Quarterly Financial & Performance Report for the period ending September 30, 2026.",
+   "matterType": "Communication"
+  },
+  {
+   "id": "384377",
+   "order": 29,
+   "agendaNumber": null,
+   "fileNumber": "2026-1195",
+   "title": "Ordinance amending the Pittsburgh Code of Ordinances, Title 1: Administrative, Article I, General Provisions; Article III, Organization; Article V, Legislative; Article VII, Procedures; Article IX, Boards, Commissions and Authorities; and Article XI, Human Resources, to correct numerous Code and statutory references and to make certain corrective text amendments.",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "384378",
+   "order": 30,
+   "agendaNumber": null,
+   "fileNumber": "2026-1196",
+   "title": "Ordinance amending the Pittsburgh Code of Ordinances, Title 2: Fiscal, Article I, Administration; Article III, Depositories; Article V, Special Funds; Article VII, Business Related Taxes; Article IX, Property Taxes; and Article X, Business Related Fees, to correct numerous Code and statutory references and to make certain corrective text amendments and to repeal certain chapters.",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "384379",
+   "order": 31,
+   "agendaNumber": null,
+   "fileNumber": "2026-1197",
+   "title": "Ordinance amending the Pittsburgh Code of Ordinances, Title 3: Water, Article I, Administration; Article III, Water Distribution; Article V, Rates, Charges and Uses; and Article VII, Assessment, Billing and Exonerations, to repeal this Title in its entirety and to replace it with a new Title 3.",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "384380",
+   "order": 32,
+   "agendaNumber": null,
+   "fileNumber": "2026-1198",
+   "title": "Ordinance amending the Pittsburgh Code of Ordinances, Title 4: Public Places and Property, Article I, Public Right-of-Way; Article II, Telecommunications; Article III, Sewers; Article VII, City Realty; Article XI, Parks and Playgrounds; Article XIII, Trees; Article XIV, Public Buildings; and Article XVII, Motion Pictures, to correct numerous Code and statutory references and to make certain other corrective text amendments.",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "384381",
+   "order": 33,
+   "agendaNumber": null,
+   "fileNumber": "2026-1199",
+   "title": "Ordinance amending the Pittsburgh Code of Ordinances, Title 5: Traffic, Article I, Administration; Article III, Towing; and Article VII, Parking, to correct numerous Code and statutory references and to make certain corrective text amendments.",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "384382",
+   "order": 34,
+   "agendaNumber": null,
+   "fileNumber": "2026-1200",
+   "title": "Ordinance amending the Pittsburgh Code of Ordinances, Title 6: Conduct, Article I, Regulated Rights and Actions; Article III, Dogs, Cats and Other Animals; Article V, Discrimination; Article VI, Citizen Police Review Board; Article VII, Disruptive Properties; Article VIII, Privacy Policy for Public Security Camera Systems; Article X, Blighted Properties; and Article XI, Weapons, to correct numerous Code and statutory references and to make certain other corrective text amendments.",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "384383",
+   "order": 35,
+   "agendaNumber": null,
+   "fileNumber": "2026-1201",
+   "title": "Ordinance amending the Pittsburgh Code of Ordinances, Title 7: Business Licensing, Article I, Administration; Article V, Trade Occupations; Article VII, Service Businesses; and Article X, Rental of Residential Housing, to correct numerous Code and statutory references and to make certain corrective text amendments.",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "384384",
+   "order": 36,
+   "agendaNumber": null,
+   "fileNumber": "2026-1202",
+   "title": "Ordinance amending the Pittsburgh Code of Ordinances, Title 8: Fire Prevention, to make certain corrective text amendments.",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "384385",
+   "order": 37,
+   "agendaNumber": null,
+   "fileNumber": "2026-1203",
+   "title": "Ordinance amending the Pittsburgh Code of Ordinances, Title 9: Zoning Code, Article I, Introduction and Establishment; Article II, Base Zoning District; Article III, Overlay Zoning Districts; Article IV, Planning Districts; Article V, Use Regulations; Article VI, Development Standards; Article VII, Nonconformities; Article VIII, Review and Enforcement; and Article IX, Measurement and Definitions, to correct numerous Code and statutory references and to make certain corrective text amendments.",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "384386",
+   "order": 38,
+   "agendaNumber": null,
+   "fileNumber": "2026-1204",
+   "title": "Ordinance amending the Pittsburgh Code of Ordinances, Title 10: Building, to correct certain Code references and to make certain corrective text amendments.",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "384387",
+   "order": 39,
+   "agendaNumber": null,
+   "fileNumber": "2026-1205",
+   "title": "Ordinance amending the Pittsburgh Code of Ordinances, Title 11: Historic Preservation, to correct certain Code references.",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "384388",
+   "order": 40,
+   "agendaNumber": null,
+   "fileNumber": "2026-1206",
+   "title": "Ordinance amending the Pittsburgh Code of Ordinances, Title 12: Lighting Code, to correct numerous Code and statutory references and to make certain corrective text amendments.",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "384389",
+   "order": 41,
+   "agendaNumber": null,
+   "fileNumber": "2026-1207",
+   "title": "Ordinance amending the Pittsburgh Code of Ordinances, Title 13: Stormwater Management, to correct numerous Code and statutory references and to make certain corrective text amendments.",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "384390",
+   "order": 42,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "UNFINISHED BUSINESS",
+   "matterType": null
+  },
+  {
+   "id": "384391",
+   "order": 43,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "REPORTS OF COMMITTEE - FINAL ACTION",
+   "matterType": null
+  },
+  {
+   "id": "384392",
+   "order": 44,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILWOMAN ERIKA STRASSBURGER PRESENTS COMMITTEE ON FINANCE AND LAW",
+   "matterType": null
+  },
+  {
+   "id": "384393",
+   "order": 45,
+   "agendaNumber": null,
+   "fileNumber": "2026-1172",
+   "title": "Report of the Committee on Finance and Law for November 18, 2026 with an Affirmative Recommendation.",
+   "matterType": "Report"
+  },
+  {
+   "id": "384394",
+   "order": 46,
+   "agendaNumber": null,
+   "fileNumber": "2026-1094",
+   "title": "Resolution transferring the amount of two hundred ten dollars ($210.00) within the 2026 Operating Budget from the Office of the City Clerk, Administrative Fees to the Department of Mobility & Infrastructure for the purpose of operational services.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384395",
+   "order": 47,
+   "agendaNumber": null,
+   "fileNumber": "2026-1111",
+   "title": "Resolution further amending Resolution No. 857 of 2023, effective December 27, 2023, as amended, entitled “Resolution adopting and approving the 2024 Capital Budget, the proposed 2024 Community Development Program, and the 2024 through 2029 Capital Improvement Program.” by reducing PLAY AREA IMPROVEMENTS by One Hundred Six Thousand Two Hundred Sixty-Two Dollars and Sixteen Cents ($106,262.16), and increasing PARK RECONSTRUCTION by One Hundred Six Thousand Two Hundred Sixty-Two Dollars and Sixteen Cents ($106,262.16).",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384396",
+   "order": 48,
+   "agendaNumber": null,
+   "fileNumber": "2026-1112",
+   "title": "Resolution authorizing the issuance of a warrant in favor of Nicole C. Taiwo and Adedayo Taiwo, and their attorneys, Shenderovich, Shenderovich & Fishman, P.C., in an amount not to exceed Thirty-Five Thousand Dollars and Zero Cents ($35,000.00), in full and final settlement of litigation filed in the Common Pleas Court of Allegheny County at No. GD-23-000428, payable over one year. (Executive Session held 11-10-26)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384397",
+   "order": 49,
+   "agendaNumber": null,
+   "fileNumber": "2026-1113",
+   "title": "Resolution amending Resolution 343 of 2025, which authorized the Mayor and the City Solicitor to enter into a Professional Services Agreement or Agreements, or amendments thereto, with Buchanan, Ingersoll, & Rooney PC, for expert legal services in connection with human resource related legal litigation, by extending the contract an additional year and increasing the total not to exceed amount by One Hundred Twenty Thousand Dollars ($120,000) for a new not to exceed amount of Two Hundred Thousand ($200,000), over the course of three (3) years. (Executive Session held 11-10-26)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384398",
+   "order": 50,
+   "agendaNumber": null,
+   "fileNumber": "2026-1115",
+   "title": "Resolution providing for the creation of the Mobility Improvement Trust and setting conditions for the deposit and expenditures of such funds. This fund is to be used to support efforts at improving the multimodal infrastructure within the area where new development occurs.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384399",
+   "order": 51,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILMAN ANTHONY COGHILL PRESENTS COMMITTEE ON PUBLIC SAFETY AND WELLNESS",
+   "matterType": null
+  },
+  {
+   "id": "384400",
+   "order": 52,
+   "agendaNumber": null,
+   "fileNumber": "2026-1173",
+   "title": "Report of the Committee on Public Safety and Wellness for November 18, 2026 with an Affirmative Recommendation.",
+   "matterType": "Report"
+  },
+  {
+   "id": "384401",
+   "order": 53,
+   "agendaNumber": null,
+   "fileNumber": "2026-1095",
+   "title": "Resolution authorizing the Mayor, the Director of the Office of Management and Budget, and the Department of Public Safety to enter into an Agreement or Agreements with Norfolk Southern for the purpose of receiving grant funds in the amount of FOURTEEN THOUSAND SIX HUNDRED AND THIRTY-FIVE ($14,635.00) dollars to purchase Automated External Defibrillators for Department of Public Works facilities.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384402",
+   "order": 54,
+   "agendaNumber": null,
+   "fileNumber": "2026-1096",
+   "title": "Resolution amending Resolution 574 of 2023, which authorized the Mayor and the Director of Public Safety to enter into an Amended Agreement or Agreements with Purvis Systems for installation of a new fire station alerting system and related support services, by extending the term three years and increasing the approved amount by SIX HUNDRED NINETY THOUSAND EIGHT HUNDRED TWENTY-FIVE DOLLARS, ($690,825), for an amended total cost not-to-exceed FOUR MILLION EIGHTY-NINE THOUSAND THREE HUNDRED FIFTY-TWO DOLLARS AND FIFTY ONE CENTS ($4,089,352.51) over thirteen (13) years. (Wavier of Competitive Process Received)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384403",
+   "order": 55,
+   "agendaNumber": null,
+   "fileNumber": "2026-1097",
+   "title": "Resolution authorizing the Mayor and the Director of Public Safety to enter on behalf of the City of Pittsburgh into an Agreement or Agreements with The Buncher Company, for use of warehouse space for the Bureau of Police Training activities. There shall be no cost to the city.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384404",
+   "order": 56,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILWOMAN KIM SALINETRO PRESENTS COMMITTEE ON PUBLIC WORKS AND INFRASTRUCTURE",
+   "matterType": null
+  },
+  {
+   "id": "384405",
+   "order": 57,
+   "agendaNumber": null,
+   "fileNumber": "2026-1174",
+   "title": "Report of the Committee on Public Works and Infrastructure for November 18, 2026 with an Affirmative Recommendation.",
+   "matterType": "Report"
+  },
+  {
+   "id": "384406",
+   "order": 58,
+   "agendaNumber": null,
+   "fileNumber": "2026-1104",
+   "title": "Resolution providing for a Reimbursement Agreement or Agreements with the Pennsylvania Department of Transportation for costs associated with the Preliminary Design phase of the Smithfield Street Phase 2 - Fort Pitt Blvd to Forbes Avenue project, and providing for the payment of costs thereof, not to exceed Nine Hundred Thousand Dollars ($900,000.00), reimbursable at 80%; and the municipal share of Commonwealth Incurred Costs at a cost to the City of Pittsburgh not to exceed Six Thousand Dollars ($6,000.00).",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384407",
+   "order": 59,
+   "agendaNumber": null,
+   "fileNumber": "2026-1105",
+   "title": "Resolution providing for a Supplemental Agreement or Agreements with TRC Engineers, Inc. for costs associated with the Construction phase of the Pittsburgh City Steps project; providing for the payment of the costs thereof, not to exceed One Million Four Hundred Forty-Eight Thousand Nine Hundred Forty-Nine Dollars and Forty-Two Cents ($1,448,949.42).",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384408",
+   "order": 60,
+   "agendaNumber": null,
+   "fileNumber": "2026-1106",
+   "title": "Resolution providing for an Agreement or Agreements with A. Merante Constructing Inc. for costs associated with the Construction phase of the Pittsburgh City Steps project; providing for the payment of the costs thereof, not to exceed Six Million Four Hundred Ninety-Four Thousand Eight Hundred Ninety-Seven Dollars and Seventy Cents ($6,494,897.70), reimbursable at 100%.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384409",
+   "order": 61,
+   "agendaNumber": null,
+   "fileNumber": "2026-1107",
+   "title": "Resolution authorizing the Mayor and the Director of the Department of Public Works and/or the Director of the Department of Finance, on behalf of the City of Pittsburgh (“City”), to execute an Instrument for the Declaration of Restrictions and Covenants (“IDRC”) and appurtenant documents, over the vicinity of the City’s Fort Pitt Park (“Property”) in relation to property renovations in the area, at no cost the city.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384410",
+   "order": 62,
+   "agendaNumber": null,
+   "fileNumber": "2026-1108",
+   "title": "Resolution authorizing the Mayor and the Director of the Department of Public Works to enter into an agreement, agreements, and/or amendments thereto with the Pittsburgh Parks Conservancy for the administration of the Mellon Park Pathway Upgrades 2024 PARKS TAX funded project and providing for the payment of an amount not-to-exceed Seven hundred three thousand dollars ($703,000.00) over one (1) year.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384411",
+   "order": 63,
+   "agendaNumber": null,
+   "fileNumber": "2026-1109",
+   "title": "Resolution authorizing the Mayor and the Director of the Department of Public Works to enter into an agreement, agreements, and/or amendments thereto with the Pittsburgh Parks Conservancy for the administration of the Fowler Field 2025 PARKS TAX funded project and providing for the payment of an amount not-to-exceed Two hundred fifty thousand dollars ($250,000.00) over one (1) year.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384412",
+   "order": 64,
+   "agendaNumber": null,
+   "fileNumber": "2026-1110",
+   "title": "Resolution authorizing the Mayor and the Director of the Department of Public Works to enter into an agreement, agreements, and/or amendments thereto with the Pittsburgh Parks Conservancy for the administration of the Baxter Park 2024 PARKS TAX funded project and providing for the payment of an amount not-to-exceed One hundred fifty thousand dollars ($150,000.00) over one (1) year.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384413",
+   "order": 65,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILPERSON ROBERT CHARLAND PRESENTS COMMITTEE ON HUMAN RESOURCES",
+   "matterType": null
+  },
+  {
+   "id": "384414",
+   "order": 66,
+   "agendaNumber": null,
+   "fileNumber": "2026-1175",
+   "title": "Report of the Committee on Human Resources for November 18, 2026 with an Affirmative Recommendation.",
+   "matterType": "Report"
+  },
+  {
+   "id": "384415",
+   "order": 67,
+   "agendaNumber": null,
+   "fileNumber": "2026-1092",
+   "title": "Resolution amending Resolution 644 of 2022, authorizing the Mayor and the Director of Human Resources and Civil Service Commission to enter on behalf of the City of Pittsburgh a Professional Services Agreement with Willis Towers Watson for services related to supporting the City with the development and negotiation of employee benefits that are provided to City employees by increasing the approved amount by Three Hundred Thirty Two Thousand Dollars ($332,000.00), after extending the term by one year for an amended total cost not to exceed One Million, Six Hundred Twenty Thousand Dollars ($1,620,000.00) over five years and for the payment of costs thereof.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384416",
+   "order": 68,
+   "agendaNumber": null,
+   "fileNumber": "2026-1093",
+   "title": "Resolution authorizing the issuance of a warrant in favor of NEOGOV in an amount not to exceed NINE THOUSAND NINE HUNDRED THIRTY-FOUR DOLLARS AND FIFTY CENTS ($9,934.50), for a recruit background investigation module.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384417",
+   "order": 69,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILMAN BOBBY WILSON PRESENTS COMMITTEE ON LAND USE & ECONOMIC DEVELOPMENT",
+   "matterType": null
+  },
+  {
+   "id": "384418",
+   "order": 70,
+   "agendaNumber": null,
+   "fileNumber": "2026-1176",
+   "title": "Report of the Committee on Land Use and Economic Development for November 18, 2026 with an Affirmative Recommendation.",
+   "matterType": "Report"
+  },
+  {
+   "id": "384419",
+   "order": 71,
+   "agendaNumber": null,
+   "fileNumber": "2026-1116",
+   "title": "Resolution amending Resolution 770 of 2019 providing for the implementation of a Residential Parking Permit Area ‘MM’ in the Squirrel Hill north Community (Council District 8), to expand the district to include additional streets pursuant to Pittsburgh Code Chapter 549.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384420",
+   "order": 72,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILWOMAN DEBORAH L. GROSS PRESENTS COMMITTEE ON INNOVATION, PERFORMANCE, ASSET MANAGEMENT, AND TECHNOLOGY",
+   "matterType": null
+  },
+  {
+   "id": "384421",
+   "order": 73,
+   "agendaNumber": null,
+   "fileNumber": "2026-1177",
+   "title": "Report of the Committee on Innovation, Performance, Asset Management, and Technology for November 18, 2026 with an Affirmative Recommendation.",
+   "matterType": "Report"
+  },
+  {
+   "id": "384422",
+   "order": 74,
+   "agendaNumber": null,
+   "fileNumber": "2026-1118",
+   "title": "Resolution authoring the Mayor, City Clerk and/or Director of the Department of Innovation and Performance to enter into a Contract or Contracts, or Agreement or Agreements with Preservica Inc. for public access and digital preservation software for the Records Management Division. Total cost not to exceed Seventy-One Thousand Fifty-Five Dollars and Zero Cents ($71,055) over five years. (Wavier of Competitive Process Received)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384423",
+   "order": 75,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILMAN KHARI MOSLEY PRESENTS COMMITTEE ON INTERGOVERNMENTAL AND EDUCATIONAL AFFAIRS",
+   "matterType": null
+  },
+  {
+   "id": "384424",
+   "order": 76,
+   "agendaNumber": null,
+   "fileNumber": "2026-1178",
+   "title": "Report of the Committee on Intergovernmental and Educational Affairs for November 18, 2026 with an Affirmative Recommendation.",
+   "matterType": "Report"
+  },
+  {
+   "id": "384425",
+   "order": 77,
+   "agendaNumber": null,
+   "fileNumber": "2026-1099",
+   "title": "Resolution authorizing The Pittsburgh Land Bank to acquire all the City's Right, Title and Interest, if any, in and to the Publicly-Owned properties in the 12th Ward of the City of Pittsburgh designated in the Deed Registry Office of Allegheny County as Block 124-E, Lot 301 (0 Lenora St); Block 124-E, Lot 302 (0 Lenora St); Block 124-E, Lot 303 (0 Lenora St); Block 124-E, Lot 304 (0 Lenora St); Block 124-E, Lot 305 (0 Lenora St); Block 124-E, Lot 309 (0 Lenora St); Block 124-E, Lot 310 (0 Lenora St); Block 124-E, Lot 313 (0 Lenora St); Block 124-E, Lot 314 (0 Lenora St); Block 124-E, Lot 321 (0 Lenora St); Block 124-E, Lot 335 (0 Lenora St); Block 124-E, Lot 336 (0 Lenora St); Block 124-E, Lot 351 (0 Lenora St); Block 124-E, Lot 354 (0 Joseph St); Block 124-F, Lot 72 (0 Lenora St); Block 124-F, Lot 79 (0 Lenora St); Block 124-F, Lot 80 (0 Lenora St); Block 124-F, Lot 85 (0 Lenora St); Block 124-F, Lot 87 (0 Lenora St); Block 124-F, Lot 88 (0 Lenora St); Block 124-F, Lot 90 (0 Lenora St); Block 124-F, Lot 91 (0 Lenora St); Block 124-F, Lot 92 (0 Lenora St); Block 124-F, Lot 93 (0 Lenora St); Block 124-F, Lot 125 (0 Orphan St); Block 124-F, Lot 140 (0 Lenora St); Block 124-F, Lot 157 (0 Joseph St); Block 124-F, Lot 158 (0 Whittier St); Block 124-F, Lot 159 (0 Whittier St); Block 124-F, Lot 160 (0 Whittier St); Block 124-F, Lot 162 (0 Whittier St); Block 124-F, Lot 163 (0 Whittier St); Block 124-F, Lot 164 (0 Lenora St); Block 124-F, Lot 165 (0 Whittier St); Block 124-F, Lot 166 (0 Lenora St); Block 124-F, Lot 167 (0 Lenora St); Block 124-F, Lot 169 (0 Lenora St); Block 124-F, Lot 171 (0 Lenora St); Block 124-F, Lot 172 (0 Lenora St); Block 124-F, Lot 173 (0 Lenora St); Block 124-F, Lot 174 (0 Lenora St); Block 124-F, Lot 176 (0 Whittier St); Block 124-F, Lot 178 (0 Whittier St); Block 124-F, Lot 179 (0 Whittier St); Block 124-F, Lot 180 (0 Whittier St); Block 124-F, Lot 183 (0 Whittier St); Block 124-F, Lot 195 (0 Joseph St); Block 124-F, Lot 197 (0 Whittier St); Block 124-F, Lot 198 (0 Whittier St); Block 124-F, Lot 199 (0 Whittier St); Block 124-F, Lot 200 (0 Whittier St); Block 124-F, Lot 202 (0 Whittier St); Block 124-F, Lot 203 (0 Whittier St); Block 124-F, Lot 205 (0 Whittier St); Block 124-F, Lot 208 (0 Orphan St); Block 124-F, Lot 214 (0 Orphan St); Block 124-F, Lot 215 (0 Orphan St); Block 124-F, Lot 216 (0 Orphan St); Block 124-F, Lot 217 (0 Orphan St); Block 124-F, Lot 218 (0 Orphan St); Block 124-F, Lot 219 (0 Orphan St); Block 124-F, Lot 220 (0 Orphan St); Block 124-F, Lot 221 (0 Orphan St); Block 124-F, Lot 222 (0 Orphan St); Block 124-F, Lot 223 (0 Orphan St); Block 124-F, Lot 224 (0 Orphan St); Block 124-J, Lot 51 (0 Lenora St); Block 124-J, Lot 53 (0 Lenora St); Block 124-J, Lot 55 (0 Lenora St); Block 124-J, Lot 57 (0 Lenora St); Block 124-J, Lot 69 (0 Lenora St); Block 124-J, Lot 70 (0 Lenora St); Block 124-J, Lot 74 (0 Lenora St); Block 124-J, Lot 75 (0 Lenora St); Block 124-J, Lot 76 (0 Lenora St); Block 124-J, Lot 78 (0 Lenora St); Block 124-J, Lot 79 (0 Lenora St); Block 124-J, Lot 91 (0 Carver St); Block 124-J, Lot 132 (0 Venus Way); Block 124-J, Lot 132-A (0 McDonald St); Block 124-J, Lot 133 (0 McDonald St); Block 124-J, Lot 133-A (0 McDonald St); Block 124-J, Lot 134 (0 McDonald St); Block 124-J, Lot 134-A (0 McDonald St); Block 124-J, Lot 136 (0 McDonald St); Block 124-J, Lot 137 (0 McDonald St); Block 124-J, Lot 138 (0 McDonald St); Block 124-J, Lot 139 (0 McDonald St); Block 124-J, Lot 146 (0 Lenora St); Block 124-J, Lot 147 (0 Lenora St); Block 124-J, Lot 148 (0 Lenora St); Block 124-J, Lot 149 (0 Lenora St); Block 124-J, Lot 150 (0 Lenora St); Block 124-J, Lot 152 (0 Shetland St); Block 124-J, Lot 153 (0 Shetland St); Block 124-J, Lot 189 (0 Shetland St); Block 124-J, Lot 190 (23 Shetland St); Block 124-J, Lot 194 (0 Shetland St); Block 124-J, Lot 194-1 (0 Shetland St); Block 124-J, Lot 198 (0 Shetland St); Block 124-J, Lot 199 (0 Shetland St); Block 124-J, Lot 199-A (0 Stanton Ave); Block 124-J, Lot 201 (0 Shetland St); Block 124-J, Lot 202 (0 Lenora St); Block 124-J, Lot 203 (0 Joseph St); Block 124-J, Lot 204 (0 Joseph St); Block 124-J, Lot 205 (0 Joseph St); Block 124-J, Lot 206 (0 Joseph St); Block 124-J, Lot 208 (0 Larimer Ave); Block 124-J, Lot 209 (0 Larimer Ave); Block 124-J, Lot 238 (0 Larimer Ave); Block 124-J, Lot 350 (0 Larimer Ave); Block 124-J, Lot 355 (0 Larimer Ave); Block 124-J, Lot 358 (0 Shetland St); Block 124-K, Lot 15 (0 Orphan St); Block 124-K, Lot 16 (0 Orphan St); Block 124-K, Lot 17 (0 Orphan St); Block 124-K, Lot 23 (0 Larimer Ave); Block 124-K, Lot 25 (0 Larimer Ave); Block 124-K, Lot 30 (0 Larimer Ave); Block 124-K, Lot 32 (0 Larimer Ave); Block 124-K, Lot 34 (0 Larimer Ave); Block 124-K, Lot 36 (0 Larimer Ave); Block 124-K, Lot 39 (0 Sentinel Way); Block 124-K, Lot 41 (0 Whittier St); Block 124-K, Lot 42 (0 Whittier St); Block 124-K, Lot 43 (0 Whittier St); Block 124-K, Lot 44 (0 Whittier St); Block 124-K, Lot 46 (0 Joseph St); Block 124-K, Lot 47 (0 Joseph St); Block 124-K, Lot 48 (0 Joseph St); Block 124-K, Lot 49 (0 Joseph St); Block 124-K, Lot 51 (0 Joseph St); Block 124-K, Lot 52 (0 Joseph St); Block 124-K, Lot 53 (0 Joseph St); Block 124-K, Lot 54 (0 Joseph St); Block 124-K, Lot 55 (0 Joseph St); Block 124-K, Lot 56 (0 Joseph St); Block 124-K, Lot 58 (0 Larimer Ave); Block 124-K, Lot 61 (0 Larimer Ave); Block 124-K, Lot 64 (0 Larimer Ave); Block 124-K, Lot 79 (0 Larimer Ave); Block 124-K, Lot 79-A (0 Joseph St); Block 124-K, Lot 80 (0 Larimer Ave); Block 124-K, Lot 89 (0 Larimer Ave); Block 124-K, Lot 94 (0 Thompson St); Block 124-K, Lot 103 (0 Joseph St); Block 124-K, Lot 105 (0 Joseph St); Block 124-K, Lot 108 (0 Joseph St); Block 124-K, Lot 111 (0 Thompson St); Block 124-K, Lot 112 (0 Thompson St); Block 124-K, Lot 116 (0 Thompson St); Block 124-K, Lot 125 (0 Joseph St); Block 124-K, Lot 166 (0 Shetland St); Block 124-K, Lot 166-1 (0 Maxwell Way); Block 124-K, Lot 167 (0 Maxwell Way); Block 124-K, Lot 172 (0 Shetland St); Block 124-K, Lot 184 (185 Shetland St); Block 124-K, Lot 185 (0 Shetland St); Block 124-K, Lot 186 (0 Shetland St); Block 124-K, Lot 187 (0 Shetland St); Block 124-K, Lot 190 (0 Rapidan Way); Block 124-K, Lot 191 (0 Thompson St); Block 124-K, Lot 193 (616 Thompson St); Block 124-K, Lot 194 (0 Thompson St); Block 124-K, Lot 198 (0 Thompson St); Block 124-K, Lot 200 (0 Thompson St); Block 124-K, Lot 201 (0 Thompson St); Block 124-K, Lot 202 (0 Thompson St); Block 124-K, Lot 206 (0 Thompson St); Block 124-K, Lot 210 (0 Thompson St); Block 124-K, Lot 233 (0 Paulson Ave); Block 124-K, Lot 234 (0 Paulson Ave); Block 124-K, Lot 234-A (0 Paulson Ave); Block 124-K, Lot 235 (0 Paulson Ave); Block 124-K, Lot 241 (0 Paulson Ave); Block 124-K, Lot 253 (653 Paulson Ave); Block 124-K, Lot 254 (655 Paulson Ave); Block 124-K, Lot 262 (0 Paulson Ave); Block 124-K, Lot 264 (0 Paulson Ave); Block 124-K, Lot 267 (0 Paulson Ave); Block 124-K, Lot 268 (0 Paulson Ave); Block 124-K, Lot 270 (0 Vanilla Way); Block 124-K, Lot 271 (0 Paulson Ave); Block 124-K, Lot 272 (0 Paulson Ave); Block 124-K, Lot 274 (0 Paulson Ave); Block 124-K, Lot 275 (0 Paulson Ave); Block 124-K, Lot 275-A (0 Vanilla Way); Block 124-K, Lot 276 (0 Paulson Ave); Block 124-K, Lot 281 (0 Winfield St); Block 124-K, Lot 284 (0 Vanilla Way); Block 124-K, Lot 285 (0 Renfrew St); Block 124-K, Lot 288 (0 Renfrew St); Block 124-K, Lot 289 (0 Renfrew St); Block 124-K, Lot 290 (0 Renfrew St); Block 124-K, Lot 292 (0 Renfrew St); Block 124-N, Lot 139 (0 Braden Way); Block 124-N, Lot 141 (0 Carver St); Block 124-N, Lot 142 (0 Carver St); Block 124-N, Lot 146 (0 Carver St); Block 124-N, Lot 154 (0 Carver St); Block 124-N, Lot 155 (0 Carver St); Block 124-N, Lot 162 (0 Carver St); Block 124-N, Lot 163 (0 Carver St); Block 124-N, Lot 166 (0 Carver St); Block 124-N, Lot 167-0-2 (0 Paulson Ave); Block 124-N, Lot 177 (0 Carver St); Block 124-N, Lot 193 (0 Carver St); Block 124-N, Lot 196 (0 Carver St); Block 124-N, Lot 197 (0 Carver St); Block 124-N, Lot 212 (0 Carver St); Block 124-N, Lot 237 (0 Meadow St); Block 124-N, Lot 247 (0 Meadow St); Block 124-N, Lot 253 (0 Meadow St); Block 124-N, Lot 262 (0 Paulson Ave); Block 124-N, Lot 263 (0 Paulson Ave); Block 124-N, Lot 264 (0 Paulson Ave); Block 124-N, Lot 264-B (0 Paulson Ave); Block 124-N, Lot 265 (0 Paulson Ave); Block 124-N, Lot 301 (0 Meadow St); Block 124-N, Lot 339 (0 Stoebner Way); Block 124-N, Lot 340 (0 Stoebner Way); Block 124-N, Lot 343 (0 Stoebner Way); Block 124-N, Lot 344 (0 Stoebner Way); Block 124-N, Lot 347 (0 Stoebner Way); Block 124-N, Lot 360 (0 Stoebner Way); Block 124-N, Lot 361 (0 Winslow St); Block 124-N, Lot 362 (0 Winslow St); Block 124-N, Lot 363 (0 Stoebner Way); Block 124-N, Lot 364 (0 Winslow St); Block 124-N, Lot 369 (0 Winslow St); Block 124-N, Lot 370 (0 Winslow St); Block 124-P, Lot 4 (0 Paulson Ave); Block 124-P, Lot 17 (0 Paulson Ave); Block 124-P, Lot 40 (0 Paulson Ave); Block 124-P, Lot 43 (0 Shetland St); Block 124-P, Lot 43-A (0 Maxwell Way); Block 124-P, Lot 44 (0 Shetland St); Block 124-P, Lot 44-A (0 Maxwell Way); Block 124-P, Lot 50 (0 Shetland St); Block 124-P, Lot 52 (0 Paulson Ave); Block 124-P, Lot 55 (0 Paulson Ave); Block 124-P, Lot 106 (0 Winfield St); Block 124-P, Lot 107 (0 Winfield St); Block 124-P, Lot 108 (0 Winfield St); Block 124-P, Lot 109 (0 Winfield St); Block 124-P, Lot 116 (0 Winfield St); Block 124-P, Lot 117 (0 Winfield St); Block 124-P, Lot 119 (0 Winfield St); Block 124-P, Lot 121 (0 Winfield St); Block 124-P, Lot 124 (0 Shetland St); Block 124-P, Lot 125 (0 Shetland St); Block 124-P, Lot 131 (0 Shetland St); Block 124-P, Lot 132 (0 Shetland St); Block 124-P, Lot 133 (0 Shetland St); Block 124-P, Lot 135 (0 Winfield St); Block 124-P, Lot 136 (0 Winfield St); Block 124-P, Lot 137 (0 Winfield St); Block 124-P, Lot 138 (0 Winfield St); Block 124-P, Lot 142 (0 Vanilla Way); Block 124-P, Lot 143 (0 Winfield St); Block 124-P, Lot 146 (0 Winfield St); Block 124-P, Lot 147 (0 Winfield St); Block 124-P, Lot 150 (0 Winfield St); Block 124-P, Lot 153 (0 Winfield St); Block 124-P, Lot 154 (0 Winfield St); Block 124-P, Lot 155 (0 Winfield St); Block 124-P, Lot 156 (0 Winfield St); Block 124-P, Lot 158 (0 Winfield St); Block 124-P, Lot 159 (0 Winfield St); Block 124-P, Lot 160 (0 Winfield St); Block 124-P, Lot 161 (0 Shetland St); Block 124-P, Lot 162 (0 Shetland St); Block 124-P, Lot 167 (0 Shetland St); Block 124-P, Lot 170 (0 Winfield St); Block 124-P, Lot 172 (0 Winfield St); Block 124-P, Lot 173 (0 Winfield St); Block 124-P, Lot 174 (0 Winfield St); Block 124-P, Lot 177 (0 Winslow St); Block 124-P, Lot 181 (0 0 Winslow St); Block 124-P, Lot 182 (0 0 Winslow St); Block 124-P, Lot 185 (0 Winfield St); Block 124-P, Lot 186 (0 Winfield St); Block 124-P, Lot 202 (0 Lowell St); Block 124-P, Lot 203 (0 Lowell St); Block 124-P, Lot 206 (517 Lowell St); Block 124-P, Lot 207 (517 Lowell St); Block 124-P, Lot 221 (0 Lowell St); Block 124-P, Lot 222 (0 Lowell St); Block 124-P, Lot 232 (0 Lowell St); Block 124-P, Lot 233 (0 Lowell St); Block 124-P, Lot 234 (0 Lowell St); Block 124-P, Lot 235 (0 Lowell St); Block 124-P, Lot 236 (0 Lowell St); Block 124-P, Lot 237 (0 Lowell St); Block 124-P, Lot 244 (0 Renfrew St); Block 124-P, Lot 245 (0 Renfrew St); Block 124-P, Lot 247 (0 Renfrew St); Block 124-P, Lot 249 (0 Renfrew St); Block 124-P, Lot 251 (0 Renfrew St); Block 124-P, Lot 253 (0 Renfrew St); Block 124-P, Lot 254 (622 Lowell St); Block 124-P, Lot 256 (662 Lowell St); Block 124-P, Lot 257 (662 Lowell St); Block 124-P, Lot 258 (662 Lowell St); Block 124-P, Lot 259 (662 Lowell St); Block 124-P, Lot 260 (662 Lowell St); Block 124-P, Lot 260-A (662 Lowell St); Block 124-P, Lot 261 (662 Lowell St); Block 124-P, Lot 262 (662 Lowell St); Block 124-P, Lot 264 (662 Lowell St); Block 124-P, Lot 267 (0 Shetland St); Block 124-P, Lot 268 (0 Shetland St); Block 124-P, Lot 272 (0 Shetland St); Block 124-P, Lot 287 (0 Winslow St); Block 124-P, Lot 288 (6504 Winslow St); Block 124-P, Lot 290 (0 Lowell St); Block 124-P, Lot 300 (0 Turrett St); Block 124-P, Lot 301 (0 Xenia Way); Block 124-P, Lot 302 (0 Shetland St); Block 124-P, Lot 303 (0 Shetland St); Block 124-P, Lot 304 (0 Shetland St); Block 124-P, Lot 305 (0 Shetland St); Block 124-P, Lot 337 (0 Shetland St); Block 124-R, Lot 29 (0 Ladson St); Block 124-R, Lot 43 (0 Ladson St); Block 124-R, Lot 45 (0 Ladson St); Block 124-R, Lot 48 (0 Ladson St); Block 124-R, Lot 70 (0 Turrett St); Block 124-R, Lot 71 (0 Turrett St); Block 124-R, Lot 91 (0 Renfrew St); Block 124-R, Lot 92 (0 Renfrew St); Block 124-R, Lot 94 (0 Renfrew St); Block 124-R, Lot 95 (0 Renfrew St); Block 124-R, Lot 96 (0 Renfrew St); Block 124-R, Lot 97 (0 Renfrew St); Block 124-R, Lot 113 (0 Renfrew St); Block 124-R, Lot 114 (0 Renfrew St); Block 125-A, Lot 150 (0 Carver St); Block 125-A, Lot 151 (0 Carver St); Block 125-A, Lot 160 (0 Carver St); Block 125-A, Lot 161 (0 Carver St); Block 125-A, Lot 166 (0 Lowell St); Block 125-A, Lot 168 (0 Lowell St); Block 125-A, Lot 170 (0 Mayflower St); Block 125-A, Lot 186 (211 Mayflower St); Block 125-A, Lot 187 (0 Mayflower St); Block 125-A, Lot 190 (0 Paulson Ave); Block 125-B, Lot 63 (0 Winslow St); Block 125-B, Lot 64 (0 Winslow St); Block 125-B, Lot 93 (0 Meadow St); Block 125-B, Lot 136 (0 Carver St); Block 125-B, Lot 137 (0 Carver St); Block 125-B, Lot 192 (0 Carver St); Block 125-B, Lot 325 (0 Finley St); Block 125-B, Lot 326 (0 Finley St); Block 125-B, Lot 343 (0 Finley St); Block 125-C, Lot 39 (0 Ladson St); Block 125-C, Lot 40 (0 Ladson St); Block 125-C, Lot 41 (0 Ladson St); Block 125-C, Lot 42 (0 Ladson St); Block 125-C, Lot 43 (0 Ladson St); Block 125-C, Lot 44 (0 Ladson St); Block 125-C, Lot 77 (0 Lincoln Ave); Block 125-C, Lot 80 (0 Lincoln Ave); Block 125-C, Lot 83 (0 Lincoln Ave); Block 125-C, Lot 84 (0 Lincoln Ave); Block 125-E, Lot 111 (0 Frankstown Ave); Block 125-F, Lot 299 (0 Finley St); Block 125-F, Lot 301 (0 Finley St); Block 125-F, Lot 311 (6617 Frankstown Ave); Block 125-F, Lot 313 (0 Frankstown Ave); Block 125-F, Lot 314 (0 Frankstown Ave); Block 125-F, Lot 315 (0 Frankstown Ave); Block 125-F, Lot 315-A (0 Frankstown Ave); Block 125-F, Lot 316-A (0 Frankstown Ave); Block 125-F, Lot 317 (0 Continental St); Block 125-F, Lot 318 (0 Continental St); Block 125-F, Lot 320 (0 Continental St); Block 125-F, Lot 323 (0 Continental St) - Council District No. 9, at no cost to the City.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384426",
+   "order": 78,
+   "agendaNumber": null,
+   "fileNumber": "2026-1100",
+   "title": "Resolution authorizing The Pittsburgh Land Bank to acquire all the City's Right, Title and Interest, if any, in and to the Publicly-Owned properties in the 18th Ward of the City of Pittsburgh designated in the Deed Registry Office of Allegheny County as Block 14-A, Lots 338, and 339 (0 E Warrington Ave - Council District No. 3), Block 14-E, Lots 173, and 174 (0 Industry Street - Council District No. 3), Block 14-E, Lots 306, and 307 (711 and 713 Climax Street- Council District No. 3), and Block 14-E, Lot 318 (0 Millbridge Street, Council District No. 3), at no cost to the City.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384427",
+   "order": 79,
+   "agendaNumber": null,
+   "fileNumber": "2026-1101",
+   "title": "Resolution authorizing The Pittsburgh Land Bank to acquire all the City's Right, Title and Interest, if any, in and to the Publicly-Owned properties in the 18th Ward of the City of Pittsburgh designated in the Deed Registry Office of Allegheny County as Block 14-E, Lots 214, 231, 232 (0 Climax Street - Council District No. 3), at no cost to the City.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384428",
+   "order": 80,
+   "agendaNumber": null,
+   "fileNumber": "2026-1102",
+   "title": "Resolution authorizing The Pittsburgh Land Bank to acquire all the City's Right, Title and Interest, if any, in and to the Publicly-Owned properties in the 12th Ward of the City of Pittsburgh designated in the Deed Registry Office of Allegheny County as Block 173-P, Lot 215 (0 Apple Street - Council District No. 9), at no cost to the City.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384429",
+   "order": 81,
+   "agendaNumber": null,
+   "fileNumber": "2026-1103",
+   "title": "Resolution authorizing The Pittsburgh Land Bank to acquire all the City's Right, Title and Interest, if any, in and to the Publicly-Owned properties in the 12th Ward of the City of Pittsburgh designated in the Deed Registry Office of Allegheny County as Block 124-N, Lot 34 (0 Auburn Street - Council District No. 9) and Block 124-N, Lot 66 (0 Mayflower Street - Council District No. 9), at no cost to the City.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "384430",
+   "order": 82,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "MOTIONS AND RESOLUTIONS",
+   "matterType": null
+  },
+  {
+   "id": "384431",
+   "order": 83,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "EXCUSE ABSENT MEMBERS",
+   "matterType": null
+  },
+  {
+   "id": "384432",
+   "order": 84,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "APPROVAL OF MINUTES",
+   "matterType": null
+  },
+  {
+   "id": "384433",
+   "order": 85,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ADJOURNMENT",
+   "matterType": null
+  }
+ ]
+}
