@@ -79,11 +79,11 @@ export const pole = query({
       meeting: meetingView(meeting),
       members: members.map((member) => ({ id: member.slug, name: member.name, lastName: member.lastName })),
       flyers: views,
-      held: flyers.flatMap((flyer) =>
-        flyer.state.kind === "held"
-          ? [{ id: flyer._id, fileNumber: flyer.items[0]?.fileNumber ?? null, title: flyer.headline, reasons: flyer.state.reasons }]
-          : [],
-      ),
+      // Kept off the pole, or taken down from it, each with the reasons.
+      held: flyers.flatMap((flyer) => {
+        const reasons = flyer.state.kind === "held" ? flyer.state.reasons : flyer.state.kind === "withdrawn" ? [flyer.state.reason] : null;
+        return reasons ? [{ id: flyer._id, fileNumber: flyer.items[0]?.fileNumber ?? null, title: flyer.headline, reasons }] : [];
+      }),
       takeFirst: tabToTakeFirst(views),
       stage: stageOf(meeting),
       made: await howItWasMade(ctx, meeting),

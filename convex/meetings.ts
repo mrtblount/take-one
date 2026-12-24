@@ -1,7 +1,8 @@
 // Setting up what is known before a meeting is read: the council, its members, the meeting and its
 // public agenda. Internal: run by the scripts that bring a meeting in, never by a visitor.
 import { v } from "convex/values";
-import { clerkAgrees } from "./checks";
+import { clerkAgrees, clerkSaysOtherwise } from "./checks";
+import { flyer as flyerRules } from "./flyers";
 import { internalMutation, internalQuery } from "./functions";
 import { matchClerkRows, type Reading } from "./reader";
 import { score, vote } from "./views";
@@ -158,7 +159,7 @@ export const compareWithClerk = internalMutation({
           .withIndex("by_meeting", (q) => q.eq("meetingId", meeting._id))
           .unique()
       : null;
-    if (!meeting || !stored) return { compared: 0, differ: 0 };
+    if (!meeting || !stored) return { compared: 0, differ: 0, takenDown: 0 };
     const reading = JSON.parse(stored.json) as Reading;
     const rows = await ctx.db
       .query("clerkRows")
@@ -193,10 +194,19 @@ export const compareWithClerk = internalMutation({
       .take(120);
     let compared = 0;
     let differ = 0;
+    let takenDown = 0;
     for (const flyer of flyers) {
       // Items passed together have a row each in the clerk's record, all paired with the one decision.
       const theirRows = rows.filter((_, position) => pairing.rows[position] === flyer.decision);
       if (theirRows.length === 0) continue;
+      // What was decided. A flyer that says an item passed when the clerk's record says it was not
+      // adopted (or the other way round) comes down: code cannot tell which of them is right.
+      const otherwise = clerkSaysOtherwise(flyer.outcome.passed, theirRows);
+      if (otherwise.length > 0 && (flyer.state.kind === "posted" || flyer.state.kind === "flagged")) {
+        await flyerRules.send(ctx, flyer._id, { type: "CONTRADICTED", reason: otherwise.join(" ") });
+        takenDown++;
+        continue;
+      }
       const tabs = await ctx.db
         .query("tabs")
         .withIndex("by_flyer", (q) => q.eq("flyerId", flyer._id))
@@ -212,6 +222,21 @@ export const compareWithClerk = internalMutation({
         if (clerkAgrees(tab.vote, clerkVote) === false) differ++;
       }
     }
-    return { compared, differ };
+    if (takenDown > 0) {
+      // The street counts what is on the pole now.
+      const up = await ctx.db
+        .query("flyers")
+        .withIndex("by_meeting", (q) => q.eq("meetingId", meeting._id))
+        .take(120);
+      const standing = up.filter((flyer) => flyer.state.kind === "posted" || flyer.state.kind === "flagged");
+      const city = await ctx.db.get("cities", meeting.cityId);
+      const lead = standing.find((flyer) => flyer.kind === "decision");
+      await ctx.db.patch("meetings", meeting._id, {
+        flyers: standing.length,
+        tabs: standing.length * (city?.seats ?? 0),
+        lead: lead ? { headline: lead.headline, outcomeWord: lead.outcome.word, ayes: lead.outcome.ayes, noes: lead.outcome.noes } : undefined,
+      });
+    }
+    return { compared, differ, takenDown };
   },
 });

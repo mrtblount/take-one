@@ -1,18 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import {
-  clerkAgrees,
-  countAddsUp,
-  findQuote,
-  numbersAreSourced,
-  numbersIn,
-  plain,
-  quoteIsPlayable,
-  saysNothingAboutVotes,
-  tally,
-  type TimedWord,
-  type Vote,
-} from "../convex/checks";
+import { clerkAgrees, clerkSaysOtherwise, countAddsUp, findQuote, numbersAreSourced, numbersIn, plain, quoteIsPlayable, saysNothingAboutVotes, tally, type TimedWord, type Vote } from "../convex/checks";
 
 // Fifteen minutes of a real meeting: Denver City Council, 2026-12-14, the debate and roll call on
 // Council Bill 26-1762 (raises for the mayor's appointees), as transcribed with word timings.
@@ -152,5 +140,36 @@ describe("the clerk agrees", () => {
   it("says nothing when there is nothing to compare", () => {
     expect(clerkAgrees("aye", null)).toBeNull();
     expect(clerkAgrees(null, "aye")).toBeNull();
+  });
+});
+
+describe("the clerk agrees about what was decided", () => {
+  // Oakland, 2026-12-01, item 5.2: one motion, one roll call, four files. The clerk's record gives
+  // all four the same passing vote and a different action each.
+  const item52 = [
+    { fileNumber: "27-0173", action: "Adopted", passed: true },
+    { fileNumber: "27-0174", action: "No Action Taken", passed: true },
+    { fileNumber: "27-0175", action: "Adopted", passed: true },
+    { fileNumber: "27-0176", action: "Not Adopted", passed: true },
+  ];
+
+  it("says which items a passing motion did not adopt", () => {
+    expect(clerkSaysOtherwise(true, item52)).toEqual([
+      "The clerk's record says “No Action Taken” for File 27-0174.",
+      "The clerk's record says “Not Adopted” for File 27-0176.",
+    ]);
+  });
+
+  it("has nothing to say when the record agrees", () => {
+    expect(clerkSaysOtherwise(true, [item52[0], item52[2]])).toEqual([]);
+    expect(clerkSaysOtherwise(true, [{ fileNumber: "26-1762", action: "ordered published", passed: null }])).toEqual([]);
+    expect(clerkSaysOtherwise(true, [{ fileNumber: "2026-1121", action: "Read, Received and Filed", passed: true }])).toEqual([]);
+    // A failed amendment: the record says Fail, and so does the flyer.
+    expect(clerkSaysOtherwise(false, [{ fileNumber: "26-1540", action: "amended", passed: false }])).toEqual([]);
+  });
+
+  it("says when the record has the vote going the other way", () => {
+    expect(clerkSaysOtherwise(true, [{ fileNumber: "26-1540", action: "amended", passed: false }])).toEqual(["The clerk's record says the vote on File 26-1540 failed."]);
+    expect(clerkSaysOtherwise(false, [{ fileNumber: null, action: "Adopted", passed: true }])).toEqual(["The clerk's record says the vote on this item passed."]);
   });
 });

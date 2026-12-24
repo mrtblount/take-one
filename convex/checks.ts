@@ -116,3 +116,21 @@ export function tally(votes: (Vote | null)[]) {
     blank: count((vote) => vote === null),
   };
 }
+
+/** What a clerk's record calls an item that a passing motion did not adopt. */
+const NOT_ADOPTED = /\b(no action taken|not adopted|continued|withdrawn|tabled|postponed|referred)\b/i;
+
+/**
+ * The clerk agrees about what was decided. A motion can pass and still not adopt every item before
+ * it ("Not Adopted", "No Action Taken"), and a recording alone does not always show which. Returns
+ * what the clerk's record says differently, one sentence a row; empty when it agrees.
+ */
+export function clerkSaysOtherwise(passed: boolean, rows: { fileNumber: string | null; action: string; passed: boolean | null }[]): string[] {
+  const said: string[] = [];
+  for (const row of rows) {
+    const file = row.fileNumber ? `File ${row.fileNumber}` : "this item";
+    if (row.passed !== null && row.passed !== passed) said.push(`The clerk's record says the vote on ${file} ${row.passed ? "passed" : "failed"}.`);
+    else if (passed && NOT_ADOPTED.test(row.action)) said.push(`The clerk's record says “${row.action}” for ${file}.`);
+  }
+  return said;
+}

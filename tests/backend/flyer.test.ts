@@ -260,6 +260,46 @@ describe("the rules decide what goes up", () => {
   });
 });
 
+describe("the clerk's record on what was decided", () => {
+  /** A posted flyer, and the clerk's row for it with the same votes as the tabs. */
+  async function postedWithRecord(action: string, passed: boolean | null) {
+    const made = await drafted();
+    const { t, meetingId, flyerId, tabOf } = made;
+    await t.mutation(internal.billposter.check, { flyerId });
+    await cutEveryClip(t);
+    await t.mutation(internal.billposter.staple, { meetingId });
+    await t.mutation(internal.meetings.saveClerkRows, {
+      key: KEY,
+      rows: [{ rowId: "row-1", fileNumber: "26-1762", sequence: 1, action, passed, votes: CALLED.map(([, member]) => ({ member, vote: tabOf(member).vote! })) }],
+    });
+    return { ...made, compared: await t.mutation(internal.meetings.compareWithClerk, { key: KEY }) };
+  }
+
+  it("leaves a flyer up when the record agrees, and marks every tab as compared", async () => {
+    const { t, compared, stateOf } = await postedWithRecord("ordered published", true);
+    expect(compared).toEqual({ compared: 13, differ: 0, takenDown: 0 });
+    expect((await stateOf()).kind).toBe("posted");
+    expect((await t.query(api.poles.pole, { key: KEY }))?.flyers[0].tabs.every((tab) => tab.clerkVote === tab.vote)).toBe(true);
+  });
+
+  it("takes a flyer down when the record says the item was not adopted", async () => {
+    // A motion can pass without adopting every item put to it, and the recording does not always show which.
+    const { t, compared, stateOf } = await postedWithRecord("Not Adopted", true);
+    expect(compared).toMatchObject({ takenDown: 1 });
+    expect(await stateOf()).toEqual({ kind: "withdrawn", reason: "The clerk's record says “Not Adopted” for File 26-1762." });
+    const pole = await t.query(api.poles.pole, { key: KEY });
+    expect(pole?.flyers).toHaveLength(0);
+    expect(pole?.held).toEqual([expect.objectContaining({ fileNumber: "26-1762", reasons: ["The clerk's record says “Not Adopted” for File 26-1762."] })]);
+    expect((await t.query(api.poles.street, {}))[0]).toMatchObject({ key: KEY, flyers: 0, tabs: 0 });
+  });
+
+  it("takes a flyer down when the record says the vote went the other way", async () => {
+    const { compared, stateOf } = await postedWithRecord("ordered published", false);
+    expect(compared).toMatchObject({ takenDown: 1 });
+    expect(await stateOf()).toEqual({ kind: "withdrawn", reason: "The clerk's record says the vote on File 26-1762 failed." });
+  });
+});
+
 describe("tearing a tab", () => {
   it("counts each visitor once per tab, per flyer and per pole", async () => {
     const { t, flyerId, tabOf } = await drafted();

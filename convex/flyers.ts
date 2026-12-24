@@ -24,7 +24,7 @@ export const flyer = defineMachine(
     description: "One decision of a council, from the roll call heard in a recording to a flyer on the pole.",
     callers: { reader: "Anyone reading the pole can say a flyer is wrong." },
     events: {
-      server: { DRAFT: {}, CHECK: {}, REDRAFT: {}, POST: {}, RECHECK: {}, DISMISS: {}, UPHOLD: { reason: v.string() } },
+      server: { DRAFT: {}, CHECK: {}, REDRAFT: {}, POST: {}, RECHECK: {}, DISMISS: {}, UPHOLD: { reason: v.string() }, CONTRADICTED: { reason: v.string() } },
       reader: { FLAG: {} },
     },
     guards: {
@@ -63,6 +63,7 @@ export const flyer = defineMachine(
         description: "On the pole.",
         on: {
           FLAG: { to: "flagged", effect: "flag", job: "count", description: "A reader says something on it is wrong. It is marked, and the checks run again." },
+          CONTRADICTED: { to: "withdrawn", effect: "withdraw", job: "count", description: "The clerk's own record says something else was decided. It comes down, with what the record says." },
         },
       },
       flagged: {
@@ -75,6 +76,7 @@ export const flyer = defineMachine(
           ],
           DISMISS: { to: "posted", effect: "post", job: "count", description: "Someone looked, and the flyer stands." },
           UPHOLD: { to: "withdrawn", effect: "withdraw", job: "count", description: "Someone looked, and the reader was right. It comes down." },
+          CONTRADICTED: { to: "withdrawn", effect: "withdraw", job: "count", description: "The clerk's own record says something else was decided. It comes down." },
           UNREVIEWED: { to: "posted", effect: "post", job: "count", description: "The mark comes off. The reader's note stays on record." },
         },
       },
@@ -101,7 +103,7 @@ export const flyer = defineMachine(
       flag: async () => ({ kind: "flagged" as const, since: Date.now() }),
       withdraw: async (_ctx, { event }) => ({
         kind: "withdrawn" as const,
-        reason: event.type === "UPHOLD" ? event.reason : "Withdrawn.",
+        reason: event.type === "UPHOLD" || event.type === "CONTRADICTED" ? event.reason : "Withdrawn.",
       }),
     },
     jobs: {
