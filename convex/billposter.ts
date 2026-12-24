@@ -38,7 +38,8 @@ export const post = workflow
     await step.runMutation(steps.stage, { meetingId, status: "writing" });
     await Promise.all(flyerIds.map((flyerId) => step.runAction(internal.extract.write, { flyerId }, { retry: true })));
     // 4. Check. The rules decide which flyers may go up.
-    const { toCut } = await step.runMutation(steps.check, { meetingId });
+    await Promise.all(flyerIds.map((flyerId) => step.runMutation(steps.check, { flyerId })));
+    const { toCut } = await step.runMutation(steps.awaitAudio, { meetingId });
     // 5. Wait, for as long as it takes, for someone to cut each tab's audio from the recording.
     if (toCut > 0) await step.awaitEvent(clipsCut);
     // 6. Post.
@@ -418,30 +419,30 @@ export const saveWords = internalMutation({
   },
 });
 
-/** Sends every drafted flyer through its checks. The rules move each to checked or held. */
+/** Sends one flyer through its checks. The rules move it to checked or held. One flyer per transaction, because the checks re-read its debate. */
 export const check = internalMutation({
+  args: { flyerId: v.id("flyers") },
+  handler: async (ctx, { flyerId }): Promise<string> => {
+    const row = await ctx.db.get("flyers", flyerId);
+    if (!row || (row.state.kind !== "drafted" && row.state.kind !== "held")) return row?.state.kind ?? "gone";
+    // A held flyer goes back to drafted first, so its reasons are worked out afresh.
+    if (row.state.kind === "held") await flyer.send(ctx, flyerId, { type: "REDRAFT" });
+    const step = await flyer.send(ctx, flyerId, { type: "CHECK" });
+    return step.to;
+  },
+});
+
+/** Moves the meeting on to waiting for its audio, and says how many clips are still to be cut. */
+export const awaitAudio = internalMutation({
   args: { meetingId: v.id("meetings") },
   handler: async (ctx, { meetingId }): Promise<{ toCut: number }> => {
-    const flyers = await ctx.db
-      .query("flyers")
+    const tabs = await ctx.db
+      .query("tabs")
       .withIndex("by_meeting", (q) => q.eq("meetingId", meetingId))
-      .take(120);
-    let toCut = 0;
-    for (const row of flyers) {
-      if (row.state.kind !== "drafted" && row.state.kind !== "held") continue;
-      // A held flyer goes back to drafted first, so its reasons are worked out afresh.
-      if (row.state.kind === "held") await flyer.send(ctx, row._id, { type: "REDRAFT" });
-      const step = await flyer.send(ctx, row._id, { type: "CHECK" });
-      if (step.to !== "checked") continue;
-      const tabs = await ctx.db
-        .query("tabs")
-        .withIndex("by_flyer", (q) => q.eq("flyerId", row._id))
-        .take(100);
-      toCut += tabs.filter((tab) => tab.vote !== null && tab.clip === null && clipPlan(tab) !== null).length;
-    }
+      .take(1500);
     await logStage(ctx, meetingId, "cutting");
     await ctx.db.patch("meetings", meetingId, { status: "cutting" });
-    return { toCut };
+    return { toCut: tabs.filter((tab) => tab.vote !== null && tab.clip === null && clipPlan(tab) !== null).length };
   },
 });
 

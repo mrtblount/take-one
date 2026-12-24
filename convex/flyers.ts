@@ -133,27 +133,32 @@ export async function failedChecks(db: GenericDatabaseReader<DataModel>, row: Do
   const count = countAddsUp(tabs.map((tab) => tab.vote), city?.seats ?? tabs.length, row.announcedAyes);
   if (!count.ok && count.why) failed.push(count.why);
 
-  // The words are there: each quote is in the recording word for word, inside that member's own turn.
-  const heard = await loadWords(db, meeting.key, row.floor.startMs, row.voteAtMs);
-  for (const tab of tabs.filter((candidate) => candidate.remark !== null)) {
-    const remark = tab.remark!;
+  // The words are there: each quote is in the recording word for word, inside a turn that code gave
+  // to that same member when the meeting was read.
+  for (const tab of tabs) {
+    const remark = tab.remark;
+    if (!remark) continue;
+    const member = await db.get("members", tab.memberId);
+    const ownTurn = row.turns.some(
+      (turn) => turn.member === member?.slug && turn.startMs === remark.turn.startMs && turn.endMs === remark.turn.endMs,
+    );
+    const heard = ownTurn ? await loadWords(db, meeting.key, remark.turn.startMs, remark.turn.endMs) : [];
     const found = findQuote(heard, remark.text, remark.turn.startMs, remark.turn.endMs);
     if (!found || found.startMs !== remark.startMs) {
-      const member = await db.get("members", tab.memberId);
       failed.push(`The words on ${member?.lastName ?? "a member"}'s tab are not in the recording, in their turn, word for word.`);
     }
   }
 
-  // The headline invents nothing, and says nothing about how anyone voted.
+  // The headline invents nothing, and says nothing about how anyone voted. The agenda and the item's
+  // own documents are looked at first; the debate is only read back if a number is not in those.
   const written = `${row.headline} ${row.gist}`;
-  const sources = [
-    row.motionText,
-    row.background ?? "",
-    String(row.items.length),
-    ...row.items.flatMap((item) => [item.title, item.fileNumber ?? ""]),
-    heard.map((word) => word.w).join(" "),
-  ];
-  for (const verdict of [numbersAreSourced(written, sources), saysNothingAboutVotes(written)]) {
+  const onPaper = [row.motionText, row.background ?? "", String(row.items.length), ...row.items.flatMap((item) => [item.title, item.fileNumber ?? ""])];
+  let sourced = numbersAreSourced(written, onPaper);
+  if (!sourced.ok) {
+    const debate = await loadWords(db, meeting.key, row.floor.startMs, row.voteAtMs);
+    sourced = numbersAreSourced(written, [...onPaper, debate.map((word) => word.w).join(" ")]);
+  }
+  for (const verdict of [sourced, saysNothingAboutVotes(written)]) {
     if (!verdict.ok && verdict.why) failed.push(verdict.why);
   }
   return failed;
