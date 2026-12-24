@@ -34,7 +34,9 @@ Built for [Build Break](https://buildbreak.sh), December 2026.
 7. **Check everything**, then cut each tab's audio out of the recording and post. The cutting is
    done inside Convex by copying whole MP3 frames out of the stored recording.
 
-A 57-minute meeting goes from uploaded audio to a pole in about half a minute.
+All of it happens inside Convex. A 57-minute meeting went from uploaded audio to a posted pole in
+about 40 seconds (measured twice: 40.7 and 39.6). A four-hour meeting that had already been
+transcribed took about a minute.
 
 ## A model proposes. Code checks.
 
@@ -54,12 +56,32 @@ blank with the time to listen at. Take One does not guess.
 
 ## How well it works
 
-TBD: the table, with the counts behind every percentage.
+**The real test has not been run yet.** It was fixed before the reader was written: twelve meetings
+from Denver, Pittsburgh and Oakland, to be read blind (the recording, the public agenda and the
+roster) and scored once against the clerks' own records of every vote. It waits for a person to
+bring the twelve recordings. [eval/README.md](eval/README.md) has the list, the scoring, and notes
+on everything that did not go to plan.
 
-The evaluation was fixed before the reader was written: twelve meetings from Denver, Pittsburgh and
-Oakland, read blind (the recording, the public agenda and the roster) and scored against the clerks'
-own records of every vote. [eval/README.md](eval/README.md) has the list, the scoring, and notes on
-everything that did not go to plan.
+What exists is the result on the four meetings the reader was built on, which is its best case.
+The app read each recording and was then compared with the clerk's record
+([eval/results/development.json](eval/results/development.json), `npx tsx eval/run.ts development`):
+
+| | Denver | Pittsburgh | Oakland | All |
+|---|---|---|---|---|
+| Meetings | 2 | 1 | 1 | 4 |
+| Decisions found | 74 of 74 | 14 of 14 | 48 of 49 | 136 of 137 |
+| Member votes right | 955 of 962 | 126 of 126 | 382 of 392 | 1,463 of 1,480 (98.9%) |
+| Member votes wrong | 0 | 0 | 2 | 2 |
+| Left blank | 7 | 0 | 0 | 7 |
+| In a decision that was not found | 0 | 0 | 8 | 8 |
+
+- **The two wrong votes** are on one Oakland item. On the recording the chair says "my 6.14
+  abstention"; the clerk's record gives that abstention to another member. The tabs show both.
+- **The seven blanks** are members whose name was called and whose answer no speech model made out,
+  where the count the clerk announced leaves more than one possibility.
+- **The decision that was not found** is a motion made from the floor, filed under a number that is
+  not on the public agenda.
+- A blank is never counted as right.
 
 ## What it is built on
 

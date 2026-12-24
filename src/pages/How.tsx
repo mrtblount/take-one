@@ -33,7 +33,7 @@ const STEPS = [
 ];
 
 const FAST =
-  "All of it happens inside Convex. A 57-minute meeting went from uploaded audio to a posted pole in 41 seconds. A four-hour meeting that had already been transcribed took about a minute.";
+  "All of it happens inside Convex. A 57-minute meeting went from uploaded audio to a posted pole in about 40 seconds. A four-hour meeting that had already been transcribed took about a minute.";
 
 const CHECKS = [
   [

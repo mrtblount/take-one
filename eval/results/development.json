@@ -1,6 +1,6 @@
 {
  "set": "development",
- "scoredAt": "2026-12-24T21:49:48.033Z",
+ "scoredAt": "2026-12-24T23:00:32.076Z",
  "notRead": [],
  "rows": [
   {
@@ -9,9 +9,9 @@
    "decisions": 74,
    "found": 74,
    "votes": 962,
-   "right": 940,
+   "right": 955,
    "wrong": 0,
-   "blank": 22,
+   "blank": 7,
    "missed": 0
   },
   {
@@ -49,9 +49,9 @@
    "resultNone": 0,
    "resultNotFound": 0,
    "votes": 442,
-   "correct": 423,
+   "correct": 437,
    "wrong": 0,
-   "blank": 19,
+   "blank": 5,
    "votesNotFound": 0,
    "extraDecisions": []
   },
@@ -66,9 +66,9 @@
    "resultNone": 0,
    "resultNotFound": 0,
    "votes": 520,
-   "correct": 517,
+   "correct": 518,
    "wrong": 0,
-   "blank": 3,
+   "blank": 2,
    "votesNotFound": 0,
    "extraDecisions": []
   },
