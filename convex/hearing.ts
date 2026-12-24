@@ -10,6 +10,10 @@
 // not make out stays not made out, even when another model wrote one: when a model drops a name, the
 // member called before it inherits the next member's answer, and the count cannot tell.
 //
+// A dispute also has to be repeatable. Speech models do not always return the same words for the
+// same seconds, so a roll call with a dispute is heard once more, and the dispute stands only if
+// that answer is heard differently again (heardAgain).
+//
 // Plain code: no Convex imports, no model.
 import { answerOf, findRollCalls, voteKind, type Call, type Member, type RollCall, type Word } from "./reader";
 
@@ -78,23 +82,14 @@ function heardOneAnswer(call: Call, next: Call | undefined, words: Word[]): bool
   return kinds.size === 1;
 }
 
-/**
- * Compares the first hearing of every vote roll call with the other models' hearings. Returns the
- * transcript with each disputed answer word marked `unsure`, and the disputes, for the tabs to show.
- */
-export function secondOpinions(
-  words: Word[],
-  roster: Member[],
-  rollCalls: RollCall[],
-  second: SecondListen[],
-): { words: (Word & { unsure?: boolean })[]; disputes: Dispute[] } {
+/** Compares the first hearing of every vote roll call with the other models' hearings, and returns the answers they dispute. */
+export function secondOpinions(words: Word[], roster: Member[], rollCalls: RollCall[], second: SecondListen[]): Dispute[] {
   const models = [...new Set(second.flatMap((stretch) => stretch.listens.map((listen) => listen.model)))];
   const hearings = models.map((model) => {
     const theirs = withListen(words, second, model);
     return { model, words: theirs, rollCalls: findRollCalls(theirs, roster) };
   });
 
-  const marked: (Word & { unsure?: boolean })[] = words.slice();
   const disputes: Dispute[] = [];
   for (const rollCall of rollCalls) {
     if (rollCall.kind !== "vote") continue;
@@ -122,11 +117,26 @@ export function secondOpinions(
     for (const call of plain) {
       const different = (opinions.get(call.memberId!) ?? []).filter((their) => their.kind !== voteKind(call.answer!));
       if (different.length === 0) continue;
-      marked[call.answerSpan!.from] = { ...marked[call.answerSpan!.from], unsure: true };
       disputes.push({ rollCallAtMs: rollCall.span.startMs, memberId: call.memberId!, heard: call.heard ?? "", others: different.map(({ model, heard }) => ({ model, heard })) });
     }
   }
-  return { words: marked, disputes };
+  return disputes;
+}
+
+/** The disputes of a first listen that a second listen to the same roll calls disputes again. */
+export function heardAgain(first: Dispute[], again: Dispute[]): Dispute[] {
+  return first.filter((dispute) => again.some((other) => other.rollCallAtMs === dispute.rollCallAtMs && other.memberId === dispute.memberId));
+}
+
+/** The transcript with each disputed answer word marked `unsure`, for the reader to read again. A new array. */
+export function withUnsure(words: Word[], rollCalls: RollCall[], disputes: Dispute[]): Word[] {
+  const marked = words.slice();
+  for (const dispute of disputes) {
+    const rollCall = rollCalls.find((candidate) => candidate.span.startMs === dispute.rollCallAtMs);
+    const call = rollCall?.calls.find((candidate) => candidate.memberId === dispute.memberId && candidate.answerSpan);
+    if (call?.answerSpan) marked[call.answerSpan.from] = { ...marked[call.answerSpan.from], unsure: true };
+  }
+  return marked;
 }
 
 /** A dispute in words for a tab: "One speech model heard “Aye” here and another heard “Nay”." */

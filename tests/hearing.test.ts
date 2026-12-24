@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { disputeInWords, secondOpinions, type SecondListen } from "../convex/hearing";
+import { disputeInWords, heardAgain, secondOpinions, withUnsure, type SecondListen } from "../convex/hearing";
 import { findRollCalls, readMeeting } from "../convex/reader";
 import { excerpt } from "./reader/helpers";
 
@@ -10,7 +10,9 @@ const second = JSON.parse(readFileSync("tests/fixtures/denver-13100-second-liste
 
 function opinionsOn(name: string) {
   const { words, roster } = excerpt(name);
-  return secondOpinions(words, roster, findRollCalls(words, roster), second);
+  const rollCalls = findRollCalls(words, roster);
+  const disputes = secondOpinions(words, roster, rollCalls, second);
+  return { disputes, words: withUnsure(words, rollCalls, disputes) };
 }
 
 describe("a second opinion on a roll call", () => {
@@ -62,13 +64,23 @@ describe("a second opinion on a roll call", () => {
     const rollCalls = findRollCalls(words, roster);
     const once = secondOpinions(words, roster, rollCalls, [whole]);
     const twice = secondOpinions(words, roster, rollCalls, halves);
-    expect(twice.disputes).toEqual(once.disputes);
+    expect(twice).toEqual(once);
+    expect(once).toHaveLength(1);
   });
 
   it("has nothing to say when no other model listened", () => {
     const { words, roster } = excerpt("denver-13100-amendments");
-    const alone = secondOpinions(words, roster, findRollCalls(words, roster), []);
-    expect(alone.disputes).toEqual([]);
+    expect(secondOpinions(words, roster, findRollCalls(words, roster), [])).toEqual([]);
+  });
+
+  it("keeps a dispute only when a second listen disputes the same answer again", () => {
+    // Speech models do not always return the same words for the same seconds.
+    const { disputes } = opinionsOn("denver-13100-amendments");
+    const fluke = { rollCallAtMs: disputes[0].rollCallAtMs, memberId: "hinds", heard: "Aye.", others: [{ model: "elevenlabs/scribe-v2", heard: "Nay." }] };
+    expect(heardAgain([...disputes, fluke], disputes)).toEqual(disputes);
+    expect(heardAgain(disputes, [])).toEqual([]);
+    // The same member in a different roll call is a different answer.
+    expect(heardAgain([disputes[0]], [disputes[1]])).toEqual([]);
   });
 });
 
@@ -79,7 +91,9 @@ const late = JSON.parse(readFileSync("tests/fixtures/denver-13100-late-second-li
 
 describe("an answer only another model made out", () => {
   const { words, roster, agenda } = excerpt("denver-13100-late");
-  const opinions = secondOpinions(words, roster, findRollCalls(words, roster), late);
+  const rollCalls = findRollCalls(words, roster);
+  const disputes = secondOpinions(words, roster, rollCalls, late);
+  const opinions = { disputes, words: withUnsure(words, rollCalls, disputes) };
 
   it("is not added: a second hearing can only withdraw confidence", () => {
     // Tried, and taken out the same hour. On the first real run a model dropped the name "Gilmore",
@@ -105,6 +119,6 @@ describe("an answer only another model made out", () => {
     // Make that model's words claim every answer was "Nay.": still nothing is disputed, because it
     // does not agree with the first model on half of what both made out.
     const lying: SecondListen[] = late.map((stretch) => ({ ...stretch, listens: stretch.listens.filter((listen) => listen.model !== "elevenlabs/scribe-v2").map((listen) => ({ ...listen, words: words.filter((word) => word.s >= stretch.startMs && word.s < stretch.endMs).map((word) => ({ ...word, w: /^aye/i.test(word.w) ? "Nay." : word.w })) })) }));
-    expect(secondOpinions(words, roster, findRollCalls(words, roster), lying).disputes).toEqual([]);
+    expect(secondOpinions(words, roster, rollCalls, lying)).toEqual([]);
   });
 });

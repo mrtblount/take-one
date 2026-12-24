@@ -13,7 +13,7 @@ import { internalAction } from "./_generated/server";
 import { findQuote, numbersAreSourced, quoteIsPlayable, saysNothingAboutVotes, tally, type Vote } from "./checks";
 import { flyer } from "./flyers";
 import { internalMutation, internalQuery } from "./functions";
-import { disputeInWords, secondOpinions, type Dispute, type SecondListen } from "./hearing";
+import { disputeInWords, heardAgain, secondOpinions, withUnsure, type Dispute, type SecondListen } from "./hearing";
 import { findTurns, readMeeting, toExport, type Decision, type MemberVote, type Reading, type Word } from "./reader";
 import { torn } from "./counts";
 import { clipPlan, clipsCut } from "./tabs";
@@ -184,21 +184,25 @@ export const read = internalAction({
     const { key, inStorage, runs, roster, agenda } = await ctx.runQuery(internal.billposter.material, { meetingId });
     let words: Word[] = runs.flat();
     let reading = readMeeting(words, roster, agenda);
-    // A second opinion: two other speech models listen to every roll call. An answer one of them
-    // heard differently is no longer taken as heard, and an answer only one of them made out is added
-    // as unsure (hearing.ts). The meeting is then read again, and the clerk's announced count has to
-    // settle each of those answers, or its tab is left blank.
+    // A second opinion: two other speech models listen to every roll call, and an answer one of them
+    // heard differently is no longer taken as heard (hearing.ts). A dispute has to be repeatable, so
+    // the roll calls with one are heard once more. The meeting is then read again, and the clerk's
+    // announced count has to settle each disputed answer, or its tab is left blank.
     let disputes: Dispute[] = [];
     const votes = reading.rollCalls.filter((rollCall) => rollCall.kind === "vote");
     if (inStorage && votes.length > 0) {
-      const second: SecondListen[] = await ctx.runAction(internal.assemblyai.listenAgainTo, {
-        meetingKey: key,
-        stretches: votes.map((rollCall) => ({ startMs: Math.max(0, rollCall.span.startMs - 2000), endMs: rollCall.span.endMs + 2000 })),
-      });
-      const opinions = secondOpinions(words, roster, reading.rollCalls, second);
-      disputes = opinions.disputes;
+      const listenTo = async (rollCalls: typeof votes): Promise<SecondListen[]> =>
+        await ctx.runAction(internal.assemblyai.listenAgainTo, {
+          meetingKey: key,
+          stretches: rollCalls.map((rollCall) => ({ startMs: Math.max(0, rollCall.span.startMs - 2000), endMs: rollCall.span.endMs + 2000 })),
+        });
+      const first = secondOpinions(words, roster, reading.rollCalls, await listenTo(votes));
+      if (first.length > 0) {
+        const disputed = votes.filter((rollCall) => first.some((dispute) => dispute.rollCallAtMs === rollCall.span.startMs));
+        disputes = heardAgain(first, secondOpinions(words, roster, reading.rollCalls, await listenTo(disputed)));
+      }
       if (disputes.length > 0) {
-        words = opinions.words;
+        words = withUnsure(words, reading.rollCalls, disputes);
         reading = readMeeting(words, roster, agenda);
       }
     }
