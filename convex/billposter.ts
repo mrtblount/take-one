@@ -4,7 +4,8 @@
 // reads, writes, checks, waits for the audio to be cut, and posts. Plain code reads the votes; a
 // model only writes headlines and picks out quotes; the rules in flyers.ts decide what goes up.
 import type { AppCtx } from "@convex-dev/state-machines";
-import { start, WorkflowManager, type WorkflowId } from "@convex-dev/workflow";
+import { getStatus, listSteps, start, vWorkflowId, WorkflowManager, type WorkflowId } from "@convex-dev/workflow";
+import { vResultValidator } from "@convex-dev/workpool";
 import { v } from "convex/values";
 import { components, internal } from "./_generated/api";
 import type { DataModel, Doc, Id } from "./_generated/dataModel";
@@ -61,11 +62,33 @@ export const begin = internalMutation({
       .withIndex("by_key", (q) => q.eq("key", key))
       .unique();
     if (!meeting) throw new Error(`No meeting ${key}. Save it first.`);
-    const workflowId: WorkflowId = await start(ctx, internal.billposter.post, { meetingId: meeting._id });
+    const workflowId: WorkflowId = await start(
+      ctx,
+      internal.billposter.post,
+      { meetingId: meeting._id },
+      { onComplete: internal.billposter.finished, context: { meetingId: meeting._id } },
+    );
     // One trace id for the whole run, so every step lands in the same Sentry trace.
     const hex = (length: number) => Array.from({ length }, () => Math.floor(Math.random() * 16).toString(16)).join("");
     await ctx.db.patch("meetings", meeting._id, { workflowId, trace: `${hex(32)}-${hex(16)}-1` });
     return workflowId;
+  },
+});
+
+/** Called once when a run ends, however it ends. A run that failed leaves the meeting marked so, with the reason in its log. */
+export const finished = internalMutation({
+  args: { workflowId: vWorkflowId, result: vResultValidator, context: v.object({ meetingId: v.id("meetings") }) },
+  handler: async (ctx, { result, context: { meetingId } }) => {
+    if (result.kind === "success") return null;
+    const last = await ctx.db
+      .query("runs")
+      .withIndex("by_meeting", (q) => q.eq("meetingId", meetingId))
+      .order("desc")
+      .first();
+    const why = result.kind === "failed" ? result.error.slice(0, 400) : "The run was stopped.";
+    if (last?.status === "running") await ctx.db.patch("runs", last._id, { status: "failed", ms: Date.now() - last.startedAt, detail: why });
+    await ctx.db.patch("meetings", meetingId, { status: "failed" });
+    return null;
   },
 });
 
@@ -123,9 +146,14 @@ export const material = internalQuery({
       .query("agendaLines")
       .withIndex("by_meeting", (q) => q.eq("meetingId", meetingId))
       .take(500);
+    // A meeting runs to tens of thousands of words, and a Convex array holds 8,192 values at most, so
+    // the words travel in runs of four thousand.
+    const words = await loadWords(ctx.db, meeting.key);
+    const runs: (typeof words)[] = [];
+    for (let at = 0; at < words.length; at += 4000) runs.push(words.slice(at, at + 4000));
     return {
       key: meeting.key,
-      words: await loadWords(ctx.db, meeting.key),
+      runs,
       roster: members.map((member) => ({ id: member.slug, name: member.name, lastName: member.lastName })),
       agenda: lines.map(({ lineId, order, agendaNumber, fileNumber, title, matterType }) => ({
         id: lineId,
@@ -144,7 +172,8 @@ export const read = internalAction({
   args: { meetingId: v.id("meetings") },
   handler: async (ctx, { meetingId }): Promise<Id<"flyers">[]> => {
     const started = Date.now();
-    const { words, roster, agenda } = await ctx.runQuery(internal.billposter.material, { meetingId });
+    const { runs, roster, agenda } = await ctx.runQuery(internal.billposter.material, { meetingId });
+    const words = runs.flat();
     const reading = readMeeting(words, roster, agenda);
     // Who held the floor before each vote, worked out by code from the chair's words. Only a turn the
     // member opened by answering the chair is kept: a quote can only ever come from one of these.
@@ -562,5 +591,20 @@ export const reset = internalMutation({
     }
     await ctx.db.patch("meetings", meeting._id, { status: "waiting", flyers: 0, tabs: 0, lead: undefined });
     return flyers.length;
+  },
+});
+
+/** Where a meeting's run is, as the workflow component sees it: its status and its steps so far. */
+export const status = internalQuery({
+  args: { key: v.string() },
+  handler: async (ctx, { key }) => {
+    const meeting = await ctx.db
+      .query("meetings")
+      .withIndex("by_key", (q) => q.eq("key", key))
+      .unique();
+    if (!meeting?.workflowId) return null;
+    const run = await getStatus(ctx, components.workflow, meeting.workflowId);
+    const steps = await listSteps(ctx, components.workflow, meeting.workflowId, { paginationOpts: { numItems: 60, cursor: null } });
+    return { meeting: meeting.status, run, steps: steps.page.map((step) => ({ name: step.name, kind: step.kind, done: step.runResult?.kind ?? "running", error: step.runResult?.kind === "failed" ? step.runResult.error : undefined })) };
   },
 });
