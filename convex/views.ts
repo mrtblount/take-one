@@ -110,6 +110,9 @@ export const flyerView = v.object({
   tornTotal: v.number(),
 });
 
+/** Where a meeting is on its way to being a pole. */
+export const stage = v.union(v.literal("listening"), v.literal("reading"), v.literal("writing"), v.literal("cutting"), v.literal("posted"));
+
 /** One meeting, as a pole. */
 export const poleView = v.object({
   city: v.object({ slug: v.string(), name: v.string(), state: v.string(), body: v.string(), seats: v.number() }),
@@ -127,8 +130,11 @@ export const poleView = v.object({
   held: v.array(v.object({ id: v.string(), fileNumber: v.union(v.string(), v.null()), title: v.string(), reasons: v.array(v.string()) })),
   // The tab to point a newcomer at: a dissenting member's own words on the most divided vote.
   takeFirst: v.union(v.string(), v.null()),
+  // Where the meeting is on its way to being a pole. Flyers appear one by one while it is "cutting".
+  stage,
   // How the run that made this pole went, step by step: "listening", "reading", "writing", "cutting".
-  made: v.array(v.object({ step: v.string(), ms: v.number(), detail: v.union(v.string(), v.null()) })),
+  // `ms` is null for the step that is running now.
+  made: v.array(v.object({ step: v.string(), ms: v.union(v.number(), v.null()), detail: v.union(v.string(), v.null()) })),
   note: v.optional(v.string()),
 });
 
@@ -146,6 +152,8 @@ export const poleSummary = v.object({
   date: v.string(),
   title: v.string(),
   durationMs: v.number(),
+  // "posted" for a finished pole; an earlier stage for one that is being put up right now.
+  stage,
   flyers: v.number(),
   tabs: v.number(),
   torn: v.number(),
@@ -220,6 +228,7 @@ export const score = v.object({
 });
 
 export type Vote = Infer<typeof vote>;
+export type Stage = Infer<typeof stage>;
 export type Rulebook = Infer<typeof rulebook>;
 export type WaitingMeeting = Infer<typeof waitingMeeting>;
 export type FoundFlyer = Infer<typeof foundFlyer>;

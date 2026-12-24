@@ -6,20 +6,32 @@ import { clerkAgrees } from "./checks";
 import { machines } from "./machines";
 import { torn } from "./counts";
 import { totalOf } from "./totals";
-import { foundFlyer, poleSummary, poleView, rulebook, score, tabPage, waitingMeeting, type FlyerView, type TabView } from "./views";
+import { foundFlyer, poleSummary, poleView, rulebook, score, tabPage, waitingMeeting, type FlyerView, type Stage, type TabView } from "./views";
 
 /** Every pole that is up, newest meeting first. */
 export const street = query({
   args: {},
   returns: v.array(poleSummary),
   handler: async (ctx) => {
-    const meetings = await ctx.db
+    const posted = await ctx.db
       .query("meetings")
       .withIndex("by_status_date", (q) => q.eq("status", "posted"))
       .order("desc")
       .take(24);
+    // A pole being put up right now is on the street too, after the finished ones.
+    const making = (
+      await Promise.all(
+        (["listening", "reading", "writing", "cutting"] as const).map((status) =>
+          ctx.db
+            .query("meetings")
+            .withIndex("by_status_date", (q) => q.eq("status", status))
+            .order("desc")
+            .take(3),
+        ),
+      )
+    ).flat();
     return await Promise.all(
-      meetings.map(async (meeting) => {
+      [...posted, ...making].map(async (meeting) => {
         const city = await ctx.db.get("cities", meeting.cityId);
         return {
           key: meeting.key,
@@ -27,6 +39,7 @@ export const street = query({
           date: meeting.date,
           title: meeting.title,
           durationMs: meeting.durationMs,
+          stage: stageOf(meeting),
           flyers: meeting.flyers,
           tabs: meeting.tabs,
           torn: await torn.count(ctx, { namespace: meeting._id }),
@@ -46,7 +59,9 @@ export const pole = query({
       .query("meetings")
       .withIndex("by_key", (q) => q.eq("key", key))
       .unique();
-    if (!meeting || meeting.status !== "posted") return null;
+    // A meeting nobody has brought a recording for has no pole. One that is being read does, and its
+    // flyers appear on it as they are stapled.
+    if (!meeting || meeting.status === "waiting" || meeting.status === "failed") return null;
     const city = await ctx.db.get("cities", meeting.cityId);
     if (!city) return null;
     const members = await ctx.db
@@ -70,6 +85,7 @@ export const pole = query({
           : [],
       ),
       takeFirst: tabToTakeFirst(views),
+      stage: stageOf(meeting),
       made: await howItWasMade(ctx, meeting),
     };
   },
@@ -86,8 +102,12 @@ async function howItWasMade(ctx: QueryCtx, meeting: Doc<"meetings">) {
   return latest
     .slice(0, start + 1)
     .reverse()
-    .flatMap((run) => (run.step === "posted" || run.ms === undefined ? [] : [{ step: run.step, ms: run.ms, detail: run.detail ?? null }]));
+    .flatMap((run) => (run.step === "posted" ? [] : [{ step: run.step, ms: run.ms ?? null, detail: run.detail ?? null }]));
 }
+
+/** A meeting's stage as the pages know it. Only called for meetings that have a pole. */
+const stageOf = (meeting: Doc<"meetings">): Stage =>
+  meeting.status === "waiting" || meeting.status === "failed" ? "listening" : meeting.status;
 
 /** Searches the words on every flyer that is up: its headline, what it does, and the agenda's own titles. */
 export const search = query({
