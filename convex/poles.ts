@@ -3,8 +3,10 @@ import { v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
 import { query, type QueryCtx } from "./_generated/server";
 import { clerkAgrees } from "./checks";
+import { machines } from "./machines";
 import { torn } from "./tabs";
-import { poleSummary, poleView, tabPage, type FlyerView, type TabView } from "./views";
+import { totalOf } from "./totals";
+import { poleSummary, poleView, rulebook, tabPage, waitingMeeting, type FlyerView, type TabView } from "./views";
 
 /** Every pole that is up, newest meeting first. */
 export const street = query({
@@ -212,3 +214,53 @@ async function tabView(ctx: QueryCtx, row: Doc<"tabs">, member: Doc<"members">, 
     torn: 0,
   };
 }
+
+/** The life of a flyer, read out of the rules that run it (flyers.ts), with how many flyers are in each state now. */
+export const rules = query({
+  args: {},
+  returns: v.union(rulebook, v.null()),
+  handler: async (ctx) => {
+    const manifest = machines.manifests.find((candidate) => candidate.name === "flyer");
+    if (!manifest) return null;
+    const sender = new Map(manifest.events.map((event) => [event.type, event.from]));
+    return {
+      description: manifest.description ?? "",
+      states: await Promise.all(
+        manifest.states.map(async (state) => ({
+          kind: state.kind,
+          description: state.description ?? "",
+          count: await totalOf(ctx.db, `flyers:${state.kind}`),
+        })),
+      ),
+      transitions: manifest.transitions.map((move) => ({
+        from: move.from,
+        to: move.to,
+        event: move.event,
+        // An event nobody sends is one the clock sends: a timer.
+        by: sender.get(move.event) === "reader" ? ("reader" as const) : sender.has(move.event) ? ("server" as const) : ("timer" as const),
+        description: move.description ?? "",
+        whyNot: move.guards.length > 0 ? (manifest.guards[move.guards[0]] ?? null) : null,
+      })),
+    };
+  },
+});
+
+/** Meetings seen on a clerk's calendar that have a recording nobody has brought in yet. */
+export const waiting = query({
+  args: {},
+  returns: v.array(waitingMeeting),
+  handler: async (ctx) => {
+    const meetings = await ctx.db
+      .query("meetings")
+      .withIndex("by_status_date", (q) => q.eq("status", "waiting"))
+      .order("desc")
+      .take(40);
+    const listed = meetings.filter((meeting) => meeting.playerUrl !== "").slice(0, 12);
+    return await Promise.all(
+      listed.map(async (meeting) => {
+        const city = await ctx.db.get("cities", meeting.cityId);
+        return { city: city?.name ?? "", date: meeting.date, title: meeting.title, playerUrl: meeting.playerUrl };
+      }),
+    );
+  },
+});

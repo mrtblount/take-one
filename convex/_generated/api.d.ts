@@ -28,6 +28,7 @@ import type * as reader_types from "../reader/types.js";
 import type * as sentry from "../sentry.js";
 import type * as states from "../states.js";
 import type * as tabs from "../tabs.js";
+import type * as totals from "../totals.js";
 import type * as towns from "../towns.js";
 import type * as transcripts from "../transcripts.js";
 import type * as views from "../views.js";
@@ -60,6 +61,7 @@ declare const fullApi: ApiFromModules<{
   sentry: typeof sentry;
   states: typeof states;
   tabs: typeof tabs;
+  totals: typeof totals;
   towns: typeof towns;
   transcripts: typeof transcripts;
   views: typeof views;

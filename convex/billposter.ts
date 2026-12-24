@@ -14,6 +14,7 @@ import { flyer } from "./flyers";
 import { internalMutation, internalQuery } from "./functions";
 import { findTurns, readMeeting, toExport, type Decision, type MemberVote, type Reading } from "./reader";
 import { clipPlan, clipsCut } from "./tabs";
+import { bump } from "./totals";
 import type { Paper } from "./views";
 import { loadWords } from "./words";
 
@@ -503,6 +504,7 @@ export const reset = internalMutation({
         if (tab.clip) await ctx.storage.delete(tab.clip.storageId);
         await ctx.db.delete("tabs", tab._id);
       }
+      await bump(ctx.db, `flyers:${row.state.kind}`, -1);
       await flyer.purge(ctx, row._id, { force: true });
     }
     await ctx.db.patch("meetings", meeting._id, { status: "waiting", flyers: 0, tabs: 0, lead: undefined });

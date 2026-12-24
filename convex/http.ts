@@ -5,8 +5,8 @@
 // sends a person on to the tab.
 import { registerStaticRoutes } from "@convex-dev/static-hosting";
 import { httpRouter } from "convex/server";
-import { api, components } from "./_generated/api";
-import { httpAction } from "./_generated/server";
+import { api, components, internal } from "./_generated/api";
+import { env, httpAction } from "./_generated/server";
 
 const http = httpRouter();
 
@@ -63,6 +63,26 @@ ${tab.clipUrl ? `<meta property="og:audio" content="${escape(tab.clipUrl)}">\n<m
       status: 200,
       headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" },
     });
+  }),
+});
+
+// AssemblyAI calls here when a whole-recording job has finished. It does not sign its callbacks, so
+// it is asked to send back a value derived from the key, which only it and this deployment know.
+http.route({
+  path: "/assemblyai/done",
+  method: "POST",
+  handler: httpAction(async (ctx, request) => {
+    const key = env.ASSEMBLYAI_API_KEY;
+    if (!key) return new Response(null, { status: 404 });
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`take-one:${key}`));
+    const expected = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+    if (request.headers.get("x-take-one") !== expected) return new Response(null, { status: 401 });
+    const meetingKey = new URL(request.url).searchParams.get("meeting");
+    const { transcript_id: transcriptId, status } = (await request.json()) as { transcript_id?: string; status?: string };
+    if (!meetingKey || !transcriptId) return new Response(null, { status: 400 });
+    // Answer straight away and fetch the words in the background: the callback only says the job is done.
+    if (status === "completed") await ctx.scheduler.runAfter(0, internal.assemblyai.collect, { meetingKey, transcriptId });
+    return new Response(null, { status: 200 });
   }),
 });
 

@@ -1,22 +1,80 @@
 "use node";
-// Speech to text for council recordings, with the millisecond every word starts and ends.
+// AssemblyAI hears the recording: hours of many voices, with the millisecond every word starts and
+// ends. Everything else in Take One is built on those timings: a roll call is found by the names and
+// answers in order, a quote is checked word for word, and each tab's audio is cut at the exact word.
 //
-// Two routes to the same AssemblyAI model family:
-// - Until ASSEMBLYAI_API_KEY is set, each ten-minute chunk goes to AssemblyAI's Universal model
-//   through the Convex AI Gateway. That gives words and timings, which is enough to find a roll call.
-// - With the key, the whole recording goes to AssemblyAI directly for speaker labels and key terms
-//   (member names, street names), so a tab can play a member's own remarks. That route is not built yet.
+// Two routes to AssemblyAI's models:
+// - With ASSEMBLYAI_API_KEY set, the whole recording goes to AssemblyAI's own API in one job, with
+//   speaker labels and the members' names as key terms. A roll call then labels the voices for free:
+//   whoever answers right after "Flynn?" is Flynn, for the rest of the meeting.
+// - Without the key, each ten minutes goes to AssemblyAI's Universal model through the Convex AI
+//   Gateway. That gives words and timings, which is enough to find every roll call.
+import { AssemblyAI } from "assemblyai";
+import { createHash } from "node:crypto";
 import { getServiceToken } from "convex/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import { internalAction } from "./_generated/server";
+import { env, internalAction } from "./_generated/server";
+import { traced } from "./sentry";
 
 const GATEWAY_URL = "https://ai-gateway.convex.dev/v1/audio/transcriptions";
 const GATEWAY_MODEL = "assemblyai/universal-3-6-pro";
+const OWN_MODEL = "assemblyai-stt-3-7";
+const CHUNK_MS = 600_000;
 
 type GatewayWord = { word: string; start: number; end: number };
 
-/** Transcribes one uploaded chunk and saves its words, timed from the start of the whole recording. */
+/** AssemblyAI does not sign its callbacks, so the app asks it to send back a value only the two of them know. */
+export const callbackSecret = (key: string) => createHash("sha256").update(`take-one:${key}`).digest("hex");
+
+/** With the key: one job for the whole recording. AssemblyAI calls back at /assemblyai/done when it has finished. */
+export const transcribeRecording = internalAction({
+  args: { meetingKey: v.string(), storageId: v.id("_storage"), names: v.array(v.string()) },
+  handler: async (ctx, { meetingKey, storageId, names }): Promise<string> => {
+    if (!env.ASSEMBLYAI_API_KEY) throw new Error("ASSEMBLYAI_API_KEY is not set. Without it, use transcribeChunk.");
+    const audio = await ctx.storage.getUrl(storageId);
+    if (!audio) throw new Error("The uploaded recording is missing from storage.");
+    const client = new AssemblyAI({ apiKey: env.ASSEMBLYAI_API_KEY });
+    const job = await client.transcripts.submit({
+      audio,
+      speech_models: [OWN_MODEL],
+      speaker_labels: true,
+      // The clerk says each member's name dozens of times; telling the model the names keeps them spelled right.
+      keyterms_prompt: names.slice(0, 100),
+      webhook_url: `${process.env.CONVEX_SITE_URL}/assemblyai/done?meeting=${encodeURIComponent(meetingKey)}`,
+      webhook_auth_header_name: "x-take-one",
+      webhook_auth_header_value: callbackSecret(env.ASSEMBLYAI_API_KEY),
+    });
+    return job.id;
+  },
+});
+
+/** Fetches a finished job and saves its words in ten-minute rows, each word with its speaker label. */
+export const collect = internalAction({
+  args: { meetingKey: v.string(), transcriptId: v.string() },
+  handler: async (ctx, { meetingKey, transcriptId }): Promise<number> => {
+    if (!env.ASSEMBLYAI_API_KEY) throw new Error("ASSEMBLYAI_API_KEY is not set.");
+    const client = new AssemblyAI({ apiKey: env.ASSEMBLYAI_API_KEY });
+    const job = await client.transcripts.get(transcriptId);
+    if (job.status !== "completed") throw new Error(`The job is ${job.status}${job.error ? `: ${job.error}` : ""}.`);
+    const words = (job.words ?? []).map((word) => ({ w: word.text, s: word.start, e: word.end, sp: word.speaker ?? undefined }));
+    const last = words.length > 0 ? Math.floor(words[words.length - 1].s / CHUNK_MS) : -1;
+    for (let index = 0; index <= last; index++) {
+      const chunk = words.filter((word) => Math.floor(word.s / CHUNK_MS) === index);
+      await ctx.runMutation(internal.transcripts.saveChunk, {
+        meetingKey,
+        index,
+        offsetMs: index * CHUNK_MS,
+        text: chunk.map((word) => word.w).join(" "),
+        words: chunk,
+        model: OWN_MODEL,
+      });
+    }
+    return words.length;
+  },
+});
+
+/** Without the key: transcribes one uploaded ten-minute chunk through the gateway and saves its words. */
 export const transcribeChunk = internalAction({
   args: {
     meetingKey: v.string(),
@@ -25,51 +83,18 @@ export const transcribeChunk = internalAction({
     storageId: v.id("_storage"),
     format: v.string(),
     keep: v.optional(v.boolean()),
-    // AssemblyAI settings passed through the gateway, as JSON: for example key terms and speaker labels.
-    assemblyaiOptions: v.optional(v.string()),
-    dryRun: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const blob = await ctx.storage.get(args.storageId);
     if (!blob) throw new Error("The uploaded chunk is missing from storage.");
-    const audio = Buffer.from(await blob.arrayBuffer()).toString("base64");
     const started = Date.now();
-    const response = await fetch(GATEWAY_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${await getServiceToken("ai-gateway")}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: GATEWAY_MODEL,
-        input_audio: { data: audio, format: args.format },
-        response_format: "verbose_json",
-        timestamp_granularities: ["word"],
-        ...(args.assemblyaiOptions ? { provider: { options: { assemblyai: JSON.parse(args.assemblyaiOptions) } } } : {}),
-      }),
-    });
-    const raw = await response.text();
-    if (!response.ok) throw new Error(`Transcription failed (${response.status}): ${raw.slice(0, 300)}`);
-    const body = JSON.parse(raw) as {
-      text?: string;
-      words?: GatewayWord[];
-      usage?: { seconds?: number; cost?: number };
-    };
-    if (args.dryRun) {
-      // Show what came back without saving it: used to learn which settings the gateway passes on.
-      const parsed = JSON.parse(raw) as Record<string, unknown>;
-      return {
-        keys: Object.keys(parsed),
-        firstWords: ((parsed.words as unknown[]) ?? []).slice(0, 6),
-        text: String(parsed.text ?? "").slice(0, 1200),
-        utterances: Array.isArray(parsed.utterances) ? (parsed.utterances as unknown[]).slice(0, 2) : null,
-        ms: Date.now() - started,
-      };
-    }
-    const words = (body.words ?? []).map((w) => ({
-      w: w.word.trim(),
-      s: Math.round(w.start * 1000) + args.offsetMs,
-      e: Math.round(w.end * 1000) + args.offsetMs,
+    const audio = Buffer.from(await blob.arrayBuffer()).toString("base64");
+    const body = await traced(`listen to chunk ${args.index}`, { meetingKey: args.meetingKey }, () => hear(audio, args.format, GATEWAY_MODEL));
+    // Timings come back in seconds from the start of the chunk. They are kept in milliseconds from the start of the recording.
+    const words = (body.words ?? []).map((word) => ({
+      w: word.word.trim(),
+      s: Math.round(word.start * 1000) + args.offsetMs,
+      e: Math.round(word.end * 1000) + args.offsetMs,
     }));
     await ctx.runMutation(internal.transcripts.saveChunk, {
       meetingKey: args.meetingKey,
@@ -80,21 +105,15 @@ export const transcribeChunk = internalAction({
       model: GATEWAY_MODEL,
       costUsd: body.usage?.cost,
     });
-    // The chunk was only needed to be heard once.
+    // The chunk only needed to be heard once.
     if (!args.keep) await ctx.storage.delete(args.storageId);
-    return {
-      words: words.length,
-      audioSeconds: body.usage?.seconds ?? null,
-      costUsd: body.usage?.cost ?? null,
-      ms: Date.now() - started,
-    };
+    return { words: words.length, audioSeconds: body.usage?.seconds ?? null, costUsd: body.usage?.cost ?? null, ms: Date.now() - started };
   },
 });
 
 /**
- * A second opinion on a short stretch of audio: transcribe an uploaded clip with any speech model the
- * gateway serves and return the words without saving them. One-syllable answers ("aye", "nay") are the
- * hardest thing in a roll call to hear, so a roll call that does not add up is listened to again.
+ * A second opinion on a few seconds of audio, from any speech model the gateway serves, without saving
+ * anything. "Aye" and "nay" are one syllable each and the hardest thing in a roll call to hear.
  */
 export const listenAgain = internalAction({
   args: { storageId: v.id("_storage"), format: v.string(), model: v.optional(v.string()), offsetMs: v.optional(v.number()) },
@@ -102,33 +121,35 @@ export const listenAgain = internalAction({
     const blob = await ctx.storage.get(args.storageId);
     if (!blob) throw new Error("The uploaded clip is missing from storage.");
     const model = args.model ?? GATEWAY_MODEL;
-    const response = await fetch(GATEWAY_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${await getServiceToken("ai-gateway")}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        input_audio: { data: Buffer.from(await blob.arrayBuffer()).toString("base64"), format: args.format },
-        response_format: "verbose_json",
-        timestamp_granularities: ["word"],
-      }),
-    });
-    const raw = await response.text();
+    const body = await hear(Buffer.from(await blob.arrayBuffer()).toString("base64"), args.format, model);
     await ctx.storage.delete(args.storageId);
-    if (!response.ok) throw new Error(`Transcription failed (${response.status}): ${raw.slice(0, 300)}`);
-    const body = JSON.parse(raw) as { text?: string; words?: GatewayWord[]; usage?: { cost?: number } };
     const offset = args.offsetMs ?? 0;
     return {
       model,
       text: body.text ?? "",
-      words: (body.words ?? []).map((w) => ({
-        w: w.word.trim(),
-        s: Math.round(w.start * 1000) + offset,
-        e: Math.round(w.end * 1000) + offset,
+      words: (body.words ?? []).map((word) => ({
+        w: word.word.trim(),
+        s: Math.round(word.start * 1000) + offset,
+        e: Math.round(word.end * 1000) + offset,
       })),
       costUsd: body.usage?.cost ?? null,
     };
   },
 });
+
+/** One request to the gateway's transcription endpoint, asking for a timing on every word. */
+async function hear(audio: string, format: string, model: string) {
+  const response = await fetch(GATEWAY_URL, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${await getServiceToken("ai-gateway")}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model,
+      input_audio: { data: audio, format },
+      response_format: "verbose_json",
+      timestamp_granularities: ["word"],
+    }),
+  });
+  const raw = await response.text();
+  if (!response.ok) throw new Error(`Transcription failed (${response.status}): ${raw.slice(0, 300)}`);
+  return JSON.parse(raw) as { text?: string; words?: GatewayWord[]; usage?: { seconds?: number; cost?: number } };
+}

@@ -15,7 +15,7 @@ export const saveChunk = internalMutation({
     index: v.number(),
     offsetMs: v.number(),
     text: v.string(),
-    words: v.array(v.object({ w: v.string(), s: v.number(), e: v.number() })),
+    words: v.array(v.object({ w: v.string(), s: v.number(), e: v.number(), sp: v.optional(v.string()) })),
     model: v.string(),
     costUsd: v.optional(v.number()),
   },

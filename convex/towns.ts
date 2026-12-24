@@ -2,6 +2,7 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { limits, visitor } from "./tabs";
+import { bump, totalOf } from "./totals";
 
 const keyOf = (town: string) =>
   town
@@ -35,12 +36,7 @@ export const ask = mutation({
     } else {
       await ctx.db.insert("towns", { key, name, asks: 1 });
       // The number of towns is a plain total, bumped in the same transaction as the town it counts.
-      const total = await ctx.db
-        .query("totals")
-        .withIndex("by_name", (q) => q.eq("name", "towns"))
-        .unique();
-      if (total) await ctx.db.patch("totals", total._id, { n: total.n + 1 });
-      else await ctx.db.insert("totals", { name: "towns", n: 1 });
+      await bump(ctx.db, "towns", 1);
     }
     return { ok: true, why: null };
   },
@@ -51,11 +47,7 @@ export const asked = query({
   args: {},
   returns: v.object({ towns: v.number(), most: v.array(v.object({ name: v.string(), asks: v.number() })) }),
   handler: async (ctx) => {
-    const total = await ctx.db
-      .query("totals")
-      .withIndex("by_name", (q) => q.eq("name", "towns"))
-      .unique();
     const most = await ctx.db.query("towns").withIndex("by_asks").order("desc").take(8);
-    return { towns: total?.n ?? 0, most: most.map(({ name, asks }) => ({ name, asks })) };
+    return { towns: await totalOf(ctx.db, "towns"), most: most.map(({ name, asks }) => ({ name, asks })) };
   },
 });

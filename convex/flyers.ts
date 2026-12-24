@@ -10,6 +10,7 @@ import type { GenericDatabaseReader } from "convex/server";
 import type { DataModel, Doc } from "./_generated/dataModel";
 import { countAddsUp, findQuote, numbersAreSourced, saysNothingAboutVotes } from "./checks";
 import schema from "./schema";
+import { bump } from "./totals";
 import { loadWords } from "./words";
 
 const MINUTE = 60_000;
@@ -33,35 +34,35 @@ export const flyer = defineMachine(
     },
     states: {
       start: {
-        on: { DRAFT: { to: "drafted", description: "Code finds a roll call in the recording and ties it to an agenda item." } },
+        on: { DRAFT: { to: "drafted", job: "count", description: "Code finds a roll call in the recording and ties it to an agenda item." } },
       },
       drafted: {
         description: "Read out of the recording. Waiting for its headline, its quotes and its checks.",
         timers: { STALLED: { at: "checkBy", after: 30 * MINUTE, description: "The checks did not finish within half an hour." } },
         on: {
           CHECK: [
-            { to: "checked", guard: "everyCheckPasses", description: "Every check passed." },
-            { to: "held", effect: "hold", description: "A check failed, so it stays off the pole with the reasons." },
+            { to: "checked", guard: "everyCheckPasses", job: "count", description: "Every check passed." },
+            { to: "held", effect: "hold", job: "count", description: "A check failed, so it stays off the pole with the reasons." },
           ],
-          STALLED: { to: "held", effect: "holdStalled", description: "Nothing unchecked goes up. It is held until the checks run." },
+          STALLED: { to: "held", effect: "holdStalled", job: "count", description: "Nothing unchecked goes up. It is held until the checks run." },
         },
       },
       held: {
         description: "A check failed. Not on the pole. The reasons are kept and shown.",
         on: {
-          REDRAFT: { to: "drafted", description: "Its words are written again, and it goes back through every check." },
+          REDRAFT: { to: "drafted", job: "count", description: "Its words are written again, and it goes back through every check." },
         },
       },
       checked: {
         description: "Every check passed. Waiting for its audio to be cut from the recording.",
         on: {
-          POST: { to: "posted", guard: "everyTabHasItsAudio", effect: "post", description: "Stapled to the pole." },
+          POST: { to: "posted", guard: "everyTabHasItsAudio", effect: "post", job: "count", description: "Stapled to the pole." },
         },
       },
       posted: {
         description: "On the pole.",
         on: {
-          FLAG: { to: "flagged", effect: "flag", description: "A reader says something on it is wrong. It is marked, and the checks run again." },
+          FLAG: { to: "flagged", effect: "flag", job: "count", description: "A reader says something on it is wrong. It is marked, and the checks run again." },
         },
       },
       flagged: {
@@ -70,11 +71,11 @@ export const flyer = defineMachine(
         on: {
           RECHECK: [
             { guard: "everyCheckPasses", description: "The checks pass again. It stays marked until a person has looked." },
-            { to: "held", effect: "hold", description: "A check now fails. It comes down." },
+            { to: "held", effect: "hold", job: "count", description: "A check now fails. It comes down." },
           ],
-          DISMISS: { to: "posted", effect: "post", description: "Someone looked, and the flyer stands." },
-          UPHOLD: { to: "withdrawn", effect: "withdraw", description: "Someone looked, and the reader was right. It comes down." },
-          UNREVIEWED: { to: "posted", effect: "post", description: "The mark comes off. The reader's note stays on record." },
+          DISMISS: { to: "posted", effect: "post", job: "count", description: "Someone looked, and the flyer stands." },
+          UPHOLD: { to: "withdrawn", effect: "withdraw", job: "count", description: "Someone looked, and the reader was right. It comes down." },
+          UNREVIEWED: { to: "posted", effect: "post", job: "count", description: "The mark comes off. The reader's note stays on record." },
         },
       },
       withdrawn: { description: "Taken down. It stays in the record with the reason." },
@@ -103,6 +104,14 @@ export const flyer = defineMachine(
         reason: event.type === "UPHOLD" ? event.reason : "Withdrawn.",
       }),
     },
+    jobs: {
+      // Every move keeps a running total of flyers in each state, so the diagram shows live counts
+      // without reading rows. It runs in the same transaction as the move, so the two cannot disagree.
+      count: async (ctx, { state, next }) => {
+        if (state) await bump(ctx.db, `flyers:${state.kind}`, -1);
+        await bump(ctx.db, `flyers:${next.kind}`, 1);
+      },
+    },
   },
 );
 
@@ -125,9 +134,8 @@ export async function failedChecks(db: GenericDatabaseReader<DataModel>, row: Do
   if (!count.ok && count.why) failed.push(count.why);
 
   // The words are there: each quote is in the recording word for word, inside that member's own turn.
-  const quoted = tabs.filter((tab) => tab.remark !== null);
-  const heard = quoted.length > 0 ? await loadWords(db, meeting.key, row.floor.startMs, row.voteAtMs) : [];
-  for (const tab of quoted) {
+  const heard = await loadWords(db, meeting.key, row.floor.startMs, row.voteAtMs);
+  for (const tab of tabs.filter((candidate) => candidate.remark !== null)) {
     const remark = tab.remark!;
     const found = findQuote(heard, remark.text, remark.turn.startMs, remark.turn.endMs);
     if (!found || found.startMs !== remark.startMs) {
@@ -138,7 +146,13 @@ export async function failedChecks(db: GenericDatabaseReader<DataModel>, row: Do
 
   // The headline invents nothing, and says nothing about how anyone voted.
   const written = `${row.headline} ${row.gist}`;
-  const sources = [row.motionText, ...row.items.flatMap((item) => [item.title, item.fileNumber ?? ""]), heard.map((word) => word.w).join(" ")];
+  const sources = [
+    row.motionText,
+    row.background ?? "",
+    String(row.items.length),
+    ...row.items.flatMap((item) => [item.title, item.fileNumber ?? ""]),
+    heard.map((word) => word.w).join(" "),
+  ];
   for (const verdict of [numbersAreSourced(written, sources), saysNothingAboutVotes(written)]) {
     if (!verdict.ok && verdict.why) failed.push(verdict.why);
   }

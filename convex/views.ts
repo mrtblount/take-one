@@ -164,7 +164,47 @@ export const tabPage = v.object({
   meeting: poleView.fields.meeting,
 });
 
+/** The life of a flyer, as the rules that run it describe it, with how many flyers are in each state now. */
+export const rulebook = v.object({
+  description: v.string(),
+  states: v.array(v.object({ kind: v.string(), description: v.string(), count: v.number() })),
+  transitions: v.array(
+    v.object({
+      from: v.string(),
+      to: v.union(v.string(), v.null()),
+      event: v.string(),
+      by: v.union(v.literal("server"), v.literal("reader"), v.literal("timer")),
+      description: v.string(),
+      // The sentence a refused move comes back with, when this move has a condition.
+      whyNot: v.union(v.string(), v.null()),
+    }),
+  ),
+});
+
+/** A meeting the app has seen on a clerk's calendar and nobody has brought the recording for yet. */
+export const waitingMeeting = v.object({ city: v.string(), date: v.string(), title: v.string(), playerUrl: v.string() });
+
+/** How well the reader did against the clerks' own records, with the counts behind every figure. */
+export const score = v.object({
+  note: v.string(),
+  rows: v.array(
+    v.object({
+      city: v.string(),
+      meetings: v.number(),
+      decisions: v.number(),
+      found: v.number(),
+      votes: v.number(),
+      right: v.number(),
+      wrong: v.number(),
+      blank: v.number(),
+    }),
+  ),
+});
+
 export type Vote = Infer<typeof vote>;
+export type Rulebook = Infer<typeof rulebook>;
+export type WaitingMeeting = Infer<typeof waitingMeeting>;
+export type Score = Infer<typeof score>;
 export type Paper = Infer<typeof paper>;
 export type TimedWord = Infer<typeof timedWord>;
 export type TabView = Infer<typeof tabView>;
