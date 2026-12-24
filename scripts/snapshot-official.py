@@ -7,8 +7,8 @@ and the roster and tally checks read them too.
 
 Usage: python3 scripts/snapshot-official.py <out-dir> <client>:<eventId> [<client>:<eventId> ...]
 
-Read-only requests to a public-records API. No key is needed. A browser-style User-Agent is
-sent because the API refuses the default one.
+Read-only requests to a documented public-records API (https://webapi.legistar.com/Help). No key
+is needed. The script says what it is in its User-Agent; the API refuses the Python default.
 """
 import concurrent.futures
 import json
@@ -17,7 +17,7 @@ import sys
 import time
 import urllib.request
 
-UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+UA = "civic-meeting-reader/0.1"
 BASE = "https://webapi.legistar.com/v1/"
 
 

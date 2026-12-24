@@ -96,3 +96,12 @@ true when it was written and is no longer true for those 23 items.
 **More development meetings.** Five were added the same day so the reader is not shaped by only
 three. None is in the locked set: Denver 2026-12-21 (13112), Pittsburgh 2026-12-21 (12200) and
 2026-11-17 (12150), Oakland 2026-12-15 (9632 and 9636). Their records are in `data/official/`.
+
+**2026-12-24, about 15:30 Eastern. How recordings are obtained.** The four development recordings
+on hand (Denver 13100 and 13112, Pittsburgh 12187, Oakland 9622) were fetched by a script. Only
+afterwards did the builder read the video host's `robots.txt`, which asks every automated client
+other than a few named search engines to stay out. The fetching was stopped and the script was
+removed. From here on a person downloads each recording from the city's public player and hands
+the file to `scripts/bring-recording.mjs`. The twelve locked recordings have not been downloaded,
+so the evaluation waits for a person to do that. Of the five extra development meetings named
+above, only Denver 13112 has a recording; the other four have the clerk's record only.

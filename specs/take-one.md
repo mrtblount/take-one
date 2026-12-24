@@ -35,6 +35,10 @@ four-hour video and a PDF of minutes.
 The recording is public and so, in some cities, is the clerk's record of every vote. Take One reads
 the recording; the clerk's record is the answer key.
 
+0. **Someone brings the recording.** The video host these cities use asks robots to stay out
+   (`robots.txt` disallows every automated client but a few search engines), so Take One does not
+   fetch recordings from it. A person downloads the file from the city's public player and hands it
+   over. Take One fetches by itself only where the host's `robots.txt` allows it.
 1. **Listen.** The official recording's audio is transcribed with the millisecond each word starts
    and ends (AssemblyAI). With AssemblyAI's own API the transcript also carries speaker labels and
    is primed with the members' names.
@@ -103,7 +107,7 @@ React 19 and Vite, served from Convex static hosting. Everything else is Convex.
 - **Rate limiter** (`@convex-dev/rate-limiter`): tears, corrections and asks.
 - **Static hosting** (`@convex-dev/static-hosting`): the site, from convex.site.
 - File storage (clips), HTTP actions (share pages with preview cards, webhooks), scheduler, crons
-  (a nightly look at each council's calendar), full-text search over flyers, AI Gateway (models).
+  (a nightly look at each council's calendar through the clerk's public API; new meetings are listed as waiting for a recording), full-text search over flyers, AI Gateway (models).
 
 ### Partners, each with a job
 
@@ -135,7 +139,7 @@ No other partner is claimed unless it is doing real work in the app by submissio
 | `convex/poles.ts`, `convex/tabs.ts` | What the pages read; tearing a tab. |
 | `convex/reader/` | Pure code that reads a transcript: roll calls, names, turns, items. |
 | `src/` | The site. |
-| `scripts/` | Fetch a recording's audio, cut it, upload, cut clips; snapshot a clerk's record. |
+| `scripts/` | Take the audio out of a recording a person downloaded, cut it, upload, cut clips; snapshot a clerk's record. |
 | `tests/` | Vitest. Reader tests run on real transcript excerpts in `tests/fixtures/`. |
 | `eval/`, `data/official/` | The locked evaluation; development records. |
 
@@ -185,3 +189,9 @@ my council member vote on housing"; cities that do not use Legistar or Granicus.
    `hackathon.md` cites commit hashes, so the merge to `main` should keep them (not a squash).
 7. **Convex project** `build-break` in Tony's personal team, dev deployment only.
 8. **Spend so far.** Convex AI Gateway transcription, about $0.30 per hour of meeting.
+9. **Recordings and robots.txt. This one needs Tony.** On the first afternoon a script fetched four
+   recordings from the cities' video host (Granicus). Its `robots.txt` asks automated clients to
+   stay out, which Claude read only afterwards. Claude stopped, removed the script, and changed the
+   design so a person brings each recording. Still open: whether the four recordings already on the
+   laptop may be used for the public poles as they are or should be downloaded again by hand, and
+   who downloads the twelve recordings the locked evaluation needs.
