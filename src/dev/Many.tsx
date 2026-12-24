@@ -119,6 +119,7 @@ const NUMBERS: Score["rows"] = ["First", "Second", "Third"].map((city, i) => ({
   right: 2261 - i * 900,
   wrong: i,
   blank: 12 - i * 3,
+  missed: 2 - i,
 }));
 
 export function Component() {

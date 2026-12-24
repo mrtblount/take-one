@@ -21,6 +21,7 @@ const MEASURES: Measure[] = [
   },
   { name: "Member votes wrong", value: (row) => row.wrong },
   { name: "Tabs left blank", value: (row) => row.blank },
+  { name: "Votes in decisions not found", value: (row) => row.missed },
 ];
 
 const number = new Intl.NumberFormat("en-US");

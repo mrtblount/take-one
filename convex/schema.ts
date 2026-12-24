@@ -185,6 +185,8 @@ export default defineSchema({
         right: v.number(),
         wrong: v.number(),
         blank: v.number(),
+        // Votes in decisions the reader did not find at all.
+        missed: v.number(),
       }),
     ),
   }).index("by_name", ["name"]),
