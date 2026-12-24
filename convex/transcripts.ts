@@ -70,3 +70,18 @@ export const chunk = internalQuery({
       .unique();
   },
 });
+
+/** Registers one uploaded piece of audio as waiting to be heard. The meeting's run transcribes it. */
+export const addAudio = internalMutation({
+  args: { meetingKey: v.string(), index: v.number(), offsetMs: v.number(), storageId: v.id("_storage"), format: v.string() },
+  handler: async (ctx, args) => {
+    const before = await ctx.db
+      .query("audioChunks")
+      .withIndex("by_meeting", (q) => q.eq("meetingKey", args.meetingKey).eq("index", args.index))
+      .unique();
+    // Uploading the same piece again replaces the earlier upload.
+    if (before) await ctx.db.patch("audioChunks", before._id, args);
+    else await ctx.db.insert("audioChunks", args);
+    return null;
+  },
+});

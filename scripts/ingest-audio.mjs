@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Cut a meeting's audio into ten-minute chunks, upload each to Convex file storage and have it
-// transcribed with word timings. Chunks overlap by a few seconds so a word is never cut in half;
-// the overlap is removed when the transcript is read.
+// Cut a meeting's audio into ten-minute chunks and upload each to Convex file storage, where the
+// meeting's run transcribes it with word timings (npx convex run billposter:begin). Chunks overlap by
+// a few seconds so a word is never cut in half; the overlap is removed when the transcript is read.
 //
-// Usage: node scripts/ingest-audio.mjs <meetingKey> <audio-file> [--from <chunk>] [--to <chunk>] [--parallel <n>]
+// Usage: node scripts/ingest-audio.mjs <meetingKey> <audio-file> [--from <chunk>] [--to <chunk>] [--parallel <n>] [--transcribe]
+//   --transcribe   have each chunk transcribed straight away instead of leaving it for the run
 //
 // Needs ffmpeg and ffprobe on the PATH and a Convex dev deployment (`npx convex dev --once` has run).
 import { execFile } from "node:child_process";
@@ -57,12 +58,16 @@ async function ingest(index) {
   const response = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": "audio/mpeg" }, body: await readFile(file) });
   if (!response.ok) throw new Error(`upload of chunk ${index} failed: ${response.status}`);
   const { storageId } = await response.json();
-  const result = await convexRun("assemblyai:transcribeChunk", {
-    meetingKey, index, offsetMs: startSeconds * 1000, storageId, format: "mp3",
-  });
+  const chunk = { meetingKey, index, offsetMs: startSeconds * 1000, storageId, format: "mp3" };
+  const size = (await stat(file)).size;
+  if (!rest.includes("--transcribe")) {
+    await convexRun("transcripts:addAudio", chunk);
+    console.log(`  chunk ${index} (${Math.round(size / 1024)} KB): uploaded`);
+    return;
+  }
+  const result = await convexRun("assemblyai:transcribeChunk", chunk);
   cost += result.costUsd ?? 0;
   words += result.words;
-  const size = (await stat(file)).size;
   console.log(`  chunk ${index} (${Math.round(size / 1024)} KB): ${result.words} words in ${result.ms} ms, $${(result.costUsd ?? 0).toFixed(4)}`);
 }
 
@@ -80,4 +85,8 @@ await Promise.all(
     }
   }),
 );
-console.log(`done: ${words} words, $${cost.toFixed(4)} of transcription`);
+console.log(
+  rest.includes("--transcribe")
+    ? `done: ${words} words, $${cost.toFixed(4)} of transcription`
+    : `done: ${to - from + 1} chunks uploaded. Start the run with: npx convex run billposter:begin '{"key":"${meetingKey}"}'`,
+);
