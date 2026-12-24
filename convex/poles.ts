@@ -290,6 +290,7 @@ async function tabView(ctx: QueryCtx, row: Doc<"tabs">, member: Doc<"members">, 
       : null,
     listenUrl: `${meeting.playerUrl}?entrytime=${Math.max(0, Math.floor(listenAtMs / 1000) - 2)}`,
     clerkVote: row.clerkVote,
+    note: row.note ?? null,
     checks: {
       quoteFound: remark ? true : null,
       inOwnTurn: remark ? true : null,

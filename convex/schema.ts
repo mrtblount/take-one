@@ -91,6 +91,8 @@ export default defineSchema({
     clip: v.union(v.object({ storageId: v.id("_storage"), ms: v.number(), answerOffsetMs: v.number(), remarkOffsetMs: orNull(v.number()) }), v.null()),
     // What the clerk's own record says, in cities that publish one. null: not compared.
     clerkVote: v.union(vote, v.null()),
+    // Set when the speech models heard this answer two ways: what each heard, in words.
+    note: v.optional(v.string()),
   })
     .index("by_flyer", ["flyerId", "order"])
     .index("by_meeting", ["meetingId"]),

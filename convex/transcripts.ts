@@ -101,3 +101,16 @@ export const addAudio = internalMutation({
     return null;
   },
 });
+
+/** The stored pieces of a meeting's recording, for cutting stretches out of it. Empty when the audio is not in storage or cannot be cut. */
+export const audioFor = internalQuery({
+  args: { meetingKey: v.string() },
+  handler: async (ctx, { meetingKey }) => {
+    const audio = await ctx.db
+      .query("audioChunks")
+      .withIndex("by_meeting", (q) => q.eq("meetingKey", meetingKey))
+      .take(200);
+    if (!audio.every((piece) => piece.standsAlone)) return [];
+    return audio.map(({ index, offsetMs, storageId }) => ({ index, offsetMs, storageId }));
+  },
+});

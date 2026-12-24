@@ -68,7 +68,7 @@ function reading(announcedAyes = 8) {
 }
 
 /** A deployment with Denver's council, this meeting, the excerpt's words, and one drafted flyer. */
-async function drafted(announcedAyes = 8) {
+async function drafted(announcedAyes = 8, disputes: { rollCallAtMs: number; member: string; note: string }[] = []) {
   const t = convexTest(schema, modules);
   registerMachines(t);
   aggregateTest.register(t, "tornTabs");
@@ -88,7 +88,7 @@ async function drafted(announcedAyes = 8) {
     });
   }
   const [flyerId] = await t.mutation(internal.billposter.draft, {
-    meetingId, json: JSON.stringify(reading(announcedAyes)), turns: [TURNS], words: words.length, ms: 0,
+    meetingId, json: JSON.stringify(reading(announcedAyes)), turns: [TURNS], disputes, words: words.length, ms: 0,
   });
   const tabs = await t.run((ctx) => ctx.db.query("tabs").withIndex("by_flyer", (q) => q.eq("flyerId", flyerId)).collect());
   const members = await t.run((ctx) => ctx.db.query("members").collect());
@@ -118,6 +118,16 @@ describe("drafting a flyer from a roll call", () => {
     expect(tabOf("gilmore").answer?.calledAs).toBe("Gilmore");
     expect(tabOf("hinds").answer?.calledAs).toBe("Hines");
     expect((await stateOf()).kind).toBe("drafted");
+  });
+});
+
+describe("an answer the speech models heard two ways", () => {
+  it("is noted on that member's tab and on no other", async () => {
+    const note = "One speech model heard “Aye” here and another heard “Nay”.";
+    const rollCallAtMs = reading().rollCalls[0].span.startMs;
+    const { tabOf, tabs } = await drafted(8, [{ rollCallAtMs, member: "torres", note }]);
+    expect(tabOf("torres").note).toBe(note);
+    expect(tabs.filter((tab) => tab.note !== undefined)).toHaveLength(1);
   });
 });
 

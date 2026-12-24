@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cut, indexFrames, join } from "../convex/mp3";
+import { cut, framesStandAlone, indexFrames, join } from "../convex/mp3";
 
 // Three real seconds of the Denver recording (the clerk calling the first name of a roll call),
 // encoded the way every stored chunk is: 24 kHz, mono, 64 kbit/s, each frame standing alone.
@@ -74,13 +74,11 @@ describe("cutting a stretch out by copying whole frames", () => {
 });
 
 describe("telling whether a file can be cut this way", () => {
-  it("says yes for audio encoded with every frame standing alone", async () => {
-    const { framesStandAlone } = await import("../convex/mp3");
+  it("says yes for audio encoded with every frame standing alone", () => {
     expect(framesStandAlone(bytes, indexFrames(bytes))).toBe(true);
   });
 
-  it("says no when a frame reaches back into the one before it", async () => {
-    const { framesStandAlone } = await import("../convex/mp3");
+  it("says no when a frame reaches back into the one before it", () => {
     const mp3 = indexFrames(bytes);
     const borrowed = bytes.slice();
     // The byte after a frame's header says how far back its data starts.

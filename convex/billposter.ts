@@ -13,6 +13,7 @@ import { internalAction } from "./_generated/server";
 import { findQuote, numbersAreSourced, quoteIsPlayable, saysNothingAboutVotes, tally, type Vote } from "./checks";
 import { flyer } from "./flyers";
 import { internalMutation, internalQuery } from "./functions";
+import { disputeInWords, secondOpinions, type Dispute, type SecondListen } from "./hearing";
 import { findTurns, readMeeting, toExport, type Decision, type MemberVote, type Reading } from "./reader";
 import { torn } from "./counts";
 import { clipPlan, clipsCut } from "./tabs";
@@ -151,8 +152,14 @@ export const material = internalQuery({
     const words = await loadWords(ctx.db, meeting.key);
     const runs: (typeof words)[] = [];
     for (let at = 0; at < words.length; at += 4000) runs.push(words.slice(at, at + 4000));
+    const audio = await ctx.db
+      .query("audioChunks")
+      .withIndex("by_meeting", (q) => q.eq("meetingKey", meeting.key))
+      .take(200);
     return {
       key: meeting.key,
+      // True when the recording is stored in pieces that can be cut, so roll calls can be heard again.
+      inStorage: audio.length > 0 && audio.every((piece) => piece.standsAlone),
       runs,
       roster: members.map((member) => ({ id: member.slug, name: member.name, lastName: member.lastName })),
       agenda: lines.map(({ lineId, order, agendaNumber, fileNumber, title, matterType }) => ({
@@ -172,9 +179,23 @@ export const read = internalAction({
   args: { meetingId: v.id("meetings") },
   handler: async (ctx, { meetingId }): Promise<Id<"flyers">[]> => {
     const started = Date.now();
-    const { runs, roster, agenda } = await ctx.runQuery(internal.billposter.material, { meetingId });
+    const { key, inStorage, runs, roster, agenda } = await ctx.runQuery(internal.billposter.material, { meetingId });
     const words = runs.flat();
-    const reading = readMeeting(words, roster, agenda);
+    let reading = readMeeting(words, roster, agenda);
+    // A second opinion: two other speech models listen to every roll call, and an answer one of them
+    // heard differently is no longer taken as heard (hearing.ts). The meeting is then read again, and
+    // the clerk's announced count has to settle each disputed answer, or its tab is left blank.
+    let disputes: Dispute[] = [];
+    const votes = reading.rollCalls.filter((rollCall) => rollCall.kind === "vote");
+    if (inStorage && votes.length > 0) {
+      const second: SecondListen[] = await ctx.runAction(internal.assemblyai.listenAgainTo, {
+        meetingKey: key,
+        stretches: votes.map((rollCall) => ({ startMs: Math.max(0, rollCall.span.startMs - 2000), endMs: rollCall.span.endMs + 2000 })),
+      });
+      const opinions = secondOpinions(words, roster, reading.rollCalls, second);
+      disputes = opinions.disputes;
+      if (disputes.length > 0) reading = readMeeting(opinions.words, roster, agenda);
+    }
     // Who held the floor before each vote, worked out by code from the chair's words. Only a turn the
     // member opened by answering the chair is kept: a quote can only ever come from one of these.
     const turns = reading.decisions.map((decision) =>
@@ -186,6 +207,7 @@ export const read = internalAction({
       meetingId,
       json: JSON.stringify(reading),
       turns,
+      disputes: disputes.map((dispute) => ({ rollCallAtMs: dispute.rollCallAtMs, member: dispute.memberId, note: disputeInWords(dispute) })),
       words: words.length,
       ms: Date.now() - started,
     });
@@ -199,10 +221,12 @@ export const draft = internalMutation({
     json: v.string(),
     // For each decision in the reading, in order: the turns members took before the vote.
     turns: v.array(v.array(v.object({ member: v.string(), startMs: v.number(), endMs: v.number() }))),
+    // Answers the speech models heard two ways, by the roll call's start and the member, in words for the tab.
+    disputes: v.array(v.object({ rollCallAtMs: v.number(), member: v.string(), note: v.string() })),
     words: v.number(),
     ms: v.number(),
   },
-  handler: async (ctx, { meetingId, json, turns, words, ms }): Promise<Id<"flyers">[]> => {
+  handler: async (ctx, { meetingId, json, turns, disputes, words, ms }): Promise<Id<"flyers">[]> => {
     const meeting = await ctx.db.get("meetings", meetingId);
     if (!meeting) throw new Error("The meeting is gone.");
     const reading = JSON.parse(json) as Reading;
@@ -266,7 +290,15 @@ export const draft = internalMutation({
       flyerIds.push(id);
       for (const [seat, member] of members.entries()) {
         const heard = decision.votes.find((vote) => vote.memberId === member.slug);
-        await ctx.db.insert("tabs", { flyerId: id, meetingId, memberId: member._id, order: heard?.call ?? 100 + seat, ...tabOf(heard, reading, decision) });
+        const dispute = disputes.find((candidate) => candidate.member === member.slug && candidate.rollCallAtMs === rollCall.span.startMs);
+        await ctx.db.insert("tabs", {
+          flyerId: id,
+          meetingId,
+          memberId: member._id,
+          order: heard?.call ?? 100 + seat,
+          ...tabOf(heard, reading, decision),
+          note: dispute?.note,
+        });
       }
     }
     // The public log of the run says how much the reader found.
@@ -276,7 +308,8 @@ export const draft = internalMutation({
       .order("desc")
       .first();
     if (lastRun?.step === "reading") {
-      await ctx.db.patch("runs", lastRun._id, { detail: `${reading.rollCalls.length} roll calls, ${flyerIds.length} decisions` });
+      const heardTwoWays = disputes.length > 0 ? `, ${disputes.length} answers heard two ways` : "";
+      await ctx.db.patch("runs", lastRun._id, { detail: `${reading.rollCalls.length} roll calls, ${flyerIds.length} decisions${heardTwoWays}` });
     }
     return flyerIds;
   },

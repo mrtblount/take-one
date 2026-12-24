@@ -15,6 +15,7 @@ import { getServiceToken } from "convex/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { env, internalAction } from "./_generated/server";
+import { openRecording, type Piece } from "./pieces";
 import { traced } from "./sentry";
 
 const GATEWAY_URL = "https://ai-gateway.convex.dev/v1/audio/transcriptions";
@@ -109,29 +110,47 @@ export const transcribeChunk = internalAction({
   },
 });
 
+/** The speech models that listen to each roll call again. */
+const OTHER_LISTENERS = ["elevenlabs/scribe-v2", "openai/whisper-large-v3-turbo"] as const;
+
 /**
- * A second opinion on a few seconds of audio, from any speech model the gateway serves, without saving
- * anything. "Aye" and "nay" are one syllable each and the hardest thing in a roll call to hear.
+ * A second and a third opinion on every roll call. "Aye" and "nay" are one syllable each, the hardest
+ * thing in a meeting for any speech model to hear. Two other models listen to the same seconds, cut
+ * from the stored recording, and what each heard goes back to code, which decides (hearing.ts): an
+ * answer one of them heard differently is not taken as heard, and the clerk's count has to settle it.
  */
-export const listenAgain = internalAction({
-  args: { storageId: v.id("_storage"), format: v.string(), model: v.optional(v.string()), offsetMs: v.optional(v.number()) },
-  handler: async (ctx, args) => {
-    const blob = await ctx.storage.get(args.storageId);
-    if (!blob) throw new Error("The uploaded clip is missing from storage.");
-    const model = args.model ?? GATEWAY_MODEL;
-    const body = await hear(Buffer.from(await blob.arrayBuffer()).toString("base64"), args.format, model);
-    await ctx.storage.delete(args.storageId);
-    const offset = args.offsetMs ?? 0;
-    return {
-      model,
-      text: body.text ?? "",
-      words: (body.words ?? []).map((word) => ({
-        w: word.word.trim(),
-        s: Math.round(word.start * 1000) + offset,
-        e: Math.round(word.end * 1000) + offset,
-      })),
-      costUsd: body.usage?.cost ?? null,
+export const listenAgainTo = internalAction({
+  args: { meetingKey: v.string(), stretches: v.array(v.object({ startMs: v.number(), endMs: v.number() })) },
+  handler: async (ctx, { meetingKey, stretches }) => {
+    const pieces: Piece[] = await ctx.runQuery(internal.transcripts.audioFor, { meetingKey });
+    const recording = openRecording(pieces, (storageId) => ctx.storage.get(storageId));
+    const listenTo = async ({ startMs, endMs }: { startMs: number; endMs: number }) => {
+      const stretch = await recording.stretch(startMs, endMs);
+      const audio = Buffer.from(stretch.bytes).toString("base64");
+      const listens = await Promise.all(
+        OTHER_LISTENERS.map(async (model) => {
+          try {
+            const body = await hear(audio, "mp3", model);
+            const words = (body.words ?? []).map((word) => ({
+              w: word.word.trim(),
+              s: Math.round(word.start * 1000 + stretch.startMs),
+              e: Math.round(word.end * 1000 + stretch.startMs),
+            }));
+            return { model, words };
+          } catch {
+            // A listener that cannot be reached has no opinion. The others still count.
+            return { model, words: [] };
+          }
+        }),
+      );
+      return { startMs: stretch.startMs, endMs: stretch.endMs, listens };
     };
+    // A few roll calls at a time, so a long meeting does not send dozens of requests at once.
+    const heard: Awaited<ReturnType<typeof listenTo>>[] = [];
+    for (let at = 0; at < stretches.length; at += 4) {
+      heard.push(...(await traced(`listen again to roll calls ${at + 1} to ${Math.min(at + 4, stretches.length)}`, { meetingKey }, () => Promise.all(stretches.slice(at, at + 4).map(listenTo)))));
+    }
+    return heard;
   },
 });
 
