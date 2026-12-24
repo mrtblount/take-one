@@ -326,11 +326,23 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
 
   if (items.length === 0) return null;
 
-  // Where the item reached the floor, when the roll call itself named it: the last time it was taken up.
+  // Where the item reached the floor, when the roll call itself named it. An item is often named
+  // again during its own debate (the motion is restated before the vote), so the debate starts where
+  // the item was first taken up, as long as no other item has come up since.
+  const lines = new Set(items.map((existing) => existing.lineId));
+  const ours = (heading: (typeof window)[number]) => heading.lineIds.some((lineId) => lines.has(lineId));
   if (floorFrom === floorStart) {
-    const lines = new Set(items.map((existing) => existing.lineId));
-    for (const heading of window) if (heading.lineIds.some((lineId) => lines.has(lineId))) floorFrom = Math.max(floorStart, tok.sentStart[heading.at]);
+    let takenUp: number | null = null;
+    for (const heading of window) {
+      if (!ours(heading)) takenUp = null;
+      else if (takenUp === null) takenUp = heading.at;
+    }
+    if (takenUp !== null) floorFrom = Math.max(floorStart, tok.sentStart[takenUp]);
   }
+  // The vote just before was a step on this same item (an urgency finding, an amendment), and no
+  // other item has come up since: everything said since that vote is this item's debate.
+  const sameItem = state.previous !== null && state.previous.motion !== "passage" && state.previous.items.some((existing) => lines.has(existing.lineId));
+  if (sameItem && window.every(ours)) floorFrom = floorStart;
   return { motion, motionText, items, floorFrom, notes };
 }
 

@@ -7,7 +7,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { readMeeting, toExport } from "../../convex/reader/index";
+import { findTurns, readMeeting, toExport } from "../../convex/reader/index";
 import type { AgendaLine, Member, Reading, Word } from "../../convex/reader/index";
 import { addScores, scoreMeeting, type City, type MeetingScore, type OfficialSnapshot } from "../../eval/score";
 import { repoRoot } from "./helpers";
@@ -83,6 +83,22 @@ describe.skipIf(!haveData)("whole development meetings against the clerks' recor
       ["27-0216", "houston", "abstain", "aye"],
       ["27-0216", "jenkins", "aye", "abstain"],
     ]);
+  });
+
+  it("oakland-9622: a debate runs on through a procedural vote on the same item", () => {
+    // Item 5.4 (27-0288) is taken up at 1:29, the council votes that it is urgent at 1:31, and then
+    // debates it until the vote at 1:42. The item is named again only when its resolution is read
+    // out just before that vote. The debate is everything since the urgency vote.
+    const { reading, roster } = load("oakland-9622");
+    const decision = reading.decisions.find((candidate) => candidate.motion === "passage" && candidate.items.some((item) => item.fileNumber === "27-0288"));
+    expect(decision).toBeDefined();
+    if (!decision) return;
+    const minutes = (decision.floor.endMs - decision.floor.startMs) / 60_000;
+    expect(minutes).toBeGreaterThan(9);
+    expect(minutes).toBeLessThan(11);
+    const { words } = JSON.parse(readFileSync(pathsFor("oakland-9622")[0], "utf8")) as { words: Word[] };
+    const confirmed = findTurns(words, roster, decision.floor).filter((turn) => turn.acknowledged || turn.closedByChair);
+    expect(confirmed.map((turn) => turn.memberId)).toEqual(["ramachandran"]);
   });
 
   it("in total", () => {

@@ -265,7 +265,7 @@ export const draft = internalMutation({
       }));
       const count = tally(decision.votes.map(voteOf));
       const passed = decision.result ? decision.result === "passed" : count.ayes > count.noes;
-      const headline = decision.kind === "together" ? `${items.length} items passed in one vote` : plainTitle(items[0]?.title ?? decision.motionText);
+      const headline = decision.kind === "together" ? togetherHeadline(items.length, stampWord(decision, passed)) : plainTitle(items[0]?.title ?? decision.motionText);
       const { id } = await flyer.create(
         ctx,
         {
@@ -372,6 +372,14 @@ function stampWord(decision: Decision, passed: boolean): string {
   if (said.includes("adopted")) return "ADOPTED";
   if (decision.motion === "amendment") return "AMENDED";
   return "PASSED";
+}
+
+/** The headline for items decided in one vote. Code writes it: there is no debate to summarise, and it has to match the stamp. */
+function togetherHeadline(items: number, word: string): string {
+  if (word === "FAILED") return `${items} items failed in one vote`;
+  // A bill "ordered published" has passed the first of its two votes, not become law.
+  if (word === "ORDERED PUBLISHED") return `${items} bills cleared a first vote together`;
+  return `${items} items passed in one vote`;
 }
 
 /** The paper says the result together with the stamp, never by itself. */
