@@ -38,5 +38,6 @@ const rows = normaliseClerkRecord(snapshot.items, snapshot.votesByEventItemId, c
   votes: row.votes.flatMap(({ memberId, vote }) => (vote === "present" ? [] : [{ member: memberId, vote }])),
 }));
 const saved = await convexRun("meetings:saveClerkRows", { key, rows });
-const compared = await convexRun("meetings:compareWithClerk", { key }) as { compared: number; differ: number };
-console.log(`${key}: ${String(saved)} rows of the clerk's record saved. ${compared.compared} tabs compared, ${compared.differ} differ.`);
+const compared = await convexRun("meetings:compareWithClerk", { key }) as { compared: number; differ: number; takenDown: number };
+const down = compared.takenDown > 0 ? ` ${compared.takenDown} flyer${compared.takenDown === 1 ? "" : "s"} taken down: the record says something else was decided.` : "";
+console.log(`${key}: ${String(saved)} rows of the clerk's record saved. ${compared.compared} tabs compared, ${compared.differ} differ.${down}`);
