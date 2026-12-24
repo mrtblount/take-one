@@ -105,3 +105,13 @@ removed. From here on a person downloads each recording from the city's public p
 the file to `scripts/bring-recording.mjs`. The twelve locked recordings have not been downloaded,
 so the evaluation waits for a person to do that. Of the five extra development meetings named
 above, only Denver 13112 has a recording; the other four have the clerk's record only.
+
+**2026-12-24, about 17:00 Eastern. A second and third speech model.** On a development meeting
+(Denver 13100) the speech model wrote "Aye" for one member on two roll calls where the clerk
+announced seven nays, so the reader could only leave seven tabs blank on each. Two other speech
+models were asked to hear those seconds and one of them heard "Nay". The method was changed for
+every meeting from here on: each roll call is heard by three speech models, an answer any of them
+heard differently is no longer taken as heard, and the count the clerk announces has to settle it.
+This changes the method after the lock, so it is written down here. It was prompted by a
+development meeting. No recording or transcript of a locked meeting has been opened, and the locked
+set has still not been run.
