@@ -159,6 +159,24 @@ export default defineSchema({
   readings: defineTable({ meetingId: v.id("meetings"), json: v.string(), words: v.number(), ms: v.number() })
     .index("by_meeting", ["meetingId"]),
 
+  // How the reader did against the clerks' own records, as published on the "how it works" page.
+  scorecards: defineTable({
+    name: v.string(),
+    note: v.string(),
+    rows: v.array(
+      v.object({
+        city: v.string(),
+        meetings: v.number(),
+        decisions: v.number(),
+        found: v.number(),
+        votes: v.number(),
+        right: v.number(),
+        wrong: v.number(),
+        blank: v.number(),
+      }),
+    ),
+  }).index("by_name", ["name"]),
+
   // Each step of turning a meeting into a pole, with how long it took.
   runs: defineTable({
     meetingId: v.id("meetings"),

@@ -6,7 +6,7 @@ import { clerkAgrees } from "./checks";
 import { machines } from "./machines";
 import { torn } from "./counts";
 import { totalOf } from "./totals";
-import { poleSummary, poleView, rulebook, tabPage, waitingMeeting, type FlyerView, type TabView } from "./views";
+import { poleSummary, poleView, rulebook, score, tabPage, waitingMeeting, type FlyerView, type TabView } from "./views";
 
 /** Every pole that is up, newest meeting first. */
 export const street = query({
@@ -281,5 +281,21 @@ export const waiting = query({
         return { city: city?.name ?? "", date: meeting.date, title: meeting.title, playerUrl: meeting.playerUrl };
       }),
     );
+  },
+});
+
+/** How the reader did against the clerks' own records: the locked evaluation once it has run, the development meetings until then. */
+export const scorecard = query({
+  args: {},
+  returns: v.union(score, v.null()),
+  handler: async (ctx) => {
+    for (const name of ["locked", "development"]) {
+      const card = await ctx.db
+        .query("scorecards")
+        .withIndex("by_name", (q) => q.eq("name", name))
+        .unique();
+      if (card) return { note: card.note, rows: card.rows };
+    }
+    return null;
   },
 });

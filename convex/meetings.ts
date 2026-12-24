@@ -2,7 +2,7 @@
 // public agenda. Internal: run by the scripts that bring a meeting in, never by a visitor.
 import { v } from "convex/values";
 import { internalMutation, internalQuery } from "./functions";
-import { vote } from "./views";
+import { score, vote } from "./views";
 
 const orNull = v.union(v.string(), v.null());
 
@@ -122,5 +122,19 @@ export const byKey = internalQuery({
       .query("meetings")
       .withIndex("by_key", (q) => q.eq("key", key))
       .unique();
+  },
+});
+
+/** Publishes how the reader did against the clerks' records. `name` says which set of meetings it is. */
+export const saveScore = internalMutation({
+  args: { name: v.string(), score },
+  handler: async (ctx, { name, score: { note, rows } }) => {
+    const before = await ctx.db
+      .query("scorecards")
+      .withIndex("by_name", (q) => q.eq("name", name))
+      .unique();
+    if (before) await ctx.db.patch("scorecards", before._id, { note, rows });
+    else await ctx.db.insert("scorecards", { name, note, rows });
+    return null;
   },
 });
