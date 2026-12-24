@@ -49,7 +49,7 @@ export function quoteIsPlayable(startMs: number, endMs: number, wordCount: numbe
   const seconds = (endMs - startMs) / 1000;
   if (wordCount < 6) return no("The quote is under six words.");
   if (seconds < 2) return no("The quote is under two seconds.");
-  if (seconds > 40) return no("The quote runs over forty seconds.");
+  if (seconds > 30) return no("The quote runs over thirty seconds.");
   return yes;
 }
 

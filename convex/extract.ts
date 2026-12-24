@@ -37,11 +37,12 @@ the sources, written the same way.
 stage: if the sources make clear this is not the final vote (a first reading, publication, an
 amendment), say so in at most 6 words. Otherwise null.
 
-quotes: for each member listed under "Members to quote", choose the one passage of one to three
-consecutive sentences, about 12 to 60 words, in which they most clearly state their position on this
-item or their reason for it. Copy it exactly as written, character for character, with nothing left
-out and nothing added. Never join sentences that are not next to each other. If a member only handles
-procedure, thanks people, or states no position, give null for them.`;
+quotes: for each member listed under "Members to quote", choose the one passage of one or two
+consecutive sentences, about 10 to 40 words, in which they most clearly state their position on this
+item or their reason for it. Prefer the sentence a neighbour would repeat. Copy it exactly as written,
+character for character, with nothing left out and nothing added. Never join sentences that are not
+next to each other. If a member only handles procedure, thanks people, or states no position, give
+null for them.`;
 
 const ANSWER = jsonSchema<{
   headline: string;
