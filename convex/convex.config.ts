@@ -13,7 +13,7 @@ const app = defineApp({
     // AssemblyAI's own API: speaker labels and the members' names as key terms. Without it, words and
     // timings come from AssemblyAI's model through the Convex AI Gateway.
     ASSEMBLYAI_API_KEY: v.optional(v.string()),
-    // Firecrawl: reads an agenda item's page and staff report. Works without a key at low volume.
+    // Firecrawl: reads the document a clerk attaches to an agenda item. Works without a key at low volume.
     FIRECRAWL_API_KEY: v.optional(v.string()),
     // Sentry: one trace per meeting, and every "this tab is wrong" as feedback.
     SENTRY_DSN: v.optional(v.string()),
@@ -22,7 +22,7 @@ const app = defineApp({
 
 // The life of a flyer: drafted, checked, posted, flagged, withdrawn. The checks are its guards.
 app.use(stateMachines);
-// One durable run per meeting: listen, read, write, check, wait for the audio, post.
+// One durable run per meeting: listen, read, write, check, cut the clips, post.
 app.use(workflow);
 // Tabs torn, per tab, per flyer and per pole, without reading rows.
 app.use(aggregate, { name: "tornTabs" });
