@@ -144,8 +144,15 @@ export default defineSchema({
   }).index("by_meeting", ["meetingId", "sequence"]),
 
   // Ten minutes of audio waiting to be heard, uploaded by whoever brought the recording.
-  audioChunks: defineTable({ meetingKey: v.string(), index: v.number(), offsetMs: v.number(), storageId: v.id("_storage"), format: v.string() })
-    .index("by_meeting", ["meetingKey", "index"]),
+  audioChunks: defineTable({
+    meetingKey: v.string(),
+    index: v.number(),
+    offsetMs: v.number(),
+    storageId: v.id("_storage"),
+    format: v.string(),
+    // True once it has been transcribed. Uploading the piece again makes it false, and it is heard again.
+    heard: v.boolean(),
+  }).index("by_meeting", ["meetingKey", "index"]),
 
   // Ten minutes of a recording as heard: every word with the millisecond it starts and ends, and its speaker label when there is one.
   transcriptChunks: defineTable({

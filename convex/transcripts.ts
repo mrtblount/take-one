@@ -26,6 +26,12 @@ export const saveChunk = internalMutation({
       .unique();
     if (existing) await ctx.db.delete("transcriptChunks", existing._id);
     await ctx.db.insert("transcriptChunks", args);
+    // The audio this came from has now been heard.
+    const audio = await ctx.db
+      .query("audioChunks")
+      .withIndex("by_meeting", (q) => q.eq("meetingKey", args.meetingKey).eq("index", args.index))
+      .unique();
+    if (audio) await ctx.db.patch("audioChunks", audio._id, { heard: true });
     return null;
   },
 });
@@ -79,9 +85,9 @@ export const addAudio = internalMutation({
       .query("audioChunks")
       .withIndex("by_meeting", (q) => q.eq("meetingKey", args.meetingKey).eq("index", args.index))
       .unique();
-    // Uploading the same piece again replaces the earlier upload.
-    if (before) await ctx.db.patch("audioChunks", before._id, args);
-    else await ctx.db.insert("audioChunks", args);
+    // Uploading the same piece again replaces the earlier upload, and it will be heard again.
+    if (before) await ctx.db.patch("audioChunks", before._id, { ...args, heard: false });
+    else await ctx.db.insert("audioChunks", { ...args, heard: false });
     return null;
   },
 });

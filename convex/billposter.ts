@@ -79,13 +79,8 @@ export const stage = internalMutation({
       .query("audioChunks")
       .withIndex("by_meeting", (q) => q.eq("meetingKey", meeting.key))
       .take(200);
-    const heard = await ctx.db
-      .query("transcriptChunks")
-      .withIndex("by_meeting", (q) => q.eq("meetingKey", meeting.key))
-      .take(200);
-    const done = new Set(heard.map((chunk) => chunk.index));
     return audio
-      .filter((chunk) => !done.has(chunk.index))
+      .filter((chunk) => !chunk.heard)
       .map(({ meetingKey, index, offsetMs, storageId, format }) => ({ meetingKey, index, offsetMs, storageId, format }));
   },
 });
