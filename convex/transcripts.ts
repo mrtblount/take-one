@@ -114,3 +114,16 @@ export const audioFor = internalQuery({
     return audio.map(({ index, offsetMs, storageId }) => ({ index, offsetMs, storageId }));
   },
 });
+
+/** Marks a meeting's stored audio as not yet heard, so its next run transcribes all of it again. Returns how many pieces. */
+export const hearAgain = internalMutation({
+  args: { meetingKey: v.string() },
+  handler: async (ctx, { meetingKey }) => {
+    const audio = await ctx.db
+      .query("audioChunks")
+      .withIndex("by_meeting", (q) => q.eq("meetingKey", meetingKey))
+      .take(200);
+    for (const piece of audio) await ctx.db.patch("audioChunks", piece._id, { heard: false });
+    return audio.length;
+  },
+});
