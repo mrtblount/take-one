@@ -123,6 +123,14 @@ work, HTTP, and the site itself.
   (its `robots.txt` disallows automated clients), so Take One does not fetch recordings by itself.
 - Nobody outside the project has checked the voices by ear yet.
 
+## How it was built
+
+In one day, 2026-12-24, by AI agents working from one brief while its owner was away: Claude
+Fable 5.2 chose the product, wrote the backend and ran the build; Claude Opus 5.6 built the
+interface in two passes; a third agent wrote the reader. The commit history is theirs, in order,
+including the wrong turns. Two are worth reading: the commit that stopped fetching recordings by
+script, and the one that took a rule back out half an hour after adding it.
+
 ## Run it
 
 ```sh
