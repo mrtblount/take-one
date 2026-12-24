@@ -33,7 +33,9 @@ export const post = workflow
     // 1. Listen. Each ten minutes of audio is transcribed with the moment every word is spoken.
     const unheard = await step.runMutation(steps.stage, { meetingId, status: "listening" });
     await Promise.all(unheard.map((chunk) => step.runAction(internal.assemblyai.transcribeChunk, chunk, { retry: true })));
-    // 2. Read. Plain code finds every roll call and ties it to the agenda. No model is asked.
+    // 2. Read. Plain code finds every roll call and ties it to the agenda. Two more speech models hear
+    //    each roll call again, and an answer they hear differently is not taken as heard (hearing.ts).
+    //    No model is asked how anyone voted.
     await step.runMutation(steps.stage, { meetingId, status: "reading" });
     const flyerIds = await step.runAction(steps.read, { meetingId });
     // 3. Write. A model writes each headline and picks out each member's own words.

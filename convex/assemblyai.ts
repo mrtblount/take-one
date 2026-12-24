@@ -9,6 +9,9 @@
 //   whoever answers right after "Flynn?" is Flynn, for the rest of the meeting.
 // - Without the key, each ten minutes goes to AssemblyAI's Universal model through the Convex AI
 //   Gateway. That gives words and timings, which is enough to find every roll call.
+//
+// "Aye" and "nay" are one syllable each, so every roll call is then heard again by two other speech
+// models (listenAgainTo, below), and code compares the three hearings member by member (hearing.ts).
 import { AssemblyAI } from "assemblyai";
 import { createHash } from "node:crypto";
 import { getServiceToken } from "convex/server";

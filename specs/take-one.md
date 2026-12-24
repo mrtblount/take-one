@@ -45,6 +45,11 @@ the recording; the clerk's record is the answer key.
 2. **Find the roll calls.** Plain code. A roll call is a run of names each followed by an answer
    (aye, no, here). The opening attendance call teaches the order of names and how the transcript
    spells them; every later call is matched to the roster by that order.
+   **Then hear each one again.** "Aye" and "nay" are one syllable each, and a speech model can hear
+   one as the other. Every roll call is cut out of the stored recording and heard by two other speech
+   models. Code compares the three hearings member by member. An answer any of them heard
+   differently is no longer taken as heard: the count the clerk announces has to settle it, or the
+   tab is printed blank. The tab says what each model heard.
 3. **Tie each roll call to an item.** The clerk reads the file number before the call and the
    chair announces the result after it. Both are matched to the agenda.
 4. **Find each member's remarks.** Between an item reaching the floor and its roll call, the chair
@@ -66,6 +71,8 @@ the recording; the clerk's record is the answer key.
   clerk announces out loud ("8 ayes").
 - **The headline invents nothing.** Any number in a headline or summary appears in the agenda text
   or the transcript of that item.
+- **The speech models agree.** Three models hear every roll call. An answer they hear two ways is
+  not taken as heard.
 - **The clerk agrees.** Where the clerk publishes votes, each tab is compared with the record. A
   difference is shown, not hidden.
 
@@ -73,7 +80,8 @@ the recording; the clerk's record is the answer key.
 
 `eval/README.md`, committed before any extraction code: twelve locked meetings from Denver,
 Pittsburgh and Oakland, run blind (recording, agenda and roster only), scored against the clerks'
-records. Three other meetings are used for development.
+records. Other meetings are used for development: the clerks' records for eight, the recordings
+for four of them. Their result is published too, marked as the reader's best case.
 
 ## How it is built
 
@@ -165,9 +173,9 @@ when Take One does not know, it says so and gives the time to listen at.
 
 ## Week 2 scope
 
-In: three poles (Denver 2026-12-14, Pittsburgh 2026-12-17, Oakland 2026-12-01), tearing, clips,
-word-timed captions, pocket, share pages, `/how` with the measured result, asking for a town, live
-counts, the durable pipeline, the flyer state machine.
+In: four poles (Denver 2026-12-14 and 2026-12-21, Pittsburgh 2026-12-17, Oakland 2026-12-01),
+tearing, clips, word-timed captions, pocket, share pages, `/how` with the measured result, asking
+for a town, live counts, search across every flyer, the durable pipeline, the flyer state machine.
 
 Later: live meetings as they happen; a corrections desk with organisations, roles and an audit log;
 a member's year of votes; search across meetings; an MCP server so an assistant can answer "how did
@@ -196,3 +204,10 @@ my council member vote on housing"; cities that do not use Legistar or Granicus.
    design so a person brings each recording. Still open: whether the four recordings already on the
    laptop may be used for the public poles as they are or should be downloaded again by hand, and
    who downloads the twelve recordings the locked evaluation needs.
+10. **Three speech models on every roll call.** Found on the Denver meeting of 2026-12-14: the first
+    model wrote "Torres? Aye." on two amendments the clerk announced as failing with seven nays;
+    two other models hear "Nay." The second listen costs a few cents a meeting through the Convex AI
+    Gateway and adds some seconds to the read. It can only withdraw confidence, never add a vote.
+11. **One model writes; none decides.** Claude Sonnet 5.6 writes headlines and picks quotes. A
+    second, faster model was planned for tying a roll call to an agenda line when code could not.
+    The development meetings never needed it, so it was left out rather than shipped unused.

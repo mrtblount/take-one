@@ -9,14 +9,17 @@ goes out as a pole: flyers, tabs, and a clip for each tab.
 |---|---|---|
 | Listen | `assemblyai.ts` | AssemblyAI transcribes the recording with the millisecond every word starts and ends. With a key, its own API adds speaker labels; without one, the same model family is reached through the Convex AI Gateway. |
 | Read | `reader/` | Plain code finds every roll call, matches each name to the roster, reads each answer and the count the clerk announces, and ties the vote to an agenda item. No model is asked. |
+| Hear again | `hearing.ts`, `pieces.ts` | Two other speech models hear every roll call, cut from the stored recording. Code compares the three hearings member by member. An answer heard two ways is no longer taken as heard: the clerk's count settles it, or the tab stays blank. |
 | Write | `extract.ts`, `firecrawl.ts` | A model writes a plain-words headline and picks out one passage of each member's own words. Firecrawl reads the item's own page for background. |
 | Check | `checks.ts`, `flyers.ts` | Code checks everything the model returned. A flyer's life is a state machine and the checks are its guards. |
-| Cut | `cutter.ts`, `mp3.ts` | Each tab's clip is cut out of the stored recording inside Convex, by copying whole MP3 frames. No audio library and no machine outside Convex. |
+| Cut | `cutter.ts`, `mp3.ts`, `pieces.ts` | Each tab's clip is cut out of the stored recording inside Convex, by copying whole MP3 frames. No audio library and no machine outside Convex. |
 | Post | `billposter.ts` | The durable workflow that runs all of the above for one meeting. Each flyer is stapled up as its last clip arrives. |
 
 ## Where a model is used, and where it is not
 
 A model never decides how anyone voted. Votes come from the roll call, read by code in `reader/`.
+Speech models turn sound into words, and three of them hear every roll call; when they disagree
+about an answer, code withdraws it instead of picking one.
 
 A model proposes two things in `extract.ts`: a headline with one sentence of explanation, and a
 quote for each member who spoke. `billposter.ts` keeps a quote only if `checks.ts` finds it in the
