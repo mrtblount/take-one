@@ -49,7 +49,9 @@ the recording; the clerk's record is the answer key.
    one as the other. Every roll call is cut out of the stored recording and heard by two other speech
    models. Code compares the three hearings member by member. An answer any of them heard
    differently is no longer taken as heard: the count the clerk announces has to settle it, or the
-   tab is printed blank. The tab says what each model heard.
+   tab is printed blank. The tab says what each model heard. A second hearing only ever withdraws
+   confidence. It never adds a vote, and a dispute has to come back when the roll call is heard once
+   more.
 3. **Tie each roll call to an item.** The clerk reads the file number before the call and the
    chair announces the result after it. Both are matched to the agenda.
 4. **Find each member's remarks.** Between an item reaching the floor and its roll call, the chair
@@ -74,7 +76,8 @@ the recording; the clerk's record is the answer key.
 - **The speech models agree.** Three models hear every roll call. An answer they hear two ways is
   not taken as heard.
 - **The clerk agrees.** Where the clerk publishes votes, each tab is compared with the record. A
-  difference is shown, not hidden.
+  difference is shown, not hidden. Where the record says something else was decided (a motion that
+  passed without adopting every item put to it), the flyer comes down, with what the record says.
 
 ### The measured claim
 
@@ -211,3 +214,13 @@ my council member vote on housing"; cities that do not use Legistar or Granicus.
 11. **One model writes; none decides.** Claude Sonnet 5.6 writes headlines and picks quotes. A
     second, faster model was planned for tying a roll call to an agenda line when code could not.
     The development meetings never needed it, so it was left out rather than shipped unused.
+12. **A second hearing never adds a vote.** For half an hour it could: an answer only another model
+    made out counted once the clerk's count confirmed it. On its first real run it gave one member
+    the next member's aye, because that model had dropped a name, and the count was the same either
+    way. The comparison with the clerk's record caught it and the rule was removed. Those tabs are
+    blank.
+13. **The clerk's record can take a flyer down.** One Oakland motion put four files to one roll call
+    and adopted two. The recording gives all four the same vote; the record says "No Action Taken"
+    and "Not Adopted" for the other two. The flyer is withdrawn with what the record says, and
+    listed under the pole with the reason. In a city with no published record it would stay up,
+    which is a limit of reading a recording alone.

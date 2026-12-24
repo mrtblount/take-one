@@ -45,7 +45,7 @@ A 57-minute meeting goes from uploaded audio to a pole in about half a minute.
 | The count adds up | The ayes heard agree with the number the clerk announces out loud. |
 | The speech models agree | Three models hear every roll call. An answer they hear two ways is not taken as heard. |
 | The headline invents nothing | Any number in it appears in the agenda, the item's own documents, or the debate. It says nothing about how the vote went. |
-| The clerk agrees | Where a clerk publishes votes, every tab is compared with the record. A difference is shown, not hidden. |
+| The clerk agrees | Where a clerk publishes votes, every tab is compared with the record. A difference is shown, not hidden. If the record says something else was decided, the flyer comes down. |
 
 The checks are plain functions in [`convex/checks.ts`](convex/checks.ts). A flyer's life is a state
 machine ([`convex/flyers.ts`](convex/flyers.ts)) and the checks are its guards, so a flyer that
@@ -88,6 +88,9 @@ work, HTTP, and the site itself.
 
 - It works on recordings, not live meetings.
 - It needs a roll call. A voice vote has no individual voices to find.
+- A motion that adopts only some of the items put to it sounds the same as one that adopts them all.
+  Where the clerk publishes a record the flyer is taken down; where there is no record it would stay
+  up.
 - Three cities so far: Denver, Pittsburgh and Oakland. Four meetings are up.
 - Outside Denver most tabs play only the roll-call moment. A member's reasons are quoted only when
   code can tell whose turn it was, and that is harder where the chair does not name each speaker.

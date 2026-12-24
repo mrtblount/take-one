@@ -9,7 +9,7 @@ goes out as a pole: flyers, tabs, and a clip for each tab.
 |---|---|---|
 | Listen | `assemblyai.ts` | AssemblyAI transcribes the recording with the millisecond every word starts and ends. With a key, its own API adds speaker labels; without one, the same model family is reached through the Convex AI Gateway. |
 | Read | `reader/` | Plain code finds every roll call, matches each name to the roster, reads each answer and the count the clerk announces, and ties the vote to an agenda item. No model is asked. |
-| Hear again | `hearing.ts`, `pieces.ts` | Two other speech models hear every roll call, cut from the stored recording. Code compares the three hearings member by member. An answer heard two ways is no longer taken as heard: the clerk's count settles it, or the tab stays blank. |
+| Hear again | `hearing.ts`, `pieces.ts` | Two other speech models hear every roll call, cut from the stored recording. Code compares the three hearings member by member. An answer heard two ways is no longer taken as heard: the clerk's count settles it, or the tab stays blank. A second hearing never adds a vote, and a dispute has to come back when the roll call is heard once more. |
 | Write | `extract.ts`, `firecrawl.ts` | A model writes a plain-words headline and picks out one passage of each member's own words. Firecrawl reads the item's own page for background. |
 | Check | `checks.ts`, `flyers.ts` | Code checks everything the model returned. A flyer's life is a state machine and the checks are its guards. |
 | Cut | `cutter.ts`, `mp3.ts`, `pieces.ts` | Each tab's clip is cut out of the stored recording inside Convex, by copying whole MP3 frames. No audio library and no machine outside Convex. |
@@ -28,6 +28,11 @@ headline that contains a number nobody said, or a word about how the vote went. 
 `flyers.ts` run the same checks again before the flyer can move to the pole.
 
 When a check fails, the tab is printed blank with the time to listen at.
+
+Where a clerk publishes a record, `meetings.ts` compares every tab with it after the meeting has
+been read, and shows any difference on the tab. If the record says something else was decided (the
+motion passed but an item is recorded as "Not Adopted"), the rules in `flyers.ts` take the flyer
+down, and the pole lists it with what the record says.
 
 ## What reads and writes for the pages
 
