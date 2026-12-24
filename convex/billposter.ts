@@ -264,6 +264,12 @@ function tabOf(heard: MemberVote | undefined, reading: Reading, decision: Decisi
   const evidence = heard.exceptionEvidence;
   const rollCall = reading.rollCalls[decision.rollCall];
   const clerkSaidIt = evidence !== null && rollCall.exceptions.some((exception) => exception.memberId === heard.memberId && exception.evidence.startMs === evidence.startMs);
+  // When no answer word was made out (the vote was settled by the clerk's count), the moment to play
+  // is still the one after the name: up to the next name the clerk calls, or two and a half seconds.
+  const called = heard.call !== null ? rollCall.calls[heard.call] : undefined;
+  const nameEndMs = called?.name.endMs ?? heard.nameAtMs ?? 0;
+  const nextNameMs = heard.call !== null ? rollCall.calls[heard.call + 1]?.name.startMs : undefined;
+  const quietUntilMs = Math.min(nextNameMs ?? Infinity, nameEndMs + 2500);
   const answer = evidence
     ? { heard: heard.heard ?? "", calledAs: heard.calledAs ?? "", saidBy: clerkSaidIt ? ("clerk" as const) : ("member" as const), startMs: evidence.startMs, atMs: evidence.startMs, endMs: evidence.endMs }
     : heard.nameAtMs !== null
@@ -272,8 +278,8 @@ function tabOf(heard: MemberVote | undefined, reading: Reading, decision: Decisi
           calledAs: heard.calledAs ?? "",
           saidBy: "member" as const,
           startMs: heard.nameAtMs,
-          atMs: heard.answerAtMs ?? heard.nameAtMs,
-          endMs: heard.answerEndMs ?? heard.answerAtMs ?? heard.nameAtMs,
+          atMs: heard.answerAtMs ?? nameEndMs,
+          endMs: heard.answerEndMs ?? quietUntilMs,
         }
       : null;
   return {

@@ -16,6 +16,7 @@ import { execFile } from "node:child_process";
 import { mkdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
+import { convexRun } from "./convex-run.mjs";
 
 const run = promisify(execFile);
 const CHUNK_SECONDS = 600;
@@ -31,12 +32,6 @@ const option = (name, fallback) => {
   return i === -1 ? fallback : Number(rest[i + 1]);
 };
 
-async function convexRun(fn, args) {
-  const { stdout } = await run("npx", ["convex", "run", fn, JSON.stringify(args)], { maxBuffer: 16 * 1024 * 1024 });
-  // The CLI prints the function's result as JSON, sometimes after log lines.
-  const start = stdout.search(/^[[{"]|^(null|true|false|-?\d)/m);
-  return JSON.parse(stdout.slice(start));
-}
 
 const { stdout: probe } = await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", audioFile]);
 const duration = Number(probe.trim());

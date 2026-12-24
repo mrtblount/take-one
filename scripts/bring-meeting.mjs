@@ -6,21 +6,15 @@
 //
 // Reads data/cities.json, data/agenda/<key>.json (made by scripts/agenda-only.py) and, for the length
 // of the recording, data/media/<key>.source.json (made by scripts/bring-recording.mjs).
-import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { promisify } from "node:util";
+import { convexRun } from "./convex-run.mjs";
 
-const run = promisify(execFile);
 const [key] = process.argv.slice(2);
 if (!key) {
   console.error("usage: node scripts/bring-meeting.mjs <meetingKey>");
   process.exit(2);
 }
-const convexRun = async (fn, args) => {
-  const { stdout } = await run("npx", ["convex", "run", fn, JSON.stringify(args)], { maxBuffer: 64 * 1024 * 1024 });
-  return stdout.trim();
-};
 const json = async (path) => JSON.parse(await readFile(path, "utf8"));
 
 const agendaPath = [`data/agenda/${key}.json`, `eval/agenda/${key}.json`].find((path) => existsSync(path));

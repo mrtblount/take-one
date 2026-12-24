@@ -12,6 +12,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { convexRun } from "./convex-run.mjs";
 
 const run = promisify(execFile);
 const args = process.argv.slice(2);
@@ -21,10 +22,6 @@ if (!key || !existsSync(audio)) {
   console.error(key ? `${audio}: no such file. Bring the recording first (scripts/bring-recording.mjs).` : "usage: node scripts/cut-clips.mjs <meetingKey> [--audio <file>]");
   process.exit(2);
 }
-const convexRun = async (fn, input) => {
-  const { stdout } = await run("npx", ["convex", "run", fn, JSON.stringify(input)], { maxBuffer: 64 * 1024 * 1024 });
-  return JSON.parse(stdout.slice(stdout.search(/^[[{"]|^(null|true|false|-?\d)/m)));
-};
 const seconds = (ms) => (ms / 1000).toFixed(3);
 
 /** Joins the parts of one clip, with a short fade on each so no cut clicks, and a silence between. */

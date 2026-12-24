@@ -10,10 +10,10 @@
 //
 // For the locked set this is run once, and the numbers are published whichever way they fall. A
 // meeting that has not been read stays in the totals, with every one of its decisions not found.
-import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import type { DecisionsExport } from "../convex/reader";
 import { addScores, formatScore, scoreMeeting, summaryLines, type City, type MeetingScore, type OfficialSnapshot } from "./score";
+import { convexRun } from "../scripts/convex-run.mjs";
 
 const SETS = {
   // Used while building. The reader was shaped on these, so their figures are its best case.
@@ -39,17 +39,13 @@ if (name !== "development" && name !== "locked") {
 }
 const set = SETS[name];
 const details = name === "development" || flags.includes("--details");
-const convexRun = (fn: string, args: unknown): unknown => {
-  const out = execFileSync("npx", ["convex", "run", fn, JSON.stringify(args)], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-  return JSON.parse(out.slice(out.search(/^[[{"]|^(null|true|false|-?\d)/m)));
-};
 
 const cities = JSON.parse(readFileSync("data/cities.json", "utf8")) as City[];
 const scores: MeetingScore[] = [];
 const notRead: string[] = [];
 for (const key of set.keys) {
   const official = JSON.parse(readFileSync(`${set.records}/${key}.json`, "utf8")) as OfficialSnapshot;
-  const read = convexRun("billposter:decisions", { key }) as DecisionsExport | null;
+  const read = await convexRun("billposter:decisions", { key }) as DecisionsExport | null;
   if (!read) notRead.push(key);
   const score = scoreMeeting(read ?? { meetingKey: key, decisions: [] }, official, cities);
   scores.push(score);
@@ -91,6 +87,6 @@ if (flags.includes("--publish")) {
     name === "locked"
       ? `Twelve meetings chosen before the reader was written, read blind, and scored against the clerks' own records.${notRead.length > 0 ? ` ${notRead.length} of them have not been read yet; their decisions count as not found.` : ""}`
       : "Four meetings used while building the reader, scored against the clerks' own records. The reader was shaped on these, so this is its best case. The twelve locked meetings have not been read yet: someone has to bring their recordings.";
-  convexRun("meetings:saveScore", { name, score: { note, rows } });
+  await convexRun("meetings:saveScore", { name, score: { note, rows } });
   console.log("Published to the how-it-works page.");
 }
