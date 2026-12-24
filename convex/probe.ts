@@ -8,6 +8,7 @@ import {
   generateText,
 } from "ai";
 import { convexGateway } from "@convex-dev/ai-sdk-provider";
+import { getServiceToken } from "convex/server";
 import { internalAction } from "./_generated/server";
 
 /** One short completion. Returns the text, the token counts and how long it took. */
@@ -78,6 +79,55 @@ export const hear = internalAction({
       language: result.language ?? null,
       cost: meta?.convexGateway?.cost ?? null,
       ms: Date.now() - started,
+    };
+  },
+});
+
+/**
+ * Transcribes a stored file with a raw request to the gateway, so every field the provider returns
+ * can be seen (word timings, speaker labels). `extra` is merged into the request body as JSON.
+ */
+export const hearRaw = internalAction({
+  args: { storageId: v.id("_storage"), model: v.string(), format: v.string(), extra: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    const blob = await ctx.storage.get(args.storageId);
+    if (!blob) throw new Error("No such stored file");
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    const started = Date.now();
+    const response = await fetch("https://ai-gateway.convex.dev/v1/audio/transcriptions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${await getServiceToken("ai-gateway")}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        ...(args.extra ? JSON.parse(args.extra) : {}),
+        model: args.model,
+        input_audio: { data: btoa(binary), format: args.format },
+      }),
+    });
+    const text = await response.text();
+    let body: Record<string, unknown> = {};
+    try {
+      body = JSON.parse(text) as Record<string, unknown>;
+    } catch {
+      return { status: response.status, raw: text.slice(0, 600), ms: Date.now() - started };
+    }
+    return {
+      status: response.status,
+      ms: Date.now() - started,
+      keys: Object.keys(body),
+      text: typeof body.text === "string" ? body.text.slice(0, 300) : null,
+      words: Array.isArray(body.words) ? (body.words as unknown[]).slice(0, 12) : null,
+      wordCount: Array.isArray(body.words) ? (body.words as unknown[]).length : 0,
+      segments: Array.isArray(body.segments) ? (body.segments as unknown[]).slice(0, 4) : null,
+      utterances: Array.isArray(body.utterances) ? (body.utterances as unknown[]).slice(0, 3) : null,
+      usage: body.usage ?? null,
+      error: body.error ?? null,
     };
   },
 });

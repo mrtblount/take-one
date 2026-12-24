@@ -1,0 +1,83 @@
+# The locked evaluation
+
+Take One turns a recorded council meeting into flyers: one per decision, with one tear-off tab per
+member showing how they voted and playing their own words. This folder is how we find out whether
+it gets those votes right.
+
+**This file and the list below were committed before any extraction code existed.** The commit
+that adds this file is the proof. The meetings were not looked at beyond the counts printed by the
+scan that chose them.
+
+## The answer key
+
+Some city clerks publish, for every item on an agenda, how each member voted. Denver, Pittsburgh
+and Oakland do, through the public Legistar Web API. `official/<city>-<eventId>.json` is a
+snapshot of that record for each locked meeting (the event, every agenda item, every recorded
+vote), saved on 2026-12-24 with `scripts/snapshot-official.py`. Clerks sometimes amend draft
+minutes; the snapshot is what we score against, and the fetch time is inside each file.
+
+## The locked meetings
+
+Twelve full-council meetings, four from each city, chosen on 2026-12-24 from a scan of each
+council's meetings since September 2026. The only criteria were: the recording can be downloaded,
+and the clerk recorded per-member votes.
+
+| City | Date | Legistar event | Items | Items with recorded votes |
+|---|---|---|---|---|
+| Denver | 2026-11-16 | 13049 | 126 | 46 |
+| Denver | 2026-11-23 | 13060 | 120 | 46 |
+| Denver | 2026-11-30 | 13077 | 111 | 50 |
+| Denver | 2026-12-07 | 13094 | 97 | 33 |
+| Pittsburgh | 2026-11-23 | 12160 | 89 | 24 |
+| Pittsburgh | 2026-12-01 | 12167 | 90 | 23 |
+| Pittsburgh | 2026-12-08 | 12183 | 93 | 24 |
+| Pittsburgh | 2026-12-15 | 12192 | 75 | 15 |
+| Oakland | 2026-09-15 | 9578 | 49 | 25 |
+| Oakland | 2026-10-06 | 9589 | 53 | 35 |
+| Oakland | 2026-10-20 | 9597 | 59 | 41 |
+| Oakland | 2026-11-10 | 9609 | 61 | 39 |
+
+Three other meetings are used while building and are **not** part of the score: Denver
+2026-12-14 (13100), Pittsburgh 2026-12-17 (12187) and Oakland 2026-12-01 (9622). Their records
+are in `data/official/`.
+
+## What the test allows the pipeline to see
+
+The evaluation runs **blind**: the pipeline gets the recording, the agenda (item titles and file
+numbers) and the roster of seated members. It does not get the clerk's votes, results, movers or
+seconders. This measures what Take One can do for a town that publishes only a video, which is
+most towns.
+
+In the product, a city whose clerk publishes votes shows the clerk's record on each tab and uses
+the recording to find the voices. That mode is not what is scored here.
+
+## What is scored
+
+For every item in the clerk's record that has recorded votes:
+
+1. **Found.** Did Take One produce a decision for this item (its own flyer, or a line in the
+   flyer for items passed together)?
+2. **Result.** Does the result match the clerk's passed or failed flag?
+3. **Member votes.** For each member in the clerk's roll for that item, does the tab's vote match
+   after normalising spellings (aye, yes, in favor; no, nay, opposed; absent, excused; abstain,
+   recused)?
+4. **Blanks.** A tab the pipeline declined to post, because a check failed, is counted as blank.
+   Blanks are reported as their own number and are never counted as correct.
+5. **Quotes.** Every quote printed on a tab must be found word for word in the transcript of that
+   item. This is enforced by code, so the expected figure is 100%; it is reported to check the
+   checker.
+6. **Voices.** For a fixed random sample of tabs that play a member's remarks (seed 20261224,
+   up to 60 tabs), a person listens and marks whether the voice is the named member. If nobody
+   has listened yet, the report says so plainly.
+
+Results are published per city and in total, whichever way they fall, with the number of items,
+member votes, blanks and failures behind every percentage. If a meeting cannot be processed (the
+recording is missing, for example), it stays in the denominator and is reported as not processed.
+
+## What this does not measure
+
+- Whether the plain-words headline on a flyer is a fair description of the item. That is judged
+  by reading, not scored.
+- Cities that conduct votes differently from these three. Voice votes with no roll call have no
+  individual voices to find.
+- Anything about live meetings. Everything here is a recording.
