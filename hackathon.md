@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** anthropic/claude-sonnet-5.6 (Convex AI Gateway, writes headlines and picks quotes); assemblyai/universal-3-6-pro, elevenlabs/scribe-v2 and openai/whisper-large-v3-turbo (speech to text, Convex AI Gateway); assemblyai-stt-3-7 (AssemblyAI's own API, off until a key is set)
 - **Started:** 2026-12-24T19:21:34Z
-- **Last updated:** 2026-12-24T23:00:56Z
+- **Last updated:** 2026-12-24T23:38:15Z
 
 ## Partner evidence
 
@@ -46,7 +46,7 @@ The interface reads live queries and is served by the static-hosting component (
 `convex/poles.ts`, `convex/http.ts`). Stopped fetching recordings by script when the video host's
 robots.txt turned out to disallow it; a person now brings each recording (`scripts/bring-recording.mjs`).
 
-### 2026-12-24 - 5a996fd
+### 2026-12-24 - b5e5c2b
 Each tab's clip is now cut inside Convex by copying whole MP3 frames out of the stored recording
 (`convex/mp3.ts`, `convex/pieces.ts`, `convex/cutter.ts`). A 57-minute meeting went from uploaded
 audio to a posted pole in about 40 seconds. Every roll call is heard by two more speech models, and
@@ -61,4 +61,6 @@ finds roll calls and ties each vote to an agenda item (`convex/reader/`), the sc
 poles are up. On the four development meetings the app matches the clerks' records on 1,463 of
 1,480 member votes; 2 differ, 7 are blank and 8 are in a decision it did not find
 (`eval/results/development.json`). The twelve locked meetings have not been run: they wait for a
-person to bring the recordings.
+person to bring the recordings. Nobody has listened yet, so a speech model heard each of the 360
+clips back: all 31 quotes are in their clips, and 329 of 347 one-word answers came back as a word
+of the right kind.
