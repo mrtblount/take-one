@@ -188,11 +188,11 @@ export const draft = internalMutation({
 
     // Divided votes lead the pole; items passed together go last.
     const decisions = reading.decisions
-      .map((decision, index) => ({ decision, floorTurns: turns[index] ?? [] }))
+      .map((decision, index) => ({ decision, index, floorTurns: turns[index] ?? [] }))
       .filter(({ decision }) => decision.motion !== "procedural")
       .sort((a, b) => interest(b.decision) - interest(a.decision));
     const flyerIds: Id<"flyers">[] = [];
-    for (const [order, { decision, floorTurns }] of decisions.entries()) {
+    for (const [order, { decision, index, floorTurns }] of decisions.entries()) {
       const rollCall = reading.rollCalls[decision.rollCall];
       const items = decision.items.map((item) => ({
         lineId: item.lineId,
@@ -218,6 +218,7 @@ export const draft = internalMutation({
           announcedAyes: decision.announcedAyes,
           paper: paperFor(decision, passed, count.noes),
           rollCall: decision.rollCall,
+          decision: index,
           voteAtMs: rollCall.span.startMs,
           floor: { startMs: decision.floor.startMs, endMs: decision.floor.endMs },
           turns: floorTurns,

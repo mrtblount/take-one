@@ -56,7 +56,9 @@ export default defineSchema({
     outcome: v.object({ word: v.string(), passed: v.boolean(), ayes: v.number(), noes: v.number(), absent: v.number(), abstain: v.number() }),
     announcedAyes: orNull(v.number()),
     paper,
+    // Which roll call and which decision of the stored reading this flyer came from.
     rollCall: v.number(),
+    decision: v.number(),
     voteAtMs: v.number(),
     // The stretch in which the item was debated, and who held the floor in it, worked out by code from the chair's words.
     floor: span,

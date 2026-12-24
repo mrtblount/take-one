@@ -1,7 +1,9 @@
 // Setting up what is known before a meeting is read: the council, its members, the meeting and its
 // public agenda. Internal: run by the scripts that bring a meeting in, never by a visitor.
 import { v } from "convex/values";
+import { clerkAgrees } from "./checks";
 import { internalMutation, internalQuery } from "./functions";
+import { matchClerkRows, type Reading } from "./reader";
 import { score, vote } from "./views";
 
 const orNull = v.union(v.string(), v.null());
@@ -136,5 +138,80 @@ export const saveScore = internalMutation({
     if (before) await ctx.db.patch("scorecards", before._id, { note, rows });
     else await ctx.db.insert("scorecards", { name, note, rows });
     return null;
+  },
+});
+
+/**
+ * Compares each tab with the clerk's own record, once that record has been brought in. The recording
+ * was read without it. A difference is kept on the tab, so the page can show both.
+ */
+export const compareWithClerk = internalMutation({
+  args: { key: v.string() },
+  handler: async (ctx, { key }) => {
+    const meeting = await ctx.db
+      .query("meetings")
+      .withIndex("by_key", (q) => q.eq("key", key))
+      .unique();
+    const stored = meeting
+      ? await ctx.db
+          .query("readings")
+          .withIndex("by_meeting", (q) => q.eq("meetingId", meeting._id))
+          .unique()
+      : null;
+    if (!meeting || !stored) return { compared: 0, differ: 0 };
+    const reading = JSON.parse(stored.json) as Reading;
+    const rows = await ctx.db
+      .query("clerkRows")
+      .withIndex("by_meeting", (q) => q.eq("meetingId", meeting._id))
+      .take(500);
+    const members = await ctx.db
+      .query("members")
+      .withIndex("by_city", (q) => q.eq("cityId", meeting.cityId))
+      .take(60);
+    // The same pairing rule the evaluation uses (reader/match.ts), over the same decisions in the same order.
+    const pairing = matchClerkRows(
+      rows.map((row) => ({
+        rowId: row.rowId,
+        fileNumber: row.fileNumber,
+        sequence: row.sequence,
+        passed: row.passed,
+        votes: row.votes.map(({ member, vote }) => ({ memberId: member, vote })),
+      })),
+      reading.decisions.map((decision) => ({
+        atMs: reading.rollCalls[decision.rollCall].span.startMs,
+        kind: decision.kind,
+        motion: decision.motion,
+        fileNumbers: decision.items.flatMap((item) => (item.fileNumber ? [item.fileNumber] : [])),
+        lineIds: decision.items.map((item) => item.lineId),
+        result: decision.result,
+        votes: decision.votes.map(({ memberId, vote }) => ({ memberId, vote })),
+      })),
+    );
+    const flyers = await ctx.db
+      .query("flyers")
+      .withIndex("by_meeting", (q) => q.eq("meetingId", meeting._id))
+      .take(120);
+    let compared = 0;
+    let differ = 0;
+    for (const flyer of flyers) {
+      // Items passed together have a row each in the clerk's record, all paired with the one decision.
+      const theirRows = rows.filter((_, position) => pairing.rows[position] === flyer.decision);
+      if (theirRows.length === 0) continue;
+      const tabs = await ctx.db
+        .query("tabs")
+        .withIndex("by_flyer", (q) => q.eq("flyerId", flyer._id))
+        .take(100);
+      for (const tab of tabs) {
+        const slug = members.find((member) => member._id === tab.memberId)?.slug;
+        const theirs = theirRows.flatMap((row) => row.votes.filter((entry) => entry.member === slug).map((entry) => entry.vote));
+        if (theirs.length === 0) continue;
+        // Where any of the clerk's rows differs from the tab, that one is kept, so the difference shows.
+        const clerkVote = theirs.find((theirVote) => clerkAgrees(tab.vote, theirVote) === false) ?? theirs[0];
+        await ctx.db.patch("tabs", tab._id, { clerkVote });
+        compared++;
+        if (clerkAgrees(tab.vote, clerkVote) === false) differ++;
+      }
+    }
+    return { compared, differ };
   },
 });
