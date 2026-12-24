@@ -115,3 +115,11 @@ heard differently is no longer taken as heard, and the count the clerk announces
 This changes the method after the lock, so it is written down here. It was prompted by a
 development meeting. No recording or transcript of a locked meeting has been opened, and the locked
 set has still not been run.
+
+**2026-12-24, about 17:45 Eastern. Two more changes, both prompted by development meetings.** A
+disputed answer now has to be disputed again when the roll call is heard once more, because the
+speech models do not always return the same words for the same seconds. And the app now takes a
+flyer down when the clerk's record says something else was decided than the flyer says (found on
+Oakland 9622, item 5.2, where one motion adopted two of four files). The second change cannot move
+the score: the score is computed from what the reader produced before any record is consulted, and
+a flyer taken down afterwards still counts exactly as it was read.
