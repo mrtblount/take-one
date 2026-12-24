@@ -8,8 +8,13 @@
  * @module
  */
 
+import type * as functions from "../functions.js";
+import type * as machines from "../machines.js";
+import type * as motion from "../motion.js";
+import type * as motions from "../motions.js";
 import type * as myFunctions from "../myFunctions.js";
 import type * as probe from "../probe.js";
+import type * as states from "../states.js";
 
 import type {
   ApiFromModules,
@@ -18,8 +23,13 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  functions: typeof functions;
+  machines: typeof machines;
+  motion: typeof motion;
+  motions: typeof motions;
   myFunctions: typeof myFunctions;
   probe: typeof probe;
+  states: typeof states;
 }>;
 
 /**
@@ -48,4 +58,6 @@ export declare const internal: FilterApi<
   FunctionReference<any, "internal">
 >;
 
-export declare const components: {};
+export declare const components: {
+  stateMachines: import("@convex-dev/state-machines/_generated/component.js").ComponentApi<"stateMachines">;
+};
