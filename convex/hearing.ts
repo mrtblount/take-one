@@ -34,7 +34,14 @@ function withListen(words: Word[], second: SecondListen[], model: string): Word[
     // A model that returned nothing for a stretch has no opinion there, so the first hearing stays.
     .filter((stretch) => stretch.listen && stretch.listen.words.length > 0);
   const outside = words.filter((word) => !stretches.some((stretch) => word.s >= stretch.startMs && word.s < stretch.endMs));
-  const inside = stretches.flatMap((stretch) => stretch.listen!.words.filter((word) => !isNote(word.w)));
+  // Two roll calls close together are cut with a little of each other at the edges. Where stretches
+  // overlap, the earlier one's words are kept, so nothing is in the transcript twice.
+  const inside: Word[] = [];
+  let heardUntil = -Infinity;
+  for (const stretch of stretches.sort((a, b) => a.startMs - b.startMs)) {
+    inside.push(...stretch.listen!.words.filter((word) => !isNote(word.w) && word.s >= heardUntil));
+    heardUntil = Math.max(heardUntil, stretch.endMs);
+  }
   return [...outside, ...inside].sort((a, b) => a.s - b.s);
 }
 

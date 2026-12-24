@@ -50,6 +50,21 @@ describe("a second opinion on a roll call", () => {
     expect(disputeInWords(dispute)).toBe("One speech model heard “Aye” here and another heard “Nay”.");
   });
 
+  it("does not hear the same seconds twice when two stretches overlap", () => {
+    // The first amendment vote, cut as two stretches that share the middle fifteen seconds.
+    const [whole] = second;
+    const middle = whole.startMs + 30_000;
+    const halves: SecondListen[] = [
+      { startMs: whole.startMs, endMs: middle + 15_000, listens: whole.listens.map((listen) => ({ ...listen, words: listen.words.filter((word) => word.s < middle + 15_000) })) },
+      { startMs: middle, endMs: whole.endMs, listens: whole.listens.map((listen) => ({ ...listen, words: listen.words.filter((word) => word.s >= middle) })) },
+    ];
+    const { words, roster } = excerpt("denver-13100-amendments");
+    const rollCalls = findRollCalls(words, roster);
+    const once = secondOpinions(words, roster, rollCalls, [whole]);
+    const twice = secondOpinions(words, roster, rollCalls, halves);
+    expect(twice.disputes).toEqual(once.disputes);
+  });
+
   it("has nothing to say when no other model listened", () => {
     const { words, roster } = excerpt("denver-13100-amendments");
     const alone = secondOpinions(words, roster, findRollCalls(words, roster), []);
