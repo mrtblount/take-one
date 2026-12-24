@@ -169,6 +169,8 @@ export type Turn = {
   acknowledged: boolean;
   /** The words of that acknowledgement, when there is one. */
   ackText?: string;
+  /** True when the turn ends with the member being thanked by name ("Thank you, Councilmember Ramachandran."), which confirms whose words came before. */
+  closedByChair?: boolean;
 };
 
 /** A model's suggestion for what an unlinked roll call was on. Code checks every part of it against the words. */

@@ -8,7 +8,42 @@
 
 import type { Member, Span, Turn, Word } from "./types";
 import { isTitle, matchName, nameIndex, type NameIndex } from "./names";
-import { bare, sentenceEnd, spanOf, textOf, tokenize, type Tokens } from "./text";
+import { analyse } from "./rollcalls";
+import { bare, fingerprint, plain, sentenceEnd, spanOf, textOf, tokenize, type Tokens } from "./text";
+
+/** How names are recognised in debate: by the roster, and by spellings this meeting's roll calls taught. */
+type Who = {
+  names: NameIndex;
+  /** A spelling the roll calls tied to one member ("Juarez" for Torres, from the calling order), in plain form. Matched exactly. */
+  learned: Map<string, string>;
+};
+
+const whoCache = new WeakMap<Word[], { signature: string; who: Who }>();
+
+/** The roster as the name matcher sees it, plus the spellings of each member's name heard in this meeting's roll calls. */
+function whoIsWho(words: Word[], roster: Member[]): Who {
+  const signature = `${fingerprint(words)}#${roster.map((member) => `${member.id}|${member.lastName}|${(member.aliases ?? []).join(",")}`).join(";")}`;
+  const cached = whoCache.get(words);
+  if (cached && cached.signature === signature) return cached.who;
+  const seen = new Map<string, Set<string>>();
+  for (const rollCall of analyse(words, roster).rollCalls) {
+    for (const call of rollCall.calls) {
+      if (call.memberId === null || call.calledAs.length === 0) continue;
+      const key = plain(call.calledAs);
+      const members = seen.get(key) ?? new Set<string>();
+      members.add(call.memberId);
+      seen.set(key, members);
+    }
+  }
+  const learned = new Map<string, string>();
+  for (const [spelling, members] of seen) if (members.size === 1 && spelling.length >= 3) learned.set(spelling, [...members][0]);
+  const who: Who = { names: nameIndex(roster), learned };
+  whoCache.set(words, { signature, who });
+  return who;
+}
+
+/** Titles that mark a member of the body. A cue hands the floor to a member, so it carries one of these; "Mr. Brown" may be anyone. */
+const COUNCIL_TITLES = new Set(["councilmember", "councilmembers", "councilman", "councilwoman", "councilperson", "council", "alderman", "alderwoman", "alderperson", "commissioner", "supervisor", "trustee", "selectman", "selectwoman", "tem", "protem", "vicemayor"]);
 
 /** Words that may come before the title in a cue without changing what it is. */
 const FILLERS = new Set(["uh", "um", "okay", "ok", "all", "right", "alright", "and", "now", "next", "oh", "so", "yes", "yeah", "well", "great", "then", "first", "second", "third", "round", "sorry", "if", "not", "also", "lets", "see"]);
@@ -22,9 +57,9 @@ const HANDOFF_BEFORE = new Set(["start", "started", "begin", "go", "next", "queu
 const HANDOFF_LOOSE = new Set(["hear", "call", "back", "going", "over", "turn", "up"]);
 
 /** A named person in a sentence: a title followed by a name. `memberId` is null when the name is nobody seated. */
-type Named = { memberId: string | null; from: number; to: number };
+type Named = { memberId: string | null; from: number; to: number; council: boolean };
 
-function namedIn(tok: Tokens, names: NameIndex, from: number, to: number): Named[] {
+function namedIn(tok: Tokens, who: Who, from: number, to: number): Named[] {
   const found: Named[] = [];
   let j = from;
   while (j < to) {
@@ -34,7 +69,14 @@ function namedIn(tok: Tokens, names: NameIndex, from: number, to: number): Named
     }
     const start = j;
     let k = j;
-    while (k < to && isTitle(tok.plain[k])) k++;
+    let council = false;
+    // "Council" alone is not a personal title: "Council Resolution 1796", "Council Bill 26-1814".
+    let personal = false;
+    while (k < to && isTitle(tok.plain[k])) {
+      if (COUNCIL_TITLES.has(tok.plain[k])) council = true;
+      if (tok.plain[k] !== "council") personal = true;
+      k++;
+    }
     if (k >= to) break;
     let best: { memberId: string; length: number; score: number } | null = null;
     let joined = "";
@@ -42,23 +84,23 @@ function namedIn(tok: Tokens, names: NameIndex, from: number, to: number): Named
       const word = tok.plain[k + length - 1];
       if (word.length === 0 || isTitle(word) || word === "and") break;
       joined += word;
-      const match = matchName(names, joined);
+      // A spelling this meeting's roll calls tied to one member counts as that member's name.
+      const taught = who.learned.get(joined);
+      const match = matchName(who.names, joined);
       if (match && match.strong && (!best || match.score >= best.score)) best = { memberId: match.memberId, length, score: match.score };
+      else if (taught !== undefined && !best) best = { memberId: taught, length, score: 0.72 };
       if (tok.end[k + length - 1] || tok.comma[k + length - 1]) break;
     }
     if (best) {
-      found.push({ memberId: best.memberId, from: start, to: k + best.length });
+      found.push({ memberId: best.memberId, from: start, to: k + best.length, council });
       j = k + best.length;
       continue;
     }
     // A title followed by a capitalised word that is nobody seated: staff, a member of the public, or a misheard name.
-    // "Council" alone is not a personal title: "Council Resolution 1796", "Council Bill 26-1814".
-    let personal = false;
-    for (let i = start; i < k; i++) if (tok.plain[i] !== "council") personal = true;
     if (personal && /^[A-Z][A-Za-zÀ-ÿ'’-]{2,}$/.test(bare(tok.words[k].w))) {
       let end = k + 1;
       if (end < to && !tok.end[k] && !tok.comma[k] && /^[A-Z][A-Za-zÀ-ÿ'’-]{2,}$/.test(bare(tok.words[end].w)) && !isTitle(tok.plain[end])) end++;
-      found.push({ memberId: null, from: start, to: end });
+      found.push({ memberId: null, from: start, to: end, council });
       j = end;
       continue;
     }
@@ -127,7 +169,7 @@ function opensWith(tok: Tokens, at: number, to: number, phrase: string[]): boole
 }
 
 /** Read the sentence at `s` as a cue, if it is one. */
-function cueAt(tok: Tokens, names: NameIndex, s: number, limit: number): Cue | null {
+function cueAt(tok: Tokens, who: Who, s: number, limit: number): Cue | null {
   const e = Math.min(sentenceEnd(tok, s), limit);
   // What comes before a dash was abandoned: "If there's no further— Councilwoman Strassburger."
   let from = s;
@@ -136,11 +178,12 @@ function cueAt(tok: Tokens, names: NameIndex, s: number, limit: number): Cue | n
   while (first < e && FILLERS.has(tok.plain[first])) first++;
   for (const phrase of CHAIR_OPENINGS) if (opensWith(tok, first, e, phrase)) return { kind: "chair", to: e };
 
-  const named = namedIn(tok, names, from, e);
+  const named = namedIn(tok, who, from, e);
   if (named.length === 0) return null;
   const length = e - from;
   if (named.length > 1) return length <= 16 ? { kind: "chair", to: e } : null;
-  const only = named[0];
+  // Only a member's title hands over the floor. "Mr. Brown." may be a member of the public being called.
+  const only = named[0].council ? named[0] : { ...named[0], memberId: null };
   const before = tok.plain.slice(from, only.from);
   const afterEmpty = only.to >= e;
   const fillersOnly = before.every((word) => FILLERS.has(word));
@@ -221,7 +264,8 @@ function endBefore(tok: Tokens, cue: number, start: number): number {
     const from = Math.max(tok.sentStart[s - 1], start);
     if (s - from > 12) break;
     if (bareThanks(tok, from, s)) cut = from;
-    else if (closingThanks(tok, from, s)) return s;
+    // The member's thanks to the chair at the very start of the turn is an opening, not a closing.
+    else if (from > start && closingThanks(tok, from, s)) return s;
     s = from;
   }
   return cut;
@@ -244,7 +288,8 @@ function capitalised(tok: Tokens, at: number): boolean {
  * Signs inside a turn that someone else has started speaking: staff answering a question, a speaker
  * introducing themselves, someone addressing the member who has the floor.
  */
-function otherSpeakerAt(tok: Tokens, names: NameIndex, s: number, e: number, memberId: string, afterQuestion: boolean): boolean {
+function otherSpeakerAt(tok: Tokens, who: Who, s: number, e: number, memberId: string, afterQuestion: boolean): boolean {
+  const names = who.names;
   const a = tok.plain[s];
   const b = s + 1 < e ? tok.plain[s + 1] : "";
   if (a === "good" && (b === "morning" || b === "afternoon" || b === "evening")) return true;
@@ -252,7 +297,7 @@ function otherSpeakerAt(tok: Tokens, names: NameIndex, s: number, e: number, mem
   if (/ my name is /.test(text)) return true;
   if (/ (thank you|thanks) for (the|that|your) question/.test(text) || / (great|good) question /.test(text)) return true;
   // Someone addresses the member who has the floor by title and name: they are not the one speaking.
-  for (const named of namedIn(tok, names, s, e)) if (named.memberId === memberId) return true;
+  for (const named of namedIn(tok, who, s, e)) if (named.memberId === memberId) return true;
   // "Melanie Sobel, Director of Denver Animal Protection." / "Josh Rolfe with Denver Animal Protection."
   if (e - s <= 14 && s + 1 < e && capitalised(tok, s) && capitalised(tok, s + 1) && !isTitle(a) && !isTitle(b) && matchName(names, a) === null && matchName(names, b) === null) {
     const next = s + 2 < e ? tok.plain[s + 2] : "";
@@ -272,15 +317,38 @@ function otherSpeakerAt(tok: Tokens, names: NameIndex, s: number, e: number, mem
  * Find the turns inside `floor`: each place where the chair hands the floor to one named member, and
  * the member's words up to where the chair (or another speaker) comes in or the floor ends.
  */
+/** Whether the sentence thanks one member by title and name: "Thank you, Councilmember Ramachandran." */
+function thanksMember(tok: Tokens, who: Who, s: number, e: number, memberId: string): boolean {
+  if (e - s > 12) return false;
+  let thanked = -1;
+  for (let i = s; i < e; i++) {
+    if (tok.plain[i] === "thanks" || (tok.plain[i] === "thank" && i + 1 < e && tok.plain[i + 1] === "you")) {
+      thanked = i;
+      break;
+    }
+  }
+  if (thanked < 0) return false;
+  const named = namedIn(tok, who, thanked, e);
+  return named.length === 1 && named[0].memberId === memberId;
+}
+
+/**
+ * Find the turns inside `floor`: each place where the chair hands the floor to one named member, and
+ * the member's words up to where the chair (or another speaker) comes in or the floor ends.
+ *
+ * A turn is confirmed in one of two ways: the member's first words thank the chair (`acknowledged`),
+ * or the turn ends with the member being thanked by name (`closedByChair`). A turn with neither rests
+ * on the cue alone.
+ */
 export function findTurns(words: Word[], roster: Member[], floor: Span): Turn[] {
   const tok = tokenize(words);
-  const names = nameIndex(roster);
+  const who = whoIsWho(words, roster);
   const from = Math.max(0, floor.from);
   const to = Math.min(words.length, floor.to);
   const turns: Turn[] = [];
   let current: { memberId: string; cueFrom: number; cueTo: number; start: number; acknowledged: boolean; ackText: string | null; speaker: string | null } | null = null;
 
-  const close = (end: number) => {
+  const close = (end: number, closedByChair: boolean) => {
     if (current && end > current.start) {
       const turn: Turn = {
         memberId: current.memberId,
@@ -288,6 +356,7 @@ export function findTurns(words: Word[], roster: Member[], floor: Span): Turn[] 
         cue: spanOf(words, current.cueFrom, current.cueTo),
         cueText: textOf(words, current.cueFrom, current.cueTo),
         acknowledged: current.acknowledged,
+        closedByChair,
       };
       if (current.ackText !== null) turn.ackText = current.ackText;
       turns.push(turn);
@@ -300,12 +369,16 @@ export function findTurns(words: Word[], roster: Member[], floor: Span): Turn[] 
   while (s < to && s > 0 && !tok.end[s - 1]) s++;
   while (s < to) {
     const e = Math.min(sentenceEnd(tok, s), to);
-    const cue = cueAt(tok, names, s, to);
+    const cue = cueAt(tok, who, s, to);
     if (cue) {
       let handoff = cue.kind === "handoff" ? cue : null;
+      // "Thank you, Councilmember Ramachandran." after Ramachandran's own remarks closes her turn; it is
+      // not a hand-off to her.
+      const closing = current !== null && thanksMember(tok, who, s, cue.to, current.memberId);
+      if (closing) handoff = null;
       const thanks = handoff ? thanksAt(tok, handoff.to, to) : { thanked: false, byTitle: false };
       if (handoff && handoff.needsThanks && !thanks.byTitle) handoff = null;
-      if (current) close(endBefore(tok, s, current.start));
+      if (current) close(endBefore(tok, s, current.start), closing);
       if (handoff) {
         const ackEnd = thanks.thanked ? Math.min(sentenceEnd(tok, handoff.to), to) : handoff.to;
         current = {
@@ -327,17 +400,18 @@ export function findTurns(words: Word[], roster: Member[], floor: Span): Turn[] 
     if (current) {
       const before = s > current.start ? Math.max(tok.sentStart[s - 1], current.start) : s;
       const afterQuestion = s > current.start && s - before >= 4 && /\?/.test(words[s - 1].w);
-      if (s > current.start && otherSpeakerAt(tok, names, s, e, current.memberId, afterQuestion)) {
-        close(s);
+      if (s > current.start && otherSpeakerAt(tok, who, s, e, current.memberId, afterQuestion)) {
+        // Someone else is speaking. If they are thanking this member by name, that confirms whose words came before.
+        close(s, thanksMember(tok, who, s, e, current.memberId));
       } else if (current.speaker !== null) {
         // A different speaker label for a whole sentence of three words or more ends the turn there.
         let other = 0;
         for (let i = s; i < e; i++) if (words[i].sp !== undefined && words[i].sp !== current.speaker) other++;
-        if (e - s >= 3 && other === e - s) close(s);
+        if (e - s >= 3 && other === e - s) close(s, false);
       }
     }
     s = e;
   }
-  if (current) close(endBefore(tok, to, current.start));
+  if (current) close(endBefore(tok, to, current.start), false);
   return turns;
 }

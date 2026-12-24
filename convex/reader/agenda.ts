@@ -89,6 +89,19 @@ export function indexAgenda(agenda: AgendaLine[]): AgendaIndex {
   return index;
 }
 
+/**
+ * A committee's report that presents the items listed after it: "Report of the Committee on Finance
+ * and Law ... with an Affirmative Recommendation". It carries the bills to the floor; the vote is on
+ * the bills. This is read from how the agenda itself describes the line.
+ */
+export function presentsOthers(line: AgendaLine): boolean {
+  const title = line.title.trim().toLowerCase();
+  const type = (line.matterType ?? "").trim().toLowerCase();
+  if (/^report of (the |a )?([a-z]+ ){0,2}committee\b/.test(title)) return true;
+  if (/^committee report\b/.test(title)) return true;
+  return (type === "report" || type === "committee report") && /\bcommittee\b/.test(title);
+}
+
 /** The lines listed under a heading such as "6 CONSENT CALENDAR": every item numbered 6.x. */
 export function sectionLines(index: AgendaIndex, header: AgendaLine): string[] {
   const number = agendaNumber(header.agendaNumber);

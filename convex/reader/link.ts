@@ -6,7 +6,7 @@
 // last the item the meeting most recently took up. A roll call none of these reach is left unlinked.
 
 import type { AgendaLine, LinkHow, MotionKind, RollCall, Span } from "./types";
-import { findHeadings, findReadings, findRefs, sectionLines, type AgendaIndex, type Heading, type Ref } from "./agenda";
+import { findHeadings, findReadings, findRefs, presentsOthers, sectionLines, type AgendaIndex, type Heading, type Ref } from "./agenda";
 import { resultIn } from "./announcement";
 import { cleanNumber, readItemList } from "./noted";
 import { isNumeric, sentenceEnd, spanOf, textOf, type Tokens } from "./text";
@@ -165,7 +165,7 @@ export function newLinkState(): State {
  * Find the agenda lines one vote roll call was on, or null when the words do not show it.
  * `floorStart` is where the previous roll call (with its announcement) ended.
  */
-export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTraces, rollCall: RollCall, floorStart: number, state: State): Link | null {
+export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTraces, rollCall: RollCall, floorStart: number, state: State, why: string[] = []): Link | null {
   const words = tok.words;
   const lead = rollCall.lead;
   const announcement = rollCall.announcement;
@@ -192,6 +192,15 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   const out = leftOut(tok, index, lead.from, lead.to);
   const onConsent = /\bconsent (calendar|agenda)\b/i.test(rollCall.leadText);
   const notedSpans = [...rollCall.exceptions.map((exception) => exception.evidence), ...out.spans];
+  if (onConsent) {
+    // Every item number in a motion on the consent calendar qualifies it: a vote noted on an item, or an
+    // item left out. One that is neither was said for a reason the words no longer show.
+    const loose = refsBetween(lead.from, lead.to).filter((ref) => !inside(ref, notedSpans));
+    if (loose.length > 0) {
+      why.push(`The motion names ${loose.map((ref) => textOf(words, ref.at, ref.to)).join(", ")} in words that could not be read as a noted vote or an item left out.`);
+      return null;
+    }
+  }
   const leadRefs = onConsent
     ? []
     : refsBetween(lead.from, lead.to).filter((ref) => ref.lineIds.length > 0 && !inside(ref, notedSpans) && (ref.kind === "file" ? ref.whole || ref.cued || docWordBefore(tok, ref.at) : ref.cued));
@@ -216,6 +225,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
         use = announcedRefs.filter((ref) => ref.lineIds.some((lineId) => both.includes(lineId)));
       } else {
         // One of the two was misheard, and the words do not say which.
+        why.push("The item named before the roll call and the item named in the announcement are different.");
         return null;
       }
     } else {
@@ -266,8 +276,9 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     }
   }
 
-  // 4. The item the meeting most recently took up.
-  if (items.length === 0 && window.length > 0) {
+  // 4. The item the meeting most recently took up. Not for a motion on the consent calendar: if its
+  //    items could not be made out, one item mentioned nearby is not the calendar.
+  if (items.length === 0 && !onConsent && window.length > 0) {
     let pick = -1;
     for (let i = window.length - 1; i >= 0; i--) {
       if (window[i].strength >= 1) {
@@ -294,9 +305,23 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   }
 
   // 5. A step on the same item as the roll call just before: an amendment, then the bill; opening a hearing, then the vote.
-  if (items.length === 0 && window.length === 0 && state.previous && state.previous.motion !== "passage") {
+  if (items.length === 0 && !onConsent && window.length === 0 && state.previous && state.previous.motion !== "passage") {
     items = state.previous.items.map((existing) => ({ ...existing }));
     notes.push("No item is named here; it is taken to be on the same item as the roll call before it.");
+  }
+
+  // A committee report read out at the head of a list presents the bills after it; the vote is on them.
+  // It stays only when it is all there is.
+  if (items.length > 1 && items.some((existing) => existing.how !== "block-list")) {
+    const bills = items.filter((existing) => {
+      const agendaLine = line(existing.lineId);
+      return !(agendaLine && presentsOthers(agendaLine)) || existing.how === "block-list";
+    });
+    if (bills.length > 0 && bills.length < items.length) {
+      const dropped = items.filter((existing) => !bills.includes(existing));
+      notes.push(`${dropped.map((existing) => existing.fileNumber).join(", ")} is the committee report that presents the other items; it is not listed as voted on.`);
+      items = bills;
+    }
   }
 
   if (items.length === 0) return null;

@@ -2,7 +2,7 @@
 // its members and its agenda here are invented; the wording follows how clerks in the real excerpts speak.
 
 import { describe, expect, it } from "vitest";
-import { checkLinkProposal, findRollCalls, readMeeting } from "../../convex/reader/index";
+import { checkLinkProposal, findRollCalls, findTurns, readMeeting } from "../../convex/reader/index";
 import type { AgendaLine, Member, Word } from "../../convex/reader/index";
 import { filesOf, votersOf } from "./helpers";
 
@@ -240,6 +240,33 @@ describe("the announced count", () => {
   });
 });
 
+describe("a word between two names", () => {
+  const first = "Madam Clerk, roll call on item 2.1. Adams? Aye. Baker? Aye. Clark? Aye. Davis? Aye. Evans? Aye. 5 ayes. 5 ayes. Item 2.1 has been adopted.";
+
+  it("is the next member's garbled name when the calling order has a member due there", () => {
+    // "Baker? Zorbit. Davis?": Clark is due between Baker and Davis and is not otherwise called. So this
+    // is two names with no answer, not Baker answering unclearly, and the one aye missing is not settled.
+    const second = "Madam Clerk, roll call on item 1.2. Adams? Aye. Baker? Zorbit. Davis? Aye. Evans? Aye. 4 ayes. 4 ayes. Item 1.2 has been adopted.";
+    const reading = readMeeting(say(`${first} ${second}`), roster, agenda);
+    const calls = reading.rollCalls[1].calls.map((call) => [call.memberId, call.calledAs, call.answer, call.matchedBy]);
+    expect(calls).toEqual([
+      ["adams", "Adams", "aye", "name"],
+      ["baker", "Baker", null, "name"],
+      ["clark", "Zorbit", null, "position"],
+      ["davis", "Davis", "aye", "name"],
+      ["evans", "Evans", "aye", "name"],
+    ]);
+    expect(votersOf(reading.decisions[1], null)).toEqual(["baker", "clark"]);
+  });
+
+  it("is the member's own unclear answer when nobody is due there", () => {
+    const second = "Madam Clerk, roll call on item 1.2. Adams? Aye. Baker? Zorbit. Clark? Aye. Davis? Aye. Evans? Aye. 5 ayes. 5 ayes. Item 1.2 has been adopted.";
+    const reading = readMeeting(say(`${first} ${second}`), roster, agenda);
+    expect(reading.rollCalls[1].calls[1]).toMatchObject({ memberId: "baker", answer: "aye", heard: "Zorbit", settledBy: "count" });
+    expect(votersOf(reading.decisions[1], "aye")).toEqual(["adams", "baker", "clark", "davis", "evans"]);
+  });
+});
+
 describe("an answer flagged as unsure", () => {
   const lead = "Madam Clerk, roll call on item 2.1.";
   const flag = (words: Word[], nth: number, answer: RegExp): Word[] => {
@@ -296,5 +323,36 @@ describe("naming the item", () => {
     const reading = readMeeting(words, roster, agenda);
     expect(reading.decisions).toEqual([]);
     expect(reading.unlinked).toEqual([0]);
+  });
+});
+
+describe("whose turn it is", () => {
+  const span = (words: Word[]) => ({ from: 0, to: words.length, startMs: 0, endMs: words[words.length - 1].e });
+
+  it("needs a member's title in the cue: a bare honorific may be anyone", () => {
+    const words = say("Any discussion? Mr. Baker. Thank you. I have lived on Maple Court for thirty years. Thank you. Councilmember Clark. Thank you, Mr. President. I support the renaming. Thank you, Councilmember Clark.");
+    const turns = findTurns(words, roster, span(words));
+    expect(turns.map((turn) => [turn.memberId, turn.acknowledged, turn.closedByChair])).toEqual([["clark", true, true]]);
+  });
+
+  it("uses a spelling this meeting's roll calls tied to a member", () => {
+    // In the second roll call the clerk's "Baker" is heard as "Zorbit"; the calling order shows whose
+    // place that is. When the chair later calls "Councilmember Zorbit", it is Baker.
+    const first = "Madam Clerk, roll call on item 2.1. Adams? Aye. Baker? Aye. Clark? Aye. Davis? Aye. Evans? Aye. 5 ayes. 5 ayes. Item 2.1 has been adopted.";
+    const second = "Madam Clerk, roll call on item 1.2. Adams? Aye. Zorbit? Aye. Clark? Aye. Davis? Aye. Evans? Aye. 5 ayes. 5 ayes. Item 1.2 has been adopted.";
+    const debate = "Is there any discussion on item 1.3? Councilmember Zorbit. Thank you, Mr. President. I will be voting no on this one. Thank you. Councilmember Zebra. Thank you. I disagree.";
+    const words = say(`${first} ${second} ${debate}`);
+    const from = words.findIndex((word) => word.w === "Is");
+    const turns = findTurns(words, roster, { from, to: words.length, startMs: words[from].s, endMs: words[words.length - 1].e });
+    expect(turns.map((turn) => [turn.memberId, turn.cueText, turn.acknowledged])).toEqual([["baker", "Councilmember Zorbit.", true]]);
+    // "Councilmember Zebra." is nobody: Baker's turn ends before it, and no turn starts.
+    expect(words.slice(turns[0].span.to - 3, turns[0].span.to).map((word) => word.w).join(" ")).toBe("on this one.");
+  });
+
+  it("ends a turn where someone introduces themselves or thanks the member for a question", () => {
+    const words = say("Councilmember Davis. Thank you, Madam Chair. I have a question for staff. What will the harbor budget cost next year? Good evening. Jo Park, Director of the harbor district. It will cost two million dollars.");
+    const turns = findTurns(words, roster, span(words));
+    expect(turns).toHaveLength(1);
+    expect(words.slice(turns[0].span.to - 4, turns[0].span.to).map((word) => word.w).join(" ")).toBe("budget cost next year?");
   });
 });

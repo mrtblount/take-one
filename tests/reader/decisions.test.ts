@@ -109,7 +109,10 @@ describe("one roll call, several decisions", () => {
     expect(gross).toMatchObject({ vote: "no", settledBy: "exception", heard: "No on item 2026-1123, the capital budget." });
     expect(gross?.exceptionEvidence).not.toBeNull();
     expect(rest).toMatchObject({ kind: "together", result: "passed", announcedAyes: 9 });
-    expect(filesOf(rest)).toEqual(["2026-1316", "2026-1121", "2026-1122", "2026-1125", "2026-1126", "2026-1127", "2026-1128", "2026-1129", "2026-1130", "2026-1131", "2026-1132", "2026-1133", "2026-1134"]);
+    // "Councilperson Strasburger presents Bill Number 1316, reported to Committee..." is the committee's
+    // report that presents the bills; the agenda calls it a report of the committee. It is not one of them.
+    expect(filesOf(rest)).toEqual(["2026-1121", "2026-1122", "2026-1125", "2026-1126", "2026-1127", "2026-1128", "2026-1129", "2026-1130", "2026-1131", "2026-1132", "2026-1133", "2026-1134"]);
+    expect(reading.rollCalls[1].problems.some((problem) => problem.includes("2026-1316") && problem.includes("committee report"))).toBe(true);
     expect(rest.tally).toMatchObject({ ayes: 9, noes: 0 });
     expect(rest.votes.find((vote) => vote.memberId === "salinetro")).toMatchObject({ vote: "aye", calledAs: "Don Mitchell" });
   });
@@ -278,7 +281,7 @@ describe("the export", () => {
     expect(exported.decisions).toHaveLength(3);
     expect(exported.decisions[0]).toMatchObject({ kind: "decision", motion: "passage", fileNumbers: ["2026-1123"], result: "passed" });
     expect(exported.decisions[0].atMs).toBe(reading.rollCalls[1].span.startMs);
-    expect(exported.decisions[2].fileNumbers).toHaveLength(13);
+    expect(exported.decisions[2].fileNumbers).toHaveLength(12);
     for (const decision of exported.decisions) expect(decision.votes).toHaveLength(roster.length);
   });
 });

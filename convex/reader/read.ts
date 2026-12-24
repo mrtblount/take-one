@@ -36,7 +36,8 @@ export function workOn(words: Word[], roster: Member[], agenda: AgendaLine[]): M
       links.push(null);
       continue;
     }
-    const found = linkRollCall(analysis.tok, index, traces, rollCall, floorStartOf(analysis.rollCalls, rollCall.index), state);
+    const why: string[] = [];
+    const found = linkRollCall(analysis.tok, index, traces, rollCall, floorStartOf(analysis.rollCalls, rollCall.index), state, why);
     // A motion that notes someone's vote in words code could not read is not decided by code: a member
     // voted differently on something, and stating everyone's vote as answered would misstate theirs.
     const unread = (rollCall.unreadNotes ?? []).length > 0;
@@ -46,6 +47,7 @@ export function workOn(words: Word[], roster: Member[], agenda: AgendaLine[]): M
     if (!link) {
       unlinked.push(rollCall.index);
       extra[rollCall.index].push(unread ? "No decisions are made from this roll call, because its motion notes a vote that could not be read." : "This roll call could not be tied to an agenda line.");
+      for (const reason of why) extra[rollCall.index].push(reason);
       continue;
     }
     const built = buildDecisions(analysis, index, rollCall, link);

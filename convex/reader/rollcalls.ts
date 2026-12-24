@@ -7,11 +7,11 @@
 import type { Answer, Call, Exception, Member, RollCall, Word } from "./types";
 import { answerOf, isAyeOrNo, soundsLike } from "./answers";
 import { countAt, readAnnouncement, resultIn, type ReadAnnouncement } from "./announcement";
-import { acceptable, isAnswerSentence, parseCalls, tryCall, type ParsedCall } from "./calls";
+import { acceptable, blankCall, isAnswerSentence, parseCalls, tryCall, type ParsedCall } from "./calls";
 import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import { nameIndex, type NameIndex } from "./names";
 import { readNoted, unreadNotes } from "./noted";
-import { clock, plain, sentenceEnd, spanOf, startsSentence, textOf, tokenize, type Tokens } from "./text";
+import { clock, fingerprint, plain, sentenceEnd, spanOf, startsSentence, textOf, tokenize, type Tokens } from "./text";
 
 /** A name followed at once by an answer, where the spelling alone identifies the member. */
 type Pair = { nameAt: number; answerAt: number; memberId: string };
@@ -224,6 +224,34 @@ function resolveByOrder(draft: Draft, references: string[][], roster: Member[], 
   const takingPart = (memberId: string) => answeredNearby === null || answeredNearby.has(memberId);
   const identified = new Set<string>();
   for (const call of draft.calls) if (call.memberId !== null) identified.add(call.memberId);
+
+  // "Alvidrez. Zorbit. Gonzalez Gutierrez. Aye.": one word after a name, with no answer anywhere, may be
+  // that member's garbled answer or the next member's garbled name. When the calling order has exactly
+  // one member due at that place who is not otherwise called, it is the name: two calls, neither answered.
+  for (let index = 0; index < draft.calls.length; index++) {
+    const call = draft.calls[index];
+    if (call.memberId === null || call.answer !== null || call.unclear === null || call.unclearAt === null || call.unsure) continue;
+    const next = index + 1 < draft.calls.length ? draft.calls[index + 1] : null;
+    if (next !== null && next.memberId === null) continue;
+    for (const reference of references) {
+      const p = reference.indexOf(call.memberId);
+      const q = next === null ? reference.length : reference.indexOf(next.memberId as string);
+      if (p < 0 || q < 0 || p >= q) continue;
+      const between = reference.slice(p + 1, q).filter((id) => !identified.has(id));
+      if (between.length === 1 && takingPart(between[0])) {
+        const lost = blankCall(call.unclearAt, call.unclearAt + 1, call.unclear);
+        lost.memberId = between[0];
+        lost.matchedBy = "position";
+        call.unclear = null;
+        call.unclearAt = null;
+        draft.calls.splice(index + 1, 0, lost);
+        identified.add(between[0]);
+        index++;
+      }
+      break;
+    }
+  }
+
   const openCalls = draft.calls.filter((call) => call.memberId === null);
   for (let index = 0; index < draft.calls.length; index++) {
     const call = draft.calls[index];
@@ -333,7 +361,12 @@ export type Analysis = {
   callOf: (number | null)[][];
 };
 
-const analysisCache = new WeakMap<Word[], { roster: Member[]; analysis: Analysis }>();
+const analysisCache = new WeakMap<Word[], { signature: string; analysis: Analysis }>();
+
+/** What about a roster changes the reading: who is seated and how their names are spelled. */
+function rosterSignature(roster: Member[], words: Word[]): string {
+  return `${fingerprint(words)}#${roster.map((member) => `${member.id}|${member.lastName}|${(member.aliases ?? []).join(",")}`).join(";")}`;
+}
 
 function countsOf(ann: ReadAnnouncement | null): Counts | null {
   if (!ann) return null;
@@ -346,8 +379,9 @@ function participated(vote: Answer | null): boolean {
 }
 
 export function analyse(words: Word[], roster: Member[]): Analysis {
+  const signature = rosterSignature(roster, words);
   const cached = analysisCache.get(words);
-  if (cached && cached.roster === roster) return cached.analysis;
+  if (cached && cached.signature === signature) return cached.analysis;
 
   const tok = tokenize(words);
   const names = nameIndex(roster);
@@ -564,7 +598,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
   }
 
   const analysis: Analysis = { tok, names, roster, rollCalls, evidence: evidenceAll, settled: settledAll, callOf: callOfAll };
-  analysisCache.set(words, { roster, analysis });
+  analysisCache.set(words, { signature, analysis });
   return analysis;
 }
 

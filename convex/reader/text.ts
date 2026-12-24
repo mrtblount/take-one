@@ -149,3 +149,16 @@ export function digitsOf(raw: string): string {
 export function isNumeric(raw: string): boolean {
   return /^[#(]?\d[\d.,/\-–]*[.,;:?!)]*$/.test(raw);
 }
+
+/**
+ * A cheap check that a transcript is still the one a cached reading was made from: its length, its
+ * first and last words, and how many words are flagged unsure. Callers should still pass a new array
+ * when the words change.
+ */
+export function fingerprint(words: Word[]): string {
+  let unsure = 0;
+  for (const word of words) if (word.unsure) unsure++;
+  const first = words.length > 0 ? words[0].w : "";
+  const last = words.length > 0 ? words[words.length - 1].w : "";
+  return `${words.length}:${unsure}:${first}:${last}`;
+}

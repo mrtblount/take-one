@@ -198,11 +198,12 @@ export const read = internalAction({
       disputes = opinions.disputes;
       if (disputes.length > 0) reading = readMeeting(opinions.words, roster, agenda);
     }
-    // Who held the floor before each vote, worked out by code from the chair's words. Only a turn the
-    // member opened by answering the chair is kept: a quote can only ever come from one of these.
+    // Who held the floor before each vote, worked out by code from the chair's words. A turn is kept
+    // only when the words confirm whose it was: the member opened by answering the chair, or the chair
+    // closed it by thanking the member by name. A quote can only ever come from one of these.
     const turns = reading.decisions.map((decision) =>
       findTurns(words, roster, decision.floor)
-        .filter((turn) => turn.acknowledged)
+        .filter((turn) => turn.acknowledged || turn.closedByChair)
         .map((turn) => ({ member: turn.memberId, startMs: turn.span.startMs, endMs: turn.span.endMs })),
     );
     return await ctx.runMutation(internal.billposter.draft, {

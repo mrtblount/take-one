@@ -212,8 +212,38 @@ export function tryCall(tok: Tokens, names: NameIndex, at: number, limit: number
   }
   if (j >= count) return null;
 
+  // What kind of call the words make once the name is taken to end at `nameTo`; null when they make none.
+  const shapeFor = (nameTo: number, match: NameMatch | null): CallShape | null => {
+    // An office word after the name belongs to the call: "Mr. Lavelle, President."
+    let next = nameTo;
+    while (next < count && !tok.end[next - 1] && !tok.dash[next - 1] && isTitle(tok.plain[next])) next++;
+    const calledAs = tok.words
+      .slice(j, nameTo)
+      .map((w) => bare(w.w))
+      .join(" ");
+    const shape: CallShape = { at, nameFrom: j, nameTo, next, match, calledAs, hasTitle, shape: "bare", answerAt: null, answer: null };
+    if (tok.end[next - 1]) return shape;
+    if (tok.dash[next - 1]) return { ...shape, shape: "dash" };
+    if (next >= count) return null;
+    // "Council Member Brown, aye."
+    const said = spokenAnswerOf(tok.words[next].w);
+    if (said !== null && tok.end[next]) return { ...shape, shape: "answer", answerAt: next, answer: said };
+    // "Councilmember Fife is excused." / "is also excused."
+    if (tok.plain[next] === "is" || tok.plain[next] === "was") {
+      let k = next + 1;
+      if (k < count && (tok.plain[k] === "also" || tok.plain[k] === "still" || tok.plain[k] === "currently")) k++;
+      if (k < count) {
+        const stated = STATED[tok.plain[k]];
+        if (stated) return { ...shape, shape: "stated", answerAt: k, answer: stated };
+      }
+      return null;
+    }
+    if (tok.comma[next - 1] && match) return { ...shape, shape: "address" };
+    return null;
+  };
+
   // The name: up to three words, none of them an answer or a title, all inside one sentence.
-  let best: { length: number; match: NameMatch } | null = null;
+  const candidates: { length: number; match: NameMatch }[] = [];
   let joined = "";
   for (let length = 1; length <= 3 && j + length <= count; length++) {
     const k = j + length - 1;
@@ -223,56 +253,25 @@ export function tryCall(tok: Tokens, names: NameIndex, at: number, limit: number
     if (!tok.cap[k] && !/^\d+$/.test(word)) break;
     joined += hasTitle ? soundOfDigits(word) : word;
     const match = matchName(names, joined);
-    if (match && (!best || match.score > best.match.score + 1e-9 || (match.score >= best.match.score - 1e-9 && length > best.length))) {
-      best = { length, match };
-    }
+    if (match) candidates.push({ length, match });
     if (tok.end[k] || tok.dash[k] || tok.comma[k]) break;
   }
-
-  let nameTo: number;
-  let match: NameMatch | null = null;
-  if (best) {
-    nameTo = j + best.length;
-    match = best.match;
-  } else {
-    // Not a spelling of anyone seated. Take it as a name only if it is shaped like one.
-    let k = j;
-    while (k < count && k - j < 2 && !tok.end[k] && !tok.comma[k] && !tok.dash[k]) k++;
-    nameTo = Math.min(k + 1, count);
-    if (!looksLikeName(tok, j, nameTo)) return null;
+  // Best spelling first, and the longer name when two are equally good. A reading that leaves a stray
+  // word between the name and the end of the call ("Romero Campbel?" read as "Romero") makes no call,
+  // so the next best is tried.
+  candidates.sort((x, y) => y.match.score - x.match.score || y.length - x.length);
+  for (const candidate of candidates) {
+    const shape = shapeFor(j + candidate.length, candidate.match);
+    if (shape) return shape;
   }
+  if (candidates.length > 0) return null;
 
-  // An office word after the name belongs to the call: "Mr. Lavelle, President."
-  let next = nameTo;
-  while (next < count && !tok.end[next - 1] && !tok.dash[next - 1] && isTitle(tok.plain[next])) next++;
-
-  const calledAs = tok.words
-    .slice(j, nameTo)
-    .map((w) => bare(w.w))
-    .join(" ");
-  const shape: CallShape = { at, nameFrom: j, nameTo, next, match, calledAs, hasTitle, shape: "bare", answerAt: null, answer: null };
-
-  if (tok.end[next - 1]) return shape;
-  if (tok.dash[next - 1]) return { ...shape, shape: "dash" };
-  if (next >= count) return null;
-
-  // "Council Member Brown, aye."
-  const said = spokenAnswerOf(tok.words[next].w);
-  if (said !== null && tok.end[next]) return { ...shape, shape: "answer", answerAt: next, answer: said };
-
-  // "Councilmember Fife is excused." / "is also excused."
-  if (tok.plain[next] === "is" || tok.plain[next] === "was") {
-    let k = next + 1;
-    if (k < count && (tok.plain[k] === "also" || tok.plain[k] === "still" || tok.plain[k] === "currently")) k++;
-    if (k < count) {
-      const stated = STATED[tok.plain[k]];
-      if (stated) return { ...shape, shape: "stated", answerAt: k, answer: stated };
-    }
-    return null;
-  }
-
-  if (tok.comma[next - 1] && match) return { ...shape, shape: "address" };
-  return null;
+  // Not a spelling of anyone seated. Take it as a name only if it is shaped like one.
+  let k = j;
+  while (k < count && k - j < 2 && !tok.end[k] && !tok.comma[k] && !tok.dash[k]) k++;
+  const nameTo = Math.min(k + 1, count);
+  if (!looksLikeName(tok, j, nameTo)) return null;
+  return shapeFor(nameTo, null);
 }
 
 /**
@@ -319,7 +318,7 @@ function readExceptionClause(tok: Tokens, at: number): { answer: Answer; refs: s
 /** How many words of other talk may sit between a name and the answer that belongs to it. */
 const ATTACH_WITHIN = 3;
 
-function blankCall(nameFrom: number, nameTo: number, calledAs: string): ParsedCall {
+export function blankCall(nameFrom: number, nameTo: number, calledAs: string): ParsedCall {
   return {
     memberId: null,
     score: 0,

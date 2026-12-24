@@ -2,7 +2,7 @@
 // their own answer: "to approve the consent calendar, noting Councilmember Houston's no on item 6.5".
 
 import type { Answer, Exception, Span } from "./types";
-import { notedAnswer } from "./answers";
+import { answerOf, notedAnswer } from "./answers";
 import { isTitle, matchName, type NameIndex } from "./names";
 import { isNumeric, spanOf, type Tokens } from "./text";
 
@@ -58,14 +58,22 @@ function readNames(tok: Tokens, names: NameIndex, at: number, limit: number): { 
       i++;
       continue;
     }
-    let found: { memberId: string; length: number } | null = null;
+    let found: { memberId: string; length: number; score: number } | null = null;
     let joined = "";
     for (let length = 1; length <= 2 && i + length <= limit; length++) {
-      joined += tok.plain[i + length - 1];
+      const part = tok.plain[i + length - 1];
+      // A name is one or two words, neither of them an answer or a title.
+      if (part.length === 0 || answerOf(tok.words[i + length - 1].w) !== null || isTitle(part)) break;
+      joined += part;
       const match = matchName(names, joined);
-      if (match && match.strong) found = { memberId: match.memberId, length };
+      if (match && match.strong && (!found || match.score > found.score)) found = { memberId: match.memberId, length, score: match.score };
+      if (tok.end[i + length - 1] || tok.comma[i + length - 1]) break;
     }
     if (!found) break;
+    // A name followed at once by an answer is a call in the roll call, not part of this list
+    // ("...Jenkins and Council Member Brown, aye.").
+    const after = i + found.length;
+    if (after < limit && answerOf(tok.words[after].w) !== null) break;
     if (!memberIds.includes(found.memberId)) memberIds.push(found.memberId);
     i += found.length;
     to = i;
@@ -164,6 +172,8 @@ export function readNoted(tok: Tokens, names: NameIndex, from: number, to: numbe
       }
     }
     if (memberIds.length === 0) continue;
+    // "abstentions ... from Council Members Jenkins": a plural with one name means a name was lost.
+    if (PLURALS.has(tok.plain[a]) && memberIds.length < 2) continue;
     for (const memberId of memberIds) {
       found.push({ memberId, answer, refs: items.refs, evidence: spanOf(tok.words, start, end), saidBy: "clerk" });
     }
@@ -171,6 +181,9 @@ export function readNoted(tok: Tokens, names: NameIndex, from: number, to: numbe
   }
   return found;
 }
+
+/** Answer nouns that speak of more than one member. */
+const PLURALS = new Set(["abstentions", "recusals", "noes", "nos", "nays", "ayes"]);
 
 const ABSTAIN_WORDS = new Set(["abstain", "abstains", "abstained", "abstaining", "abstention", "abstentions", "recuse", "recuses", "recused", "recusing", "recusal", "recusals"]);
 const NO_WORDS = new Set(["no", "nos", "noes", "nay", "nays"]);

@@ -65,11 +65,43 @@ describe("findTurns", () => {
     expect(turns).toHaveLength(5);
   });
 
+  it("marks none of these turns as closed by the chair, who only says Thank you between speakers", () => {
+    expect(turns.map((turn) => turn.closedByChair)).toEqual([false, false, false, false, false]);
+  });
+
   it("uses spellings the roster has learned", () => {
     const withAliases = roster.map((member) => (member.id === "sawyer" ? { ...member, aliases: ["Boyer"] } : member));
     const learned = findTurns(words, withAliases, floor);
     expect(learned.map((turn) => turn.memberId)).toEqual(["lewis", "sawyer", "gilmore", "lewis", "hinds", "sawyer"]);
     expect(learned[5].cueText).toBe("Councilmember Boyer.");
     expect(learned[5].acknowledged).toBe(true);
+  });
+});
+
+describe("findTurns outside Denver", () => {
+  it("confirms a turn by the member's thanks at its start or by the chair's thanks by name at its end", () => {
+    const { words, roster } = excerpt("oakland-9622-coliseum-debate");
+    const turns = findTurns(words, roster, { from: 0, to: words.length, startMs: words[0].s, endMs: words[words.length - 1].e });
+    expect(turns.map((turn) => [turn.memberId, turn.cueText, turn.acknowledged, turn.closedByChair])).toEqual([
+      // "Councilmember Houston. Yes, the council already approved this..." No thanks at either end: the cue alone.
+      ["houston", "Councilmember Houston.", false, false],
+      // "Councilmember Ramachandra. Thank you. Firstly, ..." and then "Thank you, Councilmember Ramachandran."
+      ["ramachandran", "Councilmember Ramachandra.", true, true],
+    ]);
+    const [houston, ramachandran] = turns;
+    expect(textOf(words, houston.span.to - 6, houston.span.to)).toBe("so I want to move this.");
+    expect(ramachandran.ackText).toBe("Thank you.");
+    expect(textOf(words, ramachandran.span.to - 7, ramachandran.span.to)).toBe("for helping us get to this stage.");
+    // The chair's closing words are not part of the turn.
+    expect(textOf(words, ramachandran.span.to, ramachandran.span.to + 4)).toBe("Thank you, Councilmember Ramachandran.");
+  });
+
+  it("leaves out a turn whose cue names nobody recognisable, whatever follows it", () => {
+    // "Councilwoman Warbert.", "Councilman Loza." and "Councilman Kalko." are three members of this
+    // council as the transcript heard them. No roll call in the meeting uses those spellings, so nothing
+    // ties them to a member, and no turn is returned for them.
+    const { words, roster } = excerpt("pittsburgh-12187-debate");
+    const turns = findTurns(words, roster, { from: 0, to: words.length, startMs: words[0].s, endMs: words[words.length - 1].e });
+    expect(turns).toEqual([]);
   });
 });
