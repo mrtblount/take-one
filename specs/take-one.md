@@ -197,10 +197,14 @@ my council member vote on housing"; cities that do not use Legistar or Granicus.
 4. **The look.** A telephone pole with photocopied flyers.
 5. **The cities.** Denver, Pittsburgh and Oakland, because their clerks publish each member's vote
    and their recordings can be downloaded.
-6. **Repository.** Private until Tony makes it public. Work is on the branch `cvx-3-build-entry`;
-   `hackathon.md` cites commit hashes, so the merge to `main` should keep them (not a squash).
+6. **Repository.** Private at `github.com/mrtblount/take-one` until Tony makes it public. The work is
+   on the branch `cvx-3-build-entry`, in pull request 1. `hackathon.md` cites commit hashes, so the
+   merge to `main` should keep them (a merge commit, not a squash). Judges read the default branch,
+   so the pull request has to be merged before the entry is submitted.
 7. **Convex project** `build-break` in Tony's personal team, dev deployment only.
-8. **Spend so far.** Convex AI Gateway transcription, about $0.30 per hour of meeting.
+8. **Spend so far.** Convex AI Gateway transcription, about $0.30 per hour of meeting, plus the
+   second listens and the writing model on every run. Each meeting was run several times today.
+   Claude's estimate for the day is under $15 in all; the Convex dashboard has the real figure.
 9. **Recordings and robots.txt. This one needs Tony.** On the first afternoon a script fetched four
    recordings from the cities' video host (Granicus). Its `robots.txt` asks automated clients to
    stay out, which Claude read only afterwards. Claude stopped, removed the script, and changed the
@@ -224,3 +228,8 @@ my council member vote on housing"; cities that do not use Legistar or Granicus.
     and "Not Adopted" for the other two. The flyer is withdrawn with what the record says, and
     listed under the pole with the reason. In a city with no published record it would stay up,
     which is a limit of reading a recording alone.
+14. **The live URL is the dev deployment.** No production deploy was made, because that waits for
+    Tony. The dev URL is public and stable. Its tear counts include the tears made while testing.
+15. **A demo video and a screenshot were rendered by code** (a headless browser driving the live
+    site, with each voice clip laid in at the moment the page played it). They are on the laptop,
+    not in the repository, for Tony to upload if he wants them.
