@@ -64,7 +64,7 @@ export const tabView = v.object({
   listenUrl: v.string(),
   // What the clerk's own record says for this member, where a clerk publishes one.
   clerkVote: v.union(vote, v.null()),
-  // Set when the speech models heard this answer two ways: "One speech model heard “Aye” here and another heard “Nay”."
+  // Set when the speech models heard this answer two ways: "One speech model wrote “Aye” for this answer. Another wrote “Nay”."
   note: v.union(v.string(), v.null()),
   checks: v.object({
     quoteFound: v.union(v.boolean(), v.null()),

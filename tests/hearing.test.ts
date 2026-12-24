@@ -49,7 +49,7 @@ describe("a second opinion on a roll call", () => {
 
   it("says a dispute in plain words", () => {
     const [dispute] = opinionsOn("denver-13100-amendments").disputes;
-    expect(disputeInWords(dispute)).toBe("One speech model heard “Aye” here and another heard “Nay”.");
+    expect(disputeInWords(dispute)).toBe("One speech model wrote “Aye” for this answer. Another wrote “Nay”.");
   });
 
   it("does not hear the same seconds twice when two stretches overlap", () => {

@@ -139,9 +139,9 @@ export function withUnsure(words: Word[], rollCalls: RollCall[], disputes: Dispu
   return marked;
 }
 
-/** A dispute in words for a tab: "One speech model heard “Aye” here and another heard “Nay”." */
+/** A dispute in words for a tab: "One speech model wrote “Aye” for this answer. Another wrote “Nay”." */
 export function disputeInWords(dispute: Dispute): string {
   const bare = (word: string) => word.trim().replace(/[.?!,]+$/, "");
   const theirs = [...new Set(dispute.others.map((other) => bare(other.heard)).filter(Boolean))];
-  return `One speech model heard “${bare(dispute.heard)}” here and another heard “${theirs.join("” or “")}”.`;
+  return `One speech model wrote “${bare(dispute.heard)}” for this answer. Another wrote “${theirs.join("” or “")}”.`;
 }

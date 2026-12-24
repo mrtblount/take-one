@@ -123,7 +123,7 @@ describe("drafting a flyer from a roll call", () => {
 
 describe("an answer the speech models heard two ways", () => {
   it("is noted on that member's tab and on no other", async () => {
-    const note = "One speech model heard “Aye” here and another heard “Nay”.";
+    const note = "One speech model wrote “Aye” for this answer. Another wrote “Nay”.";
     const rollCallAtMs = reading().rollCalls[0].span.startMs;
     const { tabOf, tabs } = await drafted(8, [{ rollCallAtMs, member: "torres", note }]);
     expect(tabOf("torres").note).toBe(note);

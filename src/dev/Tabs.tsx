@@ -10,7 +10,7 @@ import { useTearing } from "../tear/tearing";
 // has to be waited for. Nothing here is a record of anything.
 const heard = (tab: TabView, answer: Partial<NonNullable<TabView["answer"]>>) =>
   tab.answer && { ...tab.answer, ...answer };
-const TWO_WAYS = "One speech model heard “Aye” here and another heard “Nay”.";
+const TWO_WAYS = "One speech model wrote “Aye” for this answer. Another wrote “Nay”.";
 
 const VARIANTS: [string, (tab: TabView) => Partial<TabView>][] = [
   [
