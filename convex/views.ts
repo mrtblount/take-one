@@ -125,6 +125,8 @@ export const poleView = v.object({
   flyers: v.array(flyerView),
   // Decisions that failed a check and are not on the pole, with the reasons.
   held: v.array(v.object({ id: v.string(), fileNumber: v.union(v.string(), v.null()), title: v.string(), reasons: v.array(v.string()) })),
+  // The tab to point a newcomer at: a dissenting member's own words on the most divided vote.
+  takeFirst: v.union(v.string(), v.null()),
   note: v.optional(v.string()),
 });
 

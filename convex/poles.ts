@@ -58,19 +58,38 @@ export const pole = query({
       .withIndex("by_meeting", (q) => q.eq("meetingId", meeting._id))
       .take(120);
     const up = flyers.filter((flyer) => flyer.state.kind === "posted" || flyer.state.kind === "flagged");
+    const views = await Promise.all(up.map((flyer) => flyerView(ctx, flyer, meeting, members)));
     return {
       city: cityView(city),
       meeting: meetingView(meeting),
       members: members.map((member) => ({ id: member.slug, name: member.name, lastName: member.lastName })),
-      flyers: await Promise.all(up.map((flyer) => flyerView(ctx, flyer, meeting, members))),
+      flyers: views,
       held: flyers.flatMap((flyer) =>
         flyer.state.kind === "held"
           ? [{ id: flyer._id, fileNumber: flyer.items[0]?.fileNumber ?? null, title: flyer.headline, reasons: flyer.state.reasons }]
           : [],
       ),
+      takeFirst: tabToTakeFirst(views),
     };
   },
 });
+
+/**
+ * The tab to point a newcomer at. Flyers are already in order of how divided the vote was, so this
+ * is the first flyer where somebody's own words can be heard: a member on the losing side if one
+ * spoke, and of those the one with the most to say.
+ */
+function tabToTakeFirst(flyers: FlyerView[]): string | null {
+  for (const flyer of flyers) {
+    const spoken = flyer.tabs.filter((tab) => tab.remark !== null && tab.clipUrl !== null);
+    if (spoken.length === 0) continue;
+    const losingSide = flyer.outcome.passed ? "no" : "aye";
+    const length = (tab: TabView) => (tab.remark ? tab.remark.endMs - tab.remark.startMs : 0);
+    const [best] = spoken.sort((a, b) => Number(b.vote === losingSide) - Number(a.vote === losingSide) || length(b) - length(a));
+    return best.id;
+  }
+  return null;
+}
 
 /** One tab on its own page, with the flyer and the meeting it came from. */
 export const tab = query({
@@ -87,7 +106,7 @@ export const tab = query({
     if (!flyer || !meeting || !city || !member) return null;
     if (flyer.state.kind !== "posted" && flyer.state.kind !== "flagged") return null;
     return {
-      tab: await tabView(ctx, row, member, meeting),
+      tab: await tabView(ctx, row, member, meeting, flyer.voteAtMs),
       flyer: {
         id: flyer._id,
         fileNumber: flyer.items[0]?.fileNumber ?? null,
@@ -132,7 +151,7 @@ async function flyerView(
   const tabs = await Promise.all(
     rows.flatMap((row) => {
       const member = members.find((candidate) => candidate._id === row.memberId);
-      return member ? [tabView(ctx, row, member, meeting)] : [];
+      return member ? [tabView(ctx, row, member, meeting, flyer.voteAtMs)] : [];
     }),
   );
   const compared = tabs.map((view) => view.checks.matchesClerk).filter((agrees) => agrees !== null);
@@ -163,12 +182,12 @@ async function flyerView(
   };
 }
 
-async function tabView(ctx: QueryCtx, row: Doc<"tabs">, member: Doc<"members">, meeting: Doc<"meetings">): Promise<TabView> {
+async function tabView(ctx: QueryCtx, row: Doc<"tabs">, member: Doc<"members">, meeting: Doc<"meetings">, voteAtMs: number): Promise<TabView> {
   const clip = row.clip;
   const remark = row.remark;
   // Word timings are stored against the recording; a page needs them against the clip it plays.
   const remarkOffset = clip?.remarkOffsetMs ?? null;
-  const listenAtMs = row.answer?.startMs ?? remark?.startMs ?? 0;
+  const listenAtMs = row.answer?.startMs ?? remark?.startMs ?? voteAtMs;
   return {
     id: row._id,
     memberId: member.slug,

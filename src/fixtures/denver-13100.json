@@ -126,7 +126,8 @@
       "heard": "Aye",
       "atMs": 3653569,
       "clipOffsetMs": 1269,
-      "calledAs": "Flynn"
+      "calledAs": "Flynn",
+      "saidBy": "member"
      },
      "listenUrl": "https://denver.granicus.com/player/clip/20606?entrytime=3650",
      "checks": {
@@ -135,7 +136,9 @@
       "nameOnRoster": true,
       "matchesClerk": true
      },
-     "torn": 0
+     "torn": 0,
+     "settledBy": "heard",
+     "clerkVote": "aye"
     },
     {
      "id": "fx-1762-hinds",
@@ -214,7 +217,8 @@
       "heard": "Aye",
       "atMs": 3657130,
       "clipOffsetMs": 5419,
-      "calledAs": "Hines"
+      "calledAs": "Hines",
+      "saidBy": "member"
      },
      "listenUrl": "https://denver.granicus.com/player/clip/20606?entrytime=3654",
      "checks": {
@@ -223,7 +227,9 @@
       "nameOnRoster": true,
       "matchesClerk": true
      },
-     "torn": 0
+     "torn": 0,
+     "settledBy": "heard",
+     "clerkVote": "aye"
     },
     {
      "id": "fx-1762-kashmann",
@@ -241,7 +247,8 @@
       "heard": "Aye",
       "atMs": 3659986,
       "clipOffsetMs": 896,
-      "calledAs": "Cashman"
+      "calledAs": "Cashman",
+      "saidBy": "member"
      },
      "listenUrl": "https://denver.granicus.com/player/clip/20606?entrytime=3657",
      "checks": {
@@ -250,7 +257,9 @@
       "nameOnRoster": true,
       "matchesClerk": true
      },
-     "torn": 0
+     "torn": 0,
+     "settledBy": "heard",
+     "clerkVote": "aye"
     },
     {
      "id": "fx-1762-torres",
@@ -268,7 +277,8 @@
       "heard": "Aye",
       "atMs": 3662570,
       "clipOffsetMs": 1160,
-      "calledAs": "Torres"
+      "calledAs": "Torres",
+      "saidBy": "member"
      },
      "listenUrl": "https://denver.granicus.com/player/clip/20606?entrytime=3659",
      "checks": {
@@ -277,7 +287,9 @@
       "nameOnRoster": true,
       "matchesClerk": true
      },
-     "torn": 0
+     "torn": 0,
+     "settledBy": "heard",
+     "clerkVote": "aye"
     },
     {
      "id": "fx-1762-alvidrez",
@@ -351,7 +363,8 @@
       "heard": "Nay",
       "atMs": 3665090,
       "clipOffsetMs": 5300,
-      "calledAs": "Avitrez"
+      "calledAs": "Avitrez",
+      "saidBy": "member"
      },
      "listenUrl": "https://denver.granicus.com/player/clip/20606?entrytime=3662",
      "checks": {
@@ -360,7 +373,9 @@
       "nameOnRoster": true,
       "matchesClerk": true
      },
-     "torn": 0
+     "torn": 0,
+     "settledBy": "heard",
+     "clerkVote": "no"
     },
     {
      "id": "fx-1762-gilmore",
@@ -474,7 +489,8 @@
       "heard": "Nay",
       "atMs": 3667298,
       "clipOffsetMs": 13840,
-      "calledAs": "Gilmore"
+      "calledAs": "Gilmore",
+      "saidBy": "member"
      },
      "listenUrl": "https://denver.granicus.com/player/clip/20606?entrytime=3663",
      "checks": {
@@ -483,7 +499,9 @@
       "nameOnRoster": true,
       "matchesClerk": true
      },
-     "torn": 0
+     "torn": 0,
+     "settledBy": "heard",
+     "clerkVote": "no"
     },
     {
      "id": "fx-1762-gonzales-gutierrez",
@@ -501,7 +519,8 @@
       "heard": "Nay",
       "atMs": 3669630,
       "clipOffsetMs": 1998,
-      "calledAs": "Gonzalez Gutierrez"
+      "calledAs": "Gonzalez Gutierrez",
+      "saidBy": "member"
      },
      "listenUrl": "https://denver.granicus.com/player/clip/20606?entrytime=3665",
      "checks": {
@@ -510,7 +529,9 @@
       "nameOnRoster": true,
       "matchesClerk": true
      },
-     "torn": 0
+     "torn": 0,
+     "settledBy": "heard",
+     "clerkVote": "no"
     },
     {
      "id": "fx-1762-lewis",
@@ -634,7 +655,8 @@
       "heard": "Nay",
       "atMs": 3671430,
       "clipOffsetMs": 10193,
-      "calledAs": "Lewis"
+      "calledAs": "Lewis",
+      "saidBy": "member"
      },
      "listenUrl": "https://denver.granicus.com/player/clip/20606?entrytime=3668",
      "checks": {
@@ -643,7 +665,9 @@
       "nameOnRoster": true,
       "matchesClerk": true
      },
-     "torn": 0
+     "torn": 0,
+     "settledBy": "heard",
+     "clerkVote": "no"
     },
     {
      "id": "fx-1762-mejia",
@@ -661,7 +685,8 @@
       "heard": "Nay",
       "atMs": 3673220,
       "clipOffsetMs": 1310,
-      "calledAs": "Mejia"
+      "calledAs": "Mejia",
+      "saidBy": "member"
      },
      "listenUrl": "https://denver.granicus.com/player/clip/20606?entrytime=3670",
      "checks": {
@@ -670,7 +695,9 @@
       "nameOnRoster": true,
       "matchesClerk": true
      },
-     "torn": 0
+     "torn": 0,
+     "settledBy": "heard",
+     "clerkVote": "no"
     },
     {
      "id": "fx-1762-sandoval",
@@ -688,7 +715,8 @@
       "heard": "Aye",
       "atMs": 3675329,
       "clipOffsetMs": 1675,
-      "calledAs": "Sandoval"
+      "calledAs": "Sandoval",
+      "saidBy": "member"
      },
      "listenUrl": "https://denver.granicus.com/player/clip/20606?entrytime=3671",
      "checks": {
@@ -697,7 +725,9 @@
       "nameOnRoster": true,
       "matchesClerk": true
      },
-     "torn": 0
+     "torn": 0,
+     "settledBy": "heard",
+     "clerkVote": "aye"
     },
     {
      "id": "fx-1762-sawyer",
@@ -856,7 +886,8 @@
       "heard": "Aye",
       "atMs": 3676753,
       "clipOffsetMs": 24021,
-      "calledAs": "Sawyer"
+      "calledAs": "Sawyer",
+      "saidBy": "member"
      },
      "listenUrl": "https://denver.granicus.com/player/clip/20606?entrytime=3673",
      "checks": {
@@ -865,7 +896,9 @@
       "nameOnRoster": true,
       "matchesClerk": true
      },
-     "torn": 0
+     "torn": 0,
+     "settledBy": "heard",
+     "clerkVote": "aye"
     },
     {
      "id": "fx-1762-watson",
@@ -883,7 +916,8 @@
       "heard": "Aye",
       "atMs": 3683535,
       "clipOffsetMs": 1794,
-      "calledAs": "Watson"
+      "calledAs": "Watson",
+      "saidBy": "member"
      },
      "listenUrl": "https://denver.granicus.com/player/clip/20606?entrytime=3679",
      "checks": {
@@ -892,7 +926,9 @@
       "nameOnRoster": true,
       "matchesClerk": true
      },
-     "torn": 0
+     "torn": 0,
+     "settledBy": "heard",
+     "clerkVote": "aye"
     },
     {
      "id": "fx-1762-romero-campbell",
@@ -910,7 +946,8 @@
       "heard": "Aye",
       "atMs": 3685830,
       "clipOffsetMs": 1196,
-      "calledAs": "Romero Campbell"
+      "calledAs": "Romero Campbell",
+      "saidBy": "member"
      },
      "listenUrl": "https://denver.granicus.com/player/clip/20606?entrytime=3682",
      "checks": {
@@ -919,11 +956,15 @@
       "nameOnRoster": true,
       "matchesClerk": true
      },
-     "torn": 0
+     "torn": 0,
+     "settledBy": "heard",
+     "clerkVote": "aye"
     }
    ],
    "tornTotal": 0
   }
  ],
- "note": "Fixture cut by hand from the real recording for interface work. The pipeline replaces it."
+ "note": "Fixture cut by hand from the real recording for interface work. The pipeline replaces it.",
+ "held": [],
+ "takeFirst": "fx-1762-gilmore"
 }

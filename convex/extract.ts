@@ -120,3 +120,21 @@ export const write = internalAction({
     return { kept: 0, refused, tries: 2 };
   },
 });
+
+/** Asks each model this app uses for one word, to confirm the gateway serves it. */
+export const ping = internalAction({
+  args: {},
+  handler: async () => {
+    const answers: { model: string; ok: boolean; said: string; ms: number }[] = [];
+    for (const model of Object.values(MODELS)) {
+      const started = Date.now();
+      try {
+        const { text } = await generateText({ model: convexGateway(model), prompt: "Reply with the single word: ready", maxOutputTokens: 20 });
+        answers.push({ model, ok: true, said: text.trim(), ms: Date.now() - started });
+      } catch (error) {
+        answers.push({ model, ok: false, said: String(error).slice(0, 200), ms: Date.now() - started });
+      }
+    }
+    return answers;
+  },
+});
