@@ -47,8 +47,8 @@ transcribed took about a minute.
 |---|---|
 | The words are there | Every quote is found word for word in the transcript, inside a turn that code gave to that member. |
 | The name is on the roster | Every tab belongs to a seated member, and every seat has a tab. |
-| The count adds up | The ayes heard agree with the number the clerk announces out loud. |
-| The speech models agree | Three models hear every roll call. An answer they hear two ways is not taken as heard. |
+| The count adds up | The votes heard agree with the number the clerk announces out loud. |
+| The speech models agree | Three models hear every roll call. An answer they hear two ways is not taken as heard. A second hearing can take a vote away; it never adds one. |
 | The headline invents nothing | Any number in it appears in the agenda, the item's own documents, or the debate. It says nothing about how the vote went. |
 | The clerk agrees | Where a clerk publishes votes, every tab is compared with the record. A difference is shown, not hidden. If the record says something else was decided, the flyer comes down. |
 
@@ -80,8 +80,9 @@ The app read each recording and was then compared with the clerk's record
 
 - **The two wrong votes** are on one Oakland item. On the recording the chair says "my 6.14
   abstention"; the clerk's record gives that abstention to another member. The tabs show both.
-- **The seven blanks** are members whose name was called and whose answer no speech model made out,
-  where the count the clerk announced leaves more than one possibility.
+- **The seven blanks** are members whose answer the first speech model did not make out, where the
+  count the clerk announced leaves more than one possibility. In one case another model did make
+  the answer out. It is still blank: a second hearing is not allowed to add a vote.
 - **The decision that was not found** is a motion made from the floor, filed under a number that is
   not on the public agenda.
 - A blank is never counted as right.
@@ -93,7 +94,7 @@ work, HTTP, and the site itself.
 
 | Convex piece | Job |
 |---|---|
-| `@convex-dev/workflow` | One durable run per meeting: listen, read, write, check, wait for the audio, post. |
+| `@convex-dev/workflow` | One durable run per meeting: listen, read, write, check, cut the clips, post. |
 | `@convex-dev/state-machines` | The life of a flyer. The checks are its guards. The diagram on the "how it works" page is drawn from the same rules. |
 | `@convex-dev/aggregate` | Tabs torn per tab, flyer and pole, live, without reading rows. |
 | `@convex-dev/rate-limiter` | Tearing, flagging and asking need no sign-in, so each is limited per visitor. |
