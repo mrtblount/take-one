@@ -1,0 +1,41 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Environment files (deployment names and keys stay local)
+.env
+.env.*
+!.env.example
+
+# Convex local state
+.convex/
+
+# Private working files of the build agents (not part of the product)
+.claude/run-notes.md
+.claude/tools/
+.claude/research/
+.claude/reference/
+.claude/worktrees/
+.claude/settings.local.json
+.playwright-mcp/
