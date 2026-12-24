@@ -87,6 +87,12 @@ The app read each recording and was then compared with the clerk's record
   not on the public agenda.
 - A blank is never counted as right.
 
+Nobody has listened to the clips yet, so a speech model did: each of the 360 clips on the four
+poles was cut, fetched from the live site and heard back on its own. All 31 quotes are in their
+clips. Of 347 one-word answers, 329 came back as a word of the right kind. The other 18 are a clip
+that runs a second into the next name, or the same confusion between "aye" and "nay" that the
+clerk's count is there to settle.
+
 ## What it is built on
 
 **Convex** is the whole backend: database, file storage for the recordings and the clips, scheduled
@@ -118,6 +124,9 @@ work, HTTP, and the site itself.
   Where the clerk publishes a record the flyer is taken down; where there is no record it would stay
   up.
 - Three cities so far: Denver, Pittsburgh and Oakland. Four meetings are up.
+- The printed words of a quote are one speech model's hearing. They are checked to be in the
+  transcript, not yet against a second model, and a word can be wrong: one tab prints "department"
+  where the member says "debarment". The clip is the record.
 - Outside Denver most tabs play only the roll-call moment. A member's reasons are quoted only when
   code can tell whose turn it was, and that is harder where the chair does not name each speaker.
 - Someone has to bring each recording. The video host these cities use asks robots to stay out

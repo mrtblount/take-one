@@ -63,6 +63,7 @@ const LIMITS = [
   "It works only on recordings, not live meetings.",
   "It needs a roll call. A voice vote has no individual voices to find.",
   "Three cities so far: Denver, Pittsburgh and Oakland.",
+  "The printed words of a quote are one speech model's hearing, and a word can be wrong. The voice is the record.",
   "Outside Denver most tabs play only the roll call. A member's reasons are quoted only when code can tell whose turn it was.",
   "A motion that adopts only some of the items put to it sounds the same as one that adopts them all. Where a clerk publishes a record, that flyer comes down.",
   "Someone has to bring each recording. Take One does not fetch them by itself.",
