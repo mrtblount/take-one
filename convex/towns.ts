@@ -1,7 +1,7 @@
 // "Ask for your town." A visitor names a town; the asks are counted in public.
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import { limits, visitor } from "./tabs";
+import { limits, visitor } from "./counts";
 import { bump, totalOf } from "./totals";
 
 const keyOf = (town: string) =>

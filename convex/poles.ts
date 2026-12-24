@@ -4,7 +4,7 @@ import type { Doc } from "./_generated/dataModel";
 import { query, type QueryCtx } from "./_generated/server";
 import { clerkAgrees } from "./checks";
 import { machines } from "./machines";
-import { torn } from "./tabs";
+import { torn } from "./counts";
 import { totalOf } from "./totals";
 import { poleSummary, poleView, rulebook, tabPage, waitingMeeting, type FlyerView, type TabView } from "./views";
 

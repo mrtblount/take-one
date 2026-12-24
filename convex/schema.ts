@@ -6,27 +6,19 @@ import { paper, timedWord, vote } from "./views";
 
 const orNull = <T extends Validator<string | number | boolean, "required", string>>(x: T) => v.union(x, v.null());
 const span = v.object({ startMs: v.number(), endMs: v.number() });
+const literals = <T extends string>(...names: T[]) => v.union(...names.map((name) => v.literal(name)));
 
 export default defineSchema({
   // A council. `legistar` names its clerk's public records API, where it has one.
-  cities: defineTable({
-    slug: v.string(),
-    name: v.string(),
-    state: v.string(),
-    body: v.string(),
-    seats: v.number(),
-    legistar: orNull(v.string()),
-  }).index("by_slug", ["slug"]),
+  cities: defineTable({ slug: v.string(), name: v.string(), state: v.string(), body: v.string(), seats: v.number(), legistar: orNull(v.string()) })
+    .index("by_slug", ["slug"]),
 
   // A seated member.
-  members: defineTable({
-    cityId: v.id("cities"),
-    slug: v.string(),
-    name: v.string(),
-    lastName: v.string(),
-  }).index("by_city", ["cityId", "slug"]),
+  members: defineTable({ cityId: v.id("cities"), slug: v.string(), name: v.string(), lastName: v.string() })
+    .index("by_city", ["cityId", "slug"]),
 
-  // One meeting. It becomes a pole once its flyers are posted.
+  // One meeting. It becomes a pole once its flyers are posted. "waiting": seen on the clerk's
+  // calendar, and nobody has brought the recording yet.
   meetings: defineTable({
     cityId: v.id("cities"),
     key: v.string(),
@@ -35,18 +27,9 @@ export default defineSchema({
     sourceUrl: v.string(),
     playerUrl: v.string(),
     durationMs: v.number(),
-    // waiting: seen on the clerk's calendar, and nobody has brought the recording yet.
-    status: v.union(
-      v.literal("waiting"),
-      v.literal("listening"),
-      v.literal("reading"),
-      v.literal("writing"),
-      v.literal("cutting"),
-      v.literal("posted"),
-      v.literal("failed"),
-    ),
+    status: literals("waiting", "listening", "reading", "writing", "cutting", "posted", "failed"),
+    // The durable run that is turning it into a pole, and the Sentry trace every step of that run continues.
     workflowId: v.optional(vWorkflowId),
-    // The Sentry trace every step of this meeting's run continues.
     trace: v.optional(v.string()),
     flyers: v.number(),
     tabs: v.number(),
@@ -56,12 +39,13 @@ export default defineSchema({
     .index("by_key", ["key"])
     .index("by_status_date", ["status", "date"]),
 
-  // One decision: a vote on one item, or on several passed together. Its life is a state machine (flyers.ts).
+  // One decision: a vote on one item, or on several passed together. Its life is a state machine
+  // (flyers.ts): `state` can only be changed by the rules, and the checks are the rules' guards.
   flyers: defineTable({
     meetingId: v.id("meetings"),
     order: v.number(),
-    kind: v.union(v.literal("decision"), v.literal("together")),
-    motion: v.union(v.literal("passage"), v.literal("amendment"), v.literal("procedural")),
+    kind: literals("decision", "together"),
+    motion: literals("passage", "amendment", "procedural"),
     motionText: v.string(),
     items: v.array(v.object({ lineId: v.string(), fileNumber: orNull(v.string()), title: v.string() })),
     headline: v.string(),
@@ -69,14 +53,7 @@ export default defineSchema({
     stage: orNull(v.string()),
     // What the item's own page says, read by Firecrawl. A source for the "invents nothing" check.
     background: v.optional(v.string()),
-    outcome: v.object({
-      word: v.string(),
-      passed: v.boolean(),
-      ayes: v.number(),
-      noes: v.number(),
-      absent: v.number(),
-      abstain: v.number(),
-    }),
+    outcome: v.object({ word: v.string(), passed: v.boolean(), ayes: v.number(), noes: v.number(), absent: v.number(), abstain: v.number() }),
     announcedAyes: orNull(v.number()),
     paper,
     rollCall: v.number(),
@@ -99,73 +76,47 @@ export default defineSchema({
     order: v.number(),
     vote: v.union(vote, v.null()),
     blankReason: orNull(v.string()),
-    settledBy: v.union(v.literal("heard"), v.literal("count"), v.literal("exception"), v.literal("not-called"), v.null()),
+    settledBy: v.union(literals("heard", "count", "exception", "not-called"), v.null()),
     // The roll-call moment in the recording: the clerk calls the name, the member answers.
     answer: v.union(
-      v.object({
-        heard: v.string(),
-        calledAs: v.string(),
-        saidBy: v.union(v.literal("member"), v.literal("clerk")),
-        startMs: v.number(),
-        atMs: v.number(),
-        endMs: v.number(),
-      }),
+      v.object({ heard: v.string(), calledAs: v.string(), saidBy: literals("member", "clerk"), startMs: v.number(), atMs: v.number(), endMs: v.number() }),
       v.null(),
     ),
-    // What the member said about the item, word for word, with the turn it was found in.
-    remark: v.union(
-      v.object({ startMs: v.number(), endMs: v.number(), text: v.string(), words: v.array(timedWord), turn: span }),
-      v.null(),
-    ),
-    clip: v.union(
-      v.object({ storageId: v.id("_storage"), ms: v.number(), answerOffsetMs: v.number(), remarkOffsetMs: orNull(v.number()) }),
-      v.null(),
-    ),
+    // What the member said about the item, word for word, and the turn it was found in.
+    remark: v.union(v.object({ startMs: v.number(), endMs: v.number(), text: v.string(), words: v.array(timedWord), turn: span }), v.null()),
+    clip: v.union(v.object({ storageId: v.id("_storage"), ms: v.number(), answerOffsetMs: v.number(), remarkOffsetMs: orNull(v.number()) }), v.null()),
     // What the clerk's own record says, in cities that publish one. null: not compared.
     clerkVote: v.union(vote, v.null()),
   })
     .index("by_flyer", ["flyerId", "order"])
     .index("by_meeting", ["meetingId"]),
 
-  // One visitor tearing one tab. Counted by the aggregate component (tabs.ts), never by reading rows.
-  tears: defineTable({
-    tabId: v.id("tabs"),
-    flyerId: v.id("flyers"),
-    meetingId: v.id("meetings"),
-    visitor: v.string(),
-  }).index("by_visitor_tab", ["visitor", "tabId"]),
+  // One visitor tearing one tab. Counted by the aggregate component (counts.ts), never by reading rows.
+  tears: defineTable({ tabId: v.id("tabs"), flyerId: v.id("flyers"), meetingId: v.id("meetings"), visitor: v.string() })
+    .index("by_visitor_tab", ["visitor", "tabId"]),
 
-  // A reader saying a flyer or a tab is wrong.
+  // A reader saying a flyer or a tab is wrong. Filed with Sentry as feedback (corrections.ts).
   corrections: defineTable({
     flyerId: v.id("flyers"),
     tabId: v.optional(v.id("tabs")),
     visitor: v.string(),
-    about: v.union(v.literal("vote"), v.literal("voice"), v.literal("words"), v.literal("headline"), v.literal("other")),
+    about: literals("vote", "voice", "words", "headline", "other"),
     note: v.string(),
-    status: v.union(v.literal("open"), v.literal("upheld"), v.literal("dismissed")),
+    status: literals("open", "upheld", "dismissed"),
     sentryId: v.optional(v.string()),
   })
     .index("by_flyer", ["flyerId"])
     .index("by_status", ["status"]),
 
-  // A town somebody asked for, with how many have asked.
+  // A town somebody asked for, with how many have asked; and one row per visitor per town.
   towns: defineTable({ key: v.string(), name: v.string(), asks: v.number() })
     .index("by_key", ["key"])
     .index("by_asks", ["asks"]),
+  asks: defineTable({ townKey: v.string(), visitor: v.string(), note: v.optional(v.string()) })
+    .index("by_visitor_town", ["visitor", "townKey"]),
 
-  // One visitor asking for one town.
-  asks: defineTable({ townKey: v.string(), visitor: v.string(), note: v.optional(v.string()) }).index("by_visitor_town", [
-    "visitor",
-    "townKey",
-  ]),
-
-  // Simple totals, bumped in the same transaction as the write they count.
+  // Simple totals, changed in the same transaction as the thing they count (totals.ts).
   totals: defineTable({ name: v.string(), n: v.number() }).index("by_name", ["name"]),
-
-  // The reader's full output for a meeting, kept for the record and for the evaluation.
-  readings: defineTable({ meetingId: v.id("meetings"), json: v.string(), words: v.number(), ms: v.number() }).index("by_meeting", [
-    "meetingId",
-  ]),
 
   // The public agenda of a meeting: what was known before it started.
   agendaLines: defineTable({
@@ -178,7 +129,7 @@ export default defineSchema({
     matterType: orNull(v.string()),
   }).index("by_meeting", ["meetingId", "order"]),
 
-  // The clerk's record of a vote, in cities that publish one. The recording is read without it; it is the answer key.
+  // The clerk's record of a vote, in cities that publish one. The recording is read without it: it is the answer key.
   clerkRows: defineTable({
     meetingId: v.id("meetings"),
     rowId: v.string(),
@@ -190,15 +141,10 @@ export default defineSchema({
   }).index("by_meeting", ["meetingId", "sequence"]),
 
   // Ten minutes of audio waiting to be heard, uploaded by whoever brought the recording.
-  audioChunks: defineTable({
-    meetingKey: v.string(),
-    index: v.number(),
-    offsetMs: v.number(),
-    storageId: v.id("_storage"),
-    format: v.string(),
-  }).index("by_meeting", ["meetingKey", "index"]),
+  audioChunks: defineTable({ meetingKey: v.string(), index: v.number(), offsetMs: v.number(), storageId: v.id("_storage"), format: v.string() })
+    .index("by_meeting", ["meetingKey", "index"]),
 
-  // Ten minutes of a recording as heard: every word with the millisecond it starts and ends.
+  // Ten minutes of a recording as heard: every word with the millisecond it starts and ends, and its speaker label when there is one.
   transcriptChunks: defineTable({
     meetingKey: v.string(),
     index: v.number(),
@@ -209,11 +155,15 @@ export default defineSchema({
     costUsd: v.optional(v.number()),
   }).index("by_meeting", ["meetingKey", "index"]),
 
-  // Each step of turning a meeting into a pole, with how long it took and what it cost.
+  // The reader's full output for a meeting, kept for the record and for the evaluation.
+  readings: defineTable({ meetingId: v.id("meetings"), json: v.string(), words: v.number(), ms: v.number() })
+    .index("by_meeting", ["meetingId"]),
+
+  // Each step of turning a meeting into a pole, with how long it took.
   runs: defineTable({
     meetingId: v.id("meetings"),
     step: v.string(),
-    status: v.union(v.literal("running"), v.literal("done"), v.literal("failed")),
+    status: literals("running", "done", "failed"),
     startedAt: v.number(),
     ms: v.optional(v.number()),
     detail: v.optional(v.string()),
