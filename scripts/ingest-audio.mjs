@@ -4,7 +4,11 @@
 // a few seconds so a word is never cut in half; the overlap is removed when the transcript is read.
 //
 // Usage: node scripts/ingest-audio.mjs <meetingKey> <audio-file> [--from <chunk>] [--to <chunk>] [--parallel <n>] [--transcribe]
+//        node scripts/ingest-audio.mjs <meetingKey> <audio-file> --whole
 //   --transcribe   have each chunk transcribed straight away instead of leaving it for the run
+//   --whole        needs ASSEMBLYAI_API_KEY on the deployment: upload the recording in one piece and
+//                  send it to AssemblyAI's own API, for speaker labels and the members' names as key
+//                  terms. AssemblyAI calls the app back when it has finished.
 //
 // Needs ffmpeg and ffprobe on the PATH and a Convex dev deployment (`npx convex dev --once` has run).
 import { execFile } from "node:child_process";
@@ -35,6 +39,23 @@ async function convexRun(fn, args) {
 
 const { stdout: probe } = await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", audioFile]);
 const duration = Number(probe.trim());
+
+if (rest.includes("--whole")) {
+  // One smaller file for the whole meeting: speech survives 32 kbit/s mono well, and the upload is quick.
+  const whole = path.join(path.dirname(audioFile), `${meetingKey}.whole.mp3`);
+  await run("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-i", audioFile, "-ac", "1", "-ar", "16000", "-c:a", "libmp3lame", "-b:a", "32k", whole]);
+  const uploadUrl = await convexRun("transcripts:uploadUrl", {});
+  const response = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": "audio/mpeg" }, body: await readFile(whole) });
+  if (!response.ok) throw new Error(`upload failed: ${response.status}`);
+  const { storageId } = await response.json();
+  // The members' names, so the speech model spells them the way the roster does.
+  const cities = JSON.parse(await readFile("data/cities.json", "utf8"));
+  const city = cities.find((candidate) => meetingKey.startsWith(`${candidate.slug}-`));
+  const names = (city?.members ?? []).flatMap((member) => [member.lastName, member.name]);
+  const jobId = await convexRun("assemblyai:transcribeRecording", { meetingKey, storageId, names });
+  console.log(`${meetingKey}: ${(duration / 3600).toFixed(2)} hours sent to AssemblyAI as job ${jobId}. It calls the app back when it has finished; then start the run with: npx convex run billposter:begin '{"key":"${meetingKey}"}'`);
+  process.exit(0);
+}
 const total = Math.ceil(duration / CHUNK_SECONDS);
 const from = option("--from", 0);
 const to = Math.min(option("--to", total - 1), total - 1);
