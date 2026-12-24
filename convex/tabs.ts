@@ -121,6 +121,36 @@ export const clipsToCut = internalQuery({
   },
 });
 
+/**
+ * What to cut for one flyer when the recording is in file storage: the pieces of the recording, and
+ * for each tab still without a clip, the stretches to copy and the moments a page will look for.
+ */
+export const clipOrders = internalQuery({
+  args: { flyerId: v.id("flyers") },
+  handler: async (ctx, { flyerId }) => {
+    const row = await ctx.db.get("flyers", flyerId);
+    const meeting = row ? await ctx.db.get("meetings", row.meetingId) : null;
+    // A flyer that failed a check is not going up, so nothing is cut for it.
+    if (!row || !meeting || row.state.kind !== "checked") return { pieces: [], orders: [] };
+    const audio = await ctx.db
+      .query("audioChunks")
+      .withIndex("by_meeting", (q) => q.eq("meetingKey", meeting.key))
+      .take(200);
+    const tabs = await ctx.db
+      .query("tabs")
+      .withIndex("by_flyer", (q) => q.eq("flyerId", flyerId))
+      .take(100);
+    return {
+      pieces: audio.map(({ index, offsetMs, storageId }) => ({ index, offsetMs, storageId })),
+      orders: tabs.flatMap((tab) => {
+        const plan = tab.vote !== null && tab.clip === null ? clipPlan(tab) : null;
+        if (!plan || !tab.answer) return [];
+        return [{ tabId: tab._id, parts: plan.parts, remarkAtMs: plan.remarkOffsetMs === null ? null : (tab.remark?.startMs ?? null), answerAtMs: tab.answer.atMs }];
+      }),
+    };
+  },
+});
+
 /** One-time addresses the cutting room uploads clips to, one per clip. */
 export const clipUploadUrls = internalMutation({
   args: { count: v.number() },
@@ -146,13 +176,17 @@ export const attachClips = internalMutation({
   },
   handler: async (ctx, { clips }) => {
     let meetingId: Id<"meetings"> | null = null;
+    const flyerIds = new Set<Id<"flyers">>();
     for (const { tabId, ...clip } of clips) {
       const tab = await ctx.db.get("tabs", tabId);
       if (!tab) continue;
       if (tab.clip) await ctx.storage.delete(tab.clip.storageId);
       await ctx.db.patch("tabs", tabId, { clip });
       meetingId = tab.meetingId;
+      flyerIds.add(tab.flyerId);
     }
+    // A flyer goes up the moment its last clip arrives. The rules refuse it until then.
+    for (const flyerId of flyerIds) await flyer.trySend(ctx, flyerId, { type: "POST" });
     if (!meetingId) return { left: 0 };
     const namespace = meetingId;
     const tabs = await ctx.db

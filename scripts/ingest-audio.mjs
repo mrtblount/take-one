@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Cut a meeting's audio into ten-minute chunks and upload each to Convex file storage, where the
-// meeting's run transcribes it with word timings (npx convex run billposter:begin). Chunks overlap by
-// a few seconds so a word is never cut in half; the overlap is removed when the transcript is read.
+// Cut a meeting's audio into ten-minute chunks and upload each to Convex file storage. There the
+// meeting's run (npx convex run billposter:begin) transcribes it with word timings, and later cuts
+// each tab's clip out of the same stored chunks. Chunks overlap by a few seconds so a word is never
+// cut in half; the overlap is removed when the transcript is read.
 //
 // Usage: node scripts/ingest-audio.mjs <meetingKey> <audio-file> [--from <chunk>] [--to <chunk>] [--parallel <n>] [--transcribe]
 //        node scripts/ingest-audio.mjs <meetingKey> <audio-file> --whole
@@ -70,10 +71,12 @@ let words = 0;
 async function ingest(index) {
   const startSeconds = index * CHUNK_SECONDS;
   const file = path.join(outDir, `chunk-${String(index).padStart(3, "0")}.mp3`);
+  // "-reservoir 0" makes every MP3 frame stand alone, so the app can later cut each tab's clip out of
+  // this file by copying whole frames, with no audio library (convex/mp3.ts).
   await run("ffmpeg", [
     "-hide_banner", "-loglevel", "error", "-y",
     "-ss", String(startSeconds), "-t", String(CHUNK_SECONDS + OVERLAP_SECONDS),
-    "-i", audioFile, "-ac", "1", "-ar", "16000", "-c:a", "libmp3lame", "-b:a", "32k", file,
+    "-i", audioFile, "-ac", "1", "-ar", "24000", "-c:a", "libmp3lame", "-b:a", "64k", "-reservoir", "0", file,
   ]);
   const uploadUrl = await convexRun("transcripts:uploadUrl", {});
   const response = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": "audio/mpeg" }, body: await readFile(file) });
@@ -81,8 +84,8 @@ async function ingest(index) {
   const { storageId } = await response.json();
   const chunk = { meetingKey, index, offsetMs: startSeconds * 1000, storageId, format: "mp3" };
   const size = (await stat(file)).size;
+  await convexRun("transcripts:addAudio", { ...chunk, standsAlone: true });
   if (!rest.includes("--transcribe")) {
-    await convexRun("transcripts:addAudio", chunk);
     console.log(`  chunk ${index} (${Math.round(size / 1024)} KB): uploaded`);
     return;
   }

@@ -82,7 +82,6 @@ export const transcribeChunk = internalAction({
     offsetMs: v.number(),
     storageId: v.id("_storage"),
     format: v.string(),
-    keep: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const blob = await ctx.storage.get(args.storageId);
@@ -105,8 +104,7 @@ export const transcribeChunk = internalAction({
       model: GATEWAY_MODEL,
       costUsd: body.usage?.cost,
     });
-    // The chunk only needed to be heard once.
-    if (!args.keep) await ctx.storage.delete(args.storageId);
+    // The audio stays in storage: each tab's clip is cut from it later (cutter.ts).
     return { words: words.length, audioSeconds: body.usage?.seconds ?? null, costUsd: body.usage?.cost ?? null, ms: Date.now() - started };
   },
 });

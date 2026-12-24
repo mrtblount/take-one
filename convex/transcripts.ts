@@ -79,7 +79,14 @@ export const chunk = internalQuery({
 
 /** Registers one uploaded piece of audio as waiting to be heard. The meeting's run transcribes it. */
 export const addAudio = internalMutation({
-  args: { meetingKey: v.string(), index: v.number(), offsetMs: v.number(), storageId: v.id("_storage"), format: v.string() },
+  args: {
+    meetingKey: v.string(),
+    index: v.number(),
+    offsetMs: v.number(),
+    storageId: v.id("_storage"),
+    format: v.string(),
+    standsAlone: v.boolean(),
+  },
   handler: async (ctx, args) => {
     const before = await ctx.db
       .query("audioChunks")

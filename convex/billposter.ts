@@ -39,9 +39,15 @@ export const post = workflow
     await Promise.all(flyerIds.map((flyerId) => step.runAction(internal.extract.write, { flyerId }, { retry: true })));
     // 4. Check. The rules decide which flyers may go up.
     await Promise.all(flyerIds.map((flyerId) => step.runMutation(steps.check, { flyerId })));
-    const { toCut } = await step.runMutation(steps.awaitAudio, { meetingId });
-    // 5. Wait, for as long as it takes, for someone to cut each tab's audio from the recording.
-    if (toCut > 0) await step.awaitEvent(clipsCut);
+    const { toCut, inStorage } = await step.runMutation(steps.awaitAudio, { meetingId });
+    // 5. Cut. Each tab's clip is copied out of the stored recording, frame by frame (cutter.ts). Each
+    //    flyer goes up as its last clip arrives. A recording that is not in storage is cut by a person
+    //    with the recording, and the run waits for that, for as long as it takes.
+    if (toCut > 0 && inStorage) {
+      await Promise.all(flyerIds.map((flyerId) => step.runAction(internal.cutter.cutFlyer, { flyerId }, { retry: true })));
+    } else if (toCut > 0) {
+      await step.awaitEvent(clipsCut);
+    }
     // 6. Post.
     return await step.runMutation(steps.staple, { meetingId });
   });
@@ -442,14 +448,23 @@ export const check = internalMutation({
 /** Moves the meeting on to waiting for its audio, and says how many clips are still to be cut. */
 export const awaitAudio = internalMutation({
   args: { meetingId: v.id("meetings") },
-  handler: async (ctx, { meetingId }): Promise<{ toCut: number }> => {
+  handler: async (ctx, { meetingId }): Promise<{ toCut: number; inStorage: boolean }> => {
+    const meeting = await ctx.db.get("meetings", meetingId);
+    if (!meeting) throw new Error("The meeting is gone.");
     const tabs = await ctx.db
       .query("tabs")
       .withIndex("by_meeting", (q) => q.eq("meetingId", meetingId))
       .take(1500);
-    await logStage(ctx, meetingId, "cutting");
+    const audio = await ctx.db
+      .query("audioChunks")
+      .withIndex("by_meeting", (q) => q.eq("meetingKey", meeting.key))
+      .take(200);
+    const toCut = tabs.filter((tab) => tab.vote !== null && tab.clip === null && clipPlan(tab) !== null).length;
+    const runId = await logStage(ctx, meetingId, "cutting");
+    await ctx.db.patch("runs", runId, { detail: String(toCut) });
     await ctx.db.patch("meetings", meetingId, { status: "cutting" });
-    return { toCut: tabs.filter((tab) => tab.vote !== null && tab.clip === null && clipPlan(tab) !== null).length };
+    // The recording can be cut here when every piece of it is stored with frames that stand alone.
+    return { toCut, inStorage: audio.length > 0 && audio.every((piece) => piece.standsAlone) };
   },
 });
 

@@ -154,6 +154,8 @@ export default defineSchema({
     format: v.string(),
     // True once it has been transcribed. Uploading the piece again makes it false, and it is heard again.
     heard: v.boolean(),
+    // True when every frame of the MP3 stands alone, so clips can be cut from it by copying frames (mp3.ts).
+    standsAlone: v.boolean(),
   }).index("by_meeting", ["meetingKey", "index"]),
 
   // Ten minutes of a recording as heard: every word with the millisecond it starts and ends, and its speaker label when there is one.
