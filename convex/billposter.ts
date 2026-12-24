@@ -1,0 +1,511 @@
+// The bill poster: the durable run that takes one meeting from a recording to a pole.
+//
+// It is a workflow, so it survives restarts, retries what fails, and can wait for days. It listens,
+// reads, writes, checks, waits for the audio to be cut, and posts. Plain code reads the votes; a
+// model only writes headlines and picks out quotes; the rules in flyers.ts decide what goes up.
+import type { AppCtx } from "@convex-dev/state-machines";
+import { start, WorkflowManager, type WorkflowId } from "@convex-dev/workflow";
+import { v } from "convex/values";
+import { components, internal } from "./_generated/api";
+import type { DataModel, Doc, Id } from "./_generated/dataModel";
+import { internalAction } from "./_generated/server";
+import { findQuote, numbersAreSourced, quoteIsPlayable, saysNothingAboutVotes, tally, type Vote } from "./checks";
+import { flyer } from "./flyers";
+import { internalMutation, internalQuery } from "./functions";
+import { findTurns, readMeeting, toExport, type Decision, type MemberVote, type Reading } from "./reader";
+import { clipPlan, clipsCut } from "./tabs";
+import type { Paper } from "./views";
+import { loadWords } from "./words";
+
+export const workflow = new WorkflowManager(components.workflow, { workpoolOptions: { maxParallelism: 8 } });
+
+export const post = workflow
+  .define({
+    args: { meetingId: v.id("meetings") },
+    returns: v.object({ posted: v.number(), held: v.number() }),
+  })
+  .handler(async (step, { meetingId }): Promise<{ posted: number; held: number }> => {
+    const steps = internal.billposter;
+    // 1. Listen. Each ten minutes of audio is transcribed with the moment every word is spoken.
+    const unheard = await step.runMutation(steps.stage, { meetingId, status: "listening" });
+    await Promise.all(unheard.map((chunk) => step.runAction(internal.assemblyai.transcribeChunk, chunk, { retry: true })));
+    // 2. Read. Plain code finds every roll call and ties it to the agenda. No model is asked.
+    await step.runMutation(steps.stage, { meetingId, status: "reading" });
+    const flyerIds = await step.runAction(steps.read, { meetingId });
+    // 3. Write. A model writes each headline and picks out each member's own words.
+    await step.runMutation(steps.stage, { meetingId, status: "writing" });
+    await Promise.all(flyerIds.map((flyerId) => step.runAction(internal.extract.write, { flyerId }, { retry: true })));
+    // 4. Check. The rules decide which flyers may go up.
+    const { toCut } = await step.runMutation(steps.check, { meetingId });
+    // 5. Wait, for as long as it takes, for someone to cut each tab's audio from the recording.
+    if (toCut > 0) await step.awaitEvent(clipsCut);
+    // 6. Post.
+    return await step.runMutation(steps.staple, { meetingId });
+  });
+
+/** Starts the run for a meeting whose recording has been brought in. */
+export const begin = internalMutation({
+  args: { key: v.string() },
+  handler: async (ctx, { key }): Promise<WorkflowId> => {
+    const meeting = await ctx.db
+      .query("meetings")
+      .withIndex("by_key", (q) => q.eq("key", key))
+      .unique();
+    if (!meeting) throw new Error(`No meeting ${key}. Save it first.`);
+    const workflowId: WorkflowId = await start(ctx, internal.billposter.post, { meetingId: meeting._id });
+    // One trace id for the whole run, so every step lands in the same Sentry trace.
+    const hex = (length: number) => Array.from({ length }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+    await ctx.db.patch("meetings", meeting._id, { workflowId, trace: `${hex(32)}-${hex(16)}-1` });
+    return workflowId;
+  },
+});
+
+/** Moves a meeting to its next stage and keeps the public log of the run. Returns the audio still to be heard. */
+export const stage = internalMutation({
+  args: {
+    meetingId: v.id("meetings"),
+    status: v.union(v.literal("listening"), v.literal("reading"), v.literal("writing"), v.literal("cutting"), v.literal("posted")),
+  },
+  handler: async (ctx, { meetingId, status }): Promise<Unheard[]> => {
+    const meeting = await ctx.db.get("meetings", meetingId);
+    if (!meeting) throw new Error("The meeting is gone.");
+    await logStage(ctx, meetingId, status);
+    await ctx.db.patch("meetings", meetingId, { status });
+    if (status !== "listening") return [];
+    const audio = await ctx.db
+      .query("audioChunks")
+      .withIndex("by_meeting", (q) => q.eq("meetingKey", meeting.key))
+      .take(200);
+    const heard = await ctx.db
+      .query("transcriptChunks")
+      .withIndex("by_meeting", (q) => q.eq("meetingKey", meeting.key))
+      .take(200);
+    const done = new Set(heard.map((chunk) => chunk.index));
+    return audio
+      .filter((chunk) => !done.has(chunk.index))
+      .map(({ meetingKey, index, offsetMs, storageId, format }) => ({ meetingKey, index, offsetMs, storageId, format }));
+  },
+});
+
+type Stage = "listening" | "reading" | "writing" | "cutting" | "posted";
+/** Ten minutes of audio that has not been transcribed yet. */
+type Unheard = { meetingKey: string; index: number; offsetMs: number; storageId: Id<"_storage">; format: string };
+
+/** Closes the step that was running and opens the next one, with how long the last one took. */
+async function logStage(ctx: Pick<AppCtx<DataModel>, "db">, meetingId: Id<"meetings">, next: Stage) {
+  const now = Date.now();
+  const last = await ctx.db
+    .query("runs")
+    .withIndex("by_meeting", (q) => q.eq("meetingId", meetingId))
+    .order("desc")
+    .first();
+  if (last?.status === "running") await ctx.db.patch("runs", last._id, { status: "done", ms: now - last.startedAt });
+  await ctx.db.insert("runs", { meetingId, step: next, status: next === "posted" ? "done" : "running", startedAt: now, ms: next === "posted" ? 0 : undefined });
+}
+
+/** Everything the reader needs, and nothing about what happened: the words, the roster, the public agenda. */
+export const material = internalQuery({
+  args: { meetingId: v.id("meetings") },
+  handler: async (ctx, { meetingId }) => {
+    const meeting = await ctx.db.get("meetings", meetingId);
+    if (!meeting) throw new Error("The meeting is gone.");
+    const members = await ctx.db
+      .query("members")
+      .withIndex("by_city", (q) => q.eq("cityId", meeting.cityId))
+      .take(60);
+    const lines = await ctx.db
+      .query("agendaLines")
+      .withIndex("by_meeting", (q) => q.eq("meetingId", meetingId))
+      .take(500);
+    return {
+      key: meeting.key,
+      words: await loadWords(ctx.db, meeting.key),
+      roster: members.map((member) => ({ id: member.slug, name: member.name, lastName: member.lastName })),
+      agenda: lines.map(({ lineId, order, agendaNumber, fileNumber, title, matterType }) => ({
+        id: lineId,
+        order,
+        agendaNumber,
+        fileNumber,
+        title,
+        matterType,
+      })),
+    };
+  },
+});
+
+/** Reads the meeting: finds the roll calls, ties them to the agenda, and drafts a flyer for each decision. */
+export const read = internalAction({
+  args: { meetingId: v.id("meetings") },
+  handler: async (ctx, { meetingId }): Promise<Id<"flyers">[]> => {
+    const started = Date.now();
+    const { words, roster, agenda } = await ctx.runQuery(internal.billposter.material, { meetingId });
+    const reading = readMeeting(words, roster, agenda);
+    return await ctx.runMutation(internal.billposter.draft, {
+      meetingId,
+      json: JSON.stringify(reading),
+      words: words.length,
+      ms: Date.now() - started,
+    });
+  },
+});
+
+/** Turns what the reader found into drafted flyers and their tabs. Votes on procedure stay off the pole. */
+export const draft = internalMutation({
+  args: { meetingId: v.id("meetings"), json: v.string(), words: v.number(), ms: v.number() },
+  handler: async (ctx, { meetingId, json, words, ms }): Promise<Id<"flyers">[]> => {
+    const meeting = await ctx.db.get("meetings", meetingId);
+    if (!meeting) throw new Error("The meeting is gone.");
+    const reading = JSON.parse(json) as Reading;
+    const before = await ctx.db
+      .query("readings")
+      .withIndex("by_meeting", (q) => q.eq("meetingId", meetingId))
+      .unique();
+    if (before) await ctx.db.delete("readings", before._id);
+    await ctx.db.insert("readings", { meetingId, json, words, ms });
+
+    const members = await ctx.db
+      .query("members")
+      .withIndex("by_city", (q) => q.eq("cityId", meeting.cityId))
+      .take(60);
+    const lines = await ctx.db
+      .query("agendaLines")
+      .withIndex("by_meeting", (q) => q.eq("meetingId", meetingId))
+      .take(500);
+    const titleOf = new Map(lines.map((line) => [line.lineId, line.title]));
+
+    // Divided votes lead the pole; items passed together go last.
+    const decisions = reading.decisions.filter((decision) => decision.motion !== "procedural").sort((a, b) => interest(b) - interest(a));
+    const flyerIds: Id<"flyers">[] = [];
+    for (const [order, decision] of decisions.entries()) {
+      const rollCall = reading.rollCalls[decision.rollCall];
+      const items = decision.items.map((item) => ({
+        lineId: item.lineId,
+        fileNumber: item.fileNumber,
+        title: titleOf.get(item.lineId) ?? "",
+      }));
+      const count = tally(decision.votes.map(voteOf));
+      const passed = decision.result ? decision.result === "passed" : count.ayes > count.noes;
+      const headline = decision.kind === "together" ? `${items.length} items passed in one vote` : plainTitle(items[0]?.title ?? decision.motionText);
+      const { id } = await flyer.create(
+        ctx,
+        {
+          meetingId,
+          order,
+          kind: decision.kind,
+          motion: decision.motion,
+          motionText: decision.motionText,
+          items,
+          headline,
+          gist: "",
+          stage: null,
+          outcome: { word: stampWord(decision, passed), passed, ayes: count.ayes, noes: count.noes, absent: count.absent, abstain: count.abstain },
+          announcedAyes: decision.announcedAyes,
+          paper: paperFor(decision, passed, count.noes),
+          rollCall: decision.rollCall,
+          voteAtMs: rollCall.span.startMs,
+          floor: { startMs: decision.floor.startMs, endMs: decision.floor.endMs },
+          searchText: [headline, ...items.map((item) => `${item.fileNumber ?? ""} ${item.title}`)].join(" "),
+        },
+        { type: "DRAFT" },
+      );
+      flyerIds.push(id);
+      for (const [seat, member] of members.entries()) {
+        const heard = decision.votes.find((vote) => vote.memberId === member.slug);
+        await ctx.db.insert("tabs", { flyerId: id, meetingId, memberId: member._id, order: heard?.call ?? 100 + seat, ...tabOf(heard, reading, decision) });
+      }
+    }
+    return flyerIds;
+  },
+});
+
+/** A reader's vote as a tab's vote. "Present" answers an attendance call and is not a vote. */
+const voteOf = (vote: MemberVote): Vote | null => (vote.vote === "present" ? null : vote.vote);
+
+/** What one tab holds: the vote, why it is blank if it is, and the moment in the recording that shows it. */
+function tabOf(heard: MemberVote | undefined, reading: Reading, decision: Decision) {
+  const blank = { remark: null, clip: null, clerkVote: null };
+  if (!heard) return { ...blank, vote: null, blankReason: "This member is missing from the roll call.", settledBy: null, answer: null };
+  const vote = voteOf(heard);
+  const evidence = heard.exceptionEvidence;
+  const rollCall = reading.rollCalls[decision.rollCall];
+  const clerkSaidIt = evidence !== null && rollCall.exceptions.some((exception) => exception.memberId === heard.memberId && exception.evidence.startMs === evidence.startMs);
+  const answer = evidence
+    ? { heard: heard.heard ?? "", calledAs: heard.calledAs ?? "", saidBy: clerkSaidIt ? ("clerk" as const) : ("member" as const), startMs: evidence.startMs, atMs: evidence.startMs, endMs: evidence.endMs }
+    : heard.nameAtMs !== null
+      ? {
+          heard: heard.heard ?? "",
+          calledAs: heard.calledAs ?? "",
+          saidBy: "member" as const,
+          startMs: heard.nameAtMs,
+          atMs: heard.answerAtMs ?? heard.nameAtMs,
+          endMs: heard.answerEndMs ?? heard.answerAtMs ?? heard.nameAtMs,
+        }
+      : null;
+  return {
+    ...blank,
+    vote,
+    blankReason: vote === null ? (heard.blankReason ?? "The answer could not be made out.") : null,
+    settledBy: vote === null ? null : heard.settledBy,
+    answer,
+  };
+}
+
+/** How much a decision deserves the top of the pole: the closer the vote, the higher. */
+function interest(decision: Decision): number {
+  const { ayes, noes } = decision.tally;
+  if (decision.kind === "together") return -1000 + decision.items.length;
+  if (noes === 0 && decision.result !== "failed") return 0;
+  return 100 - Math.abs(ayes - noes) + (decision.motion === "passage" ? 0.5 : 0);
+}
+
+/** The word the stamp carries, from the chair's own announcement where there was one. */
+function stampWord(decision: Decision, passed: boolean): string {
+  const said = (decision.resultWords ?? "").toLowerCase();
+  if (!passed) return "FAILED";
+  if (said.includes("ordered published")) return "ORDERED PUBLISHED";
+  if (said.includes("adopted")) return "ADOPTED";
+  if (decision.motion === "amendment") return "AMENDED";
+  return "PASSED";
+}
+
+/** The paper says the result together with the stamp, never by itself. */
+function paperFor(decision: Decision, passed: boolean, noes: number): Paper {
+  if (decision.kind === "together") return "white";
+  if (!passed) return "pink";
+  return noes > 0 ? "canary" : "green";
+}
+
+/** An agenda title as a stand-in headline until the model writes one: the clerk's own words, cut short. */
+function plainTitle(title: string): string {
+  const cleaned = title.replace(/\s+/g, " ").trim();
+  return cleaned.length <= 90 ? cleaned : `${cleaned.slice(0, 87).replace(/\s+\S*$/, "")}…`;
+}
+
+/** What the model is given to write one flyer. */
+export type Brief = {
+  meetingKey: string;
+  trace: string | undefined;
+  council: string;
+  date: string;
+  kind: "decision" | "together";
+  motion: "passage" | "amendment" | "procedural";
+  motionText: string;
+  items: { fileNumber: string | null; title: string }[];
+  background: string | null;
+  turns: { member: string; lastName: string; text: string }[];
+};
+
+/** The agenda's text and the debate, split into turns by code, for the model that writes one flyer. */
+export const brief = internalQuery({
+  args: { flyerId: v.id("flyers") },
+  handler: async (ctx, { flyerId }): Promise<Brief | null> => {
+    const row = await ctx.db.get("flyers", flyerId);
+    const meeting = row ? await ctx.db.get("meetings", row.meetingId) : null;
+    const city = meeting ? await ctx.db.get("cities", meeting.cityId) : null;
+    if (!row || !meeting || !city) return null;
+    const turns = await turnsOf(ctx.db, row, meeting);
+    return {
+      meetingKey: meeting.key,
+      trace: meeting.trace,
+      council: `${city.name} ${city.body}`,
+      date: meeting.date,
+      kind: row.kind,
+      motion: row.motion,
+      motionText: row.motionText,
+      items: row.items.map(({ fileNumber, title }) => ({ fileNumber, title })),
+      background: row.background ?? null,
+      turns: turns.map((turn) => ({ member: turn.member.slug, lastName: turn.member.lastName, text: turn.text })),
+    };
+  },
+});
+
+/** Who held the floor while this item was debated, worked out by code from the chair's words. */
+async function turnsOf(db: Parameters<typeof loadWords>[0], row: Doc<"flyers">, meeting: Doc<"meetings">) {
+  const members = await db
+    .query("members")
+    .withIndex("by_city", (q) => q.eq("cityId", meeting.cityId))
+    .take(60);
+  const words = await loadWords(db, meeting.key, row.floor.startMs, row.voteAtMs);
+  if (words.length === 0) return [];
+  const roster = members.map((member) => ({ id: member.slug, name: member.name, lastName: member.lastName }));
+  const floor = { from: 0, to: words.length, startMs: words[0].s, endMs: words[words.length - 1].e };
+  return findTurns(words, roster, floor).flatMap((turn) => {
+    const member = members.find((candidate) => candidate.slug === turn.memberId);
+    if (!member || !turn.acknowledged) return [];
+    const spoken = words.slice(turn.span.from, turn.span.to);
+    return [{ member, startMs: turn.span.startMs, endMs: turn.span.endMs, words: spoken, text: spoken.map((word) => word.w).join(" ") }];
+  });
+}
+
+/**
+ * Saves what the model wrote, after checking it. A quote is kept only if code finds it word for word
+ * inside a turn that code attributed to that member. A headline with a number nobody said, or one
+ * that talks about the vote, is refused, and the caller may try again or keep the clerk's own title.
+ */
+export const saveWords = internalMutation({
+  args: {
+    flyerId: v.id("flyers"),
+    headline: v.string(),
+    gist: v.string(),
+    stage: v.union(v.string(), v.null()),
+    quotes: v.array(v.object({ member: v.string(), quote: v.string() })),
+    background: v.optional(v.string()),
+  },
+  handler: async (ctx, { flyerId, headline, gist, stage, quotes, background }): Promise<{ kept: number; refused: string | null }> => {
+    const row = await ctx.db.get("flyers", flyerId);
+    const meeting = row ? await ctx.db.get("meetings", row.meetingId) : null;
+    if (!row || !meeting) throw new Error("The flyer is gone.");
+    const turns = await turnsOf(ctx.db, row, meeting);
+    const tabs = await ctx.db
+      .query("tabs")
+      .withIndex("by_flyer", (q) => q.eq("flyerId", flyerId))
+      .take(100);
+
+    let kept = 0;
+    for (const { member, quote } of quotes) {
+      const mine = turns.filter((turn) => turn.member.slug === member);
+      const tab = tabs.find((candidate) => mine.some((turn) => turn.member._id === candidate.memberId));
+      if (!tab || tab.vote === null) continue;
+      for (const turn of mine) {
+        const found = findQuote(turn.words, quote, turn.startMs, turn.endMs);
+        if (!found || !quoteIsPlayable(found.startMs, found.endMs, found.words.length).ok) continue;
+        await ctx.db.patch("tabs", tab._id, {
+          remark: {
+            startMs: found.startMs,
+            endMs: found.endMs,
+            // The transcript's own words, not the model's copy of them.
+            text: found.words.map((word) => word.w).join(" "),
+            words: found.words.map(({ w, s, e }) => ({ w, s, e })),
+            turn: { startMs: turn.startMs, endMs: turn.endMs },
+          },
+        });
+        kept++;
+        break;
+      }
+    }
+
+    const written = `${headline} ${gist}`;
+    const debate = turns.map((turn) => turn.text).join(" ");
+    const sources = [row.motionText, background ?? "", debate, String(row.items.length), ...row.items.flatMap((item) => [item.title, item.fileNumber ?? ""])];
+    const refused = [numbersAreSourced(written, sources), saysNothingAboutVotes(written)].find((verdict) => !verdict.ok);
+    if (refused || headline.trim() === "") return { kept, refused: refused?.why ?? "The headline is empty." };
+    await ctx.db.patch("flyers", flyerId, {
+      headline: headline.trim(),
+      gist: gist.trim(),
+      stage,
+      background,
+      searchText: [headline, gist, ...row.items.map((item) => `${item.fileNumber ?? ""} ${item.title}`)].join(" "),
+    });
+    return { kept, refused: null };
+  },
+});
+
+/** Sends every drafted flyer through its checks. The rules move each to checked or held. */
+export const check = internalMutation({
+  args: { meetingId: v.id("meetings") },
+  handler: async (ctx, { meetingId }): Promise<{ toCut: number }> => {
+    const flyers = await ctx.db
+      .query("flyers")
+      .withIndex("by_meeting", (q) => q.eq("meetingId", meetingId))
+      .take(120);
+    let toCut = 0;
+    for (const row of flyers) {
+      if (row.state.kind !== "drafted" && row.state.kind !== "held") continue;
+      // A held flyer goes back to drafted first, so its reasons are worked out afresh.
+      if (row.state.kind === "held") await flyer.send(ctx, row._id, { type: "REDRAFT" });
+      const step = await flyer.send(ctx, row._id, { type: "CHECK" });
+      if (step.to !== "checked") continue;
+      const tabs = await ctx.db
+        .query("tabs")
+        .withIndex("by_flyer", (q) => q.eq("flyerId", row._id))
+        .take(100);
+      toCut += tabs.filter((tab) => tab.vote !== null && tab.clip === null && clipPlan(tab) !== null).length;
+    }
+    await logStage(ctx, meetingId, "cutting");
+    await ctx.db.patch("meetings", meetingId, { status: "cutting" });
+    return { toCut };
+  },
+});
+
+/** Staples every checked flyer to the pole. The rules refuse one whose audio is not all there. */
+export const staple = internalMutation({
+  args: { meetingId: v.id("meetings") },
+  handler: async (ctx, { meetingId }): Promise<{ posted: number; held: number }> => {
+    const flyers = await ctx.db
+      .query("flyers")
+      .withIndex("by_meeting", (q) => q.eq("meetingId", meetingId))
+      .take(120);
+    let posted = 0;
+    let tabs = 0;
+    for (const row of flyers) {
+      if (row.state.kind === "checked") {
+        const step = await flyer.trySend(ctx, row._id, { type: "POST" });
+        if (step.status !== "done") continue;
+      } else if (row.state.kind !== "posted" && row.state.kind !== "flagged") continue;
+      posted++;
+      tabs += (
+        await ctx.db
+          .query("tabs")
+          .withIndex("by_flyer", (q) => q.eq("flyerId", row._id))
+          .take(100)
+      ).length;
+    }
+    const held = flyers.filter((row) => row.state.kind === "held").length;
+    const lead = flyers.find((row) => row.kind === "decision" && row.state.kind !== "held");
+    await logStage(ctx, meetingId, "posted");
+    await ctx.db.patch("meetings", meetingId, {
+      status: "posted",
+      flyers: posted,
+      tabs,
+      lead: lead ? { headline: lead.headline, outcomeWord: lead.outcome.word, ayes: lead.outcome.ayes, noes: lead.outcome.noes } : undefined,
+    });
+    return { posted, held };
+  },
+});
+
+/** What the reader decided for a meeting, in the shape the evaluation scores. */
+export const decisions = internalQuery({
+  args: { key: v.string() },
+  handler: async (ctx, { key }) => {
+    const meeting = await ctx.db
+      .query("meetings")
+      .withIndex("by_key", (q) => q.eq("key", key))
+      .unique();
+    const stored = meeting
+      ? await ctx.db
+          .query("readings")
+          .withIndex("by_meeting", (q) => q.eq("meetingId", meeting._id))
+          .unique()
+      : null;
+    return stored ? toExport(key, JSON.parse(stored.json) as Reading) : null;
+  },
+});
+
+/** Takes a meeting's flyers and tabs down so it can be read again from the start. */
+export const reset = internalMutation({
+  args: { key: v.string() },
+  handler: async (ctx, { key }) => {
+    const meeting = await ctx.db
+      .query("meetings")
+      .withIndex("by_key", (q) => q.eq("key", key))
+      .unique();
+    if (!meeting) return 0;
+    const flyers = await ctx.db
+      .query("flyers")
+      .withIndex("by_meeting", (q) => q.eq("meetingId", meeting._id))
+      .take(120);
+    for (const row of flyers) {
+      const tabs = await ctx.db
+        .query("tabs")
+        .withIndex("by_flyer", (q) => q.eq("flyerId", row._id))
+        .take(100);
+      for (const tab of tabs) {
+        if (tab.clip) await ctx.storage.delete(tab.clip.storageId);
+        await ctx.db.delete("tabs", tab._id);
+      }
+      await flyer.purge(ctx, row._id, { force: true });
+    }
+    await ctx.db.patch("meetings", meeting._id, { status: "waiting", flyers: 0, tabs: 0, lead: undefined });
+    return flyers.length;
+  },
+});

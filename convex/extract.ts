@@ -1,50 +1,122 @@
-// The model steps. A model is only ever asked to propose: to pick out a passage, to parse a roll call,
-// to write a headline. Whatever it returns is checked by plain code in checks.ts before it is used,
-// and it is never asked how anyone voted without pointing at the words that say so.
+"use node";
+// The model steps. A model is only ever asked to propose: to write a headline, to pick out a passage.
+// What it returns goes to a mutation that checks it with plain code (checks.ts) before anything is
+// kept: a quote must be in the recording word for word, inside a turn that code gave to that member,
+// and a headline may not contain a number nobody said or a word about how anyone voted. A model is
+// never asked how a member voted. Votes come from the roll call.
 //
-// Models are reached through the Convex AI Gateway, so there are no provider keys.
+// Models are reached through the Convex AI Gateway, so there are no provider keys. Each call is a
+// span in the meeting's Sentry trace.
 import { convexGateway } from "@convex-dev/ai-sdk-provider";
 import { generateText, jsonSchema, Output } from "ai";
 import { v } from "convex/values";
+import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
+import type { Brief } from "./billposter";
+import { traced } from "./sentry";
 
-/** The models this app calls. Named here once so the build log can list them truthfully. */
+/** The models this app calls, named once so the build log can list them truthfully. */
 export const MODELS = {
-  // Quick structured reading: parsing a roll call, splitting turns.
+  // Short structured reading.
   fast: "anthropic/claude-haiku-5.5",
-  // Judgement that needs care: choosing the passage that states a member's position, writing a headline.
+  // Judgement that needs care: the passage that states a member's position, a fair headline.
   careful: "anthropic/claude-sonnet-5.6",
 } as const;
 
-/**
- * One structured question to a model. `schema` is a JSON Schema (as a string) that the answer must fit.
- * Returns the parsed answer with what it cost in tokens and time.
- */
-export const ask = internalAction({
-  args: {
-    system: v.string(),
-    prompt: v.string(),
-    schema: v.string(),
-    model: v.optional(v.string()),
-    maxOutputTokens: v.optional(v.number()),
+const RULES = `You help turn one city council vote into a flyer a resident can read in ten seconds.
+You are given the agenda's own text for the item and what members said about it before they voted.
+Write only what those sources support.
+
+headline: at most 8 words, in the plain words a neighbour would use. No legal terms, no file numbers,
+no full stop, sentence case. It names what the item is about. It does not say who voted how or
+whether it passed, and it takes no side.
+
+gist: one sentence of at most 28 words saying what the item does. Use a number only if it appears in
+the sources, written the same way.
+
+stage: if the sources make clear this is not the final vote (a first reading, publication, an
+amendment), say so in at most 6 words. Otherwise null.
+
+quotes: for each member listed under "Members to quote", choose the one passage of one to three
+consecutive sentences, about 12 to 60 words, in which they most clearly state their position on this
+item or their reason for it. Copy it exactly as written, character for character, with nothing left
+out and nothing added. Never join sentences that are not next to each other. If a member only handles
+procedure, thanks people, or states no position, give null for them.`;
+
+const ANSWER = jsonSchema<{
+  headline: string;
+  gist: string;
+  stage: string | null;
+  quotes: { member: string; quote: string | null }[];
+}>({
+  type: "object",
+  properties: {
+    headline: { type: "string" },
+    gist: { type: "string" },
+    stage: { type: ["string", "null"] },
+    quotes: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { member: { type: "string" }, quote: { type: ["string", "null"] } },
+        required: ["member", "quote"],
+        additionalProperties: false,
+      },
+    },
   },
-  handler: async (_ctx, args) => {
-    const model = args.model ?? MODELS.fast;
-    const started = Date.now();
-    const result = await generateText({
-      model: convexGateway(model),
-      system: args.system,
-      prompt: args.prompt,
-      output: Output.object({ schema: jsonSchema(JSON.parse(args.schema)) }),
-      maxOutputTokens: args.maxOutputTokens ?? 4000,
-      temperature: 0,
-    });
-    return {
-      answer: result.output as unknown,
-      model,
-      inputTokens: result.usage.inputTokens ?? null,
-      outputTokens: result.usage.outputTokens ?? null,
-      ms: Date.now() - started,
-    };
+  required: ["headline", "gist", "stage", "quotes"],
+  additionalProperties: false,
+});
+
+/** Writes one flyer's headline and picks its quotes. Tries the headline once more if code refuses it. */
+export const write = internalAction({
+  args: { flyerId: v.id("flyers") },
+  handler: async (ctx, { flyerId }): Promise<{ kept: number; refused: string | null; tries: number }> => {
+    const brief: Brief | null = await ctx.runQuery(internal.billposter.brief, { flyerId });
+    // Items passed together keep a headline written by code: there is nothing to summarise and no debate.
+    if (!brief || brief.kind === "together") return { kept: 0, refused: null, tries: 0 };
+    const background: string | null = brief.background ?? (await ctx.runAction(internal.firecrawl.readItem, { flyerId }));
+
+    const members = [...new Set(brief.turns.map((turn) => turn.member))];
+    const material = [
+      `Council: ${brief.council}, meeting of ${brief.date}.`,
+      `What the vote was on, in the chair's words: "${brief.motionText}"`,
+      `Kind of vote: ${brief.motion}.`,
+      `Agenda text:\n${brief.items.map((item) => `- ${item.fileNumber ?? "(no number)"}: ${item.title}`).join("\n")}`,
+      background ? `From the item's own page:\n${background}` : "",
+      brief.turns.length > 0
+        ? `What members said before the vote, in order:\n${brief.turns.map((turn) => `[${turn.member}] ${turn.lastName}: ${turn.text}`).join("\n\n")}`
+        : "Nobody spoke on this item before the vote.",
+      `Members to quote: ${members.join(", ") || "none"}`,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+
+    let refused: string | null = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const prompt = refused ? `${material}\n\nYour last headline or gist was refused by a check: ${refused} Write them again.` : material;
+      const { output } = await traced(`write flyer (try ${attempt})`, { trace: brief.trace, meetingKey: brief.meetingKey }, () =>
+        generateText({
+          model: convexGateway(MODELS.careful),
+          system: RULES,
+          prompt,
+          output: Output.object({ schema: ANSWER }),
+          maxOutputTokens: 3000,
+          temperature: 0,
+        }),
+      );
+      const saved: { kept: number; refused: string | null } = await ctx.runMutation(internal.billposter.saveWords, {
+        flyerId,
+        headline: output.headline,
+        gist: output.gist,
+        stage: output.stage,
+        quotes: output.quotes.flatMap(({ member, quote }) => (quote ? [{ member, quote }] : [])),
+        background: background ?? undefined,
+      });
+      if (!saved.refused) return { ...saved, tries: attempt };
+      refused = saved.refused;
+    }
+    // Refused twice: the flyer keeps the clerk's own title as its headline, which invents nothing.
+    return { kept: 0, refused, tries: 2 };
   },
 });

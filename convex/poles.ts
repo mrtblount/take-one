@@ -1,0 +1,214 @@
+// What the pages read: the street, one pole, one tab. Each returns exactly the shape in views.ts.
+import { v } from "convex/values";
+import type { Doc } from "./_generated/dataModel";
+import { query, type QueryCtx } from "./_generated/server";
+import { clerkAgrees } from "./checks";
+import { torn } from "./tabs";
+import { poleSummary, poleView, tabPage, type FlyerView, type TabView } from "./views";
+
+/** Every pole that is up, newest meeting first. */
+export const street = query({
+  args: {},
+  returns: v.array(poleSummary),
+  handler: async (ctx) => {
+    const meetings = await ctx.db
+      .query("meetings")
+      .withIndex("by_status_date", (q) => q.eq("status", "posted"))
+      .order("desc")
+      .take(24);
+    return await Promise.all(
+      meetings.map(async (meeting) => {
+        const city = await ctx.db.get("cities", meeting.cityId);
+        return {
+          key: meeting.key,
+          city: { slug: city?.slug ?? "", name: city?.name ?? "", state: city?.state ?? "" },
+          date: meeting.date,
+          title: meeting.title,
+          durationMs: meeting.durationMs,
+          flyers: meeting.flyers,
+          tabs: meeting.tabs,
+          torn: await torn.count(ctx, { namespace: meeting._id }),
+          lead: meeting.lead ?? null,
+        };
+      }),
+    );
+  },
+});
+
+/** One meeting as a pole: every flyer that passed its checks, with its tabs. */
+export const pole = query({
+  args: { key: v.string() },
+  returns: v.union(poleView, v.null()),
+  handler: async (ctx, { key }) => {
+    const meeting = await ctx.db
+      .query("meetings")
+      .withIndex("by_key", (q) => q.eq("key", key))
+      .unique();
+    if (!meeting || meeting.status !== "posted") return null;
+    const city = await ctx.db.get("cities", meeting.cityId);
+    if (!city) return null;
+    const members = await ctx.db
+      .query("members")
+      .withIndex("by_city", (q) => q.eq("cityId", city._id))
+      .take(60);
+    const flyers = await ctx.db
+      .query("flyers")
+      .withIndex("by_meeting", (q) => q.eq("meetingId", meeting._id))
+      .take(120);
+    const up = flyers.filter((flyer) => flyer.state.kind === "posted" || flyer.state.kind === "flagged");
+    return {
+      city: cityView(city),
+      meeting: meetingView(meeting),
+      members: members.map((member) => ({ id: member.slug, name: member.name, lastName: member.lastName })),
+      flyers: await Promise.all(up.map((flyer) => flyerView(ctx, flyer, meeting, members))),
+      held: flyers.flatMap((flyer) =>
+        flyer.state.kind === "held"
+          ? [{ id: flyer._id, fileNumber: flyer.items[0]?.fileNumber ?? null, title: flyer.headline, reasons: flyer.state.reasons }]
+          : [],
+      ),
+    };
+  },
+});
+
+/** One tab on its own page, with the flyer and the meeting it came from. */
+export const tab = query({
+  args: { id: v.string() },
+  returns: v.union(tabPage, v.null()),
+  handler: async (ctx, { id }) => {
+    const tabId = ctx.db.normalizeId("tabs", id);
+    const row = tabId ? await ctx.db.get("tabs", tabId) : null;
+    if (!row) return null;
+    const flyer = await ctx.db.get("flyers", row.flyerId);
+    const meeting = await ctx.db.get("meetings", row.meetingId);
+    const city = meeting ? await ctx.db.get("cities", meeting.cityId) : null;
+    const member = await ctx.db.get("members", row.memberId);
+    if (!flyer || !meeting || !city || !member) return null;
+    if (flyer.state.kind !== "posted" && flyer.state.kind !== "flagged") return null;
+    return {
+      tab: await tabView(ctx, row, member, meeting),
+      flyer: {
+        id: flyer._id,
+        fileNumber: flyer.items[0]?.fileNumber ?? null,
+        headline: flyer.headline,
+        gist: flyer.gist,
+        paper: flyer.paper,
+        outcome: flyer.outcome,
+      },
+      city: cityView(city),
+      meeting: meetingView(meeting),
+    };
+  },
+});
+
+const cityView = (city: Doc<"cities">) => ({
+  slug: city.slug,
+  name: city.name,
+  state: city.state,
+  body: city.body,
+  seats: city.seats,
+});
+
+const meetingView = (meeting: Doc<"meetings">) => ({
+  key: meeting.key,
+  date: meeting.date,
+  title: meeting.title,
+  durationMs: meeting.durationMs,
+  sourceUrl: meeting.sourceUrl,
+  playerUrl: meeting.playerUrl,
+});
+
+async function flyerView(
+  ctx: QueryCtx,
+  flyer: Doc<"flyers">,
+  meeting: Doc<"meetings">,
+  members: Doc<"members">[],
+): Promise<FlyerView> {
+  const rows = await ctx.db
+    .query("tabs")
+    .withIndex("by_flyer", (q) => q.eq("flyerId", flyer._id))
+    .take(100);
+  const tabs = await Promise.all(
+    rows.flatMap((row) => {
+      const member = members.find((candidate) => candidate._id === row.memberId);
+      return member ? [tabView(ctx, row, member, meeting)] : [];
+    }),
+  );
+  const compared = tabs.map((view) => view.checks.matchesClerk).filter((agrees) => agrees !== null);
+  return {
+    id: flyer._id,
+    order: flyer.order,
+    kind: flyer.kind,
+    fileNumber: flyer.items[0]?.fileNumber ?? null,
+    headline: flyer.headline,
+    gist: flyer.gist,
+    stage: flyer.stage,
+    outcome: flyer.outcome,
+    paper: flyer.paper,
+    voteAtMs: flyer.voteAtMs,
+    state: flyer.state.kind === "flagged" ? "flagged" : "posted",
+    // A flyer is only shown once the rules let it up, so the first three are true by then.
+    checks: {
+      tallyAddsUp: true,
+      announcedAyes: flyer.announcedAyes,
+      everyoneAccountedFor: true,
+      matchesClerk: compared.length === 0 ? null : compared.every(Boolean),
+    },
+    officialTitle: flyer.items[0]?.title ?? flyer.motionText,
+    sourceUrl: meeting.sourceUrl,
+    together: flyer.kind === "together" ? flyer.items.map(({ fileNumber, title }) => ({ fileNumber, title })) : undefined,
+    tabs,
+    tornTotal: 0,
+  };
+}
+
+async function tabView(ctx: QueryCtx, row: Doc<"tabs">, member: Doc<"members">, meeting: Doc<"meetings">): Promise<TabView> {
+  const clip = row.clip;
+  const remark = row.remark;
+  // Word timings are stored against the recording; a page needs them against the clip it plays.
+  const remarkOffset = clip?.remarkOffsetMs ?? null;
+  const listenAtMs = row.answer?.startMs ?? remark?.startMs ?? 0;
+  return {
+    id: row._id,
+    memberId: member.slug,
+    memberName: member.name,
+    lastName: member.lastName,
+    order: row.order,
+    vote: row.vote,
+    state: row.vote === null ? "blank" : "posted",
+    blankReason: row.blankReason,
+    settledBy: row.settledBy,
+    clipUrl: clip && row.vote !== null ? await ctx.storage.getUrl(clip.storageId) : null,
+    clipMs: clip?.ms ?? 0,
+    remark:
+      remark && remarkOffset !== null && row.vote !== null
+        ? {
+            startMs: remark.startMs,
+            endMs: remark.endMs,
+            text: remark.text,
+            words: remark.words.map((word) => ({
+              w: word.w,
+              s: word.s - remark.startMs + remarkOffset,
+              e: word.e - remark.startMs + remarkOffset,
+            })),
+          }
+        : null,
+    answer: row.answer
+      ? {
+          heard: row.answer.heard,
+          calledAs: row.answer.calledAs,
+          saidBy: row.answer.saidBy,
+          atMs: row.answer.atMs,
+          clipOffsetMs: clip?.answerOffsetMs ?? 0,
+        }
+      : null,
+    listenUrl: `${meeting.playerUrl}?entrytime=${Math.max(0, Math.floor(listenAtMs / 1000) - 2)}`,
+    clerkVote: row.clerkVote,
+    checks: {
+      quoteFound: remark ? true : null,
+      inOwnTurn: remark ? true : null,
+      nameOnRoster: true,
+      matchesClerk: clerkAgrees(row.vote, row.clerkVote),
+    },
+    torn: 0,
+  };
+}

@@ -31,10 +31,15 @@ export const tabView = v.object({
   memberName: v.string(),
   lastName: v.string(),
   order: v.number(),
-  vote,
-  // "posted": every check passed. "blank": a check failed, so nothing is played and the reason is shown.
+  // null on a blank tab.
+  vote: v.union(vote, v.null()),
+  // "posted": every check passed. "blank": a check failed, so nothing is claimed or played and the reason is shown.
   state: v.union(v.literal("posted"), v.literal("blank")),
   blankReason: v.union(v.string(), v.null()),
+  // How the vote was settled. "heard": the member's answer right after their name. "count": the answer was
+  // unclear and only this vote makes the clerk's announced count. "exception": the member (or the clerk for
+  // them) said they vote differently on this item. "not-called": the clerk did not call them, so they were away.
+  settledBy: v.union(v.literal("heard"), v.literal("count"), v.literal("exception"), v.literal("not-called"), v.null()),
   // The audio for this tab: the member's remark (when there is one), a short gap, then their roll-call answer.
   clipUrl: v.union(v.string(), v.null()),
   clipMs: v.number(),
@@ -43,10 +48,22 @@ export const tabView = v.object({
     v.object({ startMs: v.number(), endMs: v.number(), text: v.string(), words: v.array(timedWord) }),
     v.null(),
   ),
-  // The roll-call moment: what they answered, how the clerk called them, and where it falls in the clip.
-  answer: v.object({ heard: v.string(), calledAs: v.string(), atMs: v.number(), clipOffsetMs: v.number() }),
-  // The same moment in the official recording.
+  // The roll-call moment: what was said, how the clerk called them, who said it, and where it falls in the clip.
+  // null when there is no such moment (a member who was not called).
+  answer: v.union(
+    v.object({
+      heard: v.string(),
+      calledAs: v.string(),
+      saidBy: v.union(v.literal("member"), v.literal("clerk")),
+      atMs: v.number(),
+      clipOffsetMs: v.number(),
+    }),
+    v.null(),
+  ),
+  // The same moment in the official recording, or the start of the item when there is no moment.
   listenUrl: v.string(),
+  // What the clerk's own record says for this member, where a clerk publishes one.
+  clerkVote: v.union(vote, v.null()),
   checks: v.object({
     quoteFound: v.union(v.boolean(), v.null()),
     inOwnTurn: v.union(v.boolean(), v.null()),
@@ -106,7 +123,16 @@ export const poleView = v.object({
   }),
   members: v.array(v.object({ id: v.string(), name: v.string(), lastName: v.string() })),
   flyers: v.array(flyerView),
+  // Decisions that failed a check and are not on the pole, with the reasons.
+  held: v.array(v.object({ id: v.string(), fileNumber: v.union(v.string(), v.null()), title: v.string(), reasons: v.array(v.string()) })),
   note: v.optional(v.string()),
+});
+
+/** Live counts of tabs torn, kept apart from the pole so a tear does not resend the whole pole. */
+export const tornCounts = v.object({
+  total: v.number(),
+  flyers: v.record(v.string(), v.number()),
+  tabs: v.record(v.string(), v.number()),
 });
 
 /** A pole as it appears on the street: enough to choose one. */
@@ -146,3 +172,4 @@ export type FlyerView = Infer<typeof flyerView>;
 export type PoleView = Infer<typeof poleView>;
 export type PoleSummary = Infer<typeof poleSummary>;
 export type TabPage = Infer<typeof tabPage>;
+export type TornCounts = Infer<typeof tornCounts>;

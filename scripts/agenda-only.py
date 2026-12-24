@@ -49,6 +49,8 @@ def main():
         "date": (event.get("EventDate") or "")[:10],
         "body": clean(event.get("EventBodyName")),
         "mediaId": event.get("EventMedia"),
+        # The clerk's public page for the meeting. A link, not an outcome.
+        "sourceUrl": event.get("EventInSiteURL"),
         "lines": lines,
     }
     with open(sys.argv[2], "w", encoding="utf-8") as handle:
