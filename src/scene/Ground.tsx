@@ -30,8 +30,9 @@ export function Ground() {
       </svg>
       <div className="ground-print">
         <p>
-          Recordings and records: City and County of Denver, via Granicus and
-          Legistar. Take One is not affiliated with any city.
+          The recordings and the records are the cities’ own: Denver, Pittsburgh
+          and Oakland, from their public meeting players and their clerks’
+          public records. Take One is not affiliated with any city.
         </p>
         <p>
           Type: League Gothic, Overpass and Covered By Your Grace (SIL Open Font

@@ -3,7 +3,7 @@ import type { PoleSummary } from "../../convex/views";
 import { usePole, useStreet } from "../data/hooks";
 import { Flyer } from "../flyer/Flyer";
 import { leadFlyer } from "../flyer/next";
-import { count, duration, weekday } from "../lib/format";
+import { count, duration, weekdayAndDay } from "../lib/format";
 import { Checked } from "../scene/Checked";
 import { Notice } from "../scene/Notice";
 import { PeopleHere } from "../scene/PeopleHere";
@@ -37,7 +37,7 @@ function Statement({ pole }: { pole: PoleSummary }) {
   return (
     <div className="statement">
       <WoodType as="h1" height={0.62}>
-        {`Your council met for ${duration(pole.durationMs)} on ${weekday(pole.date)}.`}
+        {`${pole.city.name}’s council met for ${duration(pole.durationMs)} on ${weekdayAndDay(pole.date)}.`}
       </WoodType>
       <p>
         This is what they decided. Take a tab to hear a member say how they

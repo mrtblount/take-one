@@ -10,6 +10,10 @@ import { WoodType } from "../type/WoodType";
 
 const STEPS = [
   [
+    "Someone brings the recording.",
+    "A person downloads it from the city's own player. The video host asks robots to stay out, so Take One does not fetch it.",
+  ],
+  [
     "Listen.",
     "The official recording is transcribed with the moment each word is spoken.",
   ],
@@ -40,7 +44,7 @@ const CHECKS = [
   ],
   [
     "The headline invents nothing.",
-    "Any number in it appears in the agenda or the transcript.",
+    "Any number in it appears in the agenda, the item's own documents or the transcript. It says nothing about how the vote went.",
   ],
   [
     "The clerk agrees.",
@@ -52,6 +56,8 @@ const LIMITS = [
   "It works only on recordings, not live meetings.",
   "It needs a roll call. A voice vote has no individual voices to find.",
   "Three cities so far: Denver, Pittsburgh and Oakland.",
+  "Someone has to bring each recording. Take One does not fetch them by itself.",
+  "Cutting each tab's audio out of the recording still runs on a laptop.",
   "Nobody outside the project has checked the voices by ear yet.",
 ];
 

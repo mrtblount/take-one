@@ -13,8 +13,12 @@ const LONG = written({
 });
 const SHORT = written({ month: "long", day: "numeric", year: "numeric" });
 
+const WEEKDAY_AND_DAY = written({ weekday: "long", month: "long", day: "numeric" });
+
 /** "Monday" */
 export const weekday = (date: string) => WEEKDAY.format(day(date));
+/** "Monday, December 14": the day of a meeting, said the same way however long ago it was. */
+export const weekdayAndDay = (date: string) => WEEKDAY_AND_DAY.format(day(date));
 /** "Monday, December 14, 2026" */
 export const longDate = (date: string) => LONG.format(day(date));
 /** "December 14, 2026" */
