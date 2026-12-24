@@ -8,6 +8,8 @@
  * @module
  */
 
+import type * as assemblyai from "../assemblyai.js";
+import type * as extract from "../extract.js";
 import type * as functions from "../functions.js";
 import type * as machines from "../machines.js";
 import type * as motion from "../motion.js";
@@ -15,6 +17,8 @@ import type * as motions from "../motions.js";
 import type * as myFunctions from "../myFunctions.js";
 import type * as probe from "../probe.js";
 import type * as states from "../states.js";
+import type * as transcripts from "../transcripts.js";
+import type * as views from "../views.js";
 
 import type {
   ApiFromModules,
@@ -23,6 +27,8 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  assemblyai: typeof assemblyai;
+  extract: typeof extract;
   functions: typeof functions;
   machines: typeof machines;
   motion: typeof motion;
@@ -30,6 +36,8 @@ declare const fullApi: ApiFromModules<{
   myFunctions: typeof myFunctions;
   probe: typeof probe;
   states: typeof states;
+  transcripts: typeof transcripts;
+  views: typeof views;
 }>;
 
 /**

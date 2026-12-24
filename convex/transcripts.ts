@@ -1,0 +1,72 @@
+// Storing and reading what was heard in a recording.
+import { v } from "convex/values";
+import { internalMutation, internalQuery } from "./functions";
+
+/** A one-time address the ingest script uploads an audio chunk to. */
+export const uploadUrl = internalMutation({
+  args: {},
+  handler: async (ctx) => await ctx.storage.generateUploadUrl(),
+});
+
+/** Saves one transcribed chunk, replacing an earlier attempt at the same chunk. */
+export const saveChunk = internalMutation({
+  args: {
+    meetingKey: v.string(),
+    index: v.number(),
+    offsetMs: v.number(),
+    text: v.string(),
+    words: v.array(v.object({ w: v.string(), s: v.number(), e: v.number() })),
+    model: v.string(),
+    costUsd: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const existing = await ctx.db
+      .query("transcriptChunks")
+      .withIndex("by_meeting", (q) => q.eq("meetingKey", args.meetingKey).eq("index", args.index))
+      .unique();
+    if (existing) await ctx.db.delete("transcriptChunks", existing._id);
+    await ctx.db.insert("transcriptChunks", args);
+    return null;
+  },
+});
+
+/** The words of a meeting between two moments, in order. */
+export const between = internalQuery({
+  args: { meetingKey: v.string(), fromMs: v.number(), toMs: v.number() },
+  handler: async (ctx, { meetingKey, fromMs, toMs }) => {
+    const chunks = await ctx.db
+      .query("transcriptChunks")
+      .withIndex("by_meeting", (q) => q.eq("meetingKey", meetingKey))
+      .take(200);
+    const words = chunks.flatMap((c) => c.words).filter((w) => w.e >= fromMs && w.s <= toMs);
+    return { words, text: words.map((w) => w.w).join(" ") };
+  },
+});
+
+/** How much of a meeting has been transcribed so far. */
+export const progress = internalQuery({
+  args: { meetingKey: v.string() },
+  handler: async (ctx, { meetingKey }) => {
+    const chunks = await ctx.db
+      .query("transcriptChunks")
+      .withIndex("by_meeting", (q) => q.eq("meetingKey", meetingKey))
+      .take(200);
+    return {
+      chunks: chunks.length,
+      words: chunks.reduce((n, c) => n + c.words.length, 0),
+      costUsd: chunks.reduce((n, c) => n + (c.costUsd ?? 0), 0),
+      lastMs: chunks.length ? Math.max(...chunks.map((c) => c.words.at(-1)?.e ?? 0)) : 0,
+    };
+  },
+});
+
+/** One stored chunk of a meeting, by its position. Used by scripts that read a whole transcript. */
+export const chunk = internalQuery({
+  args: { meetingKey: v.string(), index: v.number() },
+  handler: async (ctx, { meetingKey, index }) => {
+    return await ctx.db
+      .query("transcriptChunks")
+      .withIndex("by_meeting", (q) => q.eq("meetingKey", meetingKey).eq("index", index))
+      .unique();
+  },
+});

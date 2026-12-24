@@ -39,3 +39,6 @@ dist-ssr
 .claude/worktrees/
 .claude/settings.local.json
 .playwright-mcp/
+
+# Downloaded recordings and cut audio (large; fetched by scripts, never committed)
+data/media/

@@ -1,0 +1,148 @@
+// The shapes the pages read. Queries return these; the site imports the types.
+// Kept in one place so the backend and the interface cannot drift apart.
+import { v, type Infer } from "convex/values";
+
+/** How a member voted, as heard in the roll call. */
+export const vote = v.union(
+  v.literal("aye"),
+  v.literal("no"),
+  v.literal("absent"),
+  v.literal("abstain"),
+  v.literal("excused"),
+  v.literal("recused"),
+);
+
+/** The colour of copy paper a flyer is printed on. */
+export const paper = v.union(
+  v.literal("canary"),
+  v.literal("pink"),
+  v.literal("green"),
+  v.literal("blue"),
+  v.literal("white"),
+);
+
+/** A word and when it is spoken, in milliseconds from the start of the clip. */
+export const timedWord = v.object({ w: v.string(), s: v.number(), e: v.number() });
+
+/** One member's tab on one flyer. */
+export const tabView = v.object({
+  id: v.string(),
+  memberId: v.string(),
+  memberName: v.string(),
+  lastName: v.string(),
+  order: v.number(),
+  vote,
+  // "posted": every check passed. "blank": a check failed, so nothing is played and the reason is shown.
+  state: v.union(v.literal("posted"), v.literal("blank")),
+  blankReason: v.union(v.string(), v.null()),
+  // The audio for this tab: the member's remark (when there is one), a short gap, then their roll-call answer.
+  clipUrl: v.union(v.string(), v.null()),
+  clipMs: v.number(),
+  // What the member said about this item, in their own words, with timings for word-by-word captions.
+  remark: v.union(
+    v.object({ startMs: v.number(), endMs: v.number(), text: v.string(), words: v.array(timedWord) }),
+    v.null(),
+  ),
+  // The roll-call moment: what they answered, how the clerk called them, and where it falls in the clip.
+  answer: v.object({ heard: v.string(), calledAs: v.string(), atMs: v.number(), clipOffsetMs: v.number() }),
+  // The same moment in the official recording.
+  listenUrl: v.string(),
+  checks: v.object({
+    quoteFound: v.union(v.boolean(), v.null()),
+    inOwnTurn: v.union(v.boolean(), v.null()),
+    nameOnRoster: v.boolean(),
+    // null when the clerk publishes no record to compare with.
+    matchesClerk: v.union(v.boolean(), v.null()),
+  }),
+  // How many visitors have torn this tab.
+  torn: v.number(),
+});
+
+/** One decision, as a flyer. */
+export const flyerView = v.object({
+  id: v.string(),
+  order: v.number(),
+  // "together": several items passed on one roll call (a consent agenda) share a flyer.
+  kind: v.union(v.literal("decision"), v.literal("together")),
+  fileNumber: v.union(v.string(), v.null()),
+  headline: v.string(),
+  gist: v.string(),
+  stage: v.union(v.string(), v.null()),
+  outcome: v.object({
+    word: v.string(),
+    passed: v.boolean(),
+    ayes: v.number(),
+    noes: v.number(),
+    absent: v.number(),
+    abstain: v.number(),
+  }),
+  paper,
+  voteAtMs: v.number(),
+  state: v.union(v.literal("posted"), v.literal("flagged")),
+  checks: v.object({
+    tallyAddsUp: v.boolean(),
+    announcedAyes: v.union(v.number(), v.null()),
+    everyoneAccountedFor: v.boolean(),
+    matchesClerk: v.union(v.boolean(), v.null()),
+  }),
+  officialTitle: v.string(),
+  sourceUrl: v.string(),
+  // For a "together" flyer: the items that were passed on the one roll call.
+  together: v.optional(v.array(v.object({ fileNumber: v.union(v.string(), v.null()), title: v.string() }))),
+  tabs: v.array(tabView),
+  tornTotal: v.number(),
+});
+
+/** One meeting, as a pole. */
+export const poleView = v.object({
+  city: v.object({ slug: v.string(), name: v.string(), state: v.string(), body: v.string(), seats: v.number() }),
+  meeting: v.object({
+    key: v.string(),
+    date: v.string(),
+    title: v.string(),
+    durationMs: v.number(),
+    sourceUrl: v.string(),
+    playerUrl: v.string(),
+  }),
+  members: v.array(v.object({ id: v.string(), name: v.string(), lastName: v.string() })),
+  flyers: v.array(flyerView),
+  note: v.optional(v.string()),
+});
+
+/** A pole as it appears on the street: enough to choose one. */
+export const poleSummary = v.object({
+  key: v.string(),
+  city: v.object({ slug: v.string(), name: v.string(), state: v.string() }),
+  date: v.string(),
+  title: v.string(),
+  durationMs: v.number(),
+  flyers: v.number(),
+  tabs: v.number(),
+  torn: v.number(),
+  // The flyer shown first, to give the pole a face.
+  lead: v.union(v.object({ headline: v.string(), outcomeWord: v.string(), ayes: v.number(), noes: v.number() }), v.null()),
+});
+
+/** One tab on its own page: the tab plus where it came from. */
+export const tabPage = v.object({
+  tab: tabView,
+  flyer: v.object({
+    id: v.string(),
+    fileNumber: v.union(v.string(), v.null()),
+    headline: v.string(),
+    gist: v.string(),
+    paper,
+    outcome: flyerView.fields.outcome,
+  }),
+  city: poleView.fields.city,
+  meeting: poleView.fields.meeting,
+});
+
+export type Vote = Infer<typeof vote>;
+export type Paper = Infer<typeof paper>;
+export type TimedWord = Infer<typeof timedWord>;
+export type TabView = Infer<typeof tabView>;
+export type FlyerView = Infer<typeof flyerView>;
+export type PoleView = Infer<typeof poleView>;
+export type PoleSummary = Infer<typeof poleSummary>;
+export type TabPage = Infer<typeof tabPage>;

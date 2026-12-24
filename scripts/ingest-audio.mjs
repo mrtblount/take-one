@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+// Cut a meeting's audio into ten-minute chunks, upload each to Convex file storage and have it
+// transcribed with word timings. Chunks overlap by a few seconds so a word is never cut in half;
+// the overlap is removed when the transcript is read.
+//
+// Usage: node scripts/ingest-audio.mjs <meetingKey> <audio-file> [--from <chunk>] [--to <chunk>] [--parallel <n>]
+//
+// Needs ffmpeg and ffprobe on the PATH and a Convex dev deployment (`npx convex dev --once` has run).
+import { execFile } from "node:child_process";
+import { mkdir, readFile, stat } from "node:fs/promises";
+import path from "node:path";
+import { promisify } from "node:util";
+
+const run = promisify(execFile);
+const CHUNK_SECONDS = 600;
+const OVERLAP_SECONDS = 4;
+
+const [meetingKey, audioFile, ...rest] = process.argv.slice(2);
+if (!meetingKey || !audioFile) {
+  console.error("usage: node scripts/ingest-audio.mjs <meetingKey> <audio-file> [--from n] [--to n] [--parallel n]");
+  process.exit(2);
+}
+const option = (name, fallback) => {
+  const i = rest.indexOf(name);
+  return i === -1 ? fallback : Number(rest[i + 1]);
+};
+
+async function convexRun(fn, args) {
+  const { stdout } = await run("npx", ["convex", "run", fn, JSON.stringify(args)], { maxBuffer: 16 * 1024 * 1024 });
+  // The CLI prints the function's result as JSON, sometimes after log lines.
+  const start = stdout.search(/^[[{"]|^(null|true|false|-?\d)/m);
+  return JSON.parse(stdout.slice(start));
+}
+
+const { stdout: probe } = await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", audioFile]);
+const duration = Number(probe.trim());
+const total = Math.ceil(duration / CHUNK_SECONDS);
+const from = option("--from", 0);
+const to = Math.min(option("--to", total - 1), total - 1);
+const parallel = option("--parallel", 3);
+const outDir = path.join(path.dirname(audioFile), meetingKey);
+await mkdir(outDir, { recursive: true });
+console.log(`${meetingKey}: ${(duration / 3600).toFixed(2)} hours, ${total} chunks; doing ${from} to ${to}, ${parallel} at a time`);
+
+let cost = 0;
+let words = 0;
+
+async function ingest(index) {
+  const startSeconds = index * CHUNK_SECONDS;
+  const file = path.join(outDir, `chunk-${String(index).padStart(3, "0")}.mp3`);
+  await run("ffmpeg", [
+    "-hide_banner", "-loglevel", "error", "-y",
+    "-ss", String(startSeconds), "-t", String(CHUNK_SECONDS + OVERLAP_SECONDS),
+    "-i", audioFile, "-ac", "1", "-ar", "16000", "-c:a", "libmp3lame", "-b:a", "32k", file,
+  ]);
+  const uploadUrl = await convexRun("transcripts:uploadUrl", {});
+  const response = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": "audio/mpeg" }, body: await readFile(file) });
+  if (!response.ok) throw new Error(`upload of chunk ${index} failed: ${response.status}`);
+  const { storageId } = await response.json();
+  const result = await convexRun("assemblyai:transcribeChunk", {
+    meetingKey, index, offsetMs: startSeconds * 1000, storageId, format: "mp3",
+  });
+  cost += result.costUsd ?? 0;
+  words += result.words;
+  const size = (await stat(file)).size;
+  console.log(`  chunk ${index} (${Math.round(size / 1024)} KB): ${result.words} words in ${result.ms} ms, $${(result.costUsd ?? 0).toFixed(4)}`);
+}
+
+const queue = [];
+for (let i = from; i <= to; i++) queue.push(i);
+await Promise.all(
+  Array.from({ length: parallel }, async () => {
+    while (queue.length) {
+      const index = queue.shift();
+      try {
+        await ingest(index);
+      } catch (error) {
+        console.error(`  chunk ${index} FAILED: ${String(error).slice(0, 300)}`);
+      }
+    }
+  }),
+);
+console.log(`done: ${words} words, $${cost.toFixed(4)} of transcription`);
