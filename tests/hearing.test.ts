@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { disputeInWords, secondOpinions, type SecondListen } from "../convex/hearing";
-import { findRollCalls } from "../convex/reader";
+import { findRollCalls, readMeeting } from "../convex/reader";
 import { excerpt } from "./reader/helpers";
 
 // What two other speech models heard over three real roll calls of the Denver meeting of 2026-12-14:
@@ -69,5 +69,50 @@ describe("a second opinion on a roll call", () => {
     const { words, roster } = excerpt("denver-13100-amendments");
     const alone = secondOpinions(words, roster, findRollCalls(words, roster), []);
     expect(alone.disputes).toEqual([]);
+  });
+});
+
+// What the two other models heard over two late roll calls of the same meeting. In the first, the
+// first model made out no answer after two names; in the second, after one.
+const late = JSON.parse(readFileSync("tests/fixtures/denver-13100-late-second-listens.json", "utf8")) as SecondListen[];
+
+describe("an answer only another model made out", () => {
+  const { words, roster, agenda } = excerpt("denver-13100-late");
+  const opinions = secondOpinions(words, roster, findRollCalls(words, roster), late);
+
+  it("goes into the transcript as an unsure word, after the name", () => {
+    // 3:43: "Alvidrez. Gilmore. Gonzalez Gutierrez. Aye." One other model heard "Gilmore? Aye."
+    expect(opinions.disputes).toEqual([{ rollCallAtMs: 13400327, memberId: "gilmore", heard: "", others: [{ model: "elevenlabs/scribe-v2", heard: "Aye." }] }]);
+    expect(opinions.words).toHaveLength(words.length + 1);
+    const at = opinions.words.findIndex((word) => word.unsure);
+    expect(opinions.words[at].w).toBe("Aye.");
+    expect(opinions.words[at - 1].w).toBe("Gilmore.");
+    // In time it sits between the name and the next name.
+    expect(opinions.words[at].s).toBeGreaterThanOrEqual(opinions.words[at - 1].e);
+    expect(opinions.words[at].e).toBeLessThanOrEqual(opinions.words[at + 1].s);
+    expect(disputeInWords(opinions.disputes[0])).toBe("One speech model heard “Aye” here and another heard nothing.");
+  });
+
+  it("counts only once the clerk's count confirms it, and leaves the member nobody heard blank", () => {
+    // "11 ayes" announced, ten heard by the first model. With Gilmore's the count is complete.
+    const reading = readMeeting(opinions.words, roster, agenda);
+    const decision = reading.decisions.find((candidate) => candidate.items.some((item) => item.fileNumber === "26-1844"));
+    const vote = (memberId: string) => decision?.votes.find((entry) => entry.memberId === memberId);
+    expect(vote("gilmore")).toMatchObject({ vote: "aye", settledBy: "count" });
+    expect(vote("alvidrez")?.vote).toBeNull();
+    expect(decision?.tally).toMatchObject({ ayes: 11, blank: 1 });
+  });
+
+  it("adds nothing where no model heard an answer", () => {
+    // 3:32: "Hynes?" and then silence, in all three hearings.
+    expect(opinions.disputes.some((dispute) => dispute.memberId === "hinds")).toBe(false);
+  });
+
+  it("gives no say to a model that lost its way in a roll call", () => {
+    // Over the 3:43 roll call one model wrote the same three words a hundred times. Nothing it wrote
+    // there is used: the only opinion is the other model's.
+    const lost = late[0].listens.find((listen) => listen.model === "openai/whisper-large-v3-turbo");
+    expect(lost?.words.filter((word) => word.w === "sorry.").length).toBeGreaterThan(40);
+    expect(opinions.disputes.flatMap((dispute) => dispute.others.map((other) => other.model))).toEqual(["elevenlabs/scribe-v2"]);
   });
 });

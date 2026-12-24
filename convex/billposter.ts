@@ -14,7 +14,7 @@ import { findQuote, numbersAreSourced, quoteIsPlayable, saysNothingAboutVotes, t
 import { flyer } from "./flyers";
 import { internalMutation, internalQuery } from "./functions";
 import { disputeInWords, secondOpinions, type Dispute, type SecondListen } from "./hearing";
-import { findTurns, readMeeting, toExport, type Decision, type MemberVote, type Reading } from "./reader";
+import { findTurns, readMeeting, toExport, type Decision, type MemberVote, type Reading, type Word } from "./reader";
 import { torn } from "./counts";
 import { clipPlan, clipsCut } from "./tabs";
 import { bump } from "./totals";
@@ -182,11 +182,12 @@ export const read = internalAction({
   handler: async (ctx, { meetingId }): Promise<Id<"flyers">[]> => {
     const started = Date.now();
     const { key, inStorage, runs, roster, agenda } = await ctx.runQuery(internal.billposter.material, { meetingId });
-    const words = runs.flat();
+    let words: Word[] = runs.flat();
     let reading = readMeeting(words, roster, agenda);
-    // A second opinion: two other speech models listen to every roll call, and an answer one of them
-    // heard differently is no longer taken as heard (hearing.ts). The meeting is then read again, and
-    // the clerk's announced count has to settle each disputed answer, or its tab is left blank.
+    // A second opinion: two other speech models listen to every roll call. An answer one of them
+    // heard differently is no longer taken as heard, and an answer only one of them made out is added
+    // as unsure (hearing.ts). The meeting is then read again, and the clerk's announced count has to
+    // settle each of those answers, or its tab is left blank.
     let disputes: Dispute[] = [];
     const votes = reading.rollCalls.filter((rollCall) => rollCall.kind === "vote");
     if (inStorage && votes.length > 0) {
@@ -196,7 +197,10 @@ export const read = internalAction({
       });
       const opinions = secondOpinions(words, roster, reading.rollCalls, second);
       disputes = opinions.disputes;
-      if (disputes.length > 0) reading = readMeeting(opinions.words, roster, agenda);
+      if (disputes.length > 0) {
+        words = opinions.words;
+        reading = readMeeting(words, roster, agenda);
+      }
     }
     // Who held the floor before each vote, worked out by code from the chair's words. A turn is kept
     // only when the words confirm whose it was: the member opened by answering the chair, or the chair

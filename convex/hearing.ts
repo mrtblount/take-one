@@ -1,10 +1,12 @@
 // A second opinion on every roll call.
 //
-// "Aye" and "nay" are one syllable each, and a speech model can hear one as the other. So each roll
-// call is heard again by two other speech models (assemblyai.ts), and this file compares what they
-// heard, member by member. An answer that another model heard differently is marked unsure: it is no
-// longer taken as heard, and the reader lets the clerk's announced count settle it, or leaves the tab
-// blank. Nothing here decides a vote. It only withdraws confidence.
+// "Aye" and "nay" are one syllable each, and a speech model can hear one as the other, or miss one
+// altogether. So each roll call is heard again by two other speech models (assemblyai.ts), and this
+// file compares what they heard, member by member:
+// - An answer that another model heard differently is marked unsure. It is no longer taken as heard.
+// - An answer the first model did not make out at all, and another did, goes in as an unsure word.
+// Either way the reader then lets the clerk's announced count settle it, or leaves the tab blank.
+// Nothing here decides a vote. A hearing is evidence; only the count confirms it.
 //
 // Plain code: no Convex imports, no model.
 import { answerOf, findRollCalls, voteKind, type Call, type Member, type RollCall, type Word } from "./reader";
@@ -19,7 +21,7 @@ export type Dispute = {
   /** When the roll call starts, to find it again after the meeting is re-read. */
   rollCallAtMs: number;
   memberId: string;
-  /** What the first model heard, and what each model that disagreed heard. */
+  /** What the first model heard ("" when it made out no answer), and what each model that differed heard. */
   heard: string;
   others: { model: string; heard: string }[];
 };
@@ -74,9 +76,13 @@ function heardOneAnswer(call: Call, next: Call | undefined, words: Word[]): bool
   return kinds.size === 1;
 }
 
+/** What another model made of one member's answer, when it heard one plain answer. */
+type Opinion = { model: string; kind: string; heard: string; startMs: number; endMs: number };
+
 /**
  * Compares the first hearing of every vote roll call with the other models' hearings. Returns the
- * transcript with each disputed answer word marked `unsure`, and the disputes, for the tabs to show.
+ * transcript the reader should read again (disputed answer words marked `unsure`, and answers only
+ * another model made out added as `unsure` words), and the disputes, for the tabs to show.
  */
 export function secondOpinions(
   words: Word[],
@@ -91,32 +97,64 @@ export function secondOpinions(
   });
 
   const marked: (Word & { unsure?: boolean })[] = words.slice();
+  const added: { at: number; word: Word & { unsure: true } }[] = [];
   const disputes: Dispute[] = [];
   for (const rollCall of rollCalls) {
     if (rollCall.kind !== "vote") continue;
+    const plain = rollCall.calls.filter((call) => call.memberId && call.answer !== null && call.settledBy === "heard");
+
+    // Each other model's plain answers in this roll call, by member. A model that lost its way here
+    // (it agrees with the first on fewer than half of the answers both made out) has no say.
+    const opinions = new Map<string, Opinion[]>();
+    for (const hearing of hearings) {
+      const theirs = sameRollCall(rollCall, hearing.rollCalls);
+      if (!theirs) continue;
+      const heard = new Map<string, Opinion>();
+      theirs.calls.forEach((their, at) => {
+        if (!their.memberId || their.settledBy !== "heard" || their.answer === null || !their.answerSpan) return;
+        if (!heardOneAnswer(their, theirs.calls[at + 1], hearing.words)) return;
+        heard.set(their.memberId, { model: hearing.model, kind: voteKind(their.answer), heard: their.heard ?? "", startMs: their.answerSpan.startMs, endMs: their.answerSpan.endMs });
+      });
+      const both = plain.filter((call) => heard.has(call.memberId!));
+      const agree = both.filter((call) => heard.get(call.memberId!)!.kind === voteKind(call.answer!));
+      if (both.length < 3 || agree.length * 2 < both.length) continue;
+      for (const [memberId, opinion] of heard) opinions.set(memberId, [...(opinions.get(memberId) ?? []), opinion]);
+    }
+
     for (const call of rollCall.calls) {
-      // Only an answer the first model took as plainly heard can be disputed. Unclear ones already wait on the count.
-      if (!call.memberId || !call.answerSpan || call.answer === null || call.settledBy !== "heard") continue;
-      const others: Dispute["others"] = [];
-      for (const hearing of hearings) {
-        const theirs = sameRollCall(rollCall, hearing.rollCalls);
-        const at = theirs ? theirs.calls.findIndex((other) => other.memberId === call.memberId) : -1;
-        if (!theirs || at === -1) continue;
-        const their = theirs.calls[at];
-        if (their.settledBy !== "heard" || their.answer === null || !heardOneAnswer(their, theirs.calls[at + 1], hearing.words)) continue;
-        if (voteKind(their.answer) !== voteKind(call.answer)) others.push({ model: hearing.model, heard: their.heard ?? "" });
+      const theirs = call.memberId ? (opinions.get(call.memberId) ?? []) : [];
+      if (!call.memberId || theirs.length === 0) continue;
+
+      if (call.answer === null && call.heard === null && call.name.to > call.name.from) {
+        // The first model made out no answer after this name. When the others that did all heard the
+        // same thing, their word goes in, unsure: heard by some, so only the count can confirm it.
+        if (new Set(theirs.map((their) => their.kind)).size !== 1) continue;
+        const after = words[call.name.to - 1].e;
+        const before = call.name.to < words.length ? words[call.name.to].s : after + 1000;
+        const startMs = Math.max(after, Math.min(theirs[0].startMs, before - 1));
+        const endMs = Math.max(startMs, Math.min(theirs[0].endMs, before));
+        added.push({ at: call.name.to, word: { w: theirs[0].heard, s: startMs, e: endMs, unsure: true } });
+        disputes.push({ rollCallAtMs: rollCall.span.startMs, memberId: call.memberId, heard: "", others: theirs.map(({ model, heard }) => ({ model, heard })) });
+        continue;
       }
-      if (others.length === 0) continue;
+
+      // Only an answer the first model took as plainly heard can be disputed. Unclear ones already wait on the count.
+      if (!call.answerSpan || call.answer === null || call.settledBy !== "heard") continue;
+      const different = theirs.filter((their) => their.kind !== voteKind(call.answer!));
+      if (different.length === 0) continue;
       marked[call.answerSpan.from] = { ...marked[call.answerSpan.from], unsure: true };
-      disputes.push({ rollCallAtMs: rollCall.span.startMs, memberId: call.memberId, heard: call.heard ?? "", others });
+      disputes.push({ rollCallAtMs: rollCall.span.startMs, memberId: call.memberId, heard: call.heard ?? "", others: different.map(({ model, heard }) => ({ model, heard })) });
     }
   }
+  // Added words go in from the end, so the places found above stay right.
+  for (const { at, word } of added.sort((a, b) => b.at - a.at)) marked.splice(at, 0, word);
   return { words: marked, disputes };
 }
 
 /** A dispute in words for a tab: "One speech model heard “Aye” here and another heard “Nay”." */
 export function disputeInWords(dispute: Dispute): string {
   const bare = (word: string) => word.trim().replace(/[.?!,]+$/, "");
-  const theirs = [...new Set(dispute.others.map((other) => bare(other.heard)).filter(Boolean))];
-  return `One speech model heard “${bare(dispute.heard)}” here and another heard “${theirs.join("” or “")}”.`;
+  const theirs = [...new Set(dispute.others.map((other) => bare(other.heard)).filter(Boolean))].join("” or “");
+  if (!bare(dispute.heard)) return `One speech model heard “${theirs}” here and another heard nothing.`;
+  return `One speech model heard “${bare(dispute.heard)}” here and another heard “${theirs}”.`;
 }
