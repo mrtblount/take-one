@@ -81,3 +81,18 @@ recording is missing, for example), it stays in the denominator and is reported 
 - Cities that conduct votes differently from these three. Voice votes with no roll call have no
   individual voices to find.
 - Anything about live meetings. Everything here is a recording.
+
+## Notes added after the lock
+
+**2026-12-24, about 15:20 Eastern.** While listing candidate development meetings, the builder
+(an AI agent) printed the summary of the scan that had been used to choose the meetings. For each
+scanned meeting that summary lists the items with a divided vote and how each member voted on
+them. So the divided votes of the twelve locked meetings were seen: 23 of the 401 items with
+recorded votes. At that point no extraction code existed, and no recording or transcript of a
+locked meeting had been opened. Nothing in the code refers to a particular meeting, item or
+member's vote. The sentence near the top, that the meetings were not looked at beyond counts, was
+true when it was written and is no longer true for those 23 items.
+
+**More development meetings.** Five were added the same day so the reader is not shaped by only
+three. None is in the locked set: Denver 2026-12-21 (13112), Pittsburgh 2026-12-21 (12200) and
+2026-11-17 (12150), Oakland 2026-12-15 (9632 and 9636). Their records are in `data/official/`.
