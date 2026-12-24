@@ -406,7 +406,7 @@ export const saveWords = internalMutation({
     const written = `${headline} ${gist}`;
     const debate = turns.map((turn) => turn.text).join(" ");
     const sources = [row.motionText, background ?? "", debate, String(row.items.length), ...row.items.flatMap((item) => [item.title, item.fileNumber ?? ""])];
-    const refused = [numbersAreSourced(written, sources), saysNothingAboutVotes(written)].find((verdict) => !verdict.ok);
+    const refused = [saysNothingAboutVotes(written), numbersAreSourced(written, sources)].find((verdict) => !verdict.ok);
     if (refused || headline.trim() === "") return { kept, refused: refused?.why ?? "The headline is empty." };
     await ctx.db.patch("flyers", flyerId, {
       headline: headline.trim(),
@@ -454,31 +454,29 @@ export const staple = internalMutation({
       .query("flyers")
       .withIndex("by_meeting", (q) => q.eq("meetingId", meetingId))
       .take(120);
-    let posted = 0;
-    let tabs = 0;
+    const up: Doc<"flyers">[] = [];
     for (const row of flyers) {
       if (row.state.kind === "checked") {
+        // The rules refuse this while any tab's audio is missing, and the flyer stays where it is.
         const step = await flyer.trySend(ctx, row._id, { type: "POST" });
-        if (step.status !== "done") continue;
-      } else if (row.state.kind !== "posted" && row.state.kind !== "flagged") continue;
-      posted++;
-      tabs += (
-        await ctx.db
-          .query("tabs")
-          .withIndex("by_flyer", (q) => q.eq("flyerId", row._id))
-          .take(100)
-      ).length;
+        if (step.status === "done") up.push(row);
+      } else if (row.state.kind === "posted" || row.state.kind === "flagged") up.push(row);
     }
     const held = flyers.filter((row) => row.state.kind === "held").length;
-    const lead = flyers.find((row) => row.kind === "decision" && row.state.kind !== "held");
+    // With nothing up yet, the meeting is not a pole yet: it goes on waiting for its audio.
+    if (up.length === 0) return { posted: 0, held };
+    const meeting = await ctx.db.get("meetings", meetingId);
+    const city = meeting ? await ctx.db.get("cities", meeting.cityId) : null;
+    const lead = up.find((row) => row.kind === "decision");
     await logStage(ctx, meetingId, "posted");
     await ctx.db.patch("meetings", meetingId, {
       status: "posted",
-      flyers: posted,
-      tabs,
+      flyers: up.length,
+      // Every flyer has one tab per seat.
+      tabs: up.length * (city?.seats ?? 0),
       lead: lead ? { headline: lead.headline, outcomeWord: lead.outcome.word, ayes: lead.outcome.ayes, noes: lead.outcome.noes } : undefined,
     });
-    return { posted, held };
+    return { posted: up.length, held };
   },
 });
 

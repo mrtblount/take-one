@@ -158,7 +158,7 @@ export async function failedChecks(db: GenericDatabaseReader<DataModel>, row: Do
     const debate = await loadWords(db, meeting.key, row.floor.startMs, row.voteAtMs);
     sourced = numbersAreSourced(written, [...onPaper, debate.map((word) => word.w).join(" ")]);
   }
-  for (const verdict of [sourced, saysNothingAboutVotes(written)]) {
+  for (const verdict of [saysNothingAboutVotes(written), sourced]) {
     if (!verdict.ok && verdict.why) failed.push(verdict.why);
   }
   return failed;
