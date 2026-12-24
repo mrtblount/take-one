@@ -1,0 +1,181 @@
+// The shapes the transcript reader works with.
+//
+// Everything under convex/reader/ is plain code with no Convex or Node imports, so the same functions
+// run inside a Convex function, in a test, and in a script. Nothing here calls a model.
+
+/** A word and when it is spoken, in milliseconds from the start of the recording. `sp` is a speaker label, when the transcript has one. */
+export type Word = { w: string; s: number; e: number; sp?: string };
+
+/** A seated member of the council. */
+export type Member = { id: string; name: string; lastName: string; aliases?: string[] };
+
+/** One line of the public agenda. Nothing here says what happened at the meeting. */
+export type AgendaLine = {
+  id: string;
+  order: number;
+  agendaNumber: string | null;
+  fileNumber: string | null;
+  title: string;
+  matterType: string | null;
+};
+
+/** How a member answered a roll call. */
+export type Answer = "aye" | "no" | "abstain" | "recused" | "excused" | "absent" | "present";
+
+/** A stretch of the transcript: word positions (`to` is exclusive) and the times they cover. */
+export type Span = { from: number; to: number; startMs: number; endMs: number };
+
+/** An answer that applies to some items only: "No on 1123 and 1124. Aye on all other bills." */
+export type Exception = {
+  memberId: string;
+  answer: Answer;
+  /** The items it applies to, as spoken: file numbers ("2026-1123", "1123") or agenda numbers ("6.5"). */
+  refs: string[];
+  /** Where the transcript says so. */
+  evidence: Span;
+  /** Whether the member said it in their own answer, or the chair or clerk noted it for them. */
+  saidBy: "member" | "clerk";
+};
+
+/** One name called in a roll call, and what came back. */
+export type Call = {
+  /** Who the clerk called. null when the name matched nobody on the roster. */
+  memberId: string | null;
+  /** The name as the transcript spelled it. */
+  calledAs: string;
+  /** "position": the spelling was unrecognisable, but only one member fits this place in the calling order. */
+  matchedBy: "name" | "position" | null;
+  name: Span;
+  /** null: no answer was heard. */
+  answer: Answer | null;
+  /** The answer as the transcript spelled it. */
+  heard: string | null;
+  answerSpan: Span | null;
+  /** "count": the word was unclear, and only this answer makes the count the clerk announced. */
+  settledBy: "heard" | "count" | null;
+  exceptions: Exception[];
+};
+
+/** What the clerk or chair announced after the last answer. */
+export type Announcement = {
+  span: Span;
+  text: string;
+  ayes: number | null;
+  noes: number | null;
+  abstain: number | null;
+  excused: number | null;
+  absent: number | null;
+  present: number | null;
+  result: "passed" | "failed" | null;
+  /** The words that carry the result: "has been adopted", "ordered published", "motion passes". */
+  resultWords: string | null;
+  /** Counts announced item by item: "Bill 1123, aye 6, 3 nos. All other bills, 9 ayes." */
+  byRef: { ref: string; ayes: number | null; noes: number | null }[];
+};
+
+export type RollCall = {
+  index: number;
+  kind: "attendance" | "vote";
+  /** From the first name to the last answer. */
+  span: Span;
+  /** What was said just before the first name: what the call is on. */
+  lead: Span;
+  leadText: string;
+  calls: Call[];
+  /** Roster members whose names were not called. */
+  notCalled: string[];
+  announcement: Announcement | null;
+  /** Exceptions noted in the motion or by the clerk rather than in a member's own answer. */
+  exceptions: Exception[];
+  /** Plain-words notes on anything that did not parse cleanly. */
+  problems: string[];
+};
+
+/** "passage": the item itself. "amendment": a change to it. "procedural": anything else (open a hearing, reorder the agenda). */
+export type MotionKind = "passage" | "amendment" | "procedural";
+
+/** How an agenda line was tied to a roll call. */
+export type LinkHow = "file-number" | "agenda-number" | "block-list" | "read-aloud" | "section" | "title";
+
+/** One member's vote on one decision. `vote: null` is a blank: the reader declines to say, and `blankReason` says why. */
+export type MemberVote = {
+  memberId: string;
+  vote: Answer | null;
+  blankReason: string | null;
+  /** Position of this member's call within the roll call, or null when they were not called. */
+  call: number | null;
+  nameAtMs: number | null;
+  answerAtMs: number | null;
+  answerEndMs: number | null;
+  calledAs: string | null;
+  heard: string | null;
+  settledBy: "heard" | "count" | "exception" | "not-called" | null;
+  /** For a vote that comes from an exception: where the transcript says so. */
+  exceptionEvidence: Span | null;
+};
+
+/** One vote on one item, or on several items passed together. */
+export type Decision = {
+  rollCall: number;
+  kind: "decision" | "together";
+  motion: MotionKind;
+  /** The chair's or clerk's words for what is being voted on. */
+  motionText: string;
+  items: { lineId: string; fileNumber: string | null; how: LinkHow; evidence: Span }[];
+  /** One entry per roster member. */
+  votes: MemberVote[];
+  tally: { ayes: number; noes: number; abstain: number; excused: number; absent: number; blank: number };
+  announcedAyes: number | null;
+  announcedNoes: number | null;
+  result: "passed" | "failed" | null;
+  resultWords: string | null;
+  checks: {
+    /** Every roster member has a vote or a stated reason for a blank. */
+    everyoneAccountedFor: boolean;
+    /** The tally equals what was announced. null when nothing was announced. */
+    matchesAnnouncement: boolean | null;
+  };
+  /** The stretch of the meeting in which this item was on the floor, ending where the roll call starts. */
+  floor: Span;
+};
+
+export type Reading = {
+  rollCalls: RollCall[];
+  decisions: Decision[];
+  /** Vote roll calls that could not be tied to any agenda line. A model may propose a link; code checks it. */
+  unlinked: number[];
+};
+
+/** A member holding the floor, as far as the chair's words establish it. */
+export type Turn = {
+  memberId: string;
+  /** The member's words: from just after the chair names them to just before the chair speaks again. */
+  span: Span;
+  /** The chair's words that hand over the floor. */
+  cue: Span;
+  cueText: string;
+  /** True when the member's first words acknowledge the chair ("Thank you, Madam President"). */
+  acknowledged: boolean;
+};
+
+/** A model's suggestion for what an unlinked roll call was on. Code checks every part of it against the words. */
+export type LinkProposal = {
+  rollCall: number;
+  motion: MotionKind;
+  lineIds: string[];
+  exceptions: { memberId: string; answer: Answer; refs: string[] }[];
+};
+
+/** What the evaluation scorer reads: the same file whether it came from a script or from the deployed app. */
+export type DecisionsExport = {
+  meetingKey: string;
+  decisions: {
+    atMs: number;
+    kind: "decision" | "together";
+    motion: MotionKind;
+    fileNumbers: string[];
+    lineIds: string[];
+    result: "passed" | "failed" | null;
+    votes: { memberId: string; vote: Answer | null }[];
+  }[];
+};

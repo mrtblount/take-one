@@ -84,7 +84,7 @@ recording is missing, for example), it stays in the denominator and is reported 
 
 ## Notes added after the lock
 
-**2026-12-24, about 15:20 Eastern.** While listing candidate development meetings, the builder
+**2026-12-24, about 15:10 Eastern.** While listing candidate development meetings, the builder
 (an AI agent) printed the summary of the scan that had been used to choose the meetings. For each
 scanned meeting that summary lists the items with a divided vote and how each member voted on
 them. So the divided votes of the twelve locked meetings were seen: 23 of the 401 items with
@@ -97,7 +97,7 @@ true when it was written and is no longer true for those 23 items.
 three. None is in the locked set: Denver 2026-12-21 (13112), Pittsburgh 2026-12-21 (12200) and
 2026-11-17 (12150), Oakland 2026-12-15 (9632 and 9636). Their records are in `data/official/`.
 
-**2026-12-24, about 15:30 Eastern. How recordings are obtained.** The four development recordings
+**2026-12-24, about 15:20 Eastern. How recordings are obtained.** The four development recordings
 on hand (Denver 13100 and 13112, Pittsburgh 12187, Oakland 9622) were fetched by a script. Only
 afterwards did the builder read the video host's `robots.txt`, which asks every automated client
 other than a few named search engines to stay out. The fetching was stopped and the script was

@@ -1,5 +1,5 @@
 {
-  "name": "app",
+  "name": "take-one",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -8,7 +8,8 @@
     "typecheck": "tsc -b",
     "build": "npm run typecheck && vite build",
     "lint": "npm run typecheck && eslint .  --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run"
   },
   "dependencies": {
     "@convex-dev/aggregate": "^0.4.2",
@@ -19,11 +20,16 @@
     "@convex-dev/static-hosting": "^0.2.2",
     "@convex-dev/workflow": "^0.5.1",
     "@convex-dev/workpool": "^0.5.1",
+    "@fontsource-variable/league-gothic": "^5.3.1",
+    "@fontsource-variable/overpass": "^5.3.1",
+    "@fontsource/covered-by-your-grace": "^5.3.1",
+    "@fontsource/special-elite": "^5.3.1",
     "ai": "^7.1.20",
     "convex": "^1.52.0",
     "convex-helpers": "^0.1.140",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-router": "^8.5.5",
     "zod": "^4.6.7"
   },
   "devDependencies": {
