@@ -15,13 +15,8 @@ import { internalAction } from "./_generated/server";
 import type { Brief } from "./billposter";
 import { traced } from "./sentry";
 
-/** The models this app calls, named once so the build log can list them truthfully. */
-export const MODELS = {
-  // Short structured reading.
-  fast: "anthropic/claude-haiku-5.5",
-  // Judgement that needs care: the passage that states a member's position, a fair headline.
-  careful: "anthropic/claude-sonnet-5.6",
-} as const;
+/** The model that writes: a fair headline, and the passage that states a member's position. */
+export const WRITER = "anthropic/claude-sonnet-5.6";
 
 const RULES = `You help turn one city council vote into a flyer a resident can read in ten seconds.
 You are given the agenda's own text for the item and what members said about it before they voted.
@@ -99,7 +94,7 @@ export const write = internalAction({
       const prompt = refused ? `${material}\n\nYour last headline or gist was refused by a check: ${refused} Write them again.` : material;
       const { output } = await traced(`write flyer (try ${attempt})`, { trace: brief.trace, meetingKey: brief.meetingKey }, () =>
         generateText({
-          model: convexGateway(MODELS.careful),
+          model: convexGateway(WRITER),
           system: RULES,
           prompt,
           output: Output.object({ schema: ANSWER }),
@@ -123,20 +118,12 @@ export const write = internalAction({
   },
 });
 
-/** Asks each model this app uses for one word, to confirm the gateway serves it. */
+/** Asks the writer for one word, to confirm the gateway serves it. */
 export const ping = internalAction({
   args: {},
   handler: async () => {
-    const answers: { model: string; ok: boolean; said: string; ms: number }[] = [];
-    for (const model of Object.values(MODELS)) {
-      const started = Date.now();
-      try {
-        const { text } = await generateText({ model: convexGateway(model), prompt: "Reply with the single word: ready", maxOutputTokens: 20 });
-        answers.push({ model, ok: true, said: text.trim(), ms: Date.now() - started });
-      } catch (error) {
-        answers.push({ model, ok: false, said: String(error).slice(0, 200), ms: Date.now() - started });
-      }
-    }
-    return answers;
+    const started = Date.now();
+    const { text } = await generateText({ model: convexGateway(WRITER), prompt: "Reply with the single word: ready", maxOutputTokens: 20 });
+    return { model: WRITER, said: text.trim(), ms: Date.now() - started };
   },
 });
