@@ -57,7 +57,6 @@ const LIMITS = [
   "It needs a roll call. A voice vote has no individual voices to find.",
   "Three cities so far: Denver, Pittsburgh and Oakland.",
   "Someone has to bring each recording. Take One does not fetch them by itself.",
-  "Cutting each tab's audio out of the recording still runs on a laptop.",
   "Nobody outside the project has checked the voices by ear yet.",
 ];
 

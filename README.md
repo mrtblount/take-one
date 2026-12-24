@@ -27,7 +27,10 @@ Built for [Build Break](https://buildbreak.sh), December 2026.
 4. **Find what each member said.** The chair names each member before they speak. Code splits the
    debate into turns; a model picks one passage from each member's turn.
 5. **Write the flyer.** A model writes a headline in plain words. It is not asked how anyone voted.
-6. **Check everything**, then cut each tab's audio from the recording and post.
+6. **Check everything**, then cut each tab's audio out of the recording and post. The cutting is
+   done inside Convex by copying whole MP3 frames out of the stored recording.
+
+A 57-minute meeting goes from uploaded audio to a pole in about half a minute.
 
 ## A model proposes. Code checks.
 
@@ -55,8 +58,8 @@ everything that did not go to plan.
 
 ## What it is built on
 
-**Convex** is the whole backend: database, file storage for the clips, scheduled work, HTTP, and the
-site itself.
+**Convex** is the whole backend: database, file storage for the recordings and the clips, scheduled
+work, HTTP, and the site itself.
 
 | Convex piece | Job |
 |---|---|
@@ -83,7 +86,6 @@ site itself.
 - Three cities so far: Denver, Pittsburgh and Oakland.
 - Someone has to bring each recording. The video host these cities use asks robots to stay out
   (its `robots.txt` disallows automated clients), so Take One does not fetch recordings by itself.
-- Cutting the audio runs on a laptop (`scripts/cut-clips.mjs`), not in the cloud.
 - Nobody outside the project has checked the voices by ear yet.
 
 ## Run it

@@ -11,8 +11,8 @@ goes out as a pole: flyers, tabs, and a clip for each tab.
 | Read | `reader/` | Plain code finds every roll call, matches each name to the roster, reads each answer and the count the clerk announces, and ties the vote to an agenda item. No model is asked. |
 | Write | `extract.ts`, `firecrawl.ts` | A model writes a plain-words headline and picks out one passage of each member's own words. Firecrawl reads the item's own page for background. |
 | Check | `checks.ts`, `flyers.ts` | Code checks everything the model returned. A flyer's life is a state machine and the checks are its guards. |
-| Cut | `tabs.ts` | The app works out which stretches of the recording make each tab's clip. Someone with the recording cuts them (`scripts/cut-clips.mjs`). |
-| Post | `billposter.ts` | The durable workflow that runs all of the above for one meeting, waits for the audio for as long as it takes, and staples the flyers up. |
+| Cut | `cutter.ts`, `mp3.ts` | Each tab's clip is cut out of the stored recording inside Convex, by copying whole MP3 frames. No audio library and no machine outside Convex. |
+| Post | `billposter.ts` | The durable workflow that runs all of the above for one meeting. Each flyer is stapled up as its last clip arrives. |
 
 ## Where a model is used, and where it is not
 
@@ -32,7 +32,7 @@ When a check fails, the tab is printed blank with the time to listen at.
 |---|---|
 | `poles.ts` | The street, one pole, one tab, the life of a flyer as the rules describe it, and the meetings still waiting for a recording. Each returns exactly a shape in `views.ts`. |
 | `counts.ts` | Tearing a tab, and live counts of tabs torn. |
-| `tabs.ts` | Saying a tab or a flyer is wrong; the plan for each tab's audio. |
+| `tabs.ts` | Saying a tab or a flyer is wrong; which stretches of the recording make each tab's clip. |
 | `corrections.ts` | Files a reader's "this is wrong" with Sentry as feedback. |
 | `towns.ts` | Ask for your town. |
 | `presence.ts` | Who is standing at a pole right now. |
@@ -53,8 +53,14 @@ Registered in `convex.config.ts`:
 | `@convex-dev/presence` | Who is at a pole. |
 | `@convex-dev/static-hosting` | The site, served from the same deployment. |
 
-Also used: file storage (clips), scheduled functions, a cron, HTTP actions, a search index on
-flyers, typed environment variables, and the AI Gateway.
+Also used: file storage (the recording in ten-minute pieces, and every clip), scheduled functions, a
+cron, HTTP actions, a search index on flyers, typed environment variables, and the AI Gateway.
+
+## How long it takes
+
+The Denver City Council meeting of December 21, 2026 ran 57 minutes. From its audio being uploaded
+to its pole being up: heard in 8 seconds, read in 2, eight flyers written in 14, 93 clips cut in
+under 6. Each pole's own times are at its foot.
 
 ## Recordings
 
@@ -70,6 +76,9 @@ python3 scripts/agenda-only.py data/official/denver-13100.json data/agenda/denve
 node scripts/bring-recording.mjs denver 13100 ~/Downloads/meeting.mp4   # a file a person downloaded
 node scripts/ingest-audio.mjs denver-13100 data/media/denver-13100.mp3  # upload it in ten-minute pieces
 node scripts/bring-meeting.mjs denver-13100                             # the council, the meeting, its agenda
-npx convex run billposter:begin '{"key":"denver-13100"}'                # listen, read, write, check
-node scripts/cut-clips.mjs denver-13100                                 # cut the audio; the run then posts
+npx convex run billposter:begin '{"key":"denver-13100"}'                # listen, read, write, check, cut, post
+npx tsx scripts/bring-clerk-record.ts denver-13100                      # afterwards: compare every tab with the clerk's record
 ```
+
+`scripts/cut-clips.mjs` cuts clips on a laptop with ffmpeg instead. It is only needed for a
+recording that was not uploaded with frames that stand alone; the run waits for it.

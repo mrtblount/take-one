@@ -54,7 +54,8 @@ the recording; the clerk's record is the answer key.
    does, from the agenda text and the debate.
 6. **Check everything.** See below. What fails is not guessed: the tab is printed blank with the
    time to listen at.
-7. **Cut the clips and post.** Each tab's audio is cut from the official recording.
+7. **Cut the clips and post.** Each tab's audio is cut from the official recording, inside Convex,
+   by copying whole MP3 frames out of the stored audio. Each flyer goes up as its last clip arrives.
 
 ### The checks (code, not a model)
 
