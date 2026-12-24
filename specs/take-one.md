@@ -204,7 +204,8 @@ my council member vote on housing"; cities that do not use Legistar or Granicus.
 7. **Convex project** `build-break` in Tony's personal team, dev deployment only.
 8. **Spend so far.** Convex AI Gateway transcription, about $0.30 per hour of meeting, plus the
    second listens and the writing model on every run. Each meeting was run several times today.
-   Claude's estimate for the day is under $15 in all; the Convex dashboard has the real figure.
+   Claude's rough estimate for the day is $15 to $25 in all, most of it the writing model on about
+   thirty runs. It is an estimate: the Convex dashboard has the real figure.
 9. **Recordings and robots.txt. This one needs Tony.** On the first afternoon a script fetched four
    recordings from the cities' video host (Granicus). Its `robots.txt` asks automated clients to
    stay out, which Claude read only afterwards. Claude stopped, removed the script, and changed the
