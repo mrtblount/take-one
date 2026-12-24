@@ -34,10 +34,12 @@ export const isVisitor = (id: string) => /^[A-Za-z0-9_-]{8,64}$/.test(id);
 
 /** Tear a tab. A visitor is counted once per tab, and a blank tab cannot be torn. */
 export const tear = mutation({
-  args: { tabId: v.id("tabs"), visitor },
+  // The id arrives from a link or a visitor's pocket, so it is checked rather than trusted.
+  args: { tabId: v.string(), visitor },
   returns: v.boolean(),
-  handler: async (ctx, { tabId, visitor }) => {
-    if (!isVisitor(visitor)) return false;
+  handler: async (ctx, { tabId: given, visitor }) => {
+    const tabId = ctx.db.normalizeId("tabs", given);
+    if (!tabId || !isVisitor(visitor)) return false;
     const tab = await ctx.db.get("tabs", tabId);
     if (!tab || tab.vote === null) return false;
     const before = await ctx.db

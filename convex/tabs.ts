@@ -9,15 +9,19 @@ import { internalMutation, internalQuery, mutation } from "./functions";
 
 /** A reader says a flyer, or one tab on it, is wrong. The flyer is marked and its checks run again. */
 export const flag = mutation({
+  // The ids arrive from a page, so they are checked rather than trusted.
   args: {
-    flyerId: v.id("flyers"),
-    tabId: v.optional(v.id("tabs")),
+    flyerId: v.string(),
+    tabId: v.optional(v.string()),
     visitor,
     about: v.union(v.literal("vote"), v.literal("voice"), v.literal("words"), v.literal("headline"), v.literal("other")),
     note: v.string(),
   },
   returns: v.object({ ok: v.boolean(), why: v.union(v.string(), v.null()) }),
-  handler: async (ctx, { flyerId, tabId, visitor, about, note }) => {
+  handler: async (ctx, { flyerId: givenFlyer, tabId: givenTab, visitor, about, note }) => {
+    const flyerId = ctx.db.normalizeId("flyers", givenFlyer);
+    const tabId = givenTab ? (ctx.db.normalizeId("tabs", givenTab) ?? undefined) : undefined;
+    if (!flyerId || !(await ctx.db.get("flyers", flyerId))) return { ok: false, why: "That flyer is no longer on the pole." };
     if (!isVisitor(visitor)) return { ok: false, why: "That did not come from a browser." };
     const { ok } = await limits.limit(ctx, "flag", { key: visitor });
     if (!ok) return { ok: false, why: "That is a lot of flags in an hour. Try again later." };
