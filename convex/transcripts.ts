@@ -86,15 +86,18 @@ export const addAudio = internalMutation({
     storageId: v.id("_storage"),
     format: v.string(),
     standsAlone: v.boolean(),
+    // Set when the meeting has already been transcribed and the audio is only being added for cutting clips.
+    alreadyHeard: v.optional(v.boolean()),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, { alreadyHeard, ...piece }) => {
     const before = await ctx.db
       .query("audioChunks")
-      .withIndex("by_meeting", (q) => q.eq("meetingKey", args.meetingKey).eq("index", args.index))
+      .withIndex("by_meeting", (q) => q.eq("meetingKey", piece.meetingKey).eq("index", piece.index))
       .unique();
     // Uploading the same piece again replaces the earlier upload, and it will be heard again.
-    if (before) await ctx.db.patch("audioChunks", before._id, { ...args, heard: false });
-    else await ctx.db.insert("audioChunks", { ...args, heard: false });
+    const heard = alreadyHeard ?? false;
+    if (before) await ctx.db.patch("audioChunks", before._id, { ...piece, heard });
+    else await ctx.db.insert("audioChunks", { ...piece, heard });
     return null;
   },
 });

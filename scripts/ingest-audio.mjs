@@ -7,6 +7,7 @@
 // Usage: node scripts/ingest-audio.mjs <meetingKey> <audio-file> [--from <chunk>] [--to <chunk>] [--parallel <n>] [--transcribe]
 //        node scripts/ingest-audio.mjs <meetingKey> <audio-file> --whole
 //   --transcribe   have each chunk transcribed straight away instead of leaving it for the run
+//   --heard        the meeting is already transcribed; only add its audio, for cutting clips
 //   --whole        needs ASSEMBLYAI_API_KEY on the deployment: upload the recording in one piece and
 //                  send it to AssemblyAI's own API, for speaker labels and the members' names as key
 //                  terms. AssemblyAI calls the app back when it has finished.
@@ -79,7 +80,7 @@ async function ingest(index) {
   const { storageId } = await response.json();
   const chunk = { meetingKey, index, offsetMs: startSeconds * 1000, storageId, format: "mp3" };
   const size = (await stat(file)).size;
-  await convexRun("transcripts:addAudio", { ...chunk, standsAlone: true });
+  await convexRun("transcripts:addAudio", { ...chunk, standsAlone: true, alreadyHeard: rest.includes("--heard") });
   if (!rest.includes("--transcribe")) {
     console.log(`  chunk ${index} (${Math.round(size / 1024)} KB): uploaded`);
     return;
