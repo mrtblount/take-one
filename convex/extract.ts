@@ -75,7 +75,8 @@ export const write = internalAction({
     const brief: Brief | null = await ctx.runQuery(internal.billposter.brief, { flyerId });
     // Items passed together keep a headline written by code: there is nothing to summarise and no debate.
     if (!brief || brief.kind === "together") return { kept: 0, refused: null, tries: 0 };
-    const background: string | null = brief.background ?? (await ctx.runAction(internal.firecrawl.readItem, { flyerId }));
+    const background: string | null =
+      brief.background && brief.background.length >= 400 ? brief.background : await ctx.runAction(internal.firecrawl.readItem, { flyerId });
 
     const members = [...new Set(brief.turns.map((turn) => turn.member))];
     const material = [
