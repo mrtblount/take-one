@@ -3,17 +3,17 @@
 - **Project:** Take One
 - **Event:** Build Break
 - **What it does:** Turns a city council meeting's recording into flyers on a telephone pole: one flyer per decision, one tear-off tab per member, and tearing a tab plays that member's own roll-call answer and words from the recording.
-- **Live app:** https://industrious-ladybug-537.convex.site
-- **Repo:** private
+- **Live app:** https://tacit-marlin-861.convex.site
+- **Repo:** https://github.com/mrtblount/take-one
 - **Frontend:** Convex static hosting
-- **Convex deployment:** https://industrious-ladybug-537.convex.cloud
+- **Convex deployment:** https://tacit-marlin-861.convex.cloud
 - **Components:** @convex-dev/state-machines, @convex-dev/workflow, @convex-dev/aggregate, @convex-dev/presence, @convex-dev/rate-limiter, @convex-dev/static-hosting
 - **Partner stack:** convex, firecrawl, assemblyai, sentry
 - **Convex features:** schema, tables, indexes, full-text search, queries, mutations, actions, HTTP actions, crons, scheduled functions, file storage, realtime queries, registered components, typed environment variables, AI Gateway
 - **Auth:** none
 - **AI models:** anthropic/claude-sonnet-5.6 (Convex AI Gateway, writes headlines and picks quotes); assemblyai/universal-3-6-pro, elevenlabs/scribe-v2 and openai/whisper-large-v3-turbo (speech to text, Convex AI Gateway); assemblyai-stt-3-7 (AssemblyAI's own API, off until a key is set)
 - **Started:** 2026-12-24T19:21:34Z
-- **Last updated:** 2026-12-24T23:38:15Z
+- **Last updated:** 2026-12-25T06:51:43Z
 
 ## Partner evidence
 
@@ -64,3 +64,13 @@ poles are up. On the four development meetings the app matches the clerks' recor
 person to bring the recordings. Nobody has listened yet, so a speech model heard each of the 360
 clips back: all 31 quotes are in their clips, and 329 of 347 one-word answers came back as a word
 of the right kind.
+
+### 2026-12-25 - e3d265a
+Moved the live site to a production deployment, so later development cannot change what a judge
+sees. Production was loaded from a snapshot of the dev deployment: the four poles and the records
+behind them, with nothing made while testing, and every component starting fresh. All 360 voice
+clips are byte for byte the same there, and the live tear count started again from zero. The site
+build now takes its own address from the backend it is built for (`vite.config.ts`), and
+`npm run deploy` lints, tests, pushes the backend and uploads the site (`package.json`). The pull
+request was merged with its history intact and the repository made public. The whole-meeting
+transcripts that the tests and the scorecard run on stay in it (`data/transcripts/`).
