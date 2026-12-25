@@ -1,0 +1,215 @@
+/* Finding one decision: the cardboard sign, the sheet with what was found, and the marker that shows
+   the reader which flyer, or which line of it, they came for. */
+@layer components {
+  .finder {
+    position: relative;
+    margin: 16px -4px 0;
+    color: var(--color-toner);
+    rotate: -0.9deg;
+  }
+  .finder::before {
+    content: "";
+    position: absolute;
+    inset: 7px 0 -1px 4px;
+    background: rgb(8 5 3 / 0.62);
+    filter: blur(6px);
+    translate: 2px 5px;
+  }
+  /* One side of a box, cut out with a knife. The ridges inside it show through. */
+  .finder-board {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 9px 14px 9px 16px;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgb(74 46 20 / 0.13) 0 1.5px,
+        rgb(255 236 205 / 0.09) 1.5px 3px,
+        transparent 3px 8px
+      ),
+      var(--tx-paper, none) 0 0 / 480px,
+      #b98d5c;
+    clip-path: polygon(
+      0.4% 4%,
+      34% 0,
+      71% 3%,
+      99.6% 0.5%,
+      100% 52%,
+      99% 98%,
+      58% 100%,
+      22% 97%,
+      0 100%,
+      0.8% 46%
+    );
+  }
+  .finder label {
+    flex: none;
+    font-family: var(--font-marker);
+    font-size: 33px;
+    line-height: 1;
+    white-space: nowrap;
+    rotate: -1.5deg;
+  }
+  /* The slip is glued on. Whatever was typed on it last is the search. */
+  .finder input {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 5px 10px 0;
+    border-bottom: 3px solid var(--color-toner);
+    background:
+      var(--tx-paper, none) 0 0 / 480px,
+      var(--color-white);
+    font-family: var(--font-typed);
+    font-size: 17px;
+    appearance: none;
+  }
+  .finder ::placeholder {
+    color: rgb(20 17 15 / 0.62);
+  }
+  .finder ::-webkit-search-cancel-button {
+    display: none;
+  }
+  .finder input:focus-visible {
+    outline-offset: 0;
+    box-shadow: 0 0 0 6px var(--color-toner);
+  }
+
+  .pole > .beside + .found {
+    margin-top: 6px;
+    margin-bottom: 22px;
+  }
+  .found > .notice-sheet > p:first-child {
+    margin-bottom: -0.25em;
+  }
+  .found .ruled {
+    border-bottom: 2px solid;
+  }
+  .found li a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.1em 18px;
+    text-decoration: none;
+  }
+  .found-headline {
+    font-size: 1.14em;
+    line-height: 1.24;
+    text-decoration: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.18em;
+  }
+  .found-where {
+    grid-row: 2;
+    font-size: 0.86em;
+  }
+  /* The result, in the type it is printed in on the flyer. */
+  .found-result {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    display: grid;
+    align-content: start;
+    justify-items: end;
+    max-width: 6.4em;
+    font-family: var(--font-wood);
+    font-size: 25px;
+    line-height: 0.94;
+    text-align: right;
+    text-transform: uppercase;
+  }
+  .found-result small {
+    font-size: 0.6em;
+    vertical-align: 0.18em;
+  }
+  .found-foot {
+    font-size: 0.84em;
+  }
+  .found button {
+    justify-self: start;
+    min-height: 40px;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .mark {
+    position: absolute;
+    z-index: 6;
+    inset: -5cqi -3.4cqi -4.4cqi;
+    width: calc(100% + 6.8cqi);
+    height: calc(100% + 9.4cqi);
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--color-toner);
+    stroke-width: 7;
+    stroke-linecap: round;
+    /* The path is one unit long, but a stroke that does not scale is measured on the screen, where the
+       loop comes out up to twice that. */
+    stroke-dasharray: 2.2;
+    animation: loop 3.6s ease-in-out both;
+  }
+  .mark path {
+    vector-effect: non-scaling-stroke;
+  }
+  @keyframes loop {
+    0% {
+      stroke-dashoffset: 2.2;
+      opacity: 1;
+    }
+    18%,
+    82% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+  }
+
+  /* With street beside the pole, the board is nailed to the pole's edge and sticks out over it. */
+  @media (width >= 68rem) {
+    .finder {
+      margin: 34px -64px 0 -10px;
+      rotate: -1.6deg;
+    }
+    .finder-board {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 15px 54px 20px 18px;
+    }
+    /* Two nails, where it lies on the pole. */
+    .finder-board::after {
+      --nail: radial-gradient(
+        circle at 40% 36%,
+        #b3a491 0 1.4px,
+        #40301f 2.2px 4.6px,
+        transparent 5.2px
+      );
+      content: "";
+      position: absolute;
+      top: 13%;
+      right: 9px;
+      bottom: 13%;
+      width: 22px;
+      background:
+        var(--nail) 0 0 / 22px 22px no-repeat,
+        var(--nail) 4px 100% / 22px 22px no-repeat;
+    }
+    .finder label {
+      font-size: clamp(46px, 3.7vw, 60px);
+      line-height: 0.86;
+    }
+    .finder input {
+      height: 48px;
+      margin-top: 4px;
+      font-size: clamp(16px, 1.2vw, 19px);
+    }
+    .pole > .beside + .found {
+      width: min(var(--flyer-w), 560px);
+      margin-top: 24px;
+      margin-bottom: 44px;
+    }
+  }
+}

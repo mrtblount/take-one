@@ -1,0 +1,189 @@
+import type { ReactNode } from "react";
+import type { Paper } from "../../convex/views";
+import { useRulebook, useScore } from "../data/hooks";
+import { LifeOfAFlyer } from "../how/LifeOfAFlyer";
+import { ScoreTable } from "../how/ScoreTable";
+import { Notice } from "../scene/Notice";
+import { Scene } from "../scene/Scene";
+import { Strip } from "../tear/Strip";
+import { WoodType } from "../type/WoodType";
+
+const STEPS = [
+  [
+    "Someone brings the recording.",
+    "A person downloads it from the city's own player. The video host asks robots to stay out, so Take One does not fetch it.",
+  ],
+  [
+    "Listen.",
+    "The official recording is transcribed with the moment each word is spoken.",
+  ],
+  [
+    "Find the roll calls.",
+    "A roll call is a run of names, each followed by an answer. Plain code finds them.",
+  ],
+  [
+    "Find what each member said.",
+    "The chair names each member before they speak.",
+  ],
+  [
+    "Write the flyer.",
+    "A model writes the headline in plain words. It is not allowed to say how anyone voted.",
+  ],
+  ["Check everything.", "Then cut the audio and post."],
+];
+
+const FAST =
+  "All of it happens inside Convex. A 57-minute meeting went from uploaded audio to a posted pole in about 40 seconds. A four-hour meeting that had already been transcribed took about a minute.";
+
+const CHECKS = [
+  [
+    "The words are there.",
+    "Every quote is found word for word in the transcript, inside that member's turn.",
+  ],
+  ["The name is on the roster."],
+  [
+    "The count adds up.",
+    "Ayes, noes and absences equal the seats, and they agree with the number the clerk announces out loud.",
+  ],
+  [
+    "Three speech models listen to every roll call.",
+    "An answer they hear two ways is not taken as heard: the clerk's count has to settle it, or the tab is left blank. A second hearing can take a vote away. It never adds one.",
+  ],
+  [
+    "The headline invents nothing.",
+    "Any number in it appears in the agenda, the item's own documents or the transcript. It says nothing about how the vote went.",
+  ],
+  [
+    "The clerk agrees.",
+    "Where a clerk publishes votes, every tab is compared with the record. A difference is shown, not hidden. If the record says something else was decided, the flyer comes down.",
+  ],
+];
+
+const LIMITS = [
+  "It works only on recordings, not live meetings.",
+  "It needs a roll call. A voice vote has no individual voices to find.",
+  "Three cities so far: Denver, Pittsburgh and Oakland.",
+  "The printed words of a quote are one speech model's hearing, and a word can be wrong. The voice is the record.",
+  "Outside Denver most tabs play only the roll call. A member's reasons are quoted only when code can tell whose turn it was.",
+  "A motion that adopts only some of the items put to it sounds the same as one that adopts them all. Where a clerk publishes a record, that flyer comes down.",
+  "Someone has to bring each recording. Take One does not fetch them by itself.",
+  "Nobody outside the project has checked the voices by ear yet.",
+];
+
+/** What happens between a public recording and a flyer on a pole, and how far to trust it. */
+export function How() {
+  const rules = useRulebook();
+  const score = useScore();
+  return (
+    <Scene
+      beside={
+        <nav aria-label="On this pole" className="contents-list">
+          <a href="#steps">How a meeting becomes a pole</a>
+          {rules && <a href="#life">The life of a flyer</a>}
+          <a href="#checks">A model proposes. Code checks.</a>
+          <a href="#fails">When a check fails</a>
+          <a href="#results">How well it works</a>
+          <a href="#limits">What it cannot do yet</a>
+        </nav>
+      }
+    >
+      <title>How a meeting becomes a pole | Take One</title>
+      <div className="stack how">
+        <Sheet
+          name="steps"
+          paper="white"
+          as="h1"
+          title="How a meeting becomes a pole"
+        >
+          <p>
+            The recording is public. So, in some cities, is the clerk&rsquo;s
+            record of every vote. Take One listens to the recording. The
+            clerk&rsquo;s record is the answer key.
+          </p>
+          <ol className="steps">
+            {STEPS.map(([title, text]) => (
+              <li key={title}>
+                <p>
+                  <strong>{title}</strong> {text}
+                </p>
+              </li>
+            ))}
+          </ol>
+          <p>{FAST}</p>
+        </Sheet>
+
+        {rules && (
+          <section id="life">
+            <LifeOfAFlyer rules={rules} />
+          </section>
+        )}
+
+        <Sheet
+          name="checks"
+          paper="green"
+          title="A model proposes. Code checks."
+        >
+          <ul className="punched">
+            {CHECKS.map(([title, text]) => (
+              <li key={title} data-passed="true">
+                <strong>{title}</strong> {text}
+              </li>
+            ))}
+          </ul>
+        </Sheet>
+
+        <Sheet name="fails" paper="white" title="When a check fails">
+          <div className="fails">
+            <p>
+              The tab is printed blank, with the time to listen at. Take One
+              does not guess.
+            </p>
+            <div aria-hidden className="blank-tab" data-paper="canary">
+              <span className="vote" data-vote="blank">
+                <span className="toner" />
+              </span>
+              <Strip id="an empty tab" name="" note="listen 1:02:03" />
+            </div>
+          </div>
+        </Sheet>
+
+        <Sheet name="results" paper="canary" title="How well it works">
+          <p>
+            {score?.note ??
+              "Measured on twelve meetings chosen before the code was written. Results go here."}
+          </p>
+          {score && <ScoreTable rows={score.rows} />}
+        </Sheet>
+
+        <Sheet name="limits" paper="pink" title="What it cannot do yet">
+          <ul className="ruled">
+            {LIMITS.map((limit) => (
+              <li key={limit}>{limit}</li>
+            ))}
+          </ul>
+        </Sheet>
+      </div>
+    </Scene>
+  );
+}
+
+type SheetProps = {
+  name: string;
+  paper: Paper;
+  title: string;
+  as?: "h1" | "h2";
+  children: ReactNode;
+};
+
+function Sheet({ name, paper, title, as = "h2", children }: SheetProps) {
+  return (
+    <section id={name}>
+      <Notice name={name} paper={paper}>
+        <WoodType as={as} className="toner" height={as === "h1" ? 0.42 : 0.3}>
+          {title}
+        </WoodType>
+        {children}
+      </Notice>
+    </section>
+  );
+}

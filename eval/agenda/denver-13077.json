@@ -1,0 +1,762 @@
+{
+ "client": "denver",
+ "eventId": 13077,
+ "date": "2026-11-30",
+ "body": "City Council",
+ "mediaId": "20577",
+ "sourceUrl": "https://denver.legistar.com/MeetingDetail.aspx?LEGID=13077&GID=655&G=928A1C29-26D7-4A5D-8DD4-947A533B1CC6",
+ "lines": [
+  {
+   "id": "241284",
+   "order": 1,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PLEDGE OF ALLEGIANCE",
+   "matterType": null
+  },
+  {
+   "id": "241285",
+   "order": 2,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "LAND ACKNOWLEDGEMENT",
+   "matterType": null
+  },
+  {
+   "id": "241286",
+   "order": 3,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ROLL CALL",
+   "matterType": null
+  },
+  {
+   "id": "241287",
+   "order": 4,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "APPROVAL OF THE MINUTES",
+   "matterType": null
+  },
+  {
+   "id": "241288",
+   "order": 5,
+   "agendaNumber": null,
+   "fileNumber": "26-1831",
+   "title": "Minutes of Monday, November 23, 2026",
+   "matterType": "Approved Minutes"
+  },
+  {
+   "id": "241289",
+   "order": 6,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCIL ANNOUNCEMENTS",
+   "matterType": null
+  },
+  {
+   "id": "241290",
+   "order": 7,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRESENTATIONS",
+   "matterType": null
+  },
+  {
+   "id": "241291",
+   "order": 8,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COMMUNICATIONS",
+   "matterType": null
+  },
+  {
+   "id": "241293",
+   "order": 9,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS",
+   "matterType": null
+  },
+  {
+   "id": "241363",
+   "order": 10,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RECAP OF BILLS TO BE CALLED OUT",
+   "matterType": null
+  },
+  {
+   "id": "241296",
+   "order": 11,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RESOLUTIONS",
+   "matterType": null
+  },
+  {
+   "id": "241297",
+   "order": 12,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Community Planning and Housing Committee",
+   "matterType": null
+  },
+  {
+   "id": "241298",
+   "order": 13,
+   "agendaNumber": null,
+   "fileNumber": "26-1738",
+   "title": "A resolution approving a proposed Second Amendatory Agreement between the City and County of Denver and The Community Firm to provide property tax relief funds, citywide. Amends a contract with The Community Firm (dba Community Economic Defense Project) to add $2,250,000.00 for a new total of $5,900,000.00 and to add 12 months for a new end date of 12-31-2027 to provide property tax relief funds, citywide (HOST-202579416/HOST-202686363-02). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-17-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241299",
+   "order": 14,
+   "agendaNumber": null,
+   "fileNumber": "26-1739",
+   "title": "A resolution approving a proposed Second Amendatory Agreement between the City and County of Denver and Brothers Redevelopment, Inc. to provide property tax relief funds, citywide. Amends a contract with Brothers Redevelopment, Inc. to add $2,250,000.00 for a new contract amount of $5,900,000.00 and to add 12 months for a new end date of 12-31-2027 to provide property tax relief funds, citywide (HOST-202579426/ HOST-202686366-02). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-17-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241300",
+   "order": 15,
+   "agendaNumber": null,
+   "fileNumber": "26-1740",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Vivent Health, Inc. to provide HOPWA services, citywide. Approves a contract with Vivent Health, Inc. for $1,180,327.00 with an end date of 6-30-2027 to provide HOPWA services, citywide (HOST-202686374). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-17-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241301",
+   "order": 16,
+   "agendaNumber": null,
+   "fileNumber": "26-1742",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and The Delores Project for providing 24/7 shelter services for women, in Council District 3. Approves a contract with The Delores Project for $2,239,055.00 with an end date of 12-31-2029 for providing 24/7 shelter services for women, in Council District 3 (HOST-202686194). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-17-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241302",
+   "order": 17,
+   "agendaNumber": null,
+   "fileNumber": "26-1789",
+   "title": "A resolution approving a proposed Pass Through Agreement between the City and County of Denver and ECLT Bannock Lofts, LLC for the construction of for-sale condominiums located at 507 Acoma, in Council District 7. Approves a contract with ECLT Bannock Lofts, LLC for $6,314,000.00 with an end date of 1-31-2031 for the construction of 82 for-sale condominiums located at 507 Acoma, in Council District 7 (HOST-202686725). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-24-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241303",
+   "order": 18,
+   "agendaNumber": null,
+   "fileNumber": "26-1791",
+   "title": "A resolution approving a proposed Amended and Restated Loan Agreement between the City and County of Denver and HHDC Ford Apartments LLC, which has assumed responsibility for a portion of a loan that was originally made to Shanahan Development and subsequently assigned and assumed by 155 Bannock Development, LLC, in Council District 7. Amends and restates a loan agreement with HHDC Ford Apartments LLC which has assumed responsibility for $3,154,153.20 in principal and accrued interest of a loan in the original principal amount of $5,447,500 that was originally made to Shanahan Development and subsequently assigned and assumed by 155 Bannock Development, LLC with a term end date of 3-30-2043 in Council District 7 (HOST-202366913/ HOST-202686113-02). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-24-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241304",
+   "order": 19,
+   "agendaNumber": null,
+   "fileNumber": "26-1794",
+   "title": "A resolution approving a proposed Amended and Restated Loan Agreement between the City and County of Denver and ECLT Bannock Lofts LLC, which has assumed responsibility for a portion of a loan that was originally made to Shanahan Development and subsequently assigned and assumed by 155 Bannock Development, LLC, in Council District 7. Amends and restates a loan agreement with ECLT Bannock Lofts LLC which will assume responsibility for $2,402,846.80 in principal and accrued interest of a loan in the original principal amount of $5,447,500 that has subsequently assigned and assumed by 155 Bannock Development, LLC with a term end date of 3-30-2043 in Council District 7 (HOST-202366913/HOST-202686811-02). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-24-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241305",
+   "order": 20,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "241380",
+   "order": 21,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "241306",
+   "order": 22,
+   "agendaNumber": null,
+   "fileNumber": "26-1733",
+   "title": "A resolution approving a proposed Revocable License Agreement between the City and County of Denver and Bayaud Works, LLC to operate a micro-community shelter for those experiencing homelessness located on a portion of 12033 E 38th Avenue in the Central Park Neighborhood, in Council District 8. Approves the Revocable License Agreement with Bayaud Works, LLC for $20.00 ($10.00 per year) with an end date of 12-31-2026 and an option to renew through 12-31-2027 to operate a micro-community shelter for those experiencing homelessness located on a portion of 12033 E 38th Avenue in the Central Park Neighborhood, in Council District 8 (FINAN-202685968). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-17-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241307",
+   "order": 23,
+   "agendaNumber": null,
+   "fileNumber": "26-1734",
+   "title": "A resolution approving a proposed Escrow Funding Agreement between the City and County of Denver and HC Peck & Associates Inc for real estate acquisitions and services related to the Smith/Sandown over Quebec Bridges project, in Council District 8. Approves an Escrow Funding Agreement with HC Peck & Associates Inc for $1,150,000.00 with an end date of 12-31-2029 for real estate acquisitions and services related to the Smith/Sandown over Quebec Bridges project, in Council District 8. (FINAN-202686039). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-17-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241308",
+   "order": 24,
+   "agendaNumber": null,
+   "fileNumber": "26-1736",
+   "title": "A resolution approving a proposed Master Purchase Order between the City and County of Denver and Graybar Electric Company, Inc., for the purchase of Telecommunication Supplies and Accessories, citywide. Approves a Master Purchase Order with Graybar Electric Company, Inc. for $2,000,000.00 with an end date of 2-1-2029 for the purchase of Telecommunication Supplies and Accessories, citywide (SC-00011663). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-17-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241309",
+   "order": 25,
+   "agendaNumber": null,
+   "fileNumber": "26-1743",
+   "title": "A resolution approving a proposed Master Purchase Order between the City and County of Denver and Woodriver Energy LLC for Transport Natural Gas, Citywide. Approves a Master Purchase Order (MPO) with Woodriver Energy, LLC for $50,000,000.00 with an end date of 3-31-2030 with options for renewals not to surpass 3-31-2032 for Transport Natural Gas, Citywide (SC-00011730). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-17-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241310",
+   "order": 26,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Governance and Intergovernmental Relations Committee",
+   "matterType": null
+  },
+  {
+   "id": "241311",
+   "order": 27,
+   "agendaNumber": null,
+   "fileNumber": "26-1726",
+   "title": "A resolution approving a proposed Second Amendatory Agreement between the City and County of Denver and Versaterm Public Safety Inc. for continual use and support of the SPIDR Tech Engage Platform. Amends a contract with Versaterm Public Safety Inc. to add $236,538.22 for a new total of $1,648,051.81 and to add one year for a new end date of 11-8-2027 for continual use and support of the SPIDR Tech Engage Platform, citywide (TECHS-202265387/TECHS-202686058-02). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-17-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241312",
+   "order": 28,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Health and Safety Committee",
+   "matterType": null
+  },
+  {
+   "id": "241313",
+   "order": 29,
+   "agendaNumber": null,
+   "fileNumber": "26-1725",
+   "title": "A resolution approving a proposed Third Amendatory Agreement between the City and County of Denver and Summer Scholars to provide comprehensive out-of-school-time programs in Denver, citywide. Amends a contract with Summer Scholars to add $60,000.00 for new total of $995,700.00 to provide comprehensive out-of-school-time programs in Denver. No change to contract term, citywide (MOEAI-202263625/MOEAI-202685647-03). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241314",
+   "order": 30,
+   "agendaNumber": null,
+   "fileNumber": "26-1737",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and The Empowerment Program Inc. to provide community corrections case management services for the Denver Project Elevate Program. Approves a contract with The Empowerment Program, Inc. for $1,614,718.00 an end date of 12-31-2029 to provide community corrections case management services for the Denver Project Elevate Program at 4280 Kearney St., in Council District 8 (SAFTY-202686441). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241315",
+   "order": 31,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "South Platte River Committee",
+   "matterType": null
+  },
+  {
+   "id": "241316",
+   "order": 32,
+   "agendaNumber": null,
+   "fileNumber": "26-1678",
+   "title": "A resolution laying out, opening and establishing as part of the City street system a parcel of land as West Gill Place, located near the intersection of West Gill Place, and South Lipan Street. Dedicates a city-owned parcel of land as public right-of-way as West Gill Place, located near the intersection of West Gill Place, and South Lipan Street, in Council District 7. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241317",
+   "order": 33,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Transportation and Infrastructure Committee",
+   "matterType": null
+  },
+  {
+   "id": "241318",
+   "order": 34,
+   "agendaNumber": null,
+   "fileNumber": "26-1731",
+   "title": "A resolution approving a proposed Third Amendatory Agreement between the City and County of Denver and Atkinsrealis USA Inc. for Elevate and RISE Bond Program Management. Amends a contract with ATKINSREALIS USA INC. to add 22 months and 20 days for a new end date of 12-31-2029 for Elevate and RISE Bond Program Management. No change to the contract capacity, citywide (PWADM-201839791/DOTI-202686245-03). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241319",
+   "order": 35,
+   "agendaNumber": null,
+   "fileNumber": "26-1744",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and AEROVIAS DE MEXICO, S.A. DE C.V. dba AEROMEXICO, INC. for a Use and Lease Agreement to provide passenger services, with rates and charges, at Denver International Airport. Approves a Use and Lease Agreement (ULA) with Aerovias de Mexico S.A. de C.V., DBA AEROMEXICO applying rates and charges and for three years with two, one-year options to extend to lease space and gates at Denver International Airport (DEN) in Council District 11 (PLANE-202684882). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241320",
+   "order": 36,
+   "agendaNumber": null,
+   "fileNumber": "26-1745",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and AMERICAN AIRLINES, INC. for a Use and Lease Agreement to provide passenger services, with rates and charges, at Denver International Airport. Approves a Use and Lease Agreement with American Airlines Inc. applying rates and charges for three years with two, one-year options to extend to lease space and gates at Denver International Airport (DEN) in Council District 11 (PLANE -202683393). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241321",
+   "order": 37,
+   "agendaNumber": null,
+   "fileNumber": "26-1746",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and JETBLUE AIRWAYS CORPORATION for a Use and Lease Agreement to provide passenger services, with rates and charges, at Denver International Airport. Approves a Use and Lease Agreement with JetBlue Airways Corporation applying rates and charges and for three years with two one-year options to extend to lease space and gates at Denver International Airport (DEN) in Council District 11 (PLANE-202684012). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241322",
+   "order": 38,
+   "agendaNumber": null,
+   "fileNumber": "26-1747",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and AEROENLACES NACIONALES, S.A. de C.V. dba VIVA AEROBUS for a Use and Lease Agreement to provide passenger services, with rates and charges, at Denver International Airport. Approves a Use and Lease Agreement (ULA) with Aeroenlaces Nacionales S.A. de C.V. dba Viva Aerobus applying rates and charges and for three years with two, one-year options to extend to lease space and gates at Denver International Airport (DEN) in Council District 11 (PLANE-202684870). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241323",
+   "order": 39,
+   "agendaNumber": null,
+   "fileNumber": "26-1748",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and CONCESIONARIA VUELA COMPANIA DE AVIACION SAPI de CV dba VOLARIS for a Use and Lease Agreement to provide passenger services, with rates and charges, at Denver International Airport. Approves a Use and Lease Agreement (ULA) with Concesionaria Vuela Compañía de Aviación, SAPI de CV dba Volaris applying rates and charges and for three years with two one-year options to extend to lease space and gates at Denver International Airport (DEN) in Council District 11 (PLANE-202684883). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241324",
+   "order": 40,
+   "agendaNumber": null,
+   "fileNumber": "26-1749",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and UFA, Inc. for the design, installation, and support of an airfield driving simulator training system at Denver International Airport. Approves a contract with UFA, Inc. for $1,022,040.00 and for three years, with two optional one-year extensions, for the design, installation, and support of an airfield driving simulator training system at Denver International Airport, in Council District 11 (PLANE-202581700). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241325",
+   "order": 41,
+   "agendaNumber": null,
+   "fileNumber": "26-1750",
+   "title": "A resolution approving a proposed First Amendment between the City and County of Denver and ALSTOM Transport USA Inc. for installing updated signaling and communication systems in the Automated Guideway Transit System (AGTS) vehicles at Denver International Airport. Amends a contract with ALSTOM TRANSPORT USA LLC DBA ALSTOM TRANSPORT USA INC. to add $10,296,300.00 for a new total of $80,237,300.00 to install updated signaling and communication systems in the 19 300R Automated Guideway Transit System (AGTS) vehicles being procured under this contract at Denver International Airport in Council District 11 (PLANE-202477317/PLANE-202684984). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241326",
+   "order": 42,
+   "agendaNumber": null,
+   "fileNumber": "26-1751",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Jacobsen/Daniels Associates, LLC for on-call professional airport planning services at Denver International Airport. Approves a contract with JACOBSEN DANIELS ASSOCIATES LLC for an amount not to exceed $4,000,000.00 and a term of five years from the date of execution to provide on-call professional airport planning services at Denver International Airport, in Council District 11 (PLANE-202685820). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241327",
+   "order": 43,
+   "agendaNumber": null,
+   "fileNumber": "26-1752",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Mead and Hunt, Inc. for on-call professional airport planning services at Denver International Airport. Approves a contract with MEAD AND HUNT INC for $4,000,000.00 and a term of five years from the date of execution to provide on-call professional airport planning services at Denver International Airport, in Council District 11 (PLANE-202685821). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241328",
+   "order": 44,
+   "agendaNumber": null,
+   "fileNumber": "26-1753",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Merchant Aviation LLC for on-call professional airport planning services at Denver International Airport. Approves a contract with MERCHANT AVIATION LLC for $1,000,000.00 and a term of five years from the date of execution to provide on-call professional airport planning services at Denver International Airport, in Council District 11 (PLANE-202685823). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241329",
+   "order": 45,
+   "agendaNumber": null,
+   "fileNumber": "26-1754",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Scraps Ltd. for the expansion of the Zero Waste Valet program that supports recycling and composting efforts for airport concessions at Denver International Airport. Approves a contract with Scraps Ltd. for $14,724,000.00 and for five years for the expansion of the Zero Waste Valet program that supports recycling and composting efforts for airport concessions at Denver International Airport, in Council District 11 (PLANE-202683091). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241330",
+   "order": 46,
+   "agendaNumber": null,
+   "fileNumber": "26-1755",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and The Aviation Planning Group LLC for on-call professional airport planning services at Denver International Airport. Approves a contract with THE AVIATION PLANNING GROUP LLC for $1,000,000.00 and a term of five years from the date of execution to provide on-call professional airport planning services at Denver International Airport, in Council District 11 (PLANE-202685822). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241331",
+   "order": 47,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "BILLS FOR INTRODUCTION",
+   "matterType": null
+  },
+  {
+   "id": "241378",
+   "order": 48,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Community Planning and Housing Committee",
+   "matterType": null
+  },
+  {
+   "id": "241333",
+   "order": 49,
+   "agendaNumber": null,
+   "fileNumber": "26-1741",
+   "title": "A bill for an ordinance approving a proposed Fourth Amendatory Agreement between the City and County of Denver and Housing Authority of the City and County of Denver, Colorado, to support the construction of accessory dwelling units through the West Denver Single Family Plus Program, citywide. Amends a contract with the Housing Authority of the City and County of Denver, Colorado to reduce the funding amount by $250,000.00 for a new total of $1,680,000.00 and to add 24 months for a new end date of 12-31-2028 to support the construction of accessory dwelling units through the West Denver Single Family Plus Program, citywide (OED-201846549/HOST-202686287-04). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-17-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241381",
+   "order": 50,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "241336",
+   "order": 51,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Health and Safety Committee",
+   "matterType": null
+  },
+  {
+   "id": "241337",
+   "order": 52,
+   "agendaNumber": null,
+   "fileNumber": "26-1728",
+   "title": "A bill for an ordinance approving a proposed Amendatory Agreement between the City and County of Denver and School District No. 1, to provide 350 Head Start slots in Denver, citywide. Amends an intergovernmental agreement with School District No. 1 to add $2,435,850.00 for new total of $2,930,850.00 to provide 350 Head Start slots in Denver. No change to contract term, citywide (MOEAI-202684195/MOEAI-202685535-01). The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241338",
+   "order": 53,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Transportation and Infrastructure Committee",
+   "matterType": null
+  },
+  {
+   "id": "241339",
+   "order": 54,
+   "agendaNumber": null,
+   "fileNumber": "26-1540",
+   "title": "A bill for an ordinance amending Article IV of Chapter 20, regarding the competitive selection process for certain contracts. Amends Article IV of Chapter 20 of the D.R.M.C. regarding the competitive selection process for certain contracts. The Committee approved filing this item at its meeting on 11-4-2026. This item was postponed at the 12-7-2026 meeting until 12-14-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241340",
+   "order": 55,
+   "agendaNumber": null,
+   "fileNumber": "26-1727",
+   "title": "A bill for an ordinance relinquishing an easement, in its entirety, reserved in the Vacating Ordinance No. 0730, Series of 2022, located at Larimer Street, 26th Street, and Lawrence Street and 27th Street. Relinquishes the easement in its entirety established by Vacating Ordinance No. 20220730, Series of 2022, for the alley located at Larimer Street, 26th Street, and Lawrence Street and 27th Street, in Council District 9. The last regularly scheduled Council meeting within the 30-day review period is on 12-21-2026. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241341",
+   "order": 56,
+   "agendaNumber": null,
+   "fileNumber": "26-1729",
+   "title": "A bill for an ordinance to amend, restate and supersede Ordinance No. 0819, Series of 2017, as previously amended, restated and superseded by Ordinance No. 0291, Series of 2022, and by Ordinance No. 0275, Series of 2024, designating the projects to be undertaken and funded with the proceeds of any general obligations bonds authorized by voters at the November 7, 2017 election.To amend, restate and supersede Ordinance No. 0819, Series of 2017, as previously amended, restated and superseded by Ordinance No. 0291, Series of 2022, and by Ordinance No. 0275, Series of 2024, designating the projects to be undertaken and funded with the proceeds of any general obligations bonds authorized by voters at the November 7, 2017, election. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241342",
+   "order": 57,
+   "agendaNumber": null,
+   "fileNumber": "26-1730",
+   "title": "A bill for an Ordinance to amend, restate and supersede Ordinance No. 0868, Series of 2021, as previously amended, restated and superseded by Ordinance No. 0276, Series of 2024, designating the projects to be undertaken and funded with the proceeds of any general obligations bonds authorized by voters at the November 2, 2021 election. To amend, restate and supersede Ordinance No. 0868, Series of 2021, as previously amended, restated and superseded by Ordinance No. 0276, Series of 2024, designating the projects to be undertaken and funded with the proceeds of any general obligations bonds authorized by voters at the November 2, 2021 election. The Committee approved filing this item at its meeting on 11-18-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241382",
+   "order": 58,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "241343",
+   "order": 59,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "BILLS FOR FINAL CONSIDERATION",
+   "matterType": null
+  },
+  {
+   "id": "241332",
+   "order": 60,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "City Council - Direct Files",
+   "matterType": null
+  },
+  {
+   "id": "241379",
+   "order": 61,
+   "agendaNumber": null,
+   "fileNumber": "26-1792",
+   "title": "A bill for an ordinance amending Ordinance No. 400, Series of 2008, as subsequently amended by Ordinance No. 1659, Series of 2024, Ordinance No. 1208, Series of 2025, Ordinance No. 1279, Series of 2025, Ordinance No. 1427, Series of 2025, Ordinance No. 1606, Series of 2025, Ordinance No. 2149, Series of 2025, Ordinance No. 1187, Series of 2026, Ordinance No. 1333, Series of 2026, and Ordinance No. 1429, Series of 2026, thereby amending the boundaries of the Denver Downtown Development Authority. Amends Ordinance No. 400, Series of 2008, as subsequently amended by Ordinance No. 1659, Series of 2024, Ordinance No. 1208, Series of 2025, Ordinance No. 1279, Series of 2025, Ordinance No. 1427, Series of 2025, Ordinance No. 1606, Series of 2025, Ordinance No. 2149, Series of 2025, Ordinance No. 1187, Series of 2026, Ordinance No. 1333, Series of 2026, and Ordinance No. 1429, Series of 2026, thereby amending the boundaries of the Denver Downtown Development Authority. Council member Sandoval approved direct filing this item on 11-19-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241359",
+   "order": 62,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "241360",
+   "order": 63,
+   "agendaNumber": null,
+   "fileNumber": "26-1710",
+   "title": "A bill for an ordinance making a rescission from General Fund Contingency, making appropriations to agency General Fund budgets and Special Revenue Funds, and authorizing cash transfers. Rescinds budget from General Fund Contingency to appropriate budget in General Fund agencies and appropriate cash transfers to the Liability Claims Special Revenue Fund (SRF), the Risk Management SRF, and the Affordable Housing Property Tax and Other Local Revenue SRF; and authorizes appropriations in the Liability Claims SRF, the Internal Billings and Reimbursements, and the Affordable Housing Property Tax and Other Local Revenue Fund. The Committee approved filing this item at its meeting on 11-10-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241361",
+   "order": 64,
+   "agendaNumber": null,
+   "fileNumber": "26-1712",
+   "title": "A bill for an ordinance creating a new article XIX, creating the business impact opportunity impact program, offering support to small businesses economically impacted by major city-funded construction projects. Creates the business impact opportunity impact program, offering support to small businesses economically impacted by major city-funded construction projects. The Committee approved filing this item at its meeting on 11-10-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241362",
+   "order": 65,
+   "agendaNumber": null,
+   "fileNumber": "26-1719",
+   "title": "A bill for an ordinance establishing a new Fund in the Economic Opportunity Fund Series for the “Business Impact Opportunity” Program (17808). Establishes a new Fund in the Economic Opportunity Fund Series for the “Business Impact Opportunity” Program (17808). The Committee approved filing this item at its meeting on 11-10-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241344",
+   "order": 66,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Health and Safety Committee",
+   "matterType": null
+  },
+  {
+   "id": "241345",
+   "order": 67,
+   "agendaNumber": null,
+   "fileNumber": "26-1695",
+   "title": "A bill for an ordinance approving a proposed Amendatory Agreement between the City and County of Denver and Colorado Department of Human Services, Office of Economic Security, to establish the Temporary Assistance for Needy Families (TANF) funding allocation to Denver for performance of the County’s duties and responsibilities in implementing the Works Program. Amends an Intergovernmental Agreement with the Colorado Department of Human Services, Office of Economic Security to add $27,543,885.22 for a new total of $27,543,885.22 to establish the Temporary Assistance for Needy Families (TANF) funding allocation to Denver for performance of the County’s duties and responsibilities in implementing the Works Program. No change to IGA term, citywide (SOCSV-202684632/SOCSV-202684632-01). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241383",
+   "order": 68,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "241346",
+   "order": 69,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Transportation and Infrastructure Committee",
+   "matterType": null
+  },
+  {
+   "id": "241347",
+   "order": 70,
+   "agendaNumber": null,
+   "fileNumber": "26-1654",
+   "title": "A bill for an ordinance amending Ordinance No. 1291, Series of 2021, concerning the “Transportation and Mobility” Special Revenue Fund. Amends Ordinance No. 1291, Series of 2021, concerning the “Transportation and Mobility” Special Revenue Fund. The Committee approved filing this item at its meeting on 11-4-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241348",
+   "order": 71,
+   "agendaNumber": null,
+   "fileNumber": "26-1696",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the South Broadway Streetscape (Iowa Avenue to Wesley Avenue) Local Maintenance District, in Council District 7. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the South Broadway Streetscape (Iowa to Wesley) Local Maintenance District, in Council District 7. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241349",
+   "order": 72,
+   "agendaNumber": null,
+   "fileNumber": "26-1697",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the South Broadway Streetscape (Wesley Avenue to Yale Avenue) Local Maintenance District, in Council District 7. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the South Broadway Streetscape (Wesley to Yale) Local Maintenance District, in Council District 7. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241350",
+   "order": 73,
+   "agendaNumber": null,
+   "fileNumber": "26-1698",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the South Downing Street Pedestrian Mall Local Maintenance District, in Council Districts 6 and 7. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the South Downing Street Pedestrian Mall Local Maintenance District, in Council Districts 6 and 7. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241351",
+   "order": 74,
+   "agendaNumber": null,
+   "fileNumber": "26-1699",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance, and replacement of the St. Luke’s Pedestrian Mall Local Maintenance District, in Council Districts 9 and 10. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the St. Luke’s Pedestrian Mall Local Maintenance District, in Council Districts 9 and 10. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241352",
+   "order": 75,
+   "agendaNumber": null,
+   "fileNumber": "26-1700",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the West 32nd Avenue Pedestrian Mall Local Maintenance District, in Council District 1. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the West 32nd Avenue Pedestrian Mall Local Maintenance District, in Council District 1. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241353",
+   "order": 76,
+   "agendaNumber": null,
+   "fileNumber": "26-1701",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the 15th Street Pedestrian Mall Local Maintenance District, in Council District 10. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the 15th Street Pedestrian Mall Local Maintenance District, in Council District 10. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241354",
+   "order": 77,
+   "agendaNumber": null,
+   "fileNumber": "26-1702",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance, and replacement of the Consolidated Morrison Road Pedestrian Mall Local Maintenance District, Council District 3. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the Consolidated Morrison Road Pedestrian Mall Local Maintenance District, Council District 3. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241355",
+   "order": 78,
+   "agendaNumber": null,
+   "fileNumber": "26-1703",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of Delgany Street Local Maintenance District, in Council District 10. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the Delgany Street Local Maintenance District, Council District 10. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241356",
+   "order": 79,
+   "agendaNumber": null,
+   "fileNumber": "26-1704",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the East 13th Avenue Pedestrian Mall Local Maintenance District, in Council District 10. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the East 13th Avenue Pedestrian Mall Local Maintenance District, Council District 10. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241357",
+   "order": 80,
+   "agendaNumber": null,
+   "fileNumber": "26-1705",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the Expanded Greektown Pedestrian Mall Local Maintenance District, in Council District 10. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the Expanded Greektown Pedestrian Mall Local Maintenance District, in Council District 10. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241358",
+   "order": 81,
+   "agendaNumber": null,
+   "fileNumber": "26-1706",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the South Broadway Streetscape (Arizona Avenue to Iowa Avenue) Local Maintenance District, in Council District 7. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the South Broadway Streetscape (Arizona to Iowa) Local Maintenance District, in Council District 7. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241364",
+   "order": 82,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRE-RECESS ANNOUNCEMENT",
+   "matterType": null
+  },
+  {
+   "id": "241366",
+   "order": 83,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RECESS",
+   "matterType": null
+  },
+  {
+   "id": "241367",
+   "order": 84,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCIL RECONVENES AND RESUMES ITS REGULAR SESSION",
+   "matterType": null
+  },
+  {
+   "id": "241368",
+   "order": 85,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "UNFINISHED BUSINESS",
+   "matterType": null
+  },
+  {
+   "id": "241369",
+   "order": 86,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS",
+   "matterType": null
+  },
+  {
+   "id": "241294",
+   "order": 87,
+   "agendaNumber": null,
+   "fileNumber": "26-1826",
+   "title": "A Proclamation for World AIDS Day",
+   "matterType": "Proclamation"
+  },
+  {
+   "id": "241295",
+   "order": 88,
+   "agendaNumber": null,
+   "fileNumber": "26-1827",
+   "title": "A Proclamation Honoring Youth Commission and Youth Ambassadors 2026",
+   "matterType": "Proclamation"
+  },
+  {
+   "id": "241370",
+   "order": 89,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PUBLIC HEARINGS - BILLS FOR FINAL CONSIDERATION",
+   "matterType": null
+  },
+  {
+   "id": "241373",
+   "order": 90,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRE-ADJOURNMENT ANNOUNCEMENT",
+   "matterType": null
+  },
+  {
+   "id": "241375",
+   "order": 91,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ADJOURN",
+   "matterType": null
+  },
+  {
+   "id": "241376",
+   "order": 92,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PENDING",
+   "matterType": null
+  },
+  {
+   "id": "241377",
+   "order": 93,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "FOR 12-7-2026",
+   "matterType": null
+  },
+  {
+   "id": "241372",
+   "order": 94,
+   "agendaNumber": null,
+   "fileNumber": "26-1578",
+   "title": "A bill for an ordinance changing the zoning classification for 515 West Mississippi Avenue, 1050 South Fox Street and 500 West Tennessee Avenue in Athmar Park. Approves a map amendment to rezone property from I-A, UO-2 to I-MX-5 with waivers, located at 515 West Mississippi Avenue, 1050 South Fox Street & 500 West Tennessee Avenue, in Council District 7. The Committee approved filing this item at its meeting on 10-28-2026.",
+   "matterType": "Bill"
+  }
+ ]
+}

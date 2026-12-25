@@ -2,13 +2,62 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/convex.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Take One</title>
+    <meta
+      name="description"
+      content="Your city council's last meeting as flyers on a telephone pole. Tear a tab and hear a member say how they voted, and why, in their own voice."
+    />
+    <meta name="theme-color" content="#1b1612" />
+    <link rel="icon" type="image/svg+xml" href="/tab.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Take One" />
+    <meta property="og:title" content="Take One" />
+    <meta
+      property="og:description"
+      content="Your city council's last meeting as flyers on a telephone pole. Tear a tab and hear a member say how they voted, and why."
+    />
+    <meta property="og:image" content="%VITE_CONVEX_SITE_URL%/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A yellow flyer stapled to a telephone pole. It says Take One, and has a row of tear-off tabs along the bottom with one missing."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Take One" />
+    <meta
+      name="twitter:description"
+      content="Your city council's last meeting as flyers on a telephone pole. Tear a tab and hear a member say how they voted, and why."
+    />
+    <meta name="twitter:image" content="%VITE_CONVEX_SITE_URL%/share.png" />
+
+    <!-- The two faces on every flyer, asked for early so the headline is never seen in another one. -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/node_modules/@fontsource-variable/league-gothic/files/league-gothic-latin-wdth-normal.woff2"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/node_modules/@fontsource/special-elite/files/special-elite-latin-400-normal.woff2"
+    />
     <link rel="stylesheet" href="/src/index.css" />
-    <title>Vite + React + TS</title>
   </head>
   <body>
     <div id="root"></div>
+    <noscript
+      >Take One plays recordings and needs JavaScript to do it.</noscript
+    >
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,0 +1,66 @@
+# Hackathon log
+
+- **Project:** Take One
+- **Event:** Build Break
+- **What it does:** Turns a city council meeting's recording into flyers on a telephone pole: one flyer per decision, one tear-off tab per member, and tearing a tab plays that member's own roll-call answer and words from the recording.
+- **Live app:** https://industrious-ladybug-537.convex.site
+- **Repo:** private
+- **Frontend:** Convex static hosting
+- **Convex deployment:** https://industrious-ladybug-537.convex.cloud
+- **Components:** @convex-dev/state-machines, @convex-dev/workflow, @convex-dev/aggregate, @convex-dev/presence, @convex-dev/rate-limiter, @convex-dev/static-hosting
+- **Partner stack:** convex, firecrawl, assemblyai, sentry
+- **Convex features:** schema, tables, indexes, full-text search, queries, mutations, actions, HTTP actions, crons, scheduled functions, file storage, realtime queries, registered components, typed environment variables, AI Gateway
+- **Auth:** none
+- **AI models:** anthropic/claude-sonnet-5.6 (Convex AI Gateway, writes headlines and picks quotes); assemblyai/universal-3-6-pro, elevenlabs/scribe-v2 and openai/whisper-large-v3-turbo (speech to text, Convex AI Gateway); assemblyai-stt-3-7 (AssemblyAI's own API, off until a key is set)
+- **Started:** 2026-12-24T19:21:34Z
+- **Last updated:** 2026-12-24T23:38:15Z
+
+## Partner evidence
+
+- **Convex:** the whole backend: schema, a state machine for each flyer, one durable workflow per meeting, file storage for recordings and clips, live queries, a cron, HTTP actions, the AI Gateway, and the site itself (`convex/schema.ts`, `convex/convex.config.ts`, `convex/flyers.ts`, `convex/billposter.ts`, `convex/http.ts`)
+- **Firecrawl:** reads the document a clerk attaches to an agenda item, so a flyer can say what the item does; calls `api.firecrawl.dev` without a key at low volume, and reads `FIRECRAWL_API_KEY` when one is set (`convex/firecrawl.ts`, `convex/extract.ts`)
+- **AssemblyAI:** hears every recording: its Universal model, reached through the Convex AI Gateway, gives each word with the millisecond it starts and ends. The second route, AssemblyAI's own API with speaker labels, key terms and a webhook, is wired in but off until `ASSEMBLYAI_API_KEY` is set, and has not run yet (`convex/assemblyai.ts`, `convex/http.ts`)
+- **Sentry:** one trace per meeting across the run's steps, a reader's "this is wrong" filed as user feedback, and a check-in from the nightly cron. Wired in but off until `SENTRY_DSN` is set, and has not run yet (`convex/sentry.ts`, `convex/corrections.ts`)
+
+## Log
+
+### 2026-12-24 - d813c50
+Started from the Convex React and Vite starter. Before choosing what to build, proved two things on
+the dev deployment: the Convex AI Gateway returns a timing for every word it transcribes, and rules
+can run as data on the state-machines component (the probes were removed later). Then fixed the
+test before writing any code that could pass it: twelve council meetings from Denver, Pittsburgh
+and Oakland, to be read blind and scored against the clerks' own vote records (`eval/README.md`).
+Convex features: schema, actions, AI Gateway, registered component (`convex/convex.config.ts`).
+
+### 2026-12-24 - 8f19c44
+Built Take One. A meeting's decisions become flyers and each member's vote a tear-off tab that plays
+the roll-call moment. A flyer's life is a state machine whose guards are the checks: the count adds
+up, each quote is in the transcript word for word, the headline invents no number (`convex/flyers.ts`,
+`convex/checks.ts`). One durable workflow per meeting listens, reads, writes, checks and posts
+(`convex/billposter.ts`). Speech to text runs through the Convex AI Gateway, with AssemblyAI's own
+API behind a key (`convex/assemblyai.ts`); Firecrawl reads the document attached to an agenda item
+(`convex/firecrawl.ts`); Sentry tracing and feedback wait for a DSN (`convex/sentry.ts`). Tears are
+counted with the aggregate component and limited per visitor (`convex/counts.ts`), and a nightly
+cron lists new meetings from each clerk's public calendar (`convex/crons.ts`, `convex/legistar.ts`).
+The interface reads live queries and is served by the static-hosting component (`src/`,
+`convex/poles.ts`, `convex/http.ts`). Stopped fetching recordings by script when the video host's
+robots.txt turned out to disallow it; a person now brings each recording (`scripts/bring-recording.mjs`).
+
+### 2026-12-24 - b5e5c2b
+Each tab's clip is now cut inside Convex by copying whole MP3 frames out of the stored recording
+(`convex/mp3.ts`, `convex/pieces.ts`, `convex/cutter.ts`). A 57-minute meeting went from uploaded
+audio to a posted pole in about 40 seconds. Every roll call is heard by two more speech models, and
+an answer they hear differently, twice, is no longer taken as heard: the count the clerk announces
+has to settle it, or the tab is blank (`convex/hearing.ts`). For half an hour a second model could
+also fill in an answer the first had missed. On its first real run it gave one member the next
+member's aye; the comparison with the clerk's record caught it and the rule was removed. A flyer
+now comes down when the clerk's record says something else was decided, through a new move in the
+state machine (`convex/flyers.ts`, `convex/meetings.ts`). Committed the reader, plain code that
+finds roll calls and ties each vote to an agenda item (`convex/reader/`), the scorer (`eval/run.ts`,
+`eval/score.ts`), and a second interface pass built against the real poles (`src/`). Four real
+poles are up. On the four development meetings the app matches the clerks' records on 1,463 of
+1,480 member votes; 2 differ, 7 are blank and 8 are in a decision it did not find
+(`eval/results/development.json`). The twelve locked meetings have not been run: they wait for a
+person to bring the recordings. Nobody has listened yet, so a speech model heard each of the 360
+clips back: all 31 quotes are in their clips, and 329 of 347 one-word answers came back as a word
+of the right kind.

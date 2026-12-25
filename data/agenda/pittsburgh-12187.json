@@ -1,0 +1,162 @@
+{
+ "client": "pittsburgh",
+ "eventId": 12187,
+ "date": "2026-12-17",
+ "body": "City Council",
+ "mediaId": "7965",
+ "sourceUrl": "https://pittsburgh.legistar.com/MeetingDetail.aspx?LEGID=12187&GID=115&G=B84377D7-CD7F-434A-A5AB-A7BCD775D91D",
+ "lines": [
+  {
+   "id": "385779",
+   "order": 1,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ROLL CALL",
+   "matterType": null
+  },
+  {
+   "id": "385780",
+   "order": 2,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PLEDGE OF ALLEGIANCE",
+   "matterType": null
+  },
+  {
+   "id": "385781",
+   "order": 3,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "MOTION TO AMEND THE AGENDA",
+   "matterType": null
+  },
+  {
+   "id": "385772",
+   "order": 4,
+   "agendaNumber": null,
+   "fileNumber": "2026-1316",
+   "title": "Report of the Committee on Finance and Law for December 16, 2026 with an Affirmative Recommendation.",
+   "matterType": "Report"
+  },
+  {
+   "id": "385770",
+   "order": 5,
+   "agendaNumber": null,
+   "fileNumber": "2026-1121",
+   "title": "Resolution authorizing the City of Pittsburgh to participate in applicable cooperative purchasing agreements for goods, materials, equipment, supplies, services, or construction, as authorized by the Commonwealth Procurement Code and the Pennsylvania Intergovernmental Cooperation Law for the 2027 Fiscal Year. (Public Hearing held on 12/10/26)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385769",
+   "order": 6,
+   "agendaNumber": null,
+   "fileNumber": "2026-1122",
+   "title": "Resolution providing for the letting of contracts and for the use of existing contracts for the purchase of materials, supplies and equipment for City Departments, and the maintenance, repair, rental and/or leasing, rehabilitation, renovation, inspection or servicing of City buildings and facilities, and for any miscellaneous services in and for any City Departments, and providing for the payment of the costs thereof for the 2027 Fiscal Year. (Public Hearing held on 12/10/26)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385768",
+   "order": 7,
+   "agendaNumber": null,
+   "fileNumber": "2026-1123",
+   "title": "Resolution adopting and approving the 2027 Capital Budget, the proposed 2027 Community Development Program, and the 2027 through 2032 Capital Improvement Program. (Public Hearing held on 12/10/26)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385767",
+   "order": 8,
+   "agendaNumber": null,
+   "fileNumber": "2026-1124",
+   "title": "Resolution making appropriations to pay the expenses of conducting the public business of the City of Pittsburgh and for meeting the debt charges thereof for the Fiscal Year beginning January 1, 2027. (Public Hearing held on 12/10/26)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385765",
+   "order": 9,
+   "agendaNumber": null,
+   "fileNumber": "2026-1125",
+   "title": "Resolution fixing the number of officers and employees of the City of Pittsburgh for the 2027 fiscal year, and the rate of compensation thereof, and set maximum levels for designated positions. (Public Hearing held on 12/10/26)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385764",
+   "order": 10,
+   "agendaNumber": null,
+   "fileNumber": "2026-1126",
+   "title": "Resolution authorizing City Council to approve intra-departmental transfers throughout the 2027 Fiscal Year. (Public Hearing held on 12/10/26)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385775",
+   "order": 11,
+   "agendaNumber": null,
+   "fileNumber": "2026-1127",
+   "title": "Resolution authorizing appropriations, salaries, and capital expenditures of the Parks Trust Fund for the 2027 Fiscal Year, beginning January 1, 2027. (Public Hearing held on 12/10/26)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385774",
+   "order": 12,
+   "agendaNumber": null,
+   "fileNumber": "2026-1128",
+   "title": "Ordinance amending and supplementing the City Code at Title Two: Fiscal, Article I: Administration, Chapter 219: Operating Budget, Section 219.02: Five-Year Plan, in order to temporarily decrease the minimum fund balance requirements for fiscal years 2029, 2030, and 2031. (Public Hearing held on 12/10/26)",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "385773",
+   "order": 13,
+   "agendaNumber": null,
+   "fileNumber": "2026-1129",
+   "title": "Ordinance amending the Pittsburgh Code at Title Two: Fiscal, Article VII: Business Related Taxes, Chapter 245: Earned Income Tax, Section 245.03: Declaration and Payment of Tax, at subsection (d) so as to fix the rate of interest on delinquent Earned Income Tax for the year 2027. (Public Hearing held on 12/10/26)",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "385763",
+   "order": 14,
+   "agendaNumber": null,
+   "fileNumber": "2026-1130",
+   "title": "Resolution authorizing all City departments, in conjunction with the Department of Finance, to enter on behalf of the City of Pittsburgh into a facilities usage agreement or agreements during the 2027 calendar year for the purpose of permitting groups to rent City-owned facilities for recreational and community focused activities, in individual amounts not to exceed Ten Thousand Dollars ($10,000.00). (Public Hearing held on 12/10/26)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385762",
+   "order": 15,
+   "agendaNumber": null,
+   "fileNumber": "2026-1131",
+   "title": "Resolution authorizing the fee schedule for 2027 pursuant to Chapter 170 of the City Code. (Public Hearing held on 12/10/26)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385778",
+   "order": 16,
+   "agendaNumber": null,
+   "fileNumber": "2026-1132",
+   "title": "Ordinance amending the Pittsburgh Code at Title Two: Fiscal, Article VII: Business Related Taxes, Chapter 246: Home Rule Tax, Section 246.03: Declaration and Payment of Tax, at subsection (d) so as to fix the rate of interest on delinquent Home Rule Tax for the year 2027. (Public Hearing held on 12/10/26)",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "385777",
+   "order": 17,
+   "agendaNumber": null,
+   "fileNumber": "2026-1133",
+   "title": "Ordinance amending the Pittsburgh Code at Title Two: Fiscal, Article IX: Property Taxes, Chapter 263: Real Property Tax and Exemptions, Section 263.02: Payment Options, Discount and Delinquency Penalty, so as to set the payment, discount, and delinquent dates for the 2027 fiscal year. (Public Hearing held on 12/10/26)",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "385776",
+   "order": 18,
+   "agendaNumber": null,
+   "fileNumber": "2026-1134",
+   "title": "Ordinance amending the Pittsburgh Code at Title Two: Fiscal, Article IX: Property Taxes, Chapter 263: Real Property Tax and Exemption, by fixing the rate of real estate taxation for 2027. (Public Hearing held on 12/10/26)",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "385761",
+   "order": 19,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "MOTIONS AND RESOLUTIONS",
+   "matterType": null
+  }
+ ]
+}

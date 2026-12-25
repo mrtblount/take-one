@@ -1,0 +1,138 @@
+/* A pole being put up: the sheet that says what is happening now, and how paper is stapled to wood. */
+@layer components {
+  /* The sheets lie on top of each other at the head of the pole, and the flyers go up over them. */
+  .job {
+    display: grid;
+  }
+  .stack:has(> .job) {
+    min-height: 62svh;
+    /* useMakingRoom keeps a reader's place while flyers go up above it. The browser must not do it too. */
+    overflow-anchor: none;
+  }
+  .stack > .job {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+  /* All cut to one size, so that each covers every word of the one before it. */
+  .job-sheet {
+    position: relative;
+    grid-area: 1 / 1;
+    container: flyer / inline-size;
+    rotate: calc(var(--tilt) * var(--job-lean, 0.6));
+  }
+  .job-sheet > .flyer-sheet {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    align-items: center;
+    height: 100%;
+  }
+  @media (width >= 48rem) {
+    .job {
+      --job-lean: 1;
+    }
+  }
+  .job-sheet::before {
+    content: "";
+    position: absolute;
+    inset: 6px -2px 2px 5px;
+    background: rgb(8 5 3 / 0.62);
+    filter: blur(9px);
+    translate: 3px 9px;
+  }
+  .job-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px 24px;
+    min-height: 74px;
+    padding: 3.4cqi 0 1.6cqi;
+    font-size: clamp(15px, 2.75cqi, 20px);
+    line-height: 1.3;
+  }
+  .job-foot > p:first-child {
+    flex: 1 1 52%;
+    align-self: flex-start;
+  }
+  .job-seconds {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 4px 9px;
+    font-family: var(--font-marker);
+    font-size: 25px;
+    line-height: 0.9;
+  }
+  .job-seconds .tally svg {
+    width: 44px;
+  }
+  /* Each new second is one more stroke of the marker. */
+  .job-seconds .tally svg:last-child path:last-child {
+    stroke-dasharray: 1;
+    animation: stroke 160ms ease-out both;
+  }
+  @keyframes stroke {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  /* A sheet going up. It is swung against the wood and stapled at one corner. It sags from that corner
+     until it is pushed straight, and then the second staple goes in. */
+  [data-arriving] > .flyer,
+  .job-sheet[data-arriving] {
+    animation: goes-up 760ms both;
+    transform-origin: 4% 2%;
+  }
+  @keyframes goes-up {
+    0% {
+      opacity: 0;
+      transform: translate(5%, -72px) rotate(-6deg) scale(1.13);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.7);
+    }
+    18% {
+      opacity: 1;
+    }
+    33% {
+      transform: rotate(0.7deg);
+    }
+    37% {
+      transform: rotate(0.7deg) scale(0.994);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1);
+    }
+    54% {
+      transform: rotate(2.6deg);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+    }
+    71% {
+      transform: rotate(-0.3deg);
+    }
+    75% {
+      transform: rotate(-0.3deg) scale(0.995);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  [data-arriving] > .staple,
+  [data-arriving] > .flyer > .staple {
+    animation: bites 110ms cubic-bezier(0.3, 0, 0.9, 0.6) 250ms backwards;
+  }
+  [data-arriving] > .staple ~ .staple,
+  [data-arriving] > .flyer > .staple ~ .staple {
+    animation-delay: 540ms;
+  }
+  @keyframes bites {
+    from {
+      opacity: 0;
+      transform: scale(3.4);
+    }
+  }
+  /* The old paper was there all along. It is only drawn once there is something over it. */
+  [data-arriving] > .older {
+    animation: appear 260ms ease-out 200ms backwards;
+  }
+}

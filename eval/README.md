@@ -1,0 +1,125 @@
+# The locked evaluation
+
+Take One turns a recorded council meeting into flyers: one per decision, with one tear-off tab per
+member showing how they voted and playing their own words. This folder is how we find out whether
+it gets those votes right.
+
+**This file and the list below were committed before any extraction code existed.** The commit
+that adds this file is the proof. The meetings were not looked at beyond the counts printed by the
+scan that chose them.
+
+## The answer key
+
+Some city clerks publish, for every item on an agenda, how each member voted. Denver, Pittsburgh
+and Oakland do, through the public Legistar Web API. `official/<city>-<eventId>.json` is a
+snapshot of that record for each locked meeting (the event, every agenda item, every recorded
+vote), saved on 2026-12-24 with `scripts/snapshot-official.py`. Clerks sometimes amend draft
+minutes; the snapshot is what we score against, and the fetch time is inside each file.
+
+## The locked meetings
+
+Twelve full-council meetings, four from each city, chosen on 2026-12-24 from a scan of each
+council's meetings since September 2026. The only criteria were: the recording can be downloaded,
+and the clerk recorded per-member votes.
+
+| City | Date | Legistar event | Items | Items with recorded votes |
+|---|---|---|---|---|
+| Denver | 2026-11-16 | 13049 | 126 | 46 |
+| Denver | 2026-11-23 | 13060 | 120 | 46 |
+| Denver | 2026-11-30 | 13077 | 111 | 50 |
+| Denver | 2026-12-07 | 13094 | 97 | 33 |
+| Pittsburgh | 2026-11-23 | 12160 | 89 | 24 |
+| Pittsburgh | 2026-12-01 | 12167 | 90 | 23 |
+| Pittsburgh | 2026-12-08 | 12183 | 93 | 24 |
+| Pittsburgh | 2026-12-15 | 12192 | 75 | 15 |
+| Oakland | 2026-09-15 | 9578 | 49 | 25 |
+| Oakland | 2026-10-06 | 9589 | 53 | 35 |
+| Oakland | 2026-10-20 | 9597 | 59 | 41 |
+| Oakland | 2026-11-10 | 9609 | 61 | 39 |
+
+Three other meetings are used while building and are **not** part of the score: Denver
+2026-12-14 (13100), Pittsburgh 2026-12-17 (12187) and Oakland 2026-12-01 (9622). Their records
+are in `data/official/`.
+
+## What the test allows the pipeline to see
+
+The evaluation runs **blind**: the pipeline gets the recording, the agenda (item titles and file
+numbers) and the roster of seated members. It does not get the clerk's votes, results, movers or
+seconders. This measures what Take One can do for a town that publishes only a video, which is
+most towns.
+
+In the product, a city whose clerk publishes votes shows the clerk's record on each tab and uses
+the recording to find the voices. That mode is not what is scored here.
+
+## What is scored
+
+For every item in the clerk's record that has recorded votes:
+
+1. **Found.** Did Take One produce a decision for this item (its own flyer, or a line in the
+   flyer for items passed together)?
+2. **Result.** Does the result match the clerk's passed or failed flag?
+3. **Member votes.** For each member in the clerk's roll for that item, does the tab's vote match
+   after normalising spellings (aye, yes, in favor; no, nay, opposed; absent, excused; abstain,
+   recused)?
+4. **Blanks.** A tab the pipeline declined to post, because a check failed, is counted as blank.
+   Blanks are reported as their own number and are never counted as correct.
+5. **Quotes.** Every quote printed on a tab must be found word for word in the transcript of that
+   item. This is enforced by code, so the expected figure is 100%; it is reported to check the
+   checker.
+6. **Voices.** For a fixed random sample of tabs that play a member's remarks (seed 20261224,
+   up to 60 tabs), a person listens and marks whether the voice is the named member. If nobody
+   has listened yet, the report says so plainly.
+
+Results are published per city and in total, whichever way they fall, with the number of items,
+member votes, blanks and failures behind every percentage. If a meeting cannot be processed (the
+recording is missing, for example), it stays in the denominator and is reported as not processed.
+
+## What this does not measure
+
+- Whether the plain-words headline on a flyer is a fair description of the item. That is judged
+  by reading, not scored.
+- Cities that conduct votes differently from these three. Voice votes with no roll call have no
+  individual voices to find.
+- Anything about live meetings. Everything here is a recording.
+
+## Notes added after the lock
+
+**2026-12-24, about 15:10 Eastern.** While listing candidate development meetings, the builder
+(an AI agent) printed the summary of the scan that had been used to choose the meetings. For each
+scanned meeting that summary lists the items with a divided vote and how each member voted on
+them. So the divided votes of the twelve locked meetings were seen: 23 of the 401 items with
+recorded votes. At that point no extraction code existed, and no recording or transcript of a
+locked meeting had been opened. Nothing in the code refers to a particular meeting, item or
+member's vote. The sentence near the top, that the meetings were not looked at beyond counts, was
+true when it was written and is no longer true for those 23 items.
+
+**More development meetings.** Five were added the same day so the reader is not shaped by only
+three. None is in the locked set: Denver 2026-12-21 (13112), Pittsburgh 2026-12-21 (12200) and
+2026-11-17 (12150), Oakland 2026-12-15 (9632 and 9636). Their records are in `data/official/`.
+
+**2026-12-24, about 15:20 Eastern. How recordings are obtained.** The four development recordings
+on hand (Denver 13100 and 13112, Pittsburgh 12187, Oakland 9622) were fetched by a script. Only
+afterwards did the builder read the video host's `robots.txt`, which asks every automated client
+other than a few named search engines to stay out. The fetching was stopped and the script was
+removed. From here on a person downloads each recording from the city's public player and hands
+the file to `scripts/bring-recording.mjs`. The twelve locked recordings have not been downloaded,
+so the evaluation waits for a person to do that. Of the five extra development meetings named
+above, only Denver 13112 has a recording; the other four have the clerk's record only.
+
+**2026-12-24, about 17:00 Eastern. A second and third speech model.** On a development meeting
+(Denver 13100) the speech model wrote "Aye" for one member on two roll calls where the clerk
+announced seven nays, so the reader could only leave seven tabs blank on each. Two other speech
+models were asked to hear those seconds and one of them heard "Nay". The method was changed for
+every meeting from here on: each roll call is heard by three speech models, an answer any of them
+heard differently is no longer taken as heard, and the count the clerk announces has to settle it.
+This changes the method after the lock, so it is written down here. It was prompted by a
+development meeting. No recording or transcript of a locked meeting has been opened, and the locked
+set has still not been run.
+
+**2026-12-24, about 17:45 Eastern. Two more changes, both prompted by development meetings.** A
+disputed answer now has to be disputed again when the roll call is heard once more, because the
+speech models do not always return the same words for the same seconds. And the app now takes a
+flyer down when the clerk's record says something else was decided than the flyer says (found on
+Oakland 9622, item 5.2, where one motion adopted two of four files). The second change cannot move
+the score: the score is computed from what the reader produced before any record is consulted, and
+a flyer taken down afterwards still counts exactly as it was read.

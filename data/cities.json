@@ -1,0 +1,47 @@
+[
+  {
+    "slug": "denver", "name": "Denver", "state": "CO", "body": "City Council", "legistar": "denver", "seats": 13,
+    "members": [
+      { "id": "alvidrez", "name": "Flor Alvidrez", "lastName": "Alvidrez" },
+      { "id": "flynn", "name": "Kevin Flynn", "lastName": "Flynn" },
+      { "id": "gilmore", "name": "Stacie Gilmore", "lastName": "Gilmore" },
+      { "id": "gonzales-gutierrez", "name": "Serena Gonzales-Gutierrez", "lastName": "Gonzales-Gutierrez" },
+      { "id": "hinds", "name": "Chris Hinds", "lastName": "Hinds" },
+      { "id": "kashmann", "name": "Paul Kashmann", "lastName": "Kashmann" },
+      { "id": "lewis", "name": "Shontel Lewis", "lastName": "Lewis" },
+      { "id": "mejia", "name": "Melissa Mejía", "lastName": "Mejía" },
+      { "id": "romero-campbell", "name": "Diana Romero Campbell", "lastName": "Romero Campbell" },
+      { "id": "sandoval", "name": "Amanda Sandoval", "lastName": "Sandoval" },
+      { "id": "sawyer", "name": "Amanda Sawyer", "lastName": "Sawyer" },
+      { "id": "torres", "name": "Jamie Torres", "lastName": "Torres" },
+      { "id": "watson", "name": "Darrell Watson", "lastName": "Watson" }
+    ]
+  },
+  {
+    "slug": "pittsburgh", "name": "Pittsburgh", "state": "PA", "body": "City Council", "legistar": "pittsburgh", "seats": 9,
+    "members": [
+      { "id": "charland", "name": "Robert Charland", "lastName": "Charland" },
+      { "id": "coghill", "name": "Anthony Coghill", "lastName": "Coghill" },
+      { "id": "gross", "name": "Deborah L. Gross", "lastName": "Gross" },
+      { "id": "lavelle", "name": "R. Daniel Lavelle", "lastName": "Lavelle" },
+      { "id": "mosley", "name": "Khari Mosley", "lastName": "Mosley" },
+      { "id": "salinetro", "name": "Kim Salinetro", "lastName": "Salinetro" },
+      { "id": "strassburger", "name": "Erika Strassburger", "lastName": "Strassburger" },
+      { "id": "warwick", "name": "Barbara Warwick", "lastName": "Warwick" },
+      { "id": "wilson", "name": "Bobby Wilson", "lastName": "Wilson" }
+    ]
+  },
+  {
+    "slug": "oakland", "name": "Oakland", "state": "CA", "body": "City Council", "legistar": "oakland", "seats": 8,
+    "members": [
+      { "id": "brown", "name": "Rowena Brown", "lastName": "Brown" },
+      { "id": "fife", "name": "Carroll Fife", "lastName": "Fife" },
+      { "id": "gallo", "name": "Noel Gallo", "lastName": "Gallo" },
+      { "id": "houston", "name": "Ken Houston", "lastName": "Houston" },
+      { "id": "jenkins", "name": "Kevin Jenkins", "lastName": "Jenkins" },
+      { "id": "ramachandran", "name": "Janani Ramachandran", "lastName": "Ramachandran" },
+      { "id": "unger", "name": "Zac Unger", "lastName": "Unger" },
+      { "id": "wang", "name": "Charlene Wang", "lastName": "Wang" }
+    ]
+  }
+]

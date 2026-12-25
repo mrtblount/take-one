@@ -1,0 +1,236 @@
+# Take One
+
+**Your city council's last meeting as flyers on a telephone pole. Each flyer is one decision and
+each tear-off tab is one member's vote. Tear a tab and hear that member say it, and why, in their
+own voice from the recording.**
+
+An entry for Build Break (buildbreak.sh), week 2. Started 2026-12-24. Tracked in Linear team CVX.
+
+## Who it is for
+
+A resident who cares about one thing (a bike lane, a rezoning, a pay raise) and could not sit
+through Tuesday's four-hour council meeting. On Wednesday morning they want three answers: what
+was decided, how did my council member vote, and what reason did they give. Today the answer is a
+four-hour video and a PDF of minutes.
+
+## What a visitor sees
+
+1. **The street** (`/`). A telephone pole carrying flyers from a real meeting. One tab is asking to
+   be torn. Tear it: the tab comes off, the member's voice plays with the words lighting up as they
+   are spoken, and the tab drops into the visitor's pocket. No sign-up, nothing to upload, and
+   nothing is generated while they wait.
+2. **A pole** (`/pole/<meeting>`). One meeting. Each decision is a flyer: a headline in plain
+   words, a stamped result with the count (ORDERED PUBLISHED 8 TO 5), and a fringe of tabs, one per
+   member, printed with the name and AYE, NAY or ABSENT. Items passed together on a consent agenda
+   share one flyer.
+3. **A tab** (`/tab/<id>`). The shareable page for one torn tab: the member, the vote, the words,
+   the clip, a link to that moment in the official recording, and what was checked.
+4. **The pocket.** The tabs this visitor has torn, kept in the browser.
+5. **How it works** (`/how`). The checks, the measured result against the clerks' records, what it
+   cannot do yet, and the life of a flyer drawn from the rules that run it.
+6. **Ask for your town** (`/ask`). A short form. Requests are counted publicly.
+
+## How a meeting becomes a pole
+
+The recording is public and so, in some cities, is the clerk's record of every vote. Take One reads
+the recording; the clerk's record is the answer key.
+
+0. **Someone brings the recording.** The video host these cities use asks robots to stay out
+   (`robots.txt` disallows every automated client but a few search engines), so Take One does not
+   fetch recordings from it. A person downloads the file from the city's public player and hands it
+   over. Take One fetches by itself only where the host's `robots.txt` allows it.
+1. **Listen.** The official recording's audio is transcribed with the millisecond each word starts
+   and ends (AssemblyAI). With AssemblyAI's own API the transcript also carries speaker labels and
+   is primed with the members' names.
+2. **Find the roll calls.** Plain code. A roll call is a run of names each followed by an answer
+   (aye, no, here). The opening attendance call teaches the order of names and how the transcript
+   spells them; every later call is matched to the roster by that order.
+   **Then hear each one again.** "Aye" and "nay" are one syllable each, and a speech model can hear
+   one as the other. Every roll call is cut out of the stored recording and heard by two other speech
+   models. Code compares the three hearings member by member. An answer any of them heard
+   differently is no longer taken as heard: the count the clerk announces has to settle it, or the
+   tab is printed blank. The tab says what each model heard. A second hearing only ever withdraws
+   confidence. It never adds a vote, and a dispute has to come back when the roll call is heard once
+   more.
+3. **Tie each roll call to an item.** The clerk reads the file number before the call and the
+   chair announces the result after it. Both are matched to the agenda.
+4. **Find each member's remarks.** Between an item reaching the floor and its roll call, the chair
+   names each member before they speak. Code splits the debate into turns; a model picks, for each
+   member who spoke, one short passage that states their position, and must quote it exactly.
+5. **Write the flyer.** A model writes a plain-words headline and one sentence on what the item
+   does, from the agenda text and the debate.
+6. **Check everything.** See below. What fails is not guessed: the tab is printed blank with the
+   time to listen at.
+7. **Cut the clips and post.** Each tab's audio is cut from the official recording, inside Convex,
+   by copying whole MP3 frames out of the stored audio. Each flyer goes up as its last clip arrives.
+
+### The checks (code, not a model)
+
+- **The words are there.** Every quote on a tab is found word for word in the transcript, inside
+  that member's turn.
+- **The name is on the roster.** Every tab belongs to a seated member.
+- **The count adds up.** Ayes, noes and absences equal the seats, and the ayes equal the number the
+  clerk announces out loud ("8 ayes").
+- **The headline invents nothing.** Any number in a headline or summary appears in the agenda text
+  or the transcript of that item.
+- **The speech models agree.** Three models hear every roll call. An answer they hear two ways is
+  not taken as heard.
+- **The clerk agrees.** Where the clerk publishes votes, each tab is compared with the record. A
+  difference is shown, not hidden. Where the record says something else was decided (a motion that
+  passed without adopting every item put to it), the flyer comes down, with what the record says.
+
+### The measured claim
+
+`eval/README.md`, committed before any extraction code: twelve locked meetings from Denver,
+Pittsburgh and Oakland, run blind (recording, agenda and roster only), scored against the clerks'
+records. Other meetings are used for development: the clerks' records for eight, the recordings
+for four of them. Their result is published too, marked as the reader's best case.
+
+## How it is built
+
+React 19 and Vite, served from Convex static hosting. Everything else is Convex.
+
+### Tables
+
+| Table | What it holds |
+|---|---|
+| `cities` | A council: slug, name, state, seats, where its records and recordings live. |
+| `members` | A seated member, and every spelling the transcripts have used for the name. |
+| `meetings` | One meeting: date, links to the clerk's page and the official recording, length, where it is in its life. |
+| `transcriptChunks` | Ten minutes of words with their timings. |
+| `flyers` | One decision: file number, headline, what it does, result and counts, when the roll call happened, the checks, its state. |
+| `tabs` | One member's vote on one flyer: the vote, the roll-call moment, the remark and its word timings, the clip, the checks. |
+| `tears` | One visitor tearing one tab (for the pocket and the live counts). |
+| `corrections` | A visitor saying a tab or flyer is wrong. |
+| `asks` | A request for a town. |
+| `runs` | Each step of turning a meeting into a pole, with its timing and cost. |
+
+### Convex features and components, each with a job
+
+- **State machines** (`@convex-dev/state-machines`): the life of a flyer. Drafted, checked, posted;
+  or held with the reasons; flagged by a visitor; corrected or withdrawn. The checks are the
+  guards, so a flyer cannot reach the pole unless they pass, and the diagram on `/how` is drawn
+  from the same rules.
+- **Workflow** (`@convex-dev/workflow`): one durable run per meeting (listen, read, write, check,
+  post), with retries and a live step list.
+- **Workpool** (`@convex-dev/workpool`): bounded parallel work across chunks and items.
+- **Aggregate** (`@convex-dev/aggregate`): tabs torn per tab, flyer and pole, without counting rows.
+- **Presence** (`@convex-dev/presence`): who is standing at a pole right now.
+- **Rate limiter** (`@convex-dev/rate-limiter`): tears, corrections and asks.
+- **Static hosting** (`@convex-dev/static-hosting`): the site, from convex.site.
+- File storage (clips), HTTP actions (share pages with preview cards, webhooks), scheduler, crons
+  (a nightly look at each council's calendar through the clerk's public API; new meetings are listed as waiting for a recording), full-text search over flyers, AI Gateway (models).
+
+### Partners, each with a job
+
+| Partner | Job | Works before its key arrives? |
+|---|---|---|
+| AssemblyAI | Hears the recording: words and timings for hours of many voices, speaker labels, member names as key terms. | Words and timings, yes, through the Convex AI Gateway. Speaker labels and key terms need the key. |
+| Firecrawl | Reads the agenda and minutes pages and PDFs, so a flyer can say what an item does in plain words. | Yes, at low volume. |
+| Sentry | One trace per meeting across every step and model call; "this tab is wrong" is filed as feedback tied to the trace that made the tab; a monitor on the nightly job. | No. |
+
+No other partner is claimed unless it is doing real work in the app by submission.
+
+### Where things live
+
+`convex/` is laid out so that the files worth reading first sort first.
+
+| Path | What it is |
+|---|---|
+| `convex/schema.ts`, `convex/convex.config.ts` | Tables; components and typed environment. |
+| `convex/assemblyai.ts` | Speech to text (Node). |
+| `convex/checks.ts` | The checks. Pure functions, no Convex imports. |
+| `convex/corrections.ts` | "This is wrong": stored, and filed with Sentry. |
+| `convex/crons.ts` | The nightly calendar look. |
+| `convex/extract.ts` | The model steps (headline, remark choice), traced (Node). |
+| `convex/firecrawl.ts` | Agenda and minutes pages. |
+| `convex/flyers.ts` | The flyer's rules (state machine) and its functions. |
+| `convex/http.ts` | Share pages, webhooks, the static site. |
+| `convex/legistar.ts` | The clerk's record. |
+| `convex/pipeline.ts` | The workflow. |
+| `convex/poles.ts`, `convex/tabs.ts` | What the pages read; tearing a tab. |
+| `convex/reader/` | Pure code that reads a transcript: roll calls, names, turns, items. |
+| `src/` | The site. |
+| `scripts/` | Take the audio out of a recording a person downloaded, cut it, upload, cut clips; snapshot a clerk's record. |
+| `tests/` | Vitest. Reader tests run on real transcript excerpts in `tests/fixtures/`. |
+| `eval/`, `data/official/` | The locked evaluation; development records. |
+
+## Look and voice
+
+A telephone pole with photocopied flyers. Fluorescent copy paper (pink, canary, green), heavy
+condensed wood-type headlines, photocopier grain, rusted staples, the corners of older flyers
+underneath, hand-cut tab fringes that curl and tear. No cards, no rounded corners, no gradients, no
+emoji. The result is carried by a stamped word and the paper colour together, never colour alone.
+Motion honours reduced-motion settings.
+
+Copy is plain and short and says what something does for the reader. No hype. It never guesses:
+when Take One does not know, it says so and gives the time to listen at.
+
+## Rules that do not bend
+
+- A tab never plays a voice the checks did not pass. A failed check prints a blank tab.
+- Nothing about how someone voted is written by a model. Votes come from the roll call.
+- The locked evaluation meetings are never used to develop or tune anything.
+- No secrets in the repository. Keys live in the Convex deployment's environment.
+- The headline describes; it does not take a side.
+
+## Week 2 scope
+
+In: four poles (Denver 2026-12-14 and 2026-12-21, Pittsburgh 2026-12-17, Oakland 2026-12-01),
+tearing, clips, word-timed captions, pocket, share pages, `/how` with the measured result, asking
+for a town, live counts, search across every flyer, the durable pipeline, the flyer state machine.
+
+Later: live meetings as they happen; a corrections desk with organisations, roles and an audit log;
+a member's year of votes; search across meetings; an MCP server so an assistant can answer "how did
+my council member vote on housing"; cities that do not use Legistar or Granicus.
+
+## Decisions to review (made by Claude on 2026-12-24 while Tony was away)
+
+1. **The product.** Take One, chosen from 19 concepts by a panel of six simulated judges. Claude's
+   own first idea, a live referee for meetings, ranked 18th and was dropped.
+2. **The stack.** Vite and Convex static hosting rather than Next.js and Vercel, because last
+   week's winner and the organisers' own apps are served this way, and it keeps all server code
+   in `convex/`, which is what the automated reviewer reads.
+3. **Partners.** AssemblyAI, Firecrawl and Sentry. Hedra, WorkOS and the rest are left out for
+   week 2 rather than added thinly. A talking Hedra presenter was considered and rejected: real
+   voices are the point.
+4. **The look.** A telephone pole with photocopied flyers.
+5. **The cities.** Denver, Pittsburgh and Oakland, because their clerks publish each member's vote
+   and their recordings can be downloaded.
+6. **Repository.** Private at `github.com/mrtblount/take-one` until Tony makes it public. The work is
+   on the branch `cvx-3-build-entry`, in pull request 1. `hackathon.md` cites commit hashes, so the
+   merge to `main` should keep them (a merge commit, not a squash). Judges read the default branch,
+   so the pull request has to be merged before the entry is submitted.
+7. **Convex project** `build-break` in Tony's personal team, dev deployment only.
+8. **Spend so far.** Convex AI Gateway transcription, about $0.30 per hour of meeting, plus the
+   second listens and the writing model on every run. Each meeting was run several times today.
+   Claude's rough estimate for the day is $15 to $25 in all, most of it the writing model on about
+   thirty runs. It is an estimate: the Convex dashboard has the real figure.
+9. **Recordings and robots.txt. This one needs Tony.** On the first afternoon a script fetched four
+   recordings from the cities' video host (Granicus). Its `robots.txt` asks automated clients to
+   stay out, which Claude read only afterwards. Claude stopped, removed the script, and changed the
+   design so a person brings each recording. Still open: whether the four recordings already on the
+   laptop may be used for the public poles as they are or should be downloaded again by hand, and
+   who downloads the twelve recordings the locked evaluation needs.
+10. **Three speech models on every roll call.** Found on the Denver meeting of 2026-12-14: the first
+    model wrote "Torres? Aye." on two amendments the clerk announced as failing with seven nays;
+    two other models hear "Nay." The second listen costs a few cents a meeting through the Convex AI
+    Gateway and adds some seconds to the read. It can only withdraw confidence, never add a vote.
+11. **One model writes; none decides.** Claude Sonnet 5.6 writes headlines and picks quotes. A
+    second, faster model was planned for tying a roll call to an agenda line when code could not.
+    The development meetings never needed it, so it was left out rather than shipped unused.
+12. **A second hearing never adds a vote.** For half an hour it could: an answer only another model
+    made out counted once the clerk's count confirmed it. On its first real run it gave one member
+    the next member's aye, because that model had dropped a name, and the count was the same either
+    way. The comparison with the clerk's record caught it and the rule was removed. Those tabs are
+    blank.
+13. **The clerk's record can take a flyer down.** One Oakland motion put four files to one roll call
+    and adopted two. The recording gives all four the same vote; the record says "No Action Taken"
+    and "Not Adopted" for the other two. The flyer is withdrawn with what the record says, and
+    listed under the pole with the reason. In a city with no published record it would stay up,
+    which is a limit of reading a recording alone.
+14. **The live URL is the dev deployment.** No production deploy was made, because that waits for
+    Tony. The dev URL is public and stable. Its tear counts include the tears made while testing.
+15. **A demo video and a screenshot were rendered by code** (a headless browser driving the live
+    site, with each voice clip laid in at the moment the page played it). They are on the laptop,
+    not in the repository, for Tony to upload if he wants them.

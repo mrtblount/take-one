@@ -1,0 +1,92 @@
+// Score what the app read against the clerks' own records, for one set of meetings.
+//
+// The decisions come out of the deployed app (billposter:decisions): what the reader actually decided
+// when the meeting went through the pipeline, from the recording, the public agenda and the roster.
+// The clerk's record is opened here, by the scorer, and nowhere else.
+//
+// Usage: npx tsx eval/run.ts <development|locked> [--publish] [--details]
+//   --publish   put the result on the app's "how it works" page
+//   --details   list every failure (always on for the development meetings)
+//
+// For the locked set this is run once, and the numbers are published whichever way they fall. A
+// meeting that has not been read stays in the totals, with every one of its decisions not found.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import type { DecisionsExport } from "../convex/reader";
+import { addScores, formatScore, scoreMeeting, summaryLines, type City, type MeetingScore, type OfficialSnapshot } from "./score";
+import { convexRun } from "../scripts/convex-run.mjs";
+
+const SETS = {
+  // Used while building. The reader was shaped on these, so their figures are its best case.
+  development: {
+    records: "data/official",
+    keys: ["denver-13100", "denver-13112", "pittsburgh-12187", "oakland-9622"],
+  },
+  // Chosen and committed before the reader was written (eval/README.md).
+  locked: {
+    records: "eval/official",
+    keys: [
+      "denver-13049", "denver-13060", "denver-13077", "denver-13094",
+      "pittsburgh-12160", "pittsburgh-12167", "pittsburgh-12183", "pittsburgh-12192",
+      "oakland-9578", "oakland-9589", "oakland-9597", "oakland-9609",
+    ],
+  },
+} as const;
+
+const [name, ...flags] = process.argv.slice(2);
+if (name !== "development" && name !== "locked") {
+  console.error("usage: npx tsx eval/run.ts <development|locked> [--publish] [--details]");
+  process.exit(2);
+}
+const set = SETS[name];
+const details = name === "development" || flags.includes("--details");
+
+const cities = JSON.parse(readFileSync("data/cities.json", "utf8")) as City[];
+const scores: MeetingScore[] = [];
+const notRead: string[] = [];
+for (const key of set.keys) {
+  const official = JSON.parse(readFileSync(`${set.records}/${key}.json`, "utf8")) as OfficialSnapshot;
+  const read = await convexRun("billposter:decisions", { key }) as DecisionsExport | null;
+  if (!read) notRead.push(key);
+  const score = scoreMeeting(read ?? { meetingKey: key, decisions: [] }, official, cities);
+  scores.push(score);
+  console.log(details ? formatScore(score) : [`${key}${read ? "" : " (not read yet)"}`, ...summaryLines(score).map((line) => `  ${line}`)].join("\n"));
+  console.log();
+}
+
+const byCity = cities
+  .map((city) => ({ city, of: scores.filter((score) => score.meetingKey.startsWith(`${city.slug}-`)) }))
+  .filter(({ of }) => of.length > 0)
+  .map(({ city, of }) => ({ city: city.name, meetings: of.length, total: addScores(of, city.name) }));
+const all = addScores(scores, "all");
+for (const { city, total } of [...byCity, { city: "All", total: all }]) {
+  console.log(city);
+  for (const line of summaryLines(total)) console.log(`  ${line}`);
+}
+if (notRead.length > 0) console.log(`\nNot read yet, and counted as not found: ${notRead.join(", ")}`);
+
+const rows = byCity.map(({ city, meetings, total }) => ({
+  city,
+  meetings,
+  decisions: total.rows,
+  found: total.found,
+  votes: total.votes,
+  right: total.correct,
+  wrong: total.wrong,
+  blank: total.blank,
+  missed: total.votesNotFound,
+}));
+if (!existsSync("eval/results")) mkdirSync("eval/results");
+writeFileSync(
+  `eval/results/${name}.json`,
+  JSON.stringify({ set: name, scoredAt: new Date().toISOString(), notRead, rows, meetings: scores.map(({ rowScores: _rows, noFileRows: _noFile, ...counts }) => counts) }, null, 1),
+);
+console.log(`\nWritten to eval/results/${name}.json`);
+
+if (flags.includes("--publish")) {
+  const note =
+    name === "locked"
+      ? `Twelve meetings chosen before the reader was written, read blind, and scored against the clerks' own records.${notRead.length > 0 ? ` ${notRead.length} of them have not been read yet; their decisions count as not found.` : ""}`
+      : "Four meetings used while building the reader, scored against the clerks' own records. The reader was shaped on these, so this is its best case. The twelve locked meetings have not been read yet: someone has to bring their recordings.";
+  await convexRun("meetings:saveScore", { name, score: { note, rows } });
+  console.log("Published to the how-it-works page.");
+}

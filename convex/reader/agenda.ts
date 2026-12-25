@@ -1,0 +1,364 @@
+// The public agenda, indexed so that spoken references can be tied to its lines: a file number said
+// aloud ("Council Bill 26-1762", "261762", "1762"), an agenda number ("item 5.4"), or a title read out.
+
+import type { AgendaLine, LinkHow } from "./types";
+import { cleanNumber } from "./noted";
+import { isNumeric, plain, sentenceEnd, type Tokens } from "./text";
+
+export type AgendaIndex = {
+  lines: AgendaLine[];
+  byId: Map<string, AgendaLine>;
+  /** Digits of a whole file number ("261762") -> lines. */
+  fullDigits: Map<string, string[]>;
+  /** The last run of digits in a file number ("1762", "0502") -> lines. */
+  suffix: Map<string, string[]>;
+  /** Agenda number ("5.2") -> the lines of that item that have a file number: the numbered line and the parts listed under it. */
+  numbered: Map<string, string[]>;
+  /** Every agenda number on the agenda, with or without a file. */
+  numbers: Set<string>;
+  /** Line -> the agenda number it belongs to. */
+  numberOf: Map<string, string>;
+  /** Title words of each line, in plain form. */
+  titleWords: Map<string, string[]>;
+  /** How many lines' titles contain each word. */
+  wordLines: Map<string, number>;
+  /** Three title words in a row -> the lines whose title has them. */
+  trigrams: Map<string, string[]>;
+};
+
+/** "S5.4" -> "5.4"; "6.14." -> "6.14". Letters in front mark a supplemental item and are not spoken. */
+export function agendaNumber(raw: string | null): string | null {
+  if (!raw) return null;
+  const cleaned = raw.replace(/[^0-9.]/g, "").replace(/^\.+|\.+$/g, "");
+  return cleaned.length > 0 ? cleaned : null;
+}
+
+function wordsOf(text: string): string[] {
+  return text
+    .split(/[^A-Za-z0-9À-ÿ]+/)
+    .map(plain)
+    .filter((word) => word.length > 0);
+}
+
+function push(map: Map<string, string[]>, key: string, value: string): void {
+  const list = map.get(key);
+  if (!list) map.set(key, [value]);
+  else if (!list.includes(value)) list.push(value);
+}
+
+export function indexAgenda(agenda: AgendaLine[]): AgendaIndex {
+  const lines = [...agenda].sort((a, b) => a.order - b.order);
+  const index: AgendaIndex = {
+    lines,
+    byId: new Map(lines.map((line) => [line.id, line])),
+    fullDigits: new Map(),
+    suffix: new Map(),
+    numbered: new Map(),
+    numbers: new Set(),
+    numberOf: new Map(),
+    titleWords: new Map(),
+    wordLines: new Map(),
+    trigrams: new Map(),
+  };
+  let current: string | null = null;
+  for (const line of lines) {
+    const number = agendaNumber(line.agendaNumber);
+    if (number !== null) {
+      current = number;
+      index.numbers.add(number);
+      if (!index.numbered.has(number)) index.numbered.set(number, []);
+    } else if (!line.fileNumber) {
+      // A heading or a note between items: what follows is not part of the item before it.
+      current = null;
+    }
+    if (line.fileNumber) {
+      const digits = line.fileNumber.replace(/\D/g, "");
+      if (digits.length > 0) push(index.fullDigits, digits, line.id);
+      const groups = line.fileNumber.match(/\d+/g);
+      if (groups && groups.length > 1) push(index.suffix, groups[groups.length - 1], line.id);
+      if (current !== null) {
+        push(index.numbered, current, line.id);
+        index.numberOf.set(line.id, current);
+      }
+      const words = wordsOf(line.title);
+      index.titleWords.set(line.id, words);
+      for (const word of new Set(words)) index.wordLines.set(word, (index.wordLines.get(word) ?? 0) + 1);
+      for (let i = 0; i + 2 < words.length; i++) push(index.trigrams, `${words[i]} ${words[i + 1]} ${words[i + 2]}`, line.id);
+    }
+  }
+  return index;
+}
+
+/**
+ * A committee's report that presents the items listed after it: "Report of the Committee on Finance
+ * and Law ... with an Affirmative Recommendation". It carries the bills to the floor; the vote is on
+ * the bills. This is read from how the agenda itself describes the line.
+ */
+export function presentsOthers(line: AgendaLine): boolean {
+  const title = line.title.trim().toLowerCase();
+  const type = (line.matterType ?? "").trim().toLowerCase();
+  if (/^report of (the |a )?([a-z]+ ){0,2}committee\b/.test(title)) return true;
+  if (/^committee report\b/.test(title)) return true;
+  return (type === "report" || type === "committee report") && /\bcommittee\b/.test(title);
+}
+
+/** The lines listed under a heading such as "6 CONSENT CALENDAR": every item numbered 6.x. */
+export function sectionLines(index: AgendaIndex, header: AgendaLine): string[] {
+  const number = agendaNumber(header.agendaNumber);
+  const found: string[] = [];
+  if (number !== null) {
+    for (const line of index.lines) {
+      const own = index.numberOf.get(line.id);
+      if (own !== undefined && own.startsWith(`${number}.`)) found.push(line.id);
+    }
+    return found;
+  }
+  // A heading with no number: the lines that follow it, up to the next line that is not an item.
+  const at = index.lines.indexOf(header);
+  for (let i = at + 1; i < index.lines.length; i++) {
+    if (!index.lines[i].fileNumber) break;
+    found.push(index.lines[i].id);
+  }
+  return found;
+}
+
+/** A place in the transcript where an agenda line is named by number. */
+export type Ref = {
+  at: number;
+  to: number;
+  kind: "file" | "agenda";
+  /** The lines it names. An agenda number names every part of that item. */
+  lineIds: string[];
+  /** The number in a standard form: the file number's digits, or the agenda number. */
+  key: string;
+  /** File numbers: the whole number was said ("26-1762", "261762") rather than only its last part ("1762"). */
+  whole: boolean;
+  /** A word before it says it is a reference ("Council Bill 1843", "item 6.5"), or it continues a list of them. */
+  cued: boolean;
+};
+
+const DOC_WORDS = new Set(["bill", "bills", "resolution", "resolutions", "ordinance", "ordinances", "proclamation", "proclamations", "item", "items", "number", "numbers", "file", "files", "series", "matter", "report"]);
+
+function cuedAt(tok: Tokens, at: number, previous: Ref | null): boolean {
+  // Continuing a list: "1830, 1785", "1844 and 1845".
+  if (previous && at - previous.to <= 0) return true;
+  if (previous && at - previous.to === 1 && (tok.plain[at - 1] === "and" || tok.plain[at - 1] === "or")) return true;
+  // A document word just before it: "Council Bill 1843", "Bill Number 1134", "Series 26, 1830".
+  for (let i = at - 1; i >= Math.max(0, at - 3); i--) {
+    if (tok.end[i]) break;
+    if (DOC_WORDS.has(tok.plain[i])) return true;
+  }
+  return false;
+}
+
+/** Find every spoken reference to an agenda line between `from` and `to`. */
+export function findRefs(tok: Tokens, index: AgendaIndex, from: number, to: number): Ref[] {
+  const refs: Ref[] = [];
+  let i = from;
+  while (i < to) {
+    if (!isNumeric(tok.words[i].w)) {
+      i++;
+      continue;
+    }
+    const previous = refs.length > 0 ? refs[refs.length - 1] : null;
+    let found: Ref | null = null;
+    // A whole file number, possibly split by the speech model into two or three words: "26, 1941", "2615/40".
+    let digits = "";
+    const joins: { length: number; digits: string }[] = [];
+    for (let length = 1; length <= 3 && i + length <= to; length++) {
+      const raw = tok.words[i + length - 1].w;
+      if (!isNumeric(raw)) break;
+      digits += raw.replace(/\D/g, "");
+      joins.push({ length, digits });
+      if (tok.end[i + length - 1]) break;
+    }
+    for (let j = joins.length - 1; j >= 0 && !found; j--) {
+      const lines = index.fullDigits.get(joins[j].digits);
+      if (lines) found = { at: i, to: i + joins[j].length, kind: "file", lineIds: lines, key: joins[j].digits, whole: true, cued: true };
+    }
+    const single = cleanNumber(tok.words[i].w);
+    const singleDigits = single.replace(/\D/g, "");
+    if (!found && singleDigits.length >= 6) {
+      // The year said in full in front of the number: "2026-0502" for file 26-0502.
+      for (const [full, lines] of index.fullDigits) {
+        if (full.length >= 5 && singleDigits.endsWith(full) && singleDigits.length - full.length <= 2) {
+          found = { at: i, to: i + 1, kind: "file", lineIds: lines, key: full, whole: true, cued: true };
+          break;
+        }
+      }
+    }
+    if (!found && /^\d{1,3}\.\d{1,3}$/.test(single) && index.numbers.has(single)) {
+      found = { at: i, to: i + 1, kind: "agenda", lineIds: index.numbered.get(single) ?? [], key: single, whole: true, cued: i > 0 && (tok.plain[i - 1] === "item" || tok.plain[i - 1] === "items") };
+      if (!found.cued) found.cued = cuedAt(tok, i, previous);
+    }
+    if (!found && /^\d{1,3}$/.test(single) && index.numbers.has(single) && i > 0 && (tok.plain[i - 1] === "item" || (i > 1 && tok.plain[i - 1] === "number" && tok.plain[i - 2] === "item"))) {
+      found = { at: i, to: i + 1, kind: "agenda", lineIds: index.numbered.get(single) ?? [], key: single, whole: true, cued: true };
+    }
+    if (!found && /^\d{3,6}$/.test(single)) {
+      const lines = index.suffix.get(single);
+      if (lines && lines.length === 1) {
+        found = { at: i, to: i + 1, kind: "file", lineIds: lines, key: (index.byId.get(lines[0])?.fileNumber ?? "").replace(/\D/g, ""), whole: false, cued: cuedAt(tok, i, previous) };
+      }
+    }
+    if (found) {
+      refs.push(found);
+      i = found.to;
+    } else {
+      i++;
+    }
+  }
+  return refs;
+}
+
+/** A place where an agenda line's title is read aloud. */
+export type TitleReading = { lineId: string; from: number; to: number; score: number };
+
+/** Title phrases shared by more lines than this say nothing about which line is being read. */
+const MAX_SHARED = 3;
+/** Words apart two matching phrases may be and still belong to one reading. */
+const READING_GAP = 14;
+/** A reading needs this much distinctive matching text (each phrase counts 1, or less when lines share it). */
+const READING_SCORE = 4;
+/**
+ * A reading with no item number before it has to stand alone, so it needs more: about ten words of the
+ * title. A shorter match is often only a name the title happens to contain ("the Burnham Yard Small
+ * Area Plan"), which people say in debate.
+ */
+const READING_ALONE_SCORE = 8;
+
+/**
+ * Find where agenda titles are read into the record. Works on runs of three words: a title's phrases
+ * are looked up in the transcript, and a place where several of one line's phrases fall close together
+ * is a reading of that line. Where two lines' readings overlap, the better one is kept.
+ */
+export function findReadings(tok: Tokens, index: AgendaIndex): TitleReading[] {
+  const hits = new Map<string, { at: number; weight: number }[]>();
+  const count = tok.words.length;
+  for (let i = 0; i + 2 < count; i++) {
+    if (tok.plain[i].length === 0 || tok.plain[i + 1].length === 0 || tok.plain[i + 2].length === 0) continue;
+    const lines = index.trigrams.get(`${tok.plain[i]} ${tok.plain[i + 1]} ${tok.plain[i + 2]}`);
+    if (!lines || lines.length > MAX_SHARED) continue;
+    for (const lineId of lines) {
+      const list = hits.get(lineId);
+      const hit = { at: i, weight: 1 / lines.length };
+      if (list) list.push(hit);
+      else hits.set(lineId, [hit]);
+    }
+  }
+  const readings: TitleReading[] = [];
+  for (const [lineId, list] of hits) {
+    let start = 0;
+    for (let k = 1; k <= list.length; k++) {
+      if (k < list.length && list[k].at - list[k - 1].at <= READING_GAP) continue;
+      let score = 0;
+      for (let j = start; j < k; j++) score += list[j].weight;
+      const from = list[start].at;
+      const to = list[k - 1].at + 3;
+      if (score >= READING_SCORE && to - from >= 6) readings.push({ lineId, from, to, score });
+      start = k;
+    }
+  }
+  readings.sort((a, b) => a.from - b.from || b.score - a.score);
+  // Lines with near-identical titles light up together. Keep the best reading at each place, and any
+  // other part of the same agenda item.
+  const kept: TitleReading[] = [];
+  for (const reading of readings) {
+    const rival = kept.find((other) => other.from < reading.to && reading.from < other.to && other.lineId !== reading.lineId);
+    if (!rival) {
+      kept.push(reading);
+      continue;
+    }
+    const sameItem = index.numberOf.get(rival.lineId) !== undefined && index.numberOf.get(rival.lineId) === index.numberOf.get(reading.lineId);
+    if (sameItem) kept.push(reading);
+    else if (reading.score > rival.score) kept[kept.indexOf(rival)] = reading;
+  }
+  kept.sort((a, b) => a.from - b.from);
+  return kept;
+}
+
+/** A place where the meeting takes up an agenda item: its number is called, or its title is read. */
+export type Heading = {
+  at: number;
+  to: number;
+  lineIds: string[];
+  how: LinkHow;
+  /** 2: the title is read with it. 1: the chair or clerk says the meeting is moving to it. 0: the number opens a sentence. */
+  strength: 0 | 1 | 2;
+  /** The clerk says this item is not up for a vote now: "Item 6.6 has already been dispensed with." */
+  dispensed: boolean;
+};
+
+const HEADING_FILLERS = new Set(["and", "then", "next", "now", "okay", "ok", "so", "also", "um", "uh", "on", "for", "agenda", "council", "the", "our", "your"]);
+const MOVING_WORDS = new Set(["going", "moving", "back", "onto", "reading", "calling", "presents", "presenting", "turning"]);
+const NOT_NOW_WORDS = new Set(["will", "would", "should", "could", "well", "ill", "like", "want", "wanted", "pull", "hear", "take", "after", "before", "if", "when", "vote", "voting", "no", "abstain", "abstention"]);
+const DISPENSED_WORDS = new Set(["dispensed", "withdrawn", "removed", "pulled", "continued", "postponed", "tabled"]);
+
+/** Whether the words straight after a reference repeat the line's title: "Bill 1121, resolution authorizing the City..." */
+function titleFollows(tok: Tokens, index: AgendaIndex, lineIds: string[], after: number): boolean {
+  if (lineIds.length === 0) return false;
+  const until = Math.min(tok.words.length, after + 14);
+  const rare = Math.max(3, Math.floor(index.titleWords.size / 5));
+  let best = 0;
+  for (const lineId of lineIds) {
+    const title = new Set(index.titleWords.get(lineId) ?? []);
+    const seen = new Set<string>();
+    let distinctive = 0;
+    for (let i = after; i < until; i++) {
+      const word = tok.plain[i];
+      if (word.length < 4 || seen.has(word) || !title.has(word)) continue;
+      seen.add(word);
+      if ((index.wordLines.get(word) ?? 0) <= rare) distinctive++;
+    }
+    const score = distinctive >= 2 ? 3 : seen.size >= 4 ? 3 : 0;
+    best = Math.max(best, score);
+  }
+  return best > 0;
+}
+
+/** Find every place where an agenda item is taken up, in transcript order. */
+export function findHeadings(tok: Tokens, index: AgendaIndex, refs: Ref[], readings: TitleReading[]): Heading[] {
+  const headings: Heading[] = [];
+  for (const ref of refs) {
+    // The words between the start of the sentence and the number.
+    const start = tok.sentStart[ref.at];
+    let opens = true;
+    let moving = false;
+    let notNow = false;
+    for (let i = start; i < ref.at; i++) {
+      const word = tok.plain[i];
+      if (MOVING_WORDS.has(word) && ref.at - i <= 6) moving = true;
+      if (NOT_NOW_WORDS.has(word) && ref.at - i <= 8) notNow = true;
+      if (!HEADING_FILLERS.has(word) && !DOC_WORDS.has(word) && !isNumeric(tok.words[i].w)) opens = false;
+    }
+    // "Please put the next item on our screens. Council Bill 261762." / "...on our screens, Council Bill 261540."
+    let nextItem = false;
+    for (let i = Math.max(0, ref.at - 12); i + 1 < ref.at; i++) {
+      if (tok.plain[i] === "next" && tok.plain[i + 1] === "item") nextItem = true;
+    }
+    if (ref.kind === "file" && !ref.whole && !ref.cued) continue;
+    if (ref.kind === "agenda" && !ref.cued && !moving) continue;
+    const titled = titleFollows(tok, index, ref.lineIds, ref.to) || readings.some((reading) => ref.lineIds.includes(reading.lineId) && reading.from >= ref.at && reading.from - ref.to <= 40);
+    // "…item 6.31, your final consent item, is a resolution for…": the word "item" before an agenda
+    // number marks it as called even in the middle of a sentence.
+    const itemWord = ref.kind === "agenda" && ref.at > 0 && (tok.plain[ref.at - 1] === "item" || tok.plain[ref.at - 1] === "items");
+    let strength: 0 | 1 | 2 | null = null;
+    if (notNow && !opens) strength = null;
+    else if (titled && (opens || moving || nextItem || itemWord)) strength = 2;
+    else if (moving || nextItem) strength = 1;
+    else if (opens || itemWord) strength = 0;
+    if (strength === null) continue;
+    let dispensed = false;
+    const until = Math.min(sentenceEnd(tok, ref.at), ref.to + 10);
+    for (let i = ref.to; i < until; i++) if (DISPENSED_WORDS.has(tok.plain[i])) dispensed = true;
+    headings.push({ at: ref.at, to: ref.to, lineIds: ref.lineIds, how: ref.kind === "agenda" ? "agenda-number" : "file-number", strength, dispensed });
+  }
+  for (const reading of readings) {
+    // A title read with no number before it: "I will now read the item into record. Conduct a public hearing..."
+    const item = index.numberOf.get(reading.lineId);
+    const lineIds = item !== undefined ? (index.numbered.get(item) ?? [reading.lineId]) : [reading.lineId];
+    const covered = headings.some((heading) => heading.lineIds.some((id) => lineIds.includes(id)) && reading.from >= heading.at && reading.from - heading.to <= 40);
+    if (!covered && reading.score >= READING_ALONE_SCORE) headings.push({ at: reading.from, to: reading.to, lineIds, how: "read-aloud", strength: 2, dispensed: false });
+  }
+  headings.sort((a, b) => a.at - b.at);
+  return headings;
+}

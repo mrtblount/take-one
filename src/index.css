@@ -1,22 +1,74 @@
 @import "tailwindcss";
+@import "@fontsource-variable/league-gothic/wdth.css";
+@import "@fontsource/special-elite/latin-400.css";
+@import "@fontsource/covered-by-your-grace/latin-400.css";
+@import "@fontsource-variable/overpass/wght.css";
+@import "./styles/flyer.css";
+@import "./styles/tear.css";
+@import "./styles/scene.css";
+@import "./styles/pocket.css";
+@import "./styles/pages.css";
+@import "./styles/flag.css";
+@import "./styles/find.css";
+@import "./styles/going-up.css";
 
 @theme {
-  --color-light: #ffffff;
-  --color-dark: #171717;
+  /* The street is grey. The paper is the only thing with colour in it. */
+  --color-*: initial;
+  --color-toner: #14110f;
+  --color-sky: #cdd1cd;
+  --color-chalk: #f4f1e8;
+  --color-wood: #6a5f53;
+  --color-denim: #2b2f35;
+  --color-canary: #f8e71c;
+  --color-pink: #ff83bd;
+  --color-green: #7fe356;
+  --color-blue: #74cff5;
+  --color-white: #f3f0e6;
+
+  /* Four faces, one job each. */
+  --font-wood:
+    "League Gothic Variable", "Haettenschweiler", "Arial Narrow", sans-serif; /* headlines, votes, stamps */
+  --font-typed:
+    "Special Elite", "Courier New", monospace; /* what the flyer says, what members said */
+  --font-marker:
+    "Covered By Your Grace", cursive; /* notes in somebody's hand */
+  --font-sign:
+    "Overpass Variable", "Arial", sans-serif; /* signs, buttons, small print */
+
+  /* Nothing out here has rounded corners or a soft shadow, so the utilities for them do not exist. */
+  --radius-*: initial;
+  --shadow-*: initial;
 }
 
-@media (prefers-color-scheme: dark) {
-  body {
-    color: var(--color-light);
-    background: var(--color-dark);
-    font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    background: var(--color-sky);
+    color: var(--color-toner);
+    font-family: var(--font-sign);
+    -webkit-text-size-adjust: 100%;
   }
-}
-
-@media (prefers-color-scheme: light) {
+  /* What shows when a phone is pulled past the top of the page: more pole. */
+  @media (width < 68rem) {
+    html {
+      background: #1b1612;
+    }
+  }
   body {
-    color: var(--color-dark);
-    background: var(--color-light);
-    font-family: Arial, Helvetica, sans-serif;
+    min-height: 100svh;
+    overflow-x: clip;
+  }
+  a {
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.18em;
+  }
+  button {
+    cursor: pointer;
+  }
+  /* Readable on paper, wood and sky alike: a pale ring inside a dark one. */
+  :focus-visible {
+    outline: 3px solid var(--color-chalk);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 8px var(--color-toner);
   }
 }

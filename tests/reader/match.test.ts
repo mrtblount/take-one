@@ -1,0 +1,120 @@
+// Pairing the clerk's rows with decisions, and turning the clerk's raw record into roster ids and answers.
+
+import { describe, expect, it } from "vitest";
+import { clerkAnswer, matchClerkRows, memberForClerkName, normaliseClerkRecord, sameVote } from "../../convex/reader/index";
+import type { ClerkRow, DecisionsExport, Member } from "../../convex/reader/index";
+
+const roster: Member[] = [
+  { id: "houston", name: "Ken Houston", lastName: "Houston" },
+  { id: "jenkins", name: "Kevin Jenkins", lastName: "Jenkins" },
+  { id: "romero-campbell", name: "Diana Romero Campbell", lastName: "Romero Campbell" },
+  { id: "mejia", name: "Melissa Mejía", lastName: "Mejía" },
+];
+
+function row(rowId: string, fileNumber: string | null, sequence: number): ClerkRow {
+  return { rowId, fileNumber, sequence, passed: true, votes: [] };
+}
+
+function decision(atMs: number, motion: "passage" | "amendment" | "procedural", fileNumbers: string[], kind: "decision" | "together" = "decision"): DecisionsExport["decisions"][number] {
+  return { atMs, kind, motion, fileNumbers, lineIds: [], result: "passed", votes: [] };
+}
+
+describe("normaliseClerkRecord", () => {
+  it("cleans the clerk's names and vote values", () => {
+    expect(memberForClerkName("Ken Houston ", roster)?.id).toBe("houston");
+    expect(memberForClerkName("Kevin  Jenkins", roster)?.id).toBe("jenkins");
+    expect(memberForClerkName("Diana Romero Campbell", roster)?.id).toBe("romero-campbell");
+    expect(memberForClerkName("Melissa Mejia", roster)?.id).toBe("mejia");
+    expect(memberForClerkName("Someone Else", roster)).toBeNull();
+    expect(clerkAnswer("Aye")).toBe("aye");
+    expect(clerkAnswer("Nay")).toBe("no");
+    expect(clerkAnswer("No")).toBe("no");
+    expect(clerkAnswer("Abstained")).toBe("abstain");
+    expect(clerkAnswer("Excused")).toBe("excused");
+    expect(clerkAnswer("Absent")).toBe("absent");
+    expect(clerkAnswer("Vacant")).toBeNull();
+  });
+
+  it("treats absent and excused as one kind of vote, and abstain and recused as one kind", () => {
+    expect(sameVote("absent", "excused")).toBe(true);
+    expect(sameVote("abstain", "recused")).toBe(true);
+    expect(sameVote("aye", "no")).toBe(false);
+    expect(sameVote("absent", "abstain")).toBe(false);
+  });
+
+  it("keeps only rows with recorded votes and lists people it could not place", () => {
+    const rows = normaliseClerkRecord(
+      [
+        { EventItemId: 1, EventItemMatterFile: " 27-0216 ", EventItemMinutesSequence: 45, EventItemPassedFlagName: "Pass", EventItemActionName: "Adopted", EventItemTitle: "Collision  repair" },
+        { EventItemId: 2, EventItemMatterFile: "27-0999", EventItemMinutesSequence: 46, EventItemPassedFlagName: "Pass" },
+        { EventItemId: 3, EventItemMatterFile: null, EventItemMinutesSequence: 32, EventItemPassedFlagName: "Fail" },
+      ],
+      {
+        "1": [
+          { VotePersonName: "Ken Houston ", VoteValueName: "Abstained" },
+          { VotePersonName: "Kevin  Jenkins", VoteValueName: "Aye" },
+          { VotePersonName: "Pat Stranger", VoteValueName: "Aye" },
+        ],
+        "3": [{ VotePersonName: "Melissa Mejía", VoteValueName: "Nay" }],
+      },
+      roster,
+    );
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({ rowId: "1", fileNumber: "27-0216", sequence: 45, passed: true, action: "Adopted", title: "Collision repair" });
+    expect(rows[0].votes).toEqual([
+      { memberId: "houston", vote: "abstain" },
+      { memberId: "jenkins", vote: "aye" },
+    ]);
+    expect(rows[0].strangers).toEqual([{ name: "Pat Stranger", value: "Aye" }]);
+    expect(rows[1]).toMatchObject({ rowId: "3", fileNumber: null, passed: false });
+  });
+});
+
+describe("matchClerkRows", () => {
+  it("pairs a row with the decision that lists its file number, and a together decision with every file it lists", () => {
+    const rows = [row("a", "26-1762", 26), row("b", "26-1830", 43), row("c", "26-1785", 46)];
+    const decisions = [decision(1000, "passage", ["26-1762"]), decision(2000, "passage", ["26-1830", "26-1785"], "together")];
+    expect(matchClerkRows(rows, decisions)).toEqual({ rows: [0, 1, 1], unmatchedDecisions: [] });
+  });
+
+  it("pairs several rows for one file number with its decisions in order when the counts are equal", () => {
+    // Amended, amended, amended, passed as amended: minutes order against time order.
+    const rows = [row("pass", "26-1540", 38), row("am1", "26-1540", 35), row("am3", "26-1540", 37), row("am2", "26-1540", 36)];
+    const decisions = [decision(100, "amendment", ["26-1540"]), decision(200, "amendment", ["26-1540"]), decision(300, "amendment", ["26-1540"]), decision(400, "passage", ["26-1540"])];
+    expect(matchClerkRows(rows, decisions).rows).toEqual([3, 0, 2, 1]);
+  });
+
+  it("counts a procedural decision when the clerk has a row for it", () => {
+    const rows = [row("out-of-order", "26-1843", 19), row("published", "26-1843", 107)];
+    const decisions = [decision(100, "procedural", ["26-1843"]), decision(900, "passage", ["26-1843"])];
+    expect(matchClerkRows(rows, decisions).rows).toEqual([0, 1]);
+  });
+
+  it("drops procedural decisions when the counts differ", () => {
+    // Opening a hearing has no row; the vote on the item has one.
+    const rows = [row("adopted", "27-0229", 26)];
+    const decisions = [decision(100, "procedural", ["27-0229"]), decision(200, "passage", ["27-0229"])];
+    expect(matchClerkRows(rows, decisions)).toEqual({ rows: [1], unmatchedDecisions: [0] });
+  });
+
+  it("pairs from the end when the counts still differ, and leaves the rest not found", () => {
+    // Three rows, four decisions; two are left after dropping the procedural ones: the last two rows are paired.
+    const rows = [row("am1", "26-1", 1), row("am2", "26-1", 2), row("pass", "26-1", 3)];
+    const decisions = [decision(40, "procedural", ["26-1"]), decision(50, "procedural", ["26-1"]), decision(100, "amendment", ["26-1"]), decision(200, "passage", ["26-1"])];
+    expect(matchClerkRows(rows, decisions)).toEqual({ rows: [null, 2, 3], unmatchedDecisions: [0, 1] });
+    // Equal counts pair in order even when one decision is procedural: nothing is dropped.
+    expect(matchClerkRows(rows, decisions.slice(1)).rows).toEqual([0, 1, 2]);
+    // One row, two decisions: the row is paired with the later decision.
+    expect(matchClerkRows([row("pass", "26-2", 9)], [decision(100, "amendment", ["26-2"]), decision(200, "passage", ["26-2"])])).toEqual({ rows: [1], unmatchedDecisions: [0] });
+  });
+
+  it("never pairs a row that has no file number, and reports decisions no row was paired with", () => {
+    const rows = [row("block", null, 40), row("x", "26-9", 41)];
+    const decisions = [decision(100, "passage", ["26-8"]), decision(200, "passage", ["26-9"])];
+    expect(matchClerkRows(rows, decisions)).toEqual({ rows: [null, 1], unmatchedDecisions: [0] });
+  });
+
+  it("compares file numbers without regard to spacing or capitals", () => {
+    expect(matchClerkRows([row("a", "CB 26-17", 1)], [decision(100, "passage", ["cb26-17"])]).rows).toEqual([0]);
+  });
+});

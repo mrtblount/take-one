@@ -1,0 +1,482 @@
+{
+ "client": "pittsburgh",
+ "eventId": 12192,
+ "date": "2026-12-15",
+ "body": "City Council",
+ "mediaId": "7962",
+ "sourceUrl": "https://pittsburgh.legistar.com/MeetingDetail.aspx?LEGID=12192&GID=115&G=B84377D7-CD7F-434A-A5AB-A7BCD775D91D",
+ "lines": [
+  {
+   "id": "385473",
+   "order": 1,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ROLL CALL",
+   "matterType": null
+  },
+  {
+   "id": "385474",
+   "order": 2,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PLEDGE OF ALLEGIANCE",
+   "matterType": null
+  },
+  {
+   "id": "385475",
+   "order": 3,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "MOTION TO AMEND THE AGENDA",
+   "matterType": null
+  },
+  {
+   "id": "385476",
+   "order": 4,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS",
+   "matterType": null
+  },
+  {
+   "id": "385551",
+   "order": 5,
+   "agendaNumber": null,
+   "fileNumber": "2026-1314",
+   "title": "NOW, THEREFORE BE IT RESOLVED, that the Council of the City of Pittsburgh does hereby commend “Edmund “Ed” Farley” for more than 32 years of unwavering commitment to protecting the citizens of Pittsburgh, advancing the firefighting profession and improving the health, safety and well-being of his fellow firefighters; and, BE IT FURTHER RESOLVED, that the Council of the City of Pittsburgh does hereby declare Thursday December 17, 2026 to be Edmund “Ed” Farley’ in the City of Pittsburgh.",
+   "matterType": "Proclamation"
+  },
+  {
+   "id": "385477",
+   "order": 6,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PUBLIC COMMENTS",
+   "matterType": null
+  },
+  {
+   "id": "385478",
+   "order": 7,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRESENTATION OF PAPERS",
+   "matterType": null
+  },
+  {
+   "id": "385479",
+   "order": 8,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILWOMAN DEBORAH L. GROSS PRESENTS:",
+   "matterType": null
+  },
+  {
+   "id": "385480",
+   "order": 9,
+   "agendaNumber": null,
+   "fileNumber": "2026-1303",
+   "title": "Resolution authorizing the Mayor and the Director of the Department of Innovation & Performance, on behalf of the City of Pittsburgh, to enter into an agreement or agreements or amendments thereto with ePlus Technology, Inc., for security advisory services, including a zero trust security assessment along with a tabletop exercise engagement, at a cost not-to-exceed Eighty-Five Thousand Dollars ($85,000) over one (1) year.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385552",
+   "order": 10,
+   "agendaNumber": null,
+   "fileNumber": "2026-1315",
+   "title": "Resolution providing for the issuance of a warrant in favor of Law and Order Technology LLC in the amount of Five Hundred Ninety-Seven Thousand Six Hundred Thirty-Three Dollars and Eighty Cents ($597,633.80) for the purchase of Panasonic FZG3 MDTs for Public Safety, including accessories, Touchcare coverage, field engineering support, and premier deployment.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385481",
+   "order": 11,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILMAN KHARI MOSLEY PRESENTS:",
+   "matterType": null
+  },
+  {
+   "id": "385482",
+   "order": 12,
+   "agendaNumber": null,
+   "fileNumber": "2026-1304",
+   "title": "Resolution authorizing the issuance of a warrant in favor of Pittsburgh Regional Transit, 345 Sixth Avenue, Fifth Floor, Pittsburgh, PA 15222, in an amount not to exceed FIFTEEN THOUSAND THREE HUNDRED FIFTY DOLLARS AND FIFTY CENTS ($15,350.50), for transportation services for the 2026 Richard S. Caliguiri Great Race on September 27, 2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385483",
+   "order": 13,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILWOMAN KIM SALINETRO PRESENTS:",
+   "matterType": null
+  },
+  {
+   "id": "385484",
+   "order": 14,
+   "agendaNumber": null,
+   "fileNumber": "2026-1305",
+   "title": "Resolution authorizing the Mayor, the Director of the Office of Management and Budget, and the Director of the Department of Public Works to enter into an Agreement or Agreements with the Richard King Mellon Foundation for the purpose of receiving grant funds in an amount not to exceed SIX MILLION ONE HUNDRED TWENTY THOUSAND ($6,120,000.00) dollars for the Mellon Square Restaurant Revitalization project.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385485",
+   "order": 15,
+   "agendaNumber": null,
+   "fileNumber": "2026-1306",
+   "title": "Resolution providing for an amended Reimbursement Agreement or Agreements with the Pennsylvania Department of Transportation for costs associated with the Preliminary Engineering, Final Design, Right of Way, and Construction phases of the Liberty Ave Highway Safety Improvements Program (HSIP); providing for the payment of the costs thereof, not to exceed Sixteen Million Four Hundred Forty-Three Thousand Three Hundred Six Dollars and Thirty-Nine Cents ($16,443,306.39) a net increase of One Million Five Hundred Sixty Thousand One Hundred Fifty-Four Dollars and Forty-Six Cents ($1,560,154.46) from the previously authorized amount, reimbursable at eighty percent; and the municipal share of Commonwealth Incurred Costs not to exceed Twenty-Nine Thousand Seven Hundred Dollars ($29,700.00), an increase of Zero Dollars ($0.00) from the previously authorized amount (356 of 2026). Future Resolutions will authorize the project specific agreements.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385486",
+   "order": 16,
+   "agendaNumber": null,
+   "fileNumber": "2026-1307",
+   "title": "Resolution providing for an Agreement or Agreements with A. Folino Construction for costs associated with the Construction Phase of the Liberty Avenue HSIP Project; providing for the payment of the costs thereof, not to exceed Twelve Million Six Hundred Sixty-Six Thousand Six Hundred Sixty-Six Dollars and Twenty-One Cents ($12,666,666.21), reimbursable at various rates.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385487",
+   "order": 17,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILWOMAN ERIKA STRASSBURGER PRESENTS:",
+   "matterType": null
+  },
+  {
+   "id": "385488",
+   "order": 18,
+   "agendaNumber": null,
+   "fileNumber": "2026-1308",
+   "title": "Resolution authorizing the reappropriation of Four Million Dollars ($4,000,000.00) of 2026 funds into 2027 to pay for anticipated case resolution.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385489",
+   "order": 19,
+   "agendaNumber": null,
+   "fileNumber": "2026-1309",
+   "title": "Resolution providing for the sale of certain property, acquired by the City of Pittsburgh at tax sales. ITEMS A through W: [A: 2525 Wylie Avenue, 10-G-55 (Council District 6) DELETED], [B: 2527 Wylie Avenue, 10-G-56 (Council District 6) DELETED], [C: 2529 Wylie Avenue, 10-G-57 (Council District 6) DELETED], [D: 2535 Wylie Avenue, 10-G-59 (Council District 6) DELETED], E: 809 Clarissa Street, 26-P-109 (Council District 6), [F: 625 54th Street, 81-A-133 (Council District 7) DELETED], [G: 623 54th Street, 81-A-134 (Council District 7) DELETED], H: 6403 Dean Street, 124-G-71 (Council District 9), I: 6429 Winslow Street, 124-P-177 (Council District 9), J: 6919 Bennett Street, 125-H-305 (Council District 9), K: 6921 Bennett Street, 125-H-306-A (Council District 9), L: 6935 Hamilton Avenue, 125-M-315 (Council District 9), M: 6937 Hamilton Avenue, 125-M-316 (Council District 9), N: 7133 Mount Vernon Street, 174-A-50 (Council District 9) O: 7109 Race Street, 174-E-86 (Council District 9), P: 7628 Hamilton Avenue, 175-C-1 (Council District 9), Q: 27 Millbridge Street, 14-A-296 (Council District 3), R: 0 West Carson Street Front, 42-D-79-1 (Council District 2), S: 0 West Carson Street, 43-S-88 (Council District 2), T: 0 West Carson Street, 43-S-89 (Council District 2), U: 1954 Ley Street, 48-E-218 (Council District 1), V: 928 Morrison Avenue, 22-C-141 (Council District 6), W: 1940 Noblestown Road, 40-S-96 (Council District 2).",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385490",
+   "order": 20,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILMAN R. DANIEL LAVELLE PRESENTS:",
+   "matterType": null
+  },
+  {
+   "id": "385491",
+   "order": 21,
+   "agendaNumber": null,
+   "fileNumber": "2026-1310",
+   "title": "Resolution appointing Cathy Samuels as a Member of the Gender Equity Commission for a term to expire December 14, 2029.",
+   "matterType": "Appointment-Requiring Vote"
+  },
+  {
+   "id": "385492",
+   "order": 22,
+   "agendaNumber": null,
+   "fileNumber": "2026-1311",
+   "title": "Communication from Rea Price, Director of the Office of Management and Budget, submitting to City Council the attached status update from the Grants Office for the week ended December 11, 2026.",
+   "matterType": "Communication"
+  },
+  {
+   "id": "385493",
+   "order": 23,
+   "agendaNumber": null,
+   "fileNumber": "2026-1312",
+   "title": "Communication from Rea Price, Director of the Office of Management and Budget, submitting the weekly report of all purchases exceeding $5,000 made through cooperative purchasing agreements, pursuant to § 218.04 of the City Code, for the week ended December 11, 2026.",
+   "matterType": "Communication"
+  },
+  {
+   "id": "385494",
+   "order": 24,
+   "agendaNumber": null,
+   "fileNumber": "2026-1313",
+   "title": "Communication from City Controller Rachael Heisler submitting a fiscal audit of the Stormwater Management Trust Fund (SMTF), dated December 2026.",
+   "matterType": "Communication"
+  },
+  {
+   "id": "385495",
+   "order": 25,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "UNFINISHED BUSINESS",
+   "matterType": null
+  },
+  {
+   "id": "385496",
+   "order": 26,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "REPORTS OF COMMITTEE - FINAL ACTION",
+   "matterType": null
+  },
+  {
+   "id": "385497",
+   "order": 27,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILWOMAN ERIKA STRASSBURGER PRESENTS COMMITTEE ON FINANCE AND LAW",
+   "matterType": null
+  },
+  {
+   "id": "385498",
+   "order": 28,
+   "agendaNumber": null,
+   "fileNumber": "2026-1296",
+   "title": "Report of the Committee on Finance and Law for December 9, 2026 with an Affirmative Recommendation.",
+   "matterType": "Report"
+  },
+  {
+   "id": "385499",
+   "order": 29,
+   "agendaNumber": null,
+   "fileNumber": "2026-1221",
+   "title": "Resolution amending Resolution 860 of 2025, which authorized seven (7) Open-End Professional Services Agreements with five (5) vendors to provide professional services on an on-call basis as required related to building department training services as needed by the various Departments of the City of Pittsburgh, each agreement at an amount not-to-exceed two hundred fifty thousand dollars ($250,000) annually for a three-year term, and providing for the funding of the costs thereof, by adding an additional four (4) Open-End Professional Services Agreements with four (4) vendors for a total of eleven (11) Open-end Professional Services Agreements with nine (9) vendors.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385500",
+   "order": 30,
+   "agendaNumber": null,
+   "fileNumber": "2026-1222",
+   "title": "Resolution amending Resolution No. 273 of 2026 which authorized One Hundred Thirty-One (131) Open-End Professional Services Agreements with multiple vendors to provide on-call professional services as needed by the various Departments of the City of Pittsburgh, with each Agreement being at an amount not-to-exceed One Million Five Hundred Thousand ($1,500,000) annually for a Three (3) year term providing for the funding of the costs thereof, by authorizing an additional Sixteen (16) Agreements for an updated total of One Hundred Fourteen (114) Open-End Professional Service Agreements.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385501",
+   "order": 31,
+   "agendaNumber": null,
+   "fileNumber": "2026-1223",
+   "title": "Resolution amending Resolution No. 272 of 2026 which authorized One Hundred Thirty-One (131) Open-End Professional Services Agreements with multiple vendors to provide on-call professional services as needed by the various Departments of the City of Pittsburgh, with each Agreement being at an amount not-to-exceed Seven Hundred Fifty Thousand Dollars ($750,000) annually for a Three (3) year term providing for the funding of the costs thereof, by authorizing an additional Sixteen (16) Agreements for an updated total of One Hundred Fourteen (114) Open-End Professional Service Agreements.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385502",
+   "order": 32,
+   "agendaNumber": null,
+   "fileNumber": "2026-1224",
+   "title": "Resolution authorizing the issuance of a warrant in favor of Christopher Janosko, and their legal counsel, Chaffin Luhana LLP, in an amount not to exceed One Hundred Twelve Thousand Five Hundred Dollars and Zero Cents ($112,500.00), in full and final settlement of litigation filed in the Common Pleas Court of Allegheny County at No. GD-26-001160, payable over one year. (Executive Session held on 12/8/26)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385503",
+   "order": 33,
+   "agendaNumber": null,
+   "fileNumber": "2026-1225",
+   "title": "Resolution authorizing the issuance of a warrant in favor of Debra A. Ferlet, and their legal counsel, Ainsman Levine LLC, in an amount not to exceed Two Hundred Fifty Thousand Dollars and Zero Cents ($250,000.00), in full and final settlement of litigation filed in the Common Pleas Court of Allegheny County at No. GD 21-007781, payable over one year. (Executive Session held on 12/8/26)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385504",
+   "order": 34,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILMAN ANTHONY COGHILL PRESENTS COMMITTEE ON PUBLIC SAFETY AND WELLNESS",
+   "matterType": null
+  },
+  {
+   "id": "385505",
+   "order": 35,
+   "agendaNumber": null,
+   "fileNumber": "2026-1297",
+   "title": "Report of the Committee on Public Safety and Wellness for December 9, 2026 with an Affirmative Recommendation.",
+   "matterType": "Report"
+  },
+  {
+   "id": "385506",
+   "order": 36,
+   "agendaNumber": null,
+   "fileNumber": "2026-1217",
+   "title": "Resolution authorizing the Mayor, the Director of the Office of Management and Budget, and the Department of Public Safety to enter into an Agreement or Agreements with PennDot for the purpose of receiving grant funds in the amount $257,594.46 (TWO HUNDRED FIFTY SEVEN THOUSAND FIVE HUNDRED AND NINETY FOUR DOLLARS AND FORTY SIX CENTS) to support enforcement efforts of Impaired Driving, Aggressive Driving, Occupant Protection, Pedestrian Safety and Distracted Driving.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385507",
+   "order": 37,
+   "agendaNumber": null,
+   "fileNumber": "2026-1264",
+   "title": "Resolution amending Resolution 411 of 2026, which authorized the Mayor and the Director of Public Safety to enter on behalf of the City of Pittsburgh into a Professional Services Agreement or Agreements with Operation Better Block to conduct the Safe Passages youth violence prevention program, by increasing the approved amount by TWO HUNDRED THOUSAND DOLLARS ($200,000.00), for an amended total cost not to exceed FOUR HUNDRED FIFTY THOUSAND DOLLARS ($450,000.00) over two (2) years. (Waiver of Rule 8 requested)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385508",
+   "order": 38,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILWOMAN KIM SALINETRO PRESENTS COMMITTEE ON PUBLIC WORKS AND INFRASTRUCTURE",
+   "matterType": null
+  },
+  {
+   "id": "385509",
+   "order": 39,
+   "agendaNumber": null,
+   "fileNumber": "2026-1298",
+   "title": "Report of the Committee on Public Works and Infrastructure for December 9, 2026 with an Affirmative Recommendation.",
+   "matterType": "Report"
+  },
+  {
+   "id": "385510",
+   "order": 40,
+   "agendaNumber": null,
+   "fileNumber": "2026-1220",
+   "title": "Resolution authorizing the Mayor, the Director of the Office of Management and Budget, and the Director of the Department of Mobility and Infrastructure to enter into an Agreement or Agreements with the Pennsylvania Department of Transportation for the purpose of receiving grant funds from the Automated Red Light Enforcement Grant Program in the amount not to exceed FOUR HUNDRED FIFTY EIGHT THOUSAND SEVEN HUNDRED EIGHTY TWO DOLLARS AND THIRTY SEVEN CENTS ($458,782.37) to replace the traffic signals at the intersection of Terrace Street and Darragh Street.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385511",
+   "order": 41,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILPERSON ROBERT CHARLAND PRESENTS COMMITTEE ON HUMAN RESOURCES",
+   "matterType": null
+  },
+  {
+   "id": "385512",
+   "order": 42,
+   "agendaNumber": null,
+   "fileNumber": "2026-1299",
+   "title": "Report of the Committee on Human Resources for December 9, 2026 with an Affirmative Recommendation.",
+   "matterType": "Report"
+  },
+  {
+   "id": "385513",
+   "order": 43,
+   "agendaNumber": null,
+   "fileNumber": "2026-1216",
+   "title": "Resolution amending Resolution 530 of 2024 authorizing the Mayor and the Commission on Human Relations to expand the Agreement/Agreements with Ruder Law for legal services related to the enforcement of City Code Chapter 659.03 Unlawful Housing Practices by increasing the approved amount by Fifty Thousand Dollars ($50,000) for an amended total cost not-to-exceed a total of Two Hundred Twenty-Five Thousand Dollars ($225,000) over Five (5) years.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385514",
+   "order": 44,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILMAN BOBBY WILSON PRESENTS COMMITTEE ON LAND USE & ECONOMIC DEVELOPMENT",
+   "matterType": null
+  },
+  {
+   "id": "385515",
+   "order": 45,
+   "agendaNumber": null,
+   "fileNumber": "2026-1300",
+   "title": "Report of the Committee on Land Use and Economic Development for December 9, 2026 with an Affirmative Recommendation.",
+   "matterType": "Report"
+  },
+  {
+   "id": "385516",
+   "order": 46,
+   "agendaNumber": null,
+   "fileNumber": "2026-1227",
+   "title": "Resolution amending Resolution No. 759 of 1989, providing for the implementation of a Residential Parking Permit Program (RPPP) Area \"Q\" in the North Oakland Community (Council District #8), to provide for the implementation of Hybrid RPP on select streets pursuant to Pittsburgh Code Chapter 549.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385517",
+   "order": 47,
+   "agendaNumber": null,
+   "fileNumber": "2026-1284",
+   "title": "Resolution further amending Resolution No. 834 of 2025, effective December 31, 2025, as amended, entitled “Resolution adopting and approving the 2026 Capital Budget, the proposed 2026 Community Development Program, and the 2026 through 2031 Capital Improvement Program” by decreasing EMERGENCY SOLUTIONS GRANT by Seventeen Thousand Four Hundred Twenty-Five Dollars ($17,425), increasing HOUSING OPPORTUNITIES FOR PERSONS WITH AIDS by Ninety-Three Thousand Three Hundred One Dollars ($93,301), and decreasing HOME INVESTMENT PARTNERSHIPS PROGRAM by Eighty-Two Thousand Six Hundred Eighteen Dollars and Seventy-Nine Cents ($82,618.79). These changes are made in response to program allocations by the U.S. Department of Housing & Urban Development and come at no cost to the City of Pittsburgh.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385518",
+   "order": 48,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILWOMAN DEBORAH L. GROSS PRESENTS COMMITTEE ON INNOVATION, PERFORMANCE, ASSET MANAGEMENT, AND TECHNOLOGY",
+   "matterType": null
+  },
+  {
+   "id": "385519",
+   "order": 49,
+   "agendaNumber": null,
+   "fileNumber": "2026-1301",
+   "title": "Report of the Committee on Innovation, Performance, Asset Management, and Technology for December 9, 2026 with an Affirmative Recommendation.",
+   "matterType": "Report"
+  },
+  {
+   "id": "385520",
+   "order": 50,
+   "agendaNumber": null,
+   "fileNumber": "2026-1265",
+   "title": "Resolution amending Resolution 418 of 2026, which authorized the Mayor and the Director of Public Safety to enter into an amended agreement or agreements with [Informing Design] Julota for software subscription-based client relations management services, by increasing the total not-to-exceed amount by SEVENTY-FOUR THOUSAND AND TWENTY DOLLARS ($74,020.00) for a new total not to exceed THREE HUNDRED FIFTY THOUSAND, SIXTY-FOUR DOLLARS AND SEVENTY-TWO CENTS ($350,064.72) over five years. (Waiver of Competitive Process Received)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385521",
+   "order": 51,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILMAN KHARI MOSLEY PRESENTS COMMITTEE ON INTERGOVERNMENTAL AND EDUCATIONAL AFFAIRS",
+   "matterType": null
+  },
+  {
+   "id": "385523",
+   "order": 52,
+   "agendaNumber": null,
+   "fileNumber": "2026-1302",
+   "title": "Report of the Committee on Intergovernmental and Educational Affairs for December 9, 2026 with an Affirmative Recommendation.",
+   "matterType": "Report"
+  },
+  {
+   "id": "385524",
+   "order": 53,
+   "agendaNumber": null,
+   "fileNumber": "2026-1218",
+   "title": "Resolution adopting Plan Revision to the City of Pittsburgh’s Official Sewage Facilities Plan for 31 Isabella Street, Pittsburgh, PA 15212, at no cost to the City.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "385525",
+   "order": 54,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "MOTIONS AND RESOLUTIONS",
+   "matterType": null
+  },
+  {
+   "id": "385530",
+   "order": 55,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "MOTION TO RECONSIDER BILL 2026-1294",
+   "matterType": null
+  },
+  {
+   "id": "385529",
+   "order": 56,
+   "agendaNumber": null,
+   "fileNumber": "2026-1294",
+   "title": "NOW, THEREFORE BE IT RESOLVED, that the Council of the City of Pittsburgh affirms its commitment to the health and well-being of residents and urges ACHD to pause final approval of Installation Permit #0051-I011 unless and until the permit is revised to enforce the Lowest Achievable Emission Rate (LAER), and to post all application and modeling documents online so impacted residents across Allegheny County can meaningfully participate and Pittsburgh City Council can be briefed on the impacts to city neighborhoods and residents. BE IT FURTHER RESOLVED, that a copy of this Will of Council shall be sent to Allegheny County Executive Sara Innamorato, Allegheny County Health Department Director Dr. Iulia Vann, the ACHD Air Pollution Control Advisory Committee, Allegheny County Council, the ACHD Air Quality Program, and U.S. Representative Summer Lee.",
+   "matterType": "Will of Council"
+  },
+  {
+   "id": "385526",
+   "order": 57,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "EXCUSE ABSENT MEMBERS",
+   "matterType": null
+  },
+  {
+   "id": "385527",
+   "order": 58,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "APPROVAL OF MINUTES",
+   "matterType": null
+  },
+  {
+   "id": "385528",
+   "order": 59,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ADJOURNMENT",
+   "matterType": null
+  }
+ ]
+}

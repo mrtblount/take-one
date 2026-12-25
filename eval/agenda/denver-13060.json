@@ -1,0 +1,842 @@
+{
+ "client": "denver",
+ "eventId": 13060,
+ "date": "2026-11-23",
+ "body": "City Council",
+ "mediaId": "20571",
+ "sourceUrl": "https://denver.legistar.com/MeetingDetail.aspx?LEGID=13060&GID=655&G=928A1C29-26D7-4A5D-8DD4-947A533B1CC6",
+ "lines": [
+  {
+   "id": "240905",
+   "order": 1,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PLEDGE OF ALLEGIANCE",
+   "matterType": null
+  },
+  {
+   "id": "240906",
+   "order": 2,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "LAND ACKNOWLEDGEMENT",
+   "matterType": null
+  },
+  {
+   "id": "240907",
+   "order": 3,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ROLL CALL",
+   "matterType": null
+  },
+  {
+   "id": "240908",
+   "order": 4,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "APPROVAL OF THE MINUTES",
+   "matterType": null
+  },
+  {
+   "id": "240909",
+   "order": 5,
+   "agendaNumber": null,
+   "fileNumber": "26-1786",
+   "title": "Minutes of Monday, November 16, 2026",
+   "matterType": "Approved Minutes"
+  },
+  {
+   "id": "240910",
+   "order": 6,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCIL ANNOUNCEMENTS",
+   "matterType": null
+  },
+  {
+   "id": "240911",
+   "order": 7,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRESENTATIONS",
+   "matterType": null
+  },
+  {
+   "id": "240912",
+   "order": 8,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COMMUNICATIONS",
+   "matterType": null
+  },
+  {
+   "id": "240913",
+   "order": 9,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS",
+   "matterType": null
+  },
+  {
+   "id": "241123",
+   "order": 10,
+   "agendaNumber": null,
+   "fileNumber": "26-1795",
+   "title": "A Proclamation Committing to Protecting Human and Civil Rights in Hosting the 2028 Democratic National Convention in Denver",
+   "matterType": "Proclamation"
+  },
+  {
+   "id": "240985",
+   "order": 11,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RECAP OF BILLS TO BE CALLED OUT",
+   "matterType": null
+  },
+  {
+   "id": "240914",
+   "order": 12,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RESOLUTIONS",
+   "matterType": null
+  },
+  {
+   "id": "241001",
+   "order": 13,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "City Council - Direct Files",
+   "matterType": null
+  },
+  {
+   "id": "241000",
+   "order": 14,
+   "agendaNumber": null,
+   "fileNumber": "26-1793",
+   "title": "A resolution approving a proposed Grant Agreement between the City and County of Denver and Denver 2028 Host Committee for the 2028 Downtown Activations Development Project. Approves a proposed grant agreement between the City and County of Denver and the Denver 2028 Host Committee for $40,000,000.00 for the 2028 Downtown Activations Development Project, in Council District 10. The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. Council member Sandoval approved direct filing this item on 11-19-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241005",
+   "order": 15,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "240915",
+   "order": 16,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Community Planning and Housing Committee",
+   "matterType": null
+  },
+  {
+   "id": "240916",
+   "order": 17,
+   "agendaNumber": null,
+   "fileNumber": "26-1685",
+   "title": "A resolution approving a proposed Second Amendatory Agreement between the City and County of Denver and Urban Peak Denver to support rapid rehousing services to youth ages 18-24, citywide. Amends a contract with Urban Peak Denver to add $988,580.00 for a new total of $3,700,659.00 and to add 12 months for a new end date of 12-31-2028 to support rapid rehousing services to youth ages 18-24, citywide (HOST-202578584/HOST-202686417-02). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-10-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240917",
+   "order": 18,
+   "agendaNumber": null,
+   "fileNumber": "26-1686",
+   "title": "A resolution approving a proposed Second Amendatory Agreement between the City and County of Denver and Jewish Family Service of Colorado, Inc to provide rapid rehousing support to families experiencing literal homelessness, citywide. Amends a contract with Jewish Family Service of Colorado to add $2,728,668.00 for a new total of $7,052,149.00 and to add 12 months for a new end date of 12-31-2028 to provide rapid rehousing support to families experiencing literal homelessness, citywide (HOST-202578285/HOST-202686418-02). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-10-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240918",
+   "order": 19,
+   "agendaNumber": null,
+   "fileNumber": "26-1687",
+   "title": "A resolution approving a proposed Ninth Amendatory Agreement between the City and County of Denver and US Motels North, Inc. to provide emergency motel accommodations during times of severe weather activation and/or to utilize for other emergency shelter as needed for families and individuals experiencing literal homelessness, citywide. Amends a contract with US Motels North, Inc. to add $2,750,000.00 for a new total of $9,627,900.00 and to add 12 months for a new end date of 12-31-2027, to provide emergency motel accommodations during times of severe weather activation and/or to utilize for other emergency shelter as needed for families and individuals experiencing literal homelessness, citywide (HOST-202367041/HOST-202686364-09). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-10-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240919",
+   "order": 20,
+   "agendaNumber": null,
+   "fileNumber": "26-1688",
+   "title": "A resolution approving a proposed Amendatory Agreement between the City and County of Denver and Colorado Village Collaborative to support programming and operations at the Steele Village Micro-Community. Amends a contract with Colorado Village Collaborative (CVC) to add $1,652,805.00 for a new total of $3,265,298.00 and to add 12 months for a new end date of 12-31-2027 to support programming and operations at the Steele Village Micro-Community, in Council District 9 (HOST-202581807/HOST-202685302-01). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-10-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240920",
+   "order": 21,
+   "agendaNumber": null,
+   "fileNumber": "26-1689",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Colorado Health Network, Inc. for Housing Opportunities for Persons with AIDS (HOPWA) services including Tenant Based Rental Assistance (TBRA), Short Term Rent Mortgage Utility Assistance (STRMU), Supportive Services, and Permanent Housing Placement (PHP) programs, citywide. Approves a contract with Colorado Health Network, Inc. (CHN) for $2,636,064.00 with an end date of 6-30-2027 for Housing Opportunities for Persons with AIDS (HOPWA) services including Tenant Based Rental Assistance (TBRA), Short Term Rent Mortgage Utility Assistance (STRMU), Supportive Services, and Permanent Housing Placement (PHP) programs, citywide (HOST-202684784). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-10-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240921",
+   "order": 22,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "240922",
+   "order": 23,
+   "agendaNumber": null,
+   "fileNumber": "26-1707",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Stifel, Nicolaus & Company Inc. to provide municipal financial advisory services. Approves a contract with Stifel, Nicolaus & Company, Incorporated for $750,000.00 ($150,000.00/year) and for an initial term of three years with two optional 1-year renewals to provide municipal financial advisory services, citywide (FINAN-202686100). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-10-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240923",
+   "order": 24,
+   "agendaNumber": null,
+   "fileNumber": "26-1709",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Frasca & Associates, LLC to provide municipal financial advisory services for Airport-related matters, in connection with financial obligations for and on behalf of the Airport Enterprise. Approves a contract with Frasca & Associates, L.L.C. for $1,570,000.00 ($300,000.00/year and an annual escalation of $10,000.00/year) and for an initial term of 3 years with two optional 1-year renewals to provide municipal financial advisory services for Airport-related matters, in connection with financial obligations for and on behalf of the Airport Enterprise, citywide (FINAN-202686334). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-10-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240924",
+   "order": 25,
+   "agendaNumber": null,
+   "fileNumber": "26-1711",
+   "title": "A resolution approving a proposed Third Amendatory Agreement between the City and County of Denver and Neumo Group, LLC formerly known as Avenu STR IP, LLC formerly known as Linebarger Analytics & Information Services, LLC for software to monitor short-term rental listings. Amends a contract with Neumo Group, LLC to add $97,252.70 for a new total of $833,252.70 and to add three years for a new end date of 4-12-2029 for software to monitor short-term rental listings, citywide (EXCIS-202158461/EXCIS-202684235-03). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-10-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240925",
+   "order": 26,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Health and Safety Committee",
+   "matterType": null
+  },
+  {
+   "id": "240926",
+   "order": 27,
+   "agendaNumber": null,
+   "fileNumber": "26-1672",
+   "title": "A Resolution approving a proposed Amendatory Agreement between the City and County of Denver and Clayton Early Learning, Trustee, George W. Clayton Trust to provide 160 Head Start and 22 Early Head Start slots in Denver. No change to contract term, citywide. Amends a contract with Clayton Early Learning, Trustee, George W. Clayton Trust to add $1,487,602.00 for new total of $1,982,602.00 to provide 160 Head Start and 22 Early Head Start slots in Denver. No change to contract term, citywide (MOEAI-202684223/MOEAI-202685536-01). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240927",
+   "order": 28,
+   "agendaNumber": null,
+   "fileNumber": "26-1675",
+   "title": "A resolution approving a proposed Amendatory Agreement between the City and County of Denver and Family Star, Inc. to provide 55 Head Start and 12 Early Head Start slots in Denver. No change to contract term, citywide. Amends a contract with Family Star, Inc. to add $209,373.00 for a new total of $704,373.00 to provide 55 Head Start and 12 Early Head Start slots in Denver. No change to contract term, citywide (MOEAI-202684224/MOEAI-202685924-01). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240928",
+   "order": 29,
+   "agendaNumber": null,
+   "fileNumber": "26-1677",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and GES Coalition, Inc. for food and food-based education funding for youth provided by the Healthy Food for Denver's Kid Initiative, in Council District 9. Approves a contract with GES Coalition, Inc. for $730,203.28 with an end date of 7-31-2029 for food and food-based education funding for youth provided by the Healthy Food for Denver's Kid Initiative, in Council District 9 (ENVHL-202684834). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240929",
+   "order": 30,
+   "agendaNumber": null,
+   "fileNumber": "26-1681",
+   "title": "A resolution approving a proposed Second Amendatory Agreement between the City and County of Denver and ET Technologies Inc. to provide the city with hazardous materials response and waste management services critical to facility operations, public health and safety. Amends a contract with ET Technologies, Inc. to add two years for a new end date of 1-17-2029 to continue to provide the City with hazardous materials response and waste management services critical to facility operations, public health and safety. No change to contract capacity, citywide (ESEQD-202370291/ESEQD-202685570-02). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240930",
+   "order": 31,
+   "agendaNumber": null,
+   "fileNumber": "26-1682",
+   "title": "A resolution approving a proposed Amendatory Agreement between the City and County of Denver and Environmental Hazmat Services, Inc. to provide the City with hazardous materials response and waste management services critical to facility operations. Amends a contract with Environmental Hazmat Services, Inc. to add two years for a new end date of 1-17-2029 to continue to provide the City with hazardous materials response and waste management services critical to facility operations, public health and safety. No change to contract capacity, citywide (ESEQD-202370232/ENVHL-202686073-01). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240931",
+   "order": 32,
+   "agendaNumber": null,
+   "fileNumber": "26-1684",
+   "title": "A resolution approving a proposed Amendatory Agreement between the City and County of Denver and Mile High Early Learning Centers to provide 226 Head Start slots in Denver. No change to contract term, citywide. Amends a contract with Mile High Early Learning Centers to add $1,976,340.00 for new total of $2,471,340.00 to provide 226 Head Start slots in Denver. No change to contract term, citywide (MOEAI-202684199/MOEAI-202685534-01). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240932",
+   "order": 33,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Parks, Art, and Culture Committee",
+   "matterType": null
+  },
+  {
+   "id": "240933",
+   "order": 34,
+   "agendaNumber": null,
+   "fileNumber": "26-1692",
+   "title": "A resolution approving a proposed Second Amendatory Agreement between the City and County of Denver and David Binkley for caretaker duties at Echo Lake Lodge. Amends a Caretaker Agreement with David Binkley to add 12 months for a new end date of 12-31-2027 at Echo Lake Lodge located at 13264 Chicago Creek Road, Idaho Springs, Colorado 80452. No change to the contract capacity, in Mountain Parks (PARKS-202368050/PARKS-202686070-02). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-10-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240934",
+   "order": 35,
+   "agendaNumber": null,
+   "fileNumber": "26-1693",
+   "title": "A resolution approving a proposed Amendatory Agreement between the City and County of Denver and Edward Knight for caretaker duties at Genesee. Amends a Caretaker Agreement with Edward Knight to add five years for a new end date of 3-1-2032 at Patrick House at Genesse Park located at 26771 Genesee Lane, Golden, Colorado 80401. No change to the contract capacity, Mountain Parks (PARKS-202472488/PARKS-202686072-01). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-10-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240935",
+   "order": 36,
+   "agendaNumber": null,
+   "fileNumber": "26-1694",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Denver Youth Program for the pass through of grant funds for outdoor programs under State Board of the Great Outdoors Colorado Trust Fund (GOCO), citywide. Approves a contract with Denver Youth Program dba Metro Denver Partners for $1,172,023.31 with an end date of 12-31-2030 for the pass through of grant funds for outdoor programs under State Board of the Great Outdoors Colorado Trust Fund (GOCO), citywide (PARKS-202582340). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-10-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240936",
+   "order": 37,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Transportation and Infrastructure Committee",
+   "matterType": null
+  },
+  {
+   "id": "240937",
+   "order": 38,
+   "agendaNumber": null,
+   "fileNumber": "26-1676",
+   "title": "A resolution laying out, opening and establishing as part of the City street system a parcel of land as a public alley, bounded by California Street, 29th Street, Welton Street and 30th Street. Dedicates a City-owned parcel of land as Public Right-of-Way as Public Alley, bounded by California Street, 29th Street, Welton Street and 30th Street, in Council District 9. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240938",
+   "order": 39,
+   "agendaNumber": null,
+   "fileNumber": "26-1680",
+   "title": "A resolution laying out, opening and establishing as part of the City street system a parcel of land as East Smith Road, located at the intersection of East Smith Road and North Ulster Street. Dedicates a city-owned parcel of land as public right-of-way as East Smith Road, located at the intersection of East Smith Road and North Ulster Street, in Council District 8. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240939",
+   "order": 40,
+   "agendaNumber": null,
+   "fileNumber": "26-1683",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Morton Electric, Inc. for the Federal Boulevard and Amherst Avenue - HAWK Signal project that will replace an existing span wire signal with a new HAWK pedestrian signal. Approves a contract with MORTON ELECTRIC, INC. for $576,380.00 with an end date of NTP + 180 Days for the Federal Boulevard and Amherst Avenue - HAWK Signal project that will replace an existing span wire signal with a new HAWK pedestrian signal, in Council District 2 (DOTI-202685002). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240940",
+   "order": 41,
+   "agendaNumber": null,
+   "fileNumber": "26-1690",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and HARRIS MILLER MILLER & HANSON, INC. for on-call professional aviation noise consulting services at Denver International Airport. Approves a contract with Harris Miller Miller & Hanson Inc. for $1,000,000.00 and for five years for on-call professional aviation noise consulting to support the Denver International Airport’s Noise Office at Denver International Airport, in Council District 11 (PLANE-202683867). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240941",
+   "order": 42,
+   "agendaNumber": null,
+   "fileNumber": "26-1691",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Mission Yogurt, LLC to design, build, and manage a Maria Empanada concession, on Concourse B, at Denver International Airport. Approves a concession agreement with Mission Yogurt, LLC, doing business as Maria Empanada for guaranteed rent (i.e. Minimum Annual Guarantee (MAG)) of $311,181 plus the Percentage Fee of gross sales of 16% for Food & Beverage sales if the Percentage Fee exceeds MAG and for 12 years to design, build, and manage a Food & Beverage location in Concourse B West Subcore 1 at Denver International Airport in Council District 11 (PLANE-202686254). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "241006",
+   "order": 43,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "240942",
+   "order": 44,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "BILLS FOR INTRODUCTION",
+   "matterType": null
+  },
+  {
+   "id": "241002",
+   "order": 45,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "City Council - Direct Files",
+   "matterType": null
+  },
+  {
+   "id": "240999",
+   "order": 46,
+   "agendaNumber": null,
+   "fileNumber": "26-1792",
+   "title": "A bill for an ordinance amending Ordinance No. 400, Series of 2008, as subsequently amended by Ordinance No. 1659, Series of 2024, Ordinance No. 1208, Series of 2025, Ordinance No. 1279, Series of 2025, Ordinance No. 1427, Series of 2025, Ordinance No. 1606, Series of 2025, Ordinance No. 2149, Series of 2025, Ordinance No. 1187, Series of 2026, Ordinance No. 1333, Series of 2026, and Ordinance No. 1429, Series of 2026, thereby amending the boundaries of the Denver Downtown Development Authority. Amends Ordinance No. 400, Series of 2008, as subsequently amended by Ordinance No. 1659, Series of 2024, Ordinance No. 1208, Series of 2025, Ordinance No. 1279, Series of 2025, Ordinance No. 1427, Series of 2025, Ordinance No. 1606, Series of 2025, Ordinance No. 2149, Series of 2025, Ordinance No. 1187, Series of 2026, Ordinance No. 1333, Series of 2026, and Ordinance No. 1429, Series of 2026, thereby amending the boundaries of the Denver Downtown Development Authority. Council member Sandoval approved direct filing this item on 11-19-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240943",
+   "order": 47,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "240944",
+   "order": 48,
+   "agendaNumber": null,
+   "fileNumber": "26-1710",
+   "title": "A bill for an ordinance making a rescission from General Fund Contingency, making appropriations to agency General Fund budgets and Special Revenue Funds, and authorizing cash transfers. Rescinds budget from General Fund Contingency to appropriate budget in General Fund agencies and appropriate cash transfers to the Liability Claims Special Revenue Fund (SRF), the Risk Management SRF, and the Affordable Housing Property Tax and Other Local Revenue SRF; and authorizes appropriations in the Liability Claims SRF, the Internal Billings and Reimbursements, and the Affordable Housing Property Tax and Other Local Revenue Fund. The Committee approved filing this item at its meeting on 11-10-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240945",
+   "order": 49,
+   "agendaNumber": null,
+   "fileNumber": "26-1712",
+   "title": "A bill for an ordinance creating a new article XIX, creating the business impact opportunity impact program, offering support to small businesses economically impacted by major city-funded construction projects. Creates the business impact opportunity impact program, offering support to small businesses economically impacted by major city-funded construction projects. The Committee approved filing this item at its meeting on 11-10-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240946",
+   "order": 50,
+   "agendaNumber": null,
+   "fileNumber": "26-1719",
+   "title": "A bill for an ordinance establishing a new Fund in the Economic Opportunity Fund Series for the “Business Impact Opportunity” Program (17808). Establishes a new Fund in the Economic Opportunity Fund Series for the “Business Impact Opportunity” Program (17808). The Committee approved filing this item at its meeting on 11-10-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240947",
+   "order": 51,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Health and Safety Committee",
+   "matterType": null
+  },
+  {
+   "id": "240948",
+   "order": 52,
+   "agendaNumber": null,
+   "fileNumber": "26-1695",
+   "title": "A bill for an ordinance approving a proposed Amendatory Agreement between the City and County of Denver and Colorado Department of Human Services, Office of Economic Security, to establish the Temporary Assistance for Needy Families (TANF) funding allocation to Denver for performance of the County’s duties and responsibilities in implementing the Works Program. Amends an Intergovernmental Agreement with the Colorado Department of Human Services, Office of Economic Security to add $27,543,885.22 for a new total of $27,543,885.22 to establish the Temporary Assistance for Needy Families (TANF) funding allocation to Denver for performance of the County’s duties and responsibilities in implementing the Works Program. No change to IGA term, citywide (SOCSV-202684632/SOCSV-202684632-01). The last regularly scheduled Council meeting within the 30-day review period is on 12-14-2026. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241007",
+   "order": 53,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "240949",
+   "order": 54,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Transportation and Infrastructure Committee",
+   "matterType": null
+  },
+  {
+   "id": "240950",
+   "order": 55,
+   "agendaNumber": null,
+   "fileNumber": "26-1654",
+   "title": "A bill for an ordinance amending Ordinance No. 1291, Series of 2021, concerning the “Transportation and Mobility” Special Revenue Fund. Amends Ordinance No. 1291, Series of 2021, concerning the “Transportation and Mobility” Special Revenue Fund. The Committee approved filing this item at its meeting on 11-4-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240951",
+   "order": 56,
+   "agendaNumber": null,
+   "fileNumber": "26-1696",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the South Broadway Streetscape (Iowa Avenue to Wesley Avenue) Local Maintenance District, in Council District 7. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the South Broadway Streetscape (Iowa to Wesley) Local Maintenance District, in Council District 7. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240952",
+   "order": 57,
+   "agendaNumber": null,
+   "fileNumber": "26-1697",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the South Broadway Streetscape (Wesley Avenue to Yale Avenue) Local Maintenance District, in Council District 7. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the South Broadway Streetscape (Wesley to Yale) Local Maintenance District, in Council District 7. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240953",
+   "order": 58,
+   "agendaNumber": null,
+   "fileNumber": "26-1698",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the South Downing Street Pedestrian Mall Local Maintenance District, in Council Districts 6 and 7. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the South Downing Street Pedestrian Mall Local Maintenance District, in Council Districts 6 and 7. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240954",
+   "order": 59,
+   "agendaNumber": null,
+   "fileNumber": "26-1699",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance, and replacement of the St. Luke’s Pedestrian Mall Local Maintenance District, in Council Districts 9 and 10. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the St. Luke’s Pedestrian Mall Local Maintenance District, in Council Districts 9 and 10. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240955",
+   "order": 60,
+   "agendaNumber": null,
+   "fileNumber": "26-1700",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the West 32nd Avenue Pedestrian Mall Local Maintenance District, in Council District 1. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the West 32nd Avenue Pedestrian Mall Local Maintenance District, in Council District 1. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240956",
+   "order": 61,
+   "agendaNumber": null,
+   "fileNumber": "26-1701",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the 15th Street Pedestrian Mall Local Maintenance District, in Council District 10. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the 15th Street Pedestrian Mall Local Maintenance District, in Council District 10. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240957",
+   "order": 62,
+   "agendaNumber": null,
+   "fileNumber": "26-1702",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance, and replacement of the Consolidated Morrison Road Pedestrian Mall Local Maintenance District, Council District 3. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the Consolidated Morrison Road Pedestrian Mall Local Maintenance District, Council District 3. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240958",
+   "order": 63,
+   "agendaNumber": null,
+   "fileNumber": "26-1703",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of Delgany Street Local Maintenance District, in Council District 10. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the Delgany Street Local Maintenance District, Council District 10. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240959",
+   "order": 64,
+   "agendaNumber": null,
+   "fileNumber": "26-1704",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the East 13th Avenue Pedestrian Mall Local Maintenance District, in Council District 10. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the East 13th Avenue Pedestrian Mall Local Maintenance District, Council District 10. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240960",
+   "order": 65,
+   "agendaNumber": null,
+   "fileNumber": "26-1705",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the Expanded Greektown Pedestrian Mall Local Maintenance District, in Council District 10. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the Expanded Greektown Pedestrian Mall Local Maintenance District, in Council District 10. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240961",
+   "order": 66,
+   "agendaNumber": null,
+   "fileNumber": "26-1706",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the South Broadway Streetscape (Arizona Avenue to Iowa Avenue) Local Maintenance District, in Council District 7. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement for the South Broadway Streetscape (Arizona to Iowa) Local Maintenance District, in Council District 7. The Committee approved filing this item at its meeting on 11-11-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241008",
+   "order": 67,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "240962",
+   "order": 68,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "BILLS FOR FINAL CONSIDERATION",
+   "matterType": null
+  },
+  {
+   "id": "240967",
+   "order": 69,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Community Planning and Housing Committee",
+   "matterType": null
+  },
+  {
+   "id": "240968",
+   "order": 70,
+   "agendaNumber": null,
+   "fileNumber": "26-1627",
+   "title": "A bill for an ordinance amending Article I, In General, of Chapter 30 of the Denver Revised Municipal Code to change the reviewing entity for historic rehabilitation tax credit projects. Amends DRMC Section 30-10 to allow review of historic preservation tax credit applications by the Department of Community Planning and Development. The Committee approved filing this item at its meeting on 11-3-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240973",
+   "order": 71,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "240974",
+   "order": 72,
+   "agendaNumber": null,
+   "fileNumber": "26-1638",
+   "title": "A bill for an ordinance making appropriations to pay the expenses of conducting the public business for the year 2027 and for the purposes required by the Charter and by other law. Approves an ordinance establishing the 2027 Annual Appropriation (Long Bill). The Committee approved filing this item at its meeting on 11-3-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240975",
+   "order": 73,
+   "agendaNumber": null,
+   "fileNumber": "26-1640",
+   "title": "A bill for an ordinance clarifying the name, purpose, and allowable expenditures and revenues for the City Council District Special Revenue Fund in the General Government Fund Series. Amends Special Revenue Fund 11701, the “City Council District Special Revenue Fund”, to formally change the name to “City Council Procurement Special Revenue Fund”, which has been informally used since 2022, and clarify the allowable uses. The Committee approved filing this item at its meeting on 11-3-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241004",
+   "order": 74,
+   "agendaNumber": null,
+   "fileNumber": "26-1641",
+   "title": "A bill for an ordinance making rescissions of unused capital project funds from completed and deferred capital programs. Approves a rescission of $16,124,511.94 of unused capital improvements funds from a variety of capital programs as necessary for appropriations made in the 2027 Capital Improvement Plan. The Committee approved filing this item at its meeting on 11-3-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240976",
+   "order": 75,
+   "agendaNumber": null,
+   "fileNumber": "26-1642",
+   "title": "A bill for an ordinance establishing a new Fund in the Culture and Recreation Fund Series for the “Convention Marketing and Tourism Promotion” Program (15845). Establishes the “Convention Marketing and Tourism Promotion” Special Revenue Fund in the Culture and Recreation Fund Series to receive Visit Denver’s share of the Lodgers’ Tax revenue and make payments to Visit Denver in accordance with the City’s agreement. The Committee approved filing this item at its meeting on 11-3-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240977",
+   "order": 76,
+   "agendaNumber": null,
+   "fileNumber": "26-1643",
+   "title": "A bill for an ordinance amending Ordinance 275, Series of 2012, as amended by Ordinance No. 739, Series of 2014, concerning the authorization of transfers from the Denver Arts and Venues Special Revenue Fund (15815) to the DAV Capital Projects Fund (38336). Amends Ordinance No. 275, Series of 2012, as amended by Ordinance No. 739, Series of 2014, to clarify the allowability and authorization of transfers from the Denver Arts and Venues Special Revenue Fund, Fund 15815, to the DAV capital projects Fund, Fund 38336, for DAV capital projects. The Committee approved filing this item at its meeting on 11-3-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240978",
+   "order": 77,
+   "agendaNumber": null,
+   "fileNumber": "26-1644",
+   "title": "A bill for an ordinance amending Ordinance 737, Series of 2022, concerning the “Mandatory Affordable Housing Fee-in-Lieu” Fund (16815), and authorizing a cash transfer from Fund 16815 to the General Fund in 2026. Amends Ordinance No. 737, Series of 2022, to clarify the allowable revenues and expenditures in the “Mandatory Affordable Housing Fee-In-Lieu” Special Revenue Fund (Fund 16815) in the Community Development Fund Series and authorizes a cash transfer to the General Fund in 2026. The Committee approved filing this item at its meeting on 11-3-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240979",
+   "order": 78,
+   "agendaNumber": null,
+   "fileNumber": "26-1645",
+   "title": "A bill for an ordinance amending Ordinance 94, Series of 2025, concerning the “Property Tax Rebate” Fund (16818). Amends Ordinance No. 94, Series of 2025, to change the budget basis of the “Property Tax Rebate” Special Revenue Fund in the Community Development Fund Series from appropriated, lapsing to appropriated, non-lapsing. The Committee approved filing this item at its meeting on 11-3-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240980",
+   "order": 79,
+   "agendaNumber": null,
+   "fileNumber": "26-1646",
+   "title": "A bill for an ordinance establishing a new Fund in the Special Trust Fund Series for the “Denver Downtown Development Authority Custodial Fund” (56893) and authorizing a cash transfer from the “Denver Downtown Development Authority Special Revenue Fund” to the new Custodial Fund. Establishes the “Denver Downtown Development Authority (DDDA) Custodial Fund” in the Special Trust Fund Series to hold loan proceeds and interest earnings, collected by the City and County of Denver on DDDA’s behalf, and authorizes a cash transfer from the DDDA Special Revenue Fund, Fund 11893, to this new Custodial Fund. The Committee approved filing this item at its meeting on 11-3-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240981",
+   "order": 80,
+   "agendaNumber": null,
+   "fileNumber": "26-1647",
+   "title": "A bill for an ordinance amending Ordinance No. 696, Series of 2010, as amended by Ordinance 281, Series of 2012, concerning the “Energy Efficiency Assistance” Fund (11859) to change the expending authority to the Office of Climate Action, Sustainability, and Resiliency and change the name of the fund to the “Equity Energy Efficiency” Fund. Amends the “Energy Efficiency Assistance” Special Revenue Fund in the General Government Fund Series to change the expending authority from Human Rights and Community Partnerships to the Office of Climate Action, Sustainability, and Resiliency and to change the fund name to the “Equity Energy Efficiency” Fund. The Committee approved filing this item at its meeting on 11-3-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240982",
+   "order": 81,
+   "agendaNumber": null,
+   "fileNumber": "26-1648",
+   "title": "A bill for an ordinance amending Ordinance No. 1287, Series of 2021, as amended by Ordinance No. 1941, Series of 2023, to change the budget basis of the “Medical Self-Insurance” Internal Service Fund from revenue-based to appropriated. Amends Ordinance 1287, Series of 2021, as amended by Ordinance No. 1941, Series of 2023, to change the budget basis of the “Medical Self-Insurance” Internal Service Fund from revenue-based to appropriated. The Committee approved filing this item at its meeting on 11-3-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240983",
+   "order": 82,
+   "agendaNumber": null,
+   "fileNumber": "26-1649",
+   "title": "A bill for an ordinance amending Ordinance No. 591, Series of 2021, as amended by Ordinance No. 706, Series of 2021, as amended by Ordinance No. 1145, Series of 2021, as amended by Ordinance No. 1192, Series of 2021, as amended by Ordinance No. 374, Series of 2022, as amended by Ordinance No. 969, Series of 2022, as amended by Ordinance No. 1450, Series of 2022, as amended by Ordinance No. 0548, Series of 2023, as amended by Ordinance No. 1326, Series of 2023 as amended by Ordinance No. 1683, Series of 2023 as amended by Ordinance No. 0802, Series of 2024, as amended by Ordinance No. 1561, Series of 2024, as amended by Ordinance No. 1712, Series of 2025, as amended by Ordinance No. 0926, Series of 2026, to allocate interest earnings to support the Business Impact Opportunity Fund. Amends Ordinance No. 591, Series of 2021, as amended by Ordinance No. 706, Series of 2021, as amended by Ordinance No. 1145, Series of 2021, as amended by Ordinance No. 1192, Series of 2021, as amended by Ordinance No. 374, Series of 2022, as amended by Ordinance No. 969, Series of 2022, as amended by Ordinance No. 1450, Series of 2022, as amended by Ordinance No. 0548, Series of 2023, as amended by Ordinance No. 1326, Series of 2023, as amended by Ordinance No. 1683, Series of 2023, as amended by Ordinance No. 0802, Series of 2024, as amended by Ordinance No. 1561, Series of 2024, as amended by Ordinance No. 1712, Series of 2025, as amended by Ordinance No. 926, Series of 2026, to allocate interest earnings to support the Business Impact Opportunity Fund, per the Mayor’s letter to City Council. The Committee approved filing this item at its meeting on 11-3-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240984",
+   "order": 83,
+   "agendaNumber": null,
+   "fileNumber": "26-1650",
+   "title": "A bill for an ordinance establishing a new Fund in the Public Safety Fund Series for the “Denver Peace Officer Training and Support” Program (12827). Establishes the “Denver Peace Officer Training and Support Fund” in the Public Safety Special Revenue Fund Series to receive disbursements from the State of Colorado’s Peace Officer Training and Support Fund and support law enforcement training, in compliance with the requirements of C.R.S. § 24-33.5-122. The Committee approved filing this item at its meeting on 11-3-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241009",
+   "order": 84,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "240965",
+   "order": 85,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Health and Safety Committee",
+   "matterType": null
+  },
+  {
+   "id": "240966",
+   "order": 86,
+   "agendaNumber": null,
+   "fileNumber": "26-1622",
+   "title": "A bill for an ordinance approving a proposed Fiscal Year 2027 Amendment to the Second Amended and Restated Operating Agreement between the City and County of Denver and Denver Health and Hospital Authority, providing for the amounts to be paid for services to residents of Denver, citywide. Approves an intergovernmental agreement with Denver Health and Hospital Authority for $48,796,698.00 and 12 months with an end date of 12-31-2027 to provide a variety of medical services to residents of Denver, citywide (ENVHL-202686075). The last regularly scheduled Council meeting within the 30-day review period is on 12-7-2026. The Committee approved filing this item at its meeting on 11-4-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240963",
+   "order": 87,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Parks, Art, and Culture Committee",
+   "matterType": null
+  },
+  {
+   "id": "240964",
+   "order": 88,
+   "agendaNumber": null,
+   "fileNumber": "26-1652",
+   "title": "A bill for an ordinance amending Sections 39-121(7) of the Revised Municipal Code of the City and County of Denver regarding the Schedule for Use of Facilities, specifically for the Buffalo Bill Museum and Grave. Amends section 39-121 of Denver Revised Municipal Code regarding the fee schedule for use of facilities managed and operated by Denver Mountain Parks. The Committee approved filing this item at its meeting on 11-3-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "241010",
+   "order": 89,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "240969",
+   "order": 90,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Transportation and Infrastructure Committee",
+   "matterType": null
+  },
+  {
+   "id": "240970",
+   "order": 91,
+   "agendaNumber": null,
+   "fileNumber": "26-1633",
+   "title": "A bill for an ordinance concerning the Airport Facilities of the City and County of Denver; authorizing the incurrence of the Bond Anticipation Note Subordinate Obligation under the General Subordinate Bond Ordinance in a maximum aggregate principal amount not to exceed $500,000,000 with a note purchase agreement to be entered into for the purposes of defraying the costs of certain approved projects, and providing other details in connection therewith; providing the maximum rate and other terms and other details of the Bond Anticipation Note Subordinate Obligation, which shall be evidenced by a note purchase agreement and a note; authorizing the execution of certain related agreements; ratifying action previously taken; providing for other related matters; and providing the effective date of this ordinance. An ordinance to authorize the Manager of Finance, Chief Financial Officer to issue City and County of Denver Airport System Tax-Exempt Bond Anticipation Note Subordinate Obligation, Series 2026A (the “Note”), in the aggregate principal amount of $500 million for the purpose of providing cash flow for current projects in the Airports existing 2023-2027 Capital Improvement Plan. The Committee approved filing this item at its meeting on 11-4-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240971",
+   "order": 92,
+   "agendaNumber": null,
+   "fileNumber": "26-1636",
+   "title": "A bill for an ordinance revoking the revocable permit granted by Ordinance No. 378, Series of 2006, to Exempla St. Joseph Hospital. Revokes Ordinance No. 378, Series of 2006 which granted a revocable permit to Exempla St. Joseph Hospital, their successors and assigns, to encroach into the Right-of-Way with an enclosed pedestrian bridge over North Franklin Street between East 18th Avenue and East 19th Avenue, in Council District 10. The Committee approved filing this item at its meeting on 11-4-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240972",
+   "order": 93,
+   "agendaNumber": null,
+   "fileNumber": "26-1637",
+   "title": "A bill for an ordinance revoking the revocable permit granted by Resolution No. 602, Series of 2015, to The Bike Hub, Inc. Revokes Resolution No. 0602, Series of 2015 which granted a revocable permit to The Bike Hub, Inc., their successors and assigns, to encroach into the right of way with a bike station building, waterline, sanitary sewer, electrical power line, gas line, and signage at 1800 16th Street, in Council District 10. The Committee approved filing this item at its meeting on 11-4-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240986",
+   "order": 94,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRE-RECESS ANNOUNCEMENT",
+   "matterType": null
+  },
+  {
+   "id": "240988",
+   "order": 95,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RECESS",
+   "matterType": null
+  },
+  {
+   "id": "240989",
+   "order": 96,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCIL RECONVENES AND RESUMES ITS REGULAR SESSION",
+   "matterType": null
+  },
+  {
+   "id": "240990",
+   "order": 97,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "UNFINISHED BUSINESS",
+   "matterType": null
+  },
+  {
+   "id": "240991",
+   "order": 98,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS",
+   "matterType": null
+  },
+  {
+   "id": "240992",
+   "order": 99,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PUBLIC HEARINGS - BILLS FOR FINAL CONSIDERATION",
+   "matterType": null
+  },
+  {
+   "id": "240995",
+   "order": 100,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRE-ADJOURNMENT ANNOUNCEMENT",
+   "matterType": null
+  },
+  {
+   "id": "240997",
+   "order": 101,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ADJOURN",
+   "matterType": null
+  },
+  {
+   "id": "240998",
+   "order": 102,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PENDING",
+   "matterType": null
+  },
+  {
+   "id": "241003",
+   "order": 103,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "FOR 12-7-2026",
+   "matterType": null
+  },
+  {
+   "id": "240994",
+   "order": 104,
+   "agendaNumber": null,
+   "fileNumber": "26-1578",
+   "title": "A bill for an ordinance changing the zoning classification for 515 West Mississippi Avenue, 1050 South Fox Street and 500 West Tennessee Avenue in Athmar Park. Approves a map amendment to rezone property from I-A, UO-2 to I-MX-5 with waivers, located at 515 West Mississippi Avenue, 1050 South Fox Street & 500 West Tennessee Avenue, in Council District 7. The Committee approved filing this item at its meeting on 10-28-2026.",
+   "matterType": "Bill"
+  }
+ ]
+}

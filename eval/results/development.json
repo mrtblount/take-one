@@ -1,0 +1,114 @@
+{
+ "set": "development",
+ "scoredAt": "2026-12-24T23:00:32.076Z",
+ "notRead": [],
+ "rows": [
+  {
+   "city": "Denver",
+   "meetings": 2,
+   "decisions": 74,
+   "found": 74,
+   "votes": 962,
+   "right": 955,
+   "wrong": 0,
+   "blank": 7,
+   "missed": 0
+  },
+  {
+   "city": "Pittsburgh",
+   "meetings": 1,
+   "decisions": 14,
+   "found": 14,
+   "votes": 126,
+   "right": 126,
+   "wrong": 0,
+   "blank": 0,
+   "missed": 0
+  },
+  {
+   "city": "Oakland",
+   "meetings": 1,
+   "decisions": 49,
+   "found": 48,
+   "votes": 392,
+   "right": 382,
+   "wrong": 2,
+   "blank": 0,
+   "missed": 8
+  }
+ ],
+ "meetings": [
+  {
+   "meetingKey": "denver-13100",
+   "city": "Denver",
+   "rows": 34,
+   "found": 34,
+   "resultRows": 34,
+   "resultCorrect": 34,
+   "resultWrong": 0,
+   "resultNone": 0,
+   "resultNotFound": 0,
+   "votes": 442,
+   "correct": 437,
+   "wrong": 0,
+   "blank": 5,
+   "votesNotFound": 0,
+   "extraDecisions": []
+  },
+  {
+   "meetingKey": "denver-13112",
+   "city": "Denver",
+   "rows": 40,
+   "found": 40,
+   "resultRows": 40,
+   "resultCorrect": 40,
+   "resultWrong": 0,
+   "resultNone": 0,
+   "resultNotFound": 0,
+   "votes": 520,
+   "correct": 518,
+   "wrong": 0,
+   "blank": 2,
+   "votesNotFound": 0,
+   "extraDecisions": []
+  },
+  {
+   "meetingKey": "pittsburgh-12187",
+   "city": "Pittsburgh",
+   "rows": 14,
+   "found": 14,
+   "resultRows": 14,
+   "resultCorrect": 14,
+   "resultWrong": 0,
+   "resultNone": 0,
+   "resultNotFound": 0,
+   "votes": 126,
+   "correct": 126,
+   "wrong": 0,
+   "blank": 0,
+   "votesNotFound": 0,
+   "extraDecisions": []
+  },
+  {
+   "meetingKey": "oakland-9622",
+   "city": "Oakland",
+   "rows": 49,
+   "found": 48,
+   "resultRows": 49,
+   "resultCorrect": 48,
+   "resultWrong": 0,
+   "resultNone": 0,
+   "resultNotFound": 1,
+   "votes": 392,
+   "correct": 382,
+   "wrong": 2,
+   "blank": 0,
+   "votesNotFound": 8,
+   "extraDecisions": [
+    3,
+    6,
+    8
+   ]
+  }
+ ]
+}
