@@ -1,4 +1,4 @@
-// The bill poster: the durable run that takes one meeting from a recording to a pole.
+// The bill poster: the durable run that takes one meeting from a recording to flyers on its city's pole.
 //
 // It is a workflow, so it survives restarts, retries what fails, and can wait for days. It listens,
 // reads, writes, checks, waits for the audio to be cut, and posts. Plain code reads the votes; a
@@ -573,13 +573,13 @@ export const staple = internalMutation({
       } else if (row.state.kind === "posted" || row.state.kind === "flagged") up.push(row);
     }
     const held = flyers.filter((row) => row.state.kind === "held").length;
-    // With nothing up yet and flyers still waiting for their audio, the meeting is not a pole yet.
+    // With nothing up yet and flyers still waiting for their audio, the meeting is not up yet.
     const waiting = flyers.some((row) => row.state.kind === "checked" || row.state.kind === "drafted");
     if (up.length === 0 && waiting) return { posted: 0, held };
     const meeting = await ctx.db.get("meetings", meetingId);
     const city = meeting ? await ctx.db.get("cities", meeting.cityId) : null;
     const lead = up.find((row) => row.kind === "decision");
-    // When every flyer was held, the run is still over: the pole stands empty, and says what was held and why.
+    // When every flyer was held, the run is still over: the meeting is up with no flyers, and says what was held and why.
     await logStage(ctx, meetingId, "posted");
     await ctx.db.patch("meetings", meetingId, {
       status: "posted",

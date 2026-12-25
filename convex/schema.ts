@@ -17,7 +17,7 @@ export default defineSchema({
   members: defineTable({ cityId: v.id("cities"), slug: v.string(), name: v.string(), lastName: v.string() })
     .index("by_city", ["cityId", "slug"]),
 
-  // One meeting. It becomes a pole once its flyers are posted. "waiting": seen on the clerk's
+  // One meeting. Its flyers go up on its city's pole once they are posted. "waiting": seen on the clerk's
   // calendar, and nobody has brought the recording yet.
   meetings: defineTable({
     cityId: v.id("cities"),
@@ -28,12 +28,12 @@ export default defineSchema({
     playerUrl: v.string(),
     durationMs: v.number(),
     status: literals("waiting", "listening", "reading", "writing", "cutting", "posted", "failed"),
-    // The durable run that is turning it into a pole, and the Sentry trace every step of that run continues.
+    // The durable run that is putting it up, and the Sentry trace every step of that run continues.
     workflowId: v.optional(vWorkflowId),
     trace: v.optional(v.string()),
     flyers: v.number(),
     tabs: v.number(),
-    // The flyer that gives the pole its face on the street: the most divided vote.
+    // The flyer that gives the meeting its face on the street: the most divided vote.
     lead: v.optional(v.object({ headline: v.string(), outcomeWord: v.string(), ayes: v.number(), noes: v.number() })),
   })
     .index("by_key", ["key"])
@@ -195,7 +195,7 @@ export default defineSchema({
     ),
   }).index("by_name", ["name"]),
 
-  // Each step of turning a meeting into a pole, with how long it took.
+  // Each step of putting a meeting up, with how long it took.
   runs: defineTable({
     meetingId: v.id("meetings"),
     step: v.string(),

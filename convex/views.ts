@@ -112,10 +112,10 @@ export const flyerView = v.object({
   tornTotal: v.number(),
 });
 
-/** Where a meeting is on its way to being a pole. */
+/** Where a meeting is on its way to being up. */
 export const stage = v.union(v.literal("listening"), v.literal("reading"), v.literal("writing"), v.literal("cutting"), v.literal("posted"));
 
-/** One meeting, as a pole. */
+/** One meeting, as it hangs on its city's pole. */
 export const poleView = v.object({
   city: v.object({ slug: v.string(), name: v.string(), state: v.string(), body: v.string(), seats: v.number() }),
   meeting: v.object({
@@ -132,9 +132,9 @@ export const poleView = v.object({
   held: v.array(v.object({ id: v.string(), fileNumber: v.union(v.string(), v.null()), title: v.string(), reasons: v.array(v.string()) })),
   // The tab to point a newcomer at: a dissenting member's own words on the most divided vote.
   takeFirst: v.union(v.string(), v.null()),
-  // Where the meeting is on its way to being a pole. Flyers appear one by one while it is "cutting".
+  // Where the meeting is on its way to being up. Flyers appear one by one while it is "cutting".
   stage,
-  // How the run that made this pole went, step by step: "listening", "reading", "writing", "cutting".
+  // How the run that put this meeting up went, step by step: "listening", "reading", "writing", "cutting".
   // `ms` is null for the step that is running now.
   made: v.array(v.object({ step: v.string(), ms: v.union(v.number(), v.null()), detail: v.union(v.string(), v.null()) })),
   note: v.optional(v.string()),
@@ -147,19 +147,19 @@ export const tornCounts = v.object({
   tabs: v.record(v.string(), v.number()),
 });
 
-/** A pole as it appears on the street: enough to choose one. */
+/** A meeting as it appears on the street: enough to choose one. A city has one pole, and the pages hang its meetings on it, newest on top. */
 export const poleSummary = v.object({
   key: v.string(),
   city: v.object({ slug: v.string(), name: v.string(), state: v.string() }),
   date: v.string(),
   title: v.string(),
   durationMs: v.number(),
-  // "posted" for a finished pole; an earlier stage for one that is being put up right now.
+  // "posted" for a meeting that is up; an earlier stage for one that is being put up right now.
   stage,
   flyers: v.number(),
   tabs: v.number(),
   torn: v.number(),
-  // The flyer shown first, to give the pole a face.
+  // The flyer shown first, to give the meeting a face.
   lead: v.union(v.object({ headline: v.string(), outcomeWord: v.string(), ayes: v.number(), noes: v.number() }), v.null()),
 });
 

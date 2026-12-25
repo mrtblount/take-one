@@ -67,8 +67,8 @@ cron, HTTP actions, a search index on flyers, typed environment variables, and t
 ## How long it takes
 
 The Denver City Council meeting of December 21, 2026 ran 57 minutes. From its audio being uploaded
-to its pole being up: heard in 8 seconds, read in 2, eight flyers written in 14, 93 clips cut in
-under 6. Each pole's own times are at its foot.
+to its flyers being up: heard in 8 seconds, read in 2, eight flyers written in 14, 93 clips cut in
+under 6. Each meeting's own times are at the foot of its page.
 
 ## Recordings
 

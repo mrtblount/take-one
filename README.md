@@ -20,7 +20,7 @@ council member vote, and what reason did they give. Take One answers with the re
 
 Built for [Build Break](https://buildbreak.sh), December 2026.
 
-## How a meeting becomes a pole
+## How a meeting goes up
 
 1. **Someone brings the recording.** A person downloads it from the city's public player.
 2. **Listen.** AssemblyAI transcribes it with the millisecond each word starts and ends.
