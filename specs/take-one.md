@@ -186,6 +186,8 @@ my council member vote on housing"; cities that do not use Legistar or Granicus.
 
 ## Decisions to review (made by Claude on 2026-12-24 while Tony was away)
 
+On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no longer wait for him.
+
 1. **The product.** Take One, chosen from 19 concepts by a panel of six simulated judges. Claude's
    own first idea, a live referee for meetings, ranked 18th and was dropped.
 2. **The stack.** Vite and Convex static hosting rather than Next.js and Vercel, because last
@@ -197,21 +199,21 @@ my council member vote on housing"; cities that do not use Legistar or Granicus.
 4. **The look.** A telephone pole with photocopied flyers.
 5. **The cities.** Denver, Pittsburgh and Oakland, because their clerks publish each member's vote
    and their recordings can be downloaded.
-6. **Repository.** Private at `github.com/mrtblount/take-one` until Tony makes it public. The work is
-   on the branch `cvx-3-build-entry`, in pull request 1. `hackathon.md` cites commit hashes, so the
-   merge to `main` should keep them (a merge commit, not a squash). Judges read the default branch,
-   so the pull request has to be merged before the entry is submitted.
-7. **Convex project** `build-break` in Tony's personal team, dev deployment only.
+6. **Repository.** Public at `github.com/mrtblount/take-one` since 2026-12-25, on Tony's word. Pull
+   request 1 was merged with a merge commit, not a squash, so the commit hashes `hackathon.md` cites
+   are on `main`, which is the branch judges read.
+7. **Convex project** `build-break` in Tony's personal team: a production deployment that serves the
+   live site, and the dev deployment the work is done on.
 8. **Spend so far.** Convex AI Gateway transcription, about $0.30 per hour of meeting, plus the
    second listens and the writing model on every run. Each meeting was run several times today.
    Claude's rough estimate for the day is $15 to $25 in all, most of it the writing model on about
    thirty runs. It is an estimate: the Convex dashboard has the real figure.
-9. **Recordings and robots.txt. This one needs Tony.** On the first afternoon a script fetched four
-   recordings from the cities' video host (Granicus). Its `robots.txt` asks automated clients to
-   stay out, which Claude read only afterwards. Claude stopped, removed the script, and changed the
-   design so a person brings each recording. Still open: whether the four recordings already on the
-   laptop may be used for the public poles as they are or should be downloaded again by hand, and
-   who downloads the twelve recordings the locked evaluation needs.
+9. **Recordings and robots.txt.** On the first afternoon a script fetched four recordings from the
+   cities' video host (Granicus). Its `robots.txt` asks automated clients to stay out, which Claude
+   read only afterwards. Claude stopped, removed the script, and changed the design so a person
+   brings each recording. Tony decided on 2026-12-25 that the four recordings are used for the
+   public poles as they are. Still open: who downloads the twelve recordings the locked evaluation
+   needs.
 10. **Three speech models on every roll call.** Found on the Denver meeting of 2026-12-14: the first
     model wrote "Torres? Aye." on two amendments the clerk announced as failing with seven nays;
     two other models hear "Nay." The second listen costs a few cents a meeting through the Convex AI
@@ -229,8 +231,17 @@ my council member vote on housing"; cities that do not use Legistar or Granicus.
     and "Not Adopted" for the other two. The flyer is withdrawn with what the record says, and
     listed under the pole with the reason. In a city with no published record it would stay up,
     which is a limit of reading a recording alone.
-14. **The live URL is the dev deployment.** No production deploy was made, because that waits for
-    Tony. The dev URL is public and stable. Its tear counts include the tears made while testing.
+14. **The live URL is the production deployment** since 2026-12-25, so later development cannot
+    change what judges see. Production was loaded from a snapshot of the dev deployment: the four
+    poles and the records behind them, with every voice clip byte for byte the same, and nothing
+    made while testing. Each Convex component started fresh there. Its tear count started at zero;
+    one tear on a Pittsburgh tab is Claude's check that counting works. The dev deployment stays up,
+    and its tear counts still include the tears made while testing.
 15. **A demo video and a screenshot were rendered by code** (a headless browser driving the live
     site, with each voice clip laid in at the moment the page played it). They are on the laptop,
     not in the repository, for Tony to upload if he wants them.
+16. **Whole-meeting transcripts stay in the repository** (`data/transcripts/`). They include
+    residents who spoke at public comment, by name. Claude first leaned toward taking them out.
+    Tony decided on 2026-12-25 to keep them: the meetings are public and already published by the
+    cities, and the tests and the scorecard cannot be re-run without them. The live app shows only
+    council members' words.
