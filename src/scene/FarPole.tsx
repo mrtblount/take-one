@@ -1,19 +1,87 @@
 import { Link } from "react-router";
 import type { PoleSummary } from "../../convex/views";
-import { doing } from "../going-up/made";
-import { count, dayAndYear, duration } from "../lib/format";
+import { few, type Town } from "../data/towns";
+import { count, duration } from "../lib/format";
 import { random, seedOf } from "../paper/random";
+import { widthOnSign } from "../type/signs";
+import { Day, GoingUpPlate } from "./Plates";
 
 const PAPERS = ["canary", "pink", "green", "white", "blue"] as const;
 
-/** Another meeting's pole, further down the street: a sign with its name and day, and whatever is stapled to it. */
-export function FarPole({ pole }: { pole: PoleSummary }) {
-  const next = random(seedOf(pole.key));
+/** How many plates there is room for under the latest one before the next pole's sign begins. */
+const UNDER = 3;
+
+/** Another city's pole, further down the street: its name, its latest meeting, and what is under that. */
+export function FarPole({ town }: { town: Town }) {
+  const { city, pole, earlier, goingUp } = town;
+  const [next] = goingUp;
+  const [days, more] = few(earlier, UNDER);
   return (
-    <Link to={`/pole/${pole.key}`} className="far-pole">
+    <li className="far-pole" style={{ "--wide": widthOnSign(city).toFixed(2) }}>
+      <Link to={`/pole/${pole.key}`} className="far-latest">
+        <Wood pole={pole} />
+        <span className="blade">
+          {city.name}&nbsp;<small>{city.state}</small>
+        </span>{" "}
+        <span className="day-plate">
+          <Day date={pole.date} />
+        </span>{" "}
+        {pole.stage === "posted" ? (
+          <span className="plate">
+            {/* It may break between the hours and the minutes, but not inside either. */}
+            {duration(pole.durationMs).replace(/(\d) /g, "$1\u00a0")}
+            <br />
+            <u>
+              {pole.flyers ? count(pole.flyers, "flyer") : "No flyers up yet"}
+            </u>
+          </span>
+        ) : (
+          <GoingUpPlate />
+        )}
+      </Link>
+      {next && (
+        <Link to={`/pole/${next.key}`}>
+          <span className="sr-only">{city.name}, </span>
+          <GoingUpPlate>
+            <u>
+              <Day date={next.date} under={pole.date} />
+            </u>
+          </GoingUpPlate>
+        </Link>
+      )}
+      {days.length > 0 && (
+        <div className="far-earlier">
+          <p>Earlier</p>
+          <ul>
+            {days.map(({ key, date }) => (
+              <li key={key}>
+                <Link to={`/pole/${key}`} className="day-plate">
+                  <span className="sr-only">{city.name}, </span>
+                  <Day date={date} under={pole.date} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {more.length > 0 && (
+            <Link to={`/pole/${pole.key}`}>
+              {more.length} more
+              <span className="sr-only"> from {city.name}</span>
+            </Link>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** The pole itself, with whatever is stapled to it: one scrap of colour for each flyer. */
+function Wood({ pole: { key, flyers } }: { pole: PoleSummary }) {
+  const next = random(seedOf(key));
+  return (
+    <span aria-hidden className="far-wood">
       <Crossarm />
-      <span aria-hidden className="far-papers">
-        {Array.from({ length: Math.min(pole.flyers, 9) }, (_, i) => (
+      <span className="far-papers">
+        {Array.from({ length: Math.min(flyers, 9) }, (_, i) => (
           <i
             key={i}
             data-paper={PAPERS[i % PAPERS.length]}
@@ -24,42 +92,6 @@ export function FarPole({ pole }: { pole: PoleSummary }) {
           />
         ))}
       </span>
-      <span className="far-signs">
-        <span className="blade">
-          {pole.city.name} <small>{pole.city.state}</small>
-        </span>{" "}
-        <DayPlate date={pole.date} />{" "}
-        {pole.stage === "posted" ? (
-          <span className="plate">
-            {duration(pole.durationMs)}
-            <br />
-            <u>
-              {pole.flyers ? count(pole.flyers, "flyer") : "No flyers up yet"}
-            </u>
-          </span>
-        ) : (
-          <GoingUpPlate />
-        )}
-      </span>
-    </Link>
-  );
-}
-
-/** The day of a meeting, bolted under the name. Two poles in one city differ by nothing else. */
-export function DayPlate({ date }: { date: string }) {
-  const { day, year } = dayAndYear(date);
-  return (
-    <time className="day-plate" dateTime={date}>
-      {day} <small>{year}</small>
-    </time>
-  );
-}
-
-/** Somebody is at this pole with a staple gun right now, so the road crew put its boards out. */
-export function GoingUpPlate({ step }: { step?: string }) {
-  return (
-    <span className="plate plate-going-up">
-      <b>Going up now</b> {step && doing(step)}
     </span>
   );
 }

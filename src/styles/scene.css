@@ -274,8 +274,17 @@
     text-transform: uppercase;
     white-space: nowrap;
   }
-  .blade + .day-plate {
-    margin: 4px 0 0 9px;
+  /* A day to go to is underlined like any link. The one in front of the reader is blacked out. */
+  a.day-plate time {
+    text-decoration: underline 0.1em;
+    text-underline-offset: 0.16em;
+  }
+  .day-plate[aria-current],
+  a.day-plate:hover {
+    border-color: var(--color-chalk);
+    outline-color: #1d1d1c;
+    background: #1d1d1c;
+    color: var(--color-chalk);
   }
   .plate {
     display: block;
@@ -322,6 +331,46 @@
   .meeting .plate-going-up {
     margin-top: 16px;
   }
+  /* The days to move between, beside the pole they are on. */
+  .days {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .days ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px 10px;
+  }
+  .days .day-plate {
+    padding-block: 0.46em 0.32em;
+    font-size: 16px;
+  }
+  .days .day-plate > small {
+    font-size: 0.62em;
+    vertical-align: 0.46em;
+  }
+  /* A plate with small letters on it is no taller than the one beside it. */
+  :is(.days, .far-earlier) small {
+    line-height: 0;
+  }
+  .days summary {
+    margin-block: -4px;
+    padding-block: 4px;
+    font-size: 0.88em;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .days details ul {
+    margin-top: 12px;
+  }
+  .days .plate-going-up {
+    margin-top: 0;
+  }
+  .meeting > .days + p {
+    margin-top: 16px;
+  }
   .decisions {
     margin-top: 14px;
   }
@@ -366,14 +415,21 @@
      the poles share one set of measurements, so the wires always meet the crossarms. */
   .distance {
     --lift: -66px;
+    container-type: inline-size;
     position: relative;
-    display: flow-root;
+    display: grid;
+    /* Where each of the three signs hangs. One with more on it than usual moves the next one down. */
+    grid-template-rows: 149px 113px minmax(118px, auto) auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
     width: var(--flyer-w);
     min-height: 494px;
     margin: 30px auto 0;
     overflow: clip;
     background: var(--color-sky) var(--tx-paper, none);
     rotate: -0.8deg;
+  }
+  .distance > ul {
+    display: contents;
   }
   .wires {
     position: absolute;
@@ -388,18 +444,66 @@
   .wires path {
     vector-effect: non-scaling-stroke;
   }
+  /* A sign, bolted to the edge of its pole. The wood is drawn behind it, where the pole stands. */
   .far-pole {
-    /* How thick it looks, how far across it stands, where its top is, and how far below that its sign. */
+    /* How thick the pole looks, how far across it stands, where its top is, and how far below that its
+       paper starts. Then the largest its name is set, and the room there is for it. */
     --far: 32px;
     --at: 10%;
     --top: 104px;
-    --sign: 124px;
-    position: absolute;
+    --paper-at: 252px;
+    --name: 22px;
+    --room: calc(90cqw - 34px);
     z-index: 3;
+    grid-area: 2 / 1 / 5;
+    place-self: start;
+    margin-left: calc(var(--at) + var(--far) - 3px);
+    color: var(--color-toner);
+    white-space: nowrap;
+  }
+  .far-pole:nth-of-type(2) {
+    --far: 20px;
+    --at: 46%;
+    --top: 178px;
+    --paper-at: 288px;
+    --name: 19px;
+    --room: calc(54cqw - 22px);
+    z-index: 2;
+    grid-row: 3;
+  }
+  /* The furthest one stands by the edge, so its signs point back this way. */
+  .far-pole:nth-of-type(3) {
+    --far: 13px;
+    --at: 90%;
+    --top: 224px;
+    --paper-at: 350px;
+    --name: 17px;
+    --room: calc(44cqw - 22px);
+    z-index: 1;
+    grid-row: 4;
+    justify-self: end;
+    margin: 0 calc(100% - var(--at) - 3px) 0 0;
+    text-align: right;
+  }
+  .far-pole,
+  .far-pole > * {
+    display: grid;
+    justify-items: start;
+  }
+  .far-pole:nth-of-type(3),
+  .far-pole:nth-of-type(3) > * {
+    justify-items: end;
+  }
+  /* More on it than usual, so the next sign has to be told where this one ends. */
+  .far-pole:has(.far-earlier, .plate-going-up) {
+    padding-bottom: 16px;
+  }
+  .far-wood {
+    position: absolute;
+    z-index: -1;
     top: calc(var(--top) + var(--lift));
     bottom: 0;
     left: var(--at);
-    display: block;
     width: var(--far);
     background: #57504a
       linear-gradient(
@@ -410,24 +514,10 @@
       );
     color: #3a3632;
   }
-  .far-pole:nth-of-type(2) {
-    --far: 20px;
-    --at: 46%;
-    --top: 178px;
-    --sign: 160px;
-    z-index: 2;
-  }
-  .far-pole:nth-of-type(3) {
-    --far: 13px;
-    --at: 90%;
-    --top: 224px;
-    --sign: 222px;
-    z-index: 1;
-  }
   /* Whatever is stapled to it, one scrap of colour for each flyer. */
   .far-papers {
     position: absolute;
-    top: calc(var(--sign) + 128px);
+    top: var(--paper-at);
     left: 50%;
     display: grid;
     gap: 3px;
@@ -449,82 +539,171 @@
     width: calc(var(--far) * 4.6);
     translate: -50% 0;
   }
-  .far-signs {
-    position: absolute;
-    top: var(--sign);
-    left: calc(100% - 3px);
-    display: block;
-    color: var(--color-toner);
-    white-space: nowrap;
-  }
-  /* Narrow enough to stay clear of the pole behind it. */
-  .far-signs .plate:not(.plate-going-up) {
-    max-width: 92px;
-    margin-left: 12px;
-    text-wrap: balance;
+  /* A long name is set smaller, the way it is on a real sign. Past a point it breaks instead. */
+  .far-pole .blade {
+    max-width: calc(var(--room) + 4px);
+    font-size: clamp(
+      12px,
+      calc(var(--room) / (var(--wide) + 1.2)),
+      var(--name)
+    );
+    line-height: normal;
     white-space: normal;
-  }
-  .far-signs .plate-going-up {
-    width: max-content;
-    max-width: 176px;
-    white-space: normal;
-  }
-  .far-pole:nth-of-type(2) .blade {
-    font-size: 19px;
-  }
-  .far-pole:nth-of-type(2) .day-plate {
-    font-size: 17px;
-  }
-  /* The furthest one stands by the edge, so its signs point back this way. */
-  .far-pole:nth-of-type(3) .far-signs {
-    right: calc(100% - 3px);
-    left: auto;
-    display: grid;
-    justify-items: end;
-    text-align: right;
   }
   .far-pole:nth-of-type(3) .blade {
+    line-height: 1;
+  }
+  .far-latest > .day-plate {
+    margin: -3.6px 0 0 9px;
+  }
+  .far-pole:nth-of-type(2) .far-latest > .day-plate {
+    margin-top: -2px;
     font-size: 17px;
   }
-  .far-pole:nth-of-type(3) .day-plate {
+  .far-pole:nth-of-type(3) .far-latest > .day-plate {
     margin: 4px 9px 0 0;
     font-size: 16px;
   }
+  /* Narrow enough for the first one to stay clear of the pole behind it, and the others to stay in sight. */
+  .far-pole .plate:not(.plate-going-up) {
+    max-width: 92px;
+    margin-inline: 12px;
+    text-wrap: balance;
+    white-space: normal;
+  }
   .far-pole:nth-of-type(n + 2) .plate:not(.plate-going-up) {
-    max-width: none;
-    white-space: nowrap;
+    max-width: calc(var(--room) - 7px);
   }
-  .far-pole:nth-of-type(3) .plate:not(.plate-going-up) {
-    margin: 8px 12px 0 0;
+  /* The boards are out for the pole they hang on, so they must not cover the next one's name. */
+  .far-pole .plate-going-up {
+    max-width: 88px;
+    margin-top: 8px;
+    padding: 15px 8px 12px;
+    font-size: 13px;
+    white-space: normal;
   }
-  .far-pole:hover .blade {
+  /* What is under the latest one: a smaller plate for each day, the newest of them at the top. */
+  .far-earlier {
+    margin: 6px 12px 0;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .far-earlier ul {
+    display: grid;
+    gap: 2px;
+    margin-block: 2px 4px;
+  }
+  .far-earlier .day-plate {
+    width: auto;
+    font-size: 15px;
+  }
+  .far-earlier > a {
+    margin-block: -3px;
+    padding-block: 3px;
+    font-weight: 700;
+    text-decoration-line: underline;
+  }
+  .far-latest:hover .blade {
     background: var(--color-chalk);
     color: #1d1d1c;
   }
-  /* A board on the nearest pole, naming the ones that are too far off to make out. */
-  .further {
+
+  /* Where the third pole would be when there are more cities than poles in sight: a signpost of its own,
+     by itself at the end of the wires, pointing on to all the rest. */
+  .signpost {
+    --post: 11px;
+    --tip: 12px;
+    --room: calc(54cqw - 44px - var(--tip));
     position: relative;
-    z-index: 4;
-    width: fit-content;
-    margin: 498px 0 26px calc(10% - 10px);
-    padding: 11px 14px 9px;
+    grid-area: 4 / 1 / 6;
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    margin: 18px 12px 0 calc(46% + 32px);
+    padding-block: 10px 76px;
+    line-height: 1;
+  }
+  /* The steel kind, punched all the way down. */
+  .signpost::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 calc(50% - var(--post) / 2);
+    width: var(--post);
+    background: #6d706c;
+    mask: radial-gradient(circle, transparent 1.7px, #000 2.2px) 0 0 / 100% 13px;
+  }
+  .signpost p,
+  .signpost ul {
+    position: relative;
+  }
+  .signpost p {
+    padding: 0.5em 0.7em 0.34em;
     border: 2px solid #1d1d1c;
     outline: 2px solid var(--color-chalk);
     background: var(--color-chalk);
     color: #1d1d1c;
-    font-size: 15px;
-    line-height: 1.3;
-  }
-  .further p {
-    margin-bottom: 0.3em;
-    font-size: 1.1em;
+    font-size: 14px;
     font-weight: 800;
     text-transform: uppercase;
   }
-  .further a {
+  .signpost ul {
+    display: grid;
+    gap: 4px;
+    justify-items: center;
+    margin-top: 8px;
+  }
+  .signpost a {
+    position: relative;
+    isolation: isolate;
     display: block;
-    padding-block: 0.3em;
-    text-decoration-line: underline;
+    padding: 0.66em calc(0.6em + var(--tip)) 0.54em 0.8em;
+    color: var(--color-chalk);
+    font-size: clamp(12.5px, calc(var(--room) / (var(--wide) + 1.4)), 15px);
+    font-weight: 750;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  /* Black, cut to a point, with a chalk line just inside the edge. */
+  .signpost a::before,
+  .signpost a::after {
+    --edge: calc(100% - var(--tip));
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: #1d1d1c;
+    clip-path: polygon(0 0, var(--edge) 0, 100% 50%, var(--edge) 100%, 0 100%);
+  }
+  .signpost a::after {
+    background: var(--color-chalk);
+    clip-path: polygon(
+      evenodd,
+      2px 2px,
+      calc(var(--edge) - 1px) 2px,
+      calc(100% - 2.6px) 50%,
+      calc(var(--edge) - 1px) calc(100% - 2px),
+      2px calc(100% - 2px),
+      2px 2px,
+      4px 4px,
+      calc(var(--edge) - 2px) 4px,
+      calc(100% - 5.2px) 50%,
+      calc(var(--edge) - 2px) calc(100% - 4px),
+      4px calc(100% - 4px),
+      4px 4px
+    );
+  }
+  .signpost a:hover::before {
+    background: var(--color-chalk);
+  }
+  .signpost a:hover::after {
+    background: #1d1d1c;
+  }
+  .signpost a:hover {
+    color: #1d1d1c;
+  }
+  .signpost small {
+    font-size: 0.55em;
+    vertical-align: 0.6em;
   }
 
   /* Pavement: poured in slabs, with weeds where the pole goes in. */
@@ -614,8 +793,18 @@
     .statement p {
       margin-top: 18px;
     }
+    .days .day-plate {
+      font-size: clamp(14.6px, 1.14vw, 18px);
+    }
     .decisions {
       font-size: 0.88em;
+    }
+    /* With days above it the list starts lower, and it still has to end before the window does. */
+    .days ~ .decisions ol {
+      max-height: calc(100svh - 376px);
+    }
+    .days:has(details[open]) ~ .decisions ol {
+      max-height: max(150px, calc(100svh - 570px));
     }
     .ground {
       padding: 40px 40px 90px;
@@ -640,34 +829,41 @@
 
     .distance {
       --lift: 0px;
+      grid-template-rows: 287px 143px minmax(150px, auto) auto 1fr;
       width: auto;
       margin: 0;
       background: none;
       rotate: none;
     }
     .far-pole {
-      --sign: 196px;
+      --paper-at: 324px;
     }
     .far-pole:nth-of-type(2) {
-      --sign: 262px;
+      --paper-at: 390px;
     }
     .far-pole:nth-of-type(3) {
-      --sign: 356px;
+      --paper-at: 484px;
     }
     /* Less street to stand on, so the far ones move apart and the last sign gets smaller. */
     @media (width < 80rem) {
       .far-pole:nth-of-type(2) {
         --at: 43%;
+        --room: calc(57cqw - 22px);
       }
       .far-pole:nth-of-type(3) {
         --at: 93%;
+        --name: 15px;
+        --room: calc(50cqw - 22px);
       }
-      .far-pole:nth-of-type(3) .blade {
-        font-size: 15px;
+      .far-pole .plate-going-up {
+        max-width: 80px;
+        padding-inline: 7px;
+        font-size: 12px;
       }
-    }
-    .further {
-      margin-top: 716px;
+      .signpost {
+        --room: calc(57cqw - 44px - var(--tip));
+        margin-left: calc(43% + 32px);
+      }
     }
   }
 }

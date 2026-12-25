@@ -78,7 +78,7 @@ export function How() {
     <Scene
       beside={
         <nav aria-label="On this pole" className="contents-list">
-          <a href="#steps">How a meeting becomes a pole</a>
+          <a href="#steps">How a meeting goes up</a>
           {rules && <a href="#life">The life of a flyer</a>}
           <a href="#checks">A model proposes. Code checks.</a>
           <a href="#fails">When a check fails</a>
@@ -87,14 +87,9 @@ export function How() {
         </nav>
       }
     >
-      <title>How a meeting becomes a pole | Take One</title>
+      <title>How a meeting goes up | Take One</title>
       <div className="stack how">
-        <Sheet
-          name="steps"
-          paper="white"
-          as="h1"
-          title="How a meeting becomes a pole"
-        >
+        <Sheet name="steps" paper="white" as="h1" title="How a meeting goes up">
           <p>
             The recording is public. So, in some cities, is the clerk&rsquo;s
             record of every vote. Take One listens to the recording. The
