@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** anthropic/claude-sonnet-5.6 (Convex AI Gateway, writes headlines and picks quotes); assemblyai/universal-3-6-pro, elevenlabs/scribe-v2 and openai/whisper-large-v3-turbo (speech to text, Convex AI Gateway); assemblyai-stt-3-7 (AssemblyAI's own API, off until a key is set)
 - **Started:** 2026-12-24T19:21:34Z
-- **Last updated:** 2026-12-25T06:51:43Z
+- **Last updated:** 2026-12-25T20:28:17Z
 
 ## Partner evidence
 
@@ -74,3 +74,14 @@ build now takes its own address from the backend it is built for (`vite.config.t
 `npm run deploy` lints, tests, pushes the backend and uploads the site (`package.json`). The pull
 request was merged with its history intact and the repository made public. The whole-meeting
 transcripts that the tests and the scorecard run on stay in it (`data/transcripts/`).
+
+### 2026-12-25 - 0953141
+A city now has one pole. Until today a pole was one meeting, so Denver stood on the street twice
+and a fourth meeting was only named on a board hung on another city's pole. The owner read the
+street as cities and asked what a pole was. Now the street is cities, newest meeting first. A
+city's pole carries its latest meeting, and the earlier ones are days on the same pole to move
+between. Cities out of sight are named on a signpost of their own at the end of the wires
+(`src/data/towns.ts`, `src/scene/Distance.tsx`, `src/scene/Days.tsx`, `src/scene/Signpost.tsx`).
+People are counted at a city's pole, whichever of its meetings they are reading
+(`src/pages/PolePage.tsx`, `convex/presence.ts`). The grouping is one pure function with tests
+(`tests/street.test.ts`); the backend's queries did not change.

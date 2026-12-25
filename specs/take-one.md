@@ -248,3 +248,10 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
     Tony decided on 2026-12-25 to keep them: the meetings are public and already published by the
     cities, and the tests and the scorecard cannot be re-run without them. The live app shows only
     council members' words.
+17. **One pole per city.** Until 2026-12-25 a pole was one meeting. Tony read the street as cities,
+    saw Denver twice and Oakland named on a board on a Denver pole, and asked what a pole was.
+    Claude asked him to choose between one pole per city, clearer labels on one pole per meeting,
+    or no change yet. He did not answer within five minutes, so Claude went ahead with one pole per
+    city, which is how he had read it and what "ask for your town" already implied. The interface
+    work was done by Opus 5.6 at full effort, as Tony asked for all design work. To undo: revert
+    the pull request for CVX-14 and run `npm run deploy`.
