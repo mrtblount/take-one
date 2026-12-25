@@ -13,7 +13,7 @@ A council meeting runs three or four hours. What was decided is in a video and a
 morning a resident who cares about one thing wants three answers: what was decided, how did my
 council member vote, and what reason did they give. Take One answers with the recording itself.
 
-- Live: https://industrious-ladybug-537.convex.site
+- Live: https://tacit-marlin-861.convex.site
 - Build log: [hackathon.md](hackathon.md)
 - How it is scored, written before any code: [eval/README.md](eval/README.md)
 - The backend, file by file: [convex/README.md](convex/README.md)
@@ -148,6 +148,8 @@ npm install
 npx convex dev            # creates a development deployment and pushes the backend
 npm run dev               # the site, with hot reload
 npm test                  # the checks, the backend's rules and the reader, on real excerpts
+npm run deploy:dev        # the backend and the built site, onto the development deployment
+npm run deploy            # lint, test, then the backend and the built site onto production
 ```
 
 Bringing a meeting in is described in [convex/README.md](convex/README.md).
