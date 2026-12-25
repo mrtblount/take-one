@@ -2,7 +2,7 @@
 //
 // Tearing is open to anyone with no sign-in. Each tear is one row; the count is never made by reading
 // rows. The aggregate component keeps the tears sorted by flyer and then tab inside each meeting, so
-// one structure answers "how many tore this tab", "this flyer" and "this pole" in a few reads each.
+// one structure answers "how many tore this tab", "this flyer" and "this meeting" in a few reads each.
 import { TableAggregate } from "@convex-dev/aggregate";
 import { HOUR, MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 import { v } from "convex/values";
@@ -57,7 +57,7 @@ export const tear = mutation({
   },
 });
 
-/** Live counts of tabs torn from one pole: in all, per flyer and per tab. */
+/** Live counts of tabs torn from one meeting: in all, per flyer and per tab. */
 export const onPole = query({
   args: { key: v.string() },
   returns: tornCounts,

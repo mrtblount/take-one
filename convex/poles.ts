@@ -1,4 +1,4 @@
-// What the pages read: the street, one pole, one tab. Each returns exactly the shape in views.ts.
+// What the pages read: the street, one meeting on its city's pole, one tab. Each returns exactly the shape in views.ts.
 import { v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
 import { query, type QueryCtx } from "./_generated/server";
@@ -8,7 +8,7 @@ import { torn } from "./counts";
 import { totalOf } from "./totals";
 import { foundFlyer, poleSummary, poleView, rulebook, score, tabPage, waitingMeeting, type FlyerView, type Stage, type TabView } from "./views";
 
-/** Every pole that is up, newest meeting first. */
+/** Every meeting that is up, newest first. A city has one pole: the pages group these by city. */
 export const street = query({
   args: {},
   returns: v.array(poleSummary),
@@ -18,7 +18,7 @@ export const street = query({
       .withIndex("by_status_date", (q) => q.eq("status", "posted"))
       .order("desc")
       .take(24);
-    // A pole being put up right now is on the street too, after the finished ones.
+    // A meeting being put up right now is on the street too, after the finished ones.
     const making = (
       await Promise.all(
         (["listening", "reading", "writing", "cutting"] as const).map((status) =>
@@ -50,7 +50,7 @@ export const street = query({
   },
 });
 
-/** One meeting as a pole: every flyer that passed its checks, with its tabs. */
+/** One meeting as it hangs on its city's pole: every flyer that passed its checks, with its tabs. */
 export const pole = query({
   args: { key: v.string() },
   returns: v.union(poleView, v.null()),
@@ -59,8 +59,8 @@ export const pole = query({
       .query("meetings")
       .withIndex("by_key", (q) => q.eq("key", key))
       .unique();
-    // A meeting nobody has brought a recording for has no pole. One that is being read does, and its
-    // flyers appear on it as they are stapled.
+    // A meeting nobody has brought a recording for is not on the pole. One that is being read is, and its
+    // flyers appear as they are stapled.
     if (!meeting || meeting.status === "waiting" || meeting.status === "failed") return null;
     const city = await ctx.db.get("cities", meeting.cityId);
     if (!city) return null;
@@ -91,7 +91,7 @@ export const pole = query({
   },
 });
 
-/** The steps of the latest run that turned this meeting into a pole, oldest first, with how long each took. */
+/** The steps of the latest run that put this meeting up, oldest first, with how long each took. */
 async function howItWasMade(ctx: QueryCtx, meeting: Doc<"meetings">) {
   const latest = await ctx.db
     .query("runs")
@@ -105,7 +105,7 @@ async function howItWasMade(ctx: QueryCtx, meeting: Doc<"meetings">) {
     .flatMap((run) => (run.step === "posted" ? [] : [{ step: run.step, ms: run.ms ?? null, detail: run.detail ?? null }]));
 }
 
-/** A meeting's stage as the pages know it. Only called for meetings that have a pole. */
+/** A meeting's stage as the pages know it. Only called for meetings that are up or going up. */
 const stageOf = (meeting: Doc<"meetings">): Stage =>
   meeting.status === "waiting" || meeting.status === "failed" ? "listening" : meeting.status;
 

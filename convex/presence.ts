@@ -6,7 +6,7 @@ import { mutation, query } from "./_generated/server";
 
 export const presence = new Presence(components.presence);
 
-/** A visitor's browser says it is still at a pole. `roomId` is the meeting's key. */
+/** A visitor's browser says it is still at a pole. `roomId` is the city's slug: a city has one pole. */
 export const heartbeat = mutation({
   args: { roomId: v.string(), userId: v.string(), sessionId: v.string(), interval: v.number() },
   handler: async (ctx, { roomId, userId, sessionId, interval }) => {

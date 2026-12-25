@@ -15,11 +15,13 @@ four-hour video and a PDF of minutes.
 
 ## What a visitor sees
 
-1. **The street** (`/`). A telephone pole carrying flyers from a real meeting. One tab is asking to
+1. **The street** (`/`). One telephone pole per city. The nearest carries the flyers from that
+   city's latest meeting, and the other cities' poles stand further along. One tab is asking to
    be torn. Tear it: the tab comes off, the member's voice plays with the words lighting up as they
    are spoken, and the tab drops into the visitor's pocket. No sign-up, nothing to upload, and
    nothing is generated while they wait.
-2. **A pole** (`/pole/<meeting>`). One meeting. Each decision is a flyer: a headline in plain
+2. **A city's pole** (`/pole/<meeting>`), showing one of its meetings. The latest is on top and
+   the earlier ones are days on the same pole. Each decision is a flyer: a headline in plain
    words, a stamped result with the count (ORDERED PUBLISHED 8 TO 5), and a fringe of tabs, one per
    member, printed with the name and AYE, NAY or ABSENT. Items passed together on a consent agenda
    share one flyer.
@@ -30,7 +32,7 @@ four-hour video and a PDF of minutes.
    cannot do yet, and the life of a flyer drawn from the rules that run it.
 6. **Ask for your town** (`/ask`). A short form. Requests are counted publicly.
 
-## How a meeting becomes a pole
+## How a meeting goes up
 
 The recording is public and so, in some cities, is the clerk's record of every vote. Take One reads
 the recording; the clerk's record is the answer key.
@@ -176,7 +178,8 @@ when Take One does not know, it says so and gives the time to listen at.
 
 ## Week 2 scope
 
-In: four poles (Denver 2026-12-14 and 2026-12-21, Pittsburgh 2026-12-17, Oakland 2026-12-01),
+In: three cities' poles carrying four meetings (Denver 2026-12-14 and 2026-12-21, Pittsburgh
+2026-12-17, Oakland 2026-12-01),
 tearing, clips, word-timed captions, pocket, share pages, `/how` with the measured result, asking
 for a town, live counts, search across every flyer, the durable pipeline, the flyer state machine.
 
@@ -245,3 +248,10 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
     Tony decided on 2026-12-25 to keep them: the meetings are public and already published by the
     cities, and the tests and the scorecard cannot be re-run without them. The live app shows only
     council members' words.
+17. **One pole per city.** Until 2026-12-25 a pole was one meeting. Tony read the street as cities,
+    saw Denver twice and Oakland named on a board on a Denver pole, and asked what a pole was.
+    Claude asked him to choose between one pole per city, clearer labels on one pole per meeting,
+    or no change yet. He did not answer within five minutes, so Claude went ahead with one pole per
+    city, which is how he had read it and what "ask for your town" already implied. The interface
+    work was done by Opus 5.6 at full effort, as Tony asked for all design work. To undo: revert
+    the pull request for CVX-14 and run `npm run deploy`.

@@ -54,6 +54,7 @@ const DEV_PAGES = import.meta.env.DEV
       { path: "/dev/tabs", lazy: () => import("./dev/Tabs") },
       { path: "/dev/going-up", lazy: () => import("./dev/GoingUp") },
       { path: "/dev/statements", lazy: () => import("./dev/Statements") },
+      { path: "/dev/street", lazy: () => import("./dev/Street") },
     ]
   : [];
 const SHARE_PICTURE = import.meta.env.DEV

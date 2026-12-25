@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useAsk, useStreet, useWaiting } from "../data/hooks";
+import { useAsk, useTowns, useWaiting } from "../data/hooks";
 import type { WaitingMeeting } from "../data/types";
 import { Stamp } from "../flyer/Stamp";
 import { typed } from "../lib/form";
@@ -15,9 +15,7 @@ type Progress =
 /** Ask for a town. One field, one optional note, and how many have been asked for so far. */
 export function Ask() {
   const { count, ask } = useAsk();
-  const street = useStreet();
-  // One city can have several poles, one for each meeting.
-  const cities = new Set(street?.map(({ city }) => city.slug)).size;
+  const cities = useTowns()?.length ?? 0;
   const waiting = useWaiting();
   const [progress, setProgress] = useState<Progress>({ step: "writing" });
 

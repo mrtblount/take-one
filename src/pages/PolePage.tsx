@@ -1,13 +1,14 @@
 import { useEffect, useRef } from "react";
 import { Link, useParams } from "react-router";
 import type { FlyerView, PoleView } from "../../convex/views";
-import { usePole, useTornCounts } from "../data/hooks";
+import { usePole, useTornCounts, useTowns } from "../data/hooks";
+import { meetingsOf, type Town } from "../data/towns";
 import { useGoToAnchor } from "../find/useGoToAnchor";
 import { isBlank, missing } from "../flyer/caveats";
 import { Flyer } from "../flyer/Flyer";
 import { leadFlyer } from "../flyer/next";
 import { JobSheets } from "../going-up/JobSheets";
-import { howItWasMade } from "../going-up/made";
+import { doing, howItWasMade } from "../going-up/made";
 import {
   useGoingUp,
   useMakingRoom,
@@ -17,9 +18,10 @@ import { count, duration, longDate, shortDate, weekday } from "../lib/format";
 import { prefersStillness, useMedia } from "../lib/media";
 import { useAtMiddle } from "../lib/middle";
 import { Checked } from "../scene/Checked";
-import { GoingUpPlate } from "../scene/FarPole";
+import { Days } from "../scene/Days";
 import { Notice } from "../scene/Notice";
 import { PeopleHere } from "../scene/PeopleHere";
+import { Day, GoingUpPlate } from "../scene/Plates";
 import { Scene } from "../scene/Scene";
 import { Nothing } from "./Nothing";
 
@@ -27,33 +29,56 @@ import { Nothing } from "./Nothing";
 export function PolePage() {
   const { key = "" } = useParams();
   const pole = usePole(key);
+  const towns = useTowns();
   if (pole === null) return <Nothing title="There is no pole here." />;
-  if (!pole)
+  if (!pole) {
+    // The street usually knows whose meeting this is before the meeting itself is here.
+    const town = towns?.find((candidate) =>
+      meetingsOf(candidate).some((meeting) => meeting.key === key),
+    );
     return (
-      <Scene here={key} beside={null} loading>
+      <Scene
+        here={town?.city.slug}
+        beside={
+          town && (
+            <div className="meeting">
+              <Sign city={town.city} town={town} here={key} />
+            </div>
+          )
+        }
+        loading
+      >
         {null}
       </Scene>
     );
+  }
   // Keyed, because what has gone up while the visitor watched belongs to one pole.
   return <Pole key={key} pole={pole} />;
 }
 
 export function Pole({ pole }: { pole: PoleView }) {
   const up = useGoingUp(pole);
+  const { slug } = pole.city;
+  const town = useTowns()?.find(({ city }) => city.slug === slug);
   return (
     <Scene
-      here={pole.meeting.key}
-      beside={<Meeting pole={pole} flyers={up.flyers} busy={up.busy} />}
+      here={slug}
+      beside={
+        <Meeting pole={pole} town={town} flyers={up.flyers} busy={up.busy} />
+      }
     >
       <Flyers pole={pole} up={up} />
     </Scene>
   );
 }
 
-type MeetingProps = { pole: PoleView } & Pick<GoingUp, "flyers" | "busy">;
+type MeetingProps = {
+  pole: PoleView;
+  town: Town | undefined;
+} & Pick<GoingUp, "flyers" | "busy">;
 
 /** Whose meeting this was, and what they decided, short enough to scan. */
-function Meeting({ pole, flyers, busy }: MeetingProps) {
+export function Meeting({ pole, town, flyers, busy }: MeetingProps) {
   const { city, meeting, stage } = pole;
   const torn = useTornCounts(meeting.key)?.total ?? 0;
   return (
@@ -61,9 +86,7 @@ function Meeting({ pole, flyers, busy }: MeetingProps) {
       <title>
         {`${city.name} ${city.body}, ${longDate(meeting.date)} | Take One`}
       </title>
-      <h1 className="blade">
-        {city.name} <small>{city.state}</small>
-      </h1>
+      <Sign city={city} town={town} here={meeting.key} />
       <p>
         {city.body}
         <br />
@@ -78,15 +101,37 @@ function Meeting({ pole, flyers, busy }: MeetingProps) {
           </>
         )}
       </p>
-      {busy && <GoingUpPlate step={stage === "posted" ? "cutting" : stage} />}
-      <PeopleHere pole={meeting.key} />
-      {flyers.length > 1 && <Decisions flyers={flyers} />}
+      {busy && (
+        <GoingUpPlate>
+          {doing(stage === "posted" ? "cutting" : stage)}
+        </GoingUpPlate>
+      )}
+      <PeopleHere pole={city.slug} />
+      {flyers.length > 1 && <Decisions flyers={flyers} date={meeting.date} />}
     </div>
   );
 }
 
-/** Every flyer on the pole by name, with the one in front of the reader blacked out. */
-function Decisions({ flyers }: { flyers: FlyerView[] }) {
+type SignProps = {
+  city: Town["city"];
+  town: Town | undefined;
+  here: string;
+};
+
+/** Whose pole this is, and the days there are to choose from on it. */
+function Sign({ city, town, here }: SignProps) {
+  return (
+    <>
+      <h1 className="blade">
+        {city.name} <small>{city.state}</small>
+      </h1>
+      <Days town={town} here={here} />
+    </>
+  );
+}
+
+/** Every flyer from this meeting by name, with the one in front of the reader blacked out. */
+function Decisions({ flyers, date }: { flyers: FlyerView[]; date: string }) {
   // On a phone the list would push the flyers off the screen, so it starts folded.
   const roomy = useMedia("(width >= 68rem)");
   const here = useAtMiddle(flyers.map(({ id }) => id));
@@ -103,7 +148,9 @@ function Decisions({ flyers }: { flyers: FlyerView[] }) {
 
   return (
     <details className="decisions" open={roomy}>
-      <summary>{count(flyers.length, "flyer")} on this pole</summary>
+      <summary>
+        {count(flyers.length, "flyer")} from <Day date={date} under={date} />
+      </summary>
       <ol ref={list}>
         {flyers.map(({ id, headline, outcome, tabs }) => (
           <li key={id} data-here={id === here || undefined}>

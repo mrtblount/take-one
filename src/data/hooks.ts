@@ -7,11 +7,12 @@
 import usePresence from "@convex-dev/presence/react";
 import { useQuery as useKeptQuery } from "convex-helpers/react/cache";
 import { useMutation, useQuery } from "convex/react";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { api } from "../../convex/_generated/api";
 import type { FoundFlyer, PoleSummary, PoleView, Rulebook, Score, TabPage, TornCounts, WaitingMeeting } from "../../convex/views";
 import { announcedOn } from "../flyer/votes";
 import { persisted } from "../lib/persisted";
+import { townsOn, type Town } from "./towns";
 import type { Flag, FlagReply } from "./types";
 
 // A visitor is an id this browser makes up for itself. It is only used to count them once: once per
@@ -21,9 +22,15 @@ const visitorId = persisted<string>("take-one/visitor", "", isVisitor);
 if (!visitorId.get()) visitorId.set(crypto.randomUUID());
 const visitor = () => visitorId.get();
 
-/** Every pole on the street, the one to show first at the front. */
+/** Every meeting on the street: the finished ones, newest first, and then any being put up right now. */
 export function useStreet(): PoleSummary[] | undefined {
   return useKeptQuery(api.poles.street, {});
+}
+
+/** The same meetings by city, since a city has one pole. The one to show first is at the front. */
+export function useTowns(): Town[] | undefined {
+  const street = useStreet();
+  return useMemo(() => street && townsOn(street), [street]);
 }
 
 /** One meeting and all of its flyers. */

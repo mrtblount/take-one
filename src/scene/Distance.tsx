@@ -1,36 +1,24 @@
-import { Link } from "react-router";
-import { useStreet } from "../data/hooks";
-import { shortDate } from "../lib/format";
+import { few, type Town } from "../data/towns";
 import { FarPole } from "./FarPole";
+import { Signpost } from "./Signpost";
 import { Wires } from "./Wires";
 
-/** How many poles can be made out from here. Any beyond them are only named. */
-const IN_SIGHT = 3;
+/** How much street can be seen from here: three poles, or two and a signpost to all the others. */
+const ROOM = 3;
 
 /** The next poles along the wires. On a phone this is a photocopied picture, stapled up like the rest. */
-export function Distance({ here }: { here?: string }) {
-  const others = useStreet()?.filter((pole) => pole.key !== here) ?? [];
-  const further = others.slice(IN_SIGHT);
+export function Distance({ towns }: { towns: Town[] }) {
+  if (!towns.length) return null;
+  const [inSight, further] = few(towns, ROOM);
   return (
     <nav className="distance" aria-label="Other poles on this street">
-      <Wires />
-      {others.slice(0, IN_SIGHT).map((pole) => (
-        <FarPole key={pole.key} pole={pole} />
-      ))}
-      {further.length > 0 && (
-        <div className="further">
-          <p>Further along</p>
-          <ul>
-            {further.map(({ key, city, date }) => (
-              <li key={key}>
-                <Link to={`/pole/${key}`}>
-                  {city.name}, {shortDate(date)}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <Wires poles={inSight.length} />
+      <ul>
+        {inSight.map((town) => (
+          <FarPole key={town.city.slug} town={town} />
+        ))}
+      </ul>
+      {further.length > 0 && <Signpost towns={further} />}
     </nav>
   );
 }
