@@ -6,7 +6,7 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { internalAction, internalMutation, internalQuery, query, type ActionCtx, type MutationCtx, type QueryCtx } from "./_generated/server";
-import { billUrl, houseUrl, newestListed, readBill, readHouse, readPeople, readSenate, rosterOf, said, senateListUrl, senateUrl, seriesToWatch, tally, type Chamber, type Read } from "./rollcall";
+import { billUrl, houseUrl, newestListed, readBill, readHouse, readPeople, readSenate, rosterOf, said, senateListUrl, senateUrl, seriesToWatch, tally, type Chamber, type Known, type Read } from "./rollcall";
 import schema from "./schema";
 
 /** Fetches the roll calls that are missing, oldest first, a bounded number per run, and goes again at once while more remain. */
@@ -20,10 +20,9 @@ export const catchUp = internalAction({
     let more = false;
     try {
       const plan = await ctx.runQuery(internal.congress.plan, { now: started });
-      // The public list of sitting members is read again once a day.
-      const people = plan.membersStale ? await ctx.runMutation(internal.congress.seat, { people: readPeople(JSON.parse((await web.get(MEMBERS)) ?? "null")) }) : plan.people;
-      const roster = rosterOf(people);
-      for (const key of plan.owed) await fetchBill(ctx, web, did, key);
+      // Once a day the public list of sitting members is read again, and so are the bills on recent roll calls.
+      const roster = rosterOf(plan.daily ? await fetchMembers(ctx, web, plan.people) : plan.people);
+      for (const key of plan.bills) await fetchBill(ctx, web, did, key);
       for (const { chamber, year, stored } of plan.series) {
         // The Senate lists its votes. The House does not, so its next number is simply asked for.
         const newest = chamber === "senate" ? (newestListed((await web.get(senateListUrl(year))) ?? "") ?? 0) : Infinity;
@@ -113,7 +112,8 @@ function politely() {
       const wait = (last.get(host) ?? 0) + PAUSE - Date.now();
       if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
       made++;
-      const response = await fetch(url, { headers: WHO });
+      // A site that does not answer in half a minute ends the run, like one that says to slow down.
+      const response = await fetch(url, { headers: WHO, signal: AbortSignal.timeout(30_000) });
       const body = response.status === 404 ? null : await response.text();
       last.set(host, Date.now());
       // Asked to slow down, or the site is in trouble: stop the whole run and let the next hour try.
@@ -121,6 +121,17 @@ function politely() {
       return body;
     },
   };
+}
+
+/** The list of sitting members, read and seated. When the list is not there today, the look goes on with who is known. */
+async function fetchMembers(ctx: ActionCtx, web: Web, known: Known[]): Promise<Known[]> {
+  const file = await web.get(MEMBERS);
+  try {
+    return await ctx.runMutation(internal.congress.seat, { people: readPeople(JSON.parse(file ?? "null")) });
+  } catch (error) {
+    console.warn(`The list of members could not be read: ${error instanceof Error ? error.message : String(error)}`);
+    return known;
+  }
 }
 
 /** One roll call from its chamber's site. null when it is not published yet. Throws when the file is some other roll call. */
@@ -150,7 +161,7 @@ async function fetchBill(ctx: ActionCtx, web: Web, did: { bills: number; billsMi
 
 // ---- What the look reads and writes besides roll calls ----
 
-/** What a run needs to know before it starts: where each chamber's record stops, who is known, and which bills are still owed. */
+/** What a run needs to know before it starts: where each chamber's record stops, who is known, and which bills to read. */
 export const plan = internalQuery({
   args: { now: v.number() },
   handler: async (ctx, { now }) => {
@@ -166,16 +177,14 @@ export const plan = internalQuery({
       for (const rollCall of newest) if (rollCall.billKey) named.add(rollCall.billKey);
       series.push({ chamber, year, stored: newest[0]?.number ?? 0 });
     }
-    // A bill named by a recent roll call whose file was not there, or not readable, when the roll call came in.
-    const owed = [];
-    for (const key of named) if (!(await billOf(ctx, key))) owed.push(key);
+    const daily = now - (watch?.membersReadAt ?? 0) > DAY;
+    // A bill is owed when a recent roll call names it and its file was not there, or not readable, when the
+    // roll call came in. Once a day every bill on a recent roll call is read again: a bill's latest action
+    // changes, and its plain summary is often written weeks after the first vote on it.
+    const bills = [];
+    for (const key of named) if (daily || !(await billOf(ctx, key))) bills.push(key);
     const people = await ctx.db.query("legislators").take(5000);
-    return {
-      membersStale: now - (watch?.membersReadAt ?? 0) > DAY,
-      series,
-      owed,
-      people: people.map(({ who, senateId, state }) => ({ who, senateId, state })),
-    };
+    return { daily, series, bills, people: people.map(({ who, senateId, state }) => ({ who, senateId, state })) };
   },
 });
 
@@ -209,15 +218,29 @@ export const seat = internalMutation({
 
 const FIELDS = ["who", "senateId", "chamber", "name", "lastName", "party", "state", "district", "phone", "office", "site", "termEnds", "seated"] as const;
 
-/** Keeps a bill the first time a roll call names it. */
+/** Keeps a bill the first time a roll call names it, and corrects the stored one when its file has changed since. */
 export const keepBill = internalMutation({
   args: { bill: schema.tables.bills.validator },
   handler: async (ctx, { bill }) => {
-    if (await billOf(ctx, bill.key)) return false;
-    await ctx.db.insert("bills", bill);
-    return true;
+    const stored = await billOf(ctx, bill.key);
+    if (!stored) {
+      await ctx.db.insert("bills", bill);
+      return "new";
+    }
+    const { _id, _creationTime, ...before } = stored;
+    if (same(before, bill)) return "same";
+    await ctx.db.replace("bills", _id, bill);
+    return "changed";
   },
 });
+
+/** True when two stored values are the same all the way down. */
+function same(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+  const [mine, theirs] = [a as Record<string, unknown>, b as Record<string, unknown>];
+  return Object.keys(mine).length === Object.keys(theirs).length && Object.keys(mine).every((key) => same(mine[key], theirs[key]));
+}
 
 /** The end of a run: what it did is added to the watch's notebook, and the next run is started when more remains. */
 export const finish = internalMutation({
@@ -261,13 +284,15 @@ async function note(ctx: MutationCtx, watch: Doc<"congressWatch"> | null, change
 
 // ---- Checking the record that is stored ----
 
+type Recounted = { key: string; chamber: Chamber; kind: string; addsUp: boolean; ballots: number; recounts: boolean; billKey: string | null; billStored: boolean };
+
 /**
  * Counts again, from the stored ballots, a page of roll calls: do each one's ballots still come to its
- * totals, and is every bill it names here? `audit` walks the whole record with this.
+ * totals, and is the bill it names here? `audit` walks the whole record with this.
  */
 export const recount = internalQuery({
   args: { cursor: v.union(v.string(), v.null()) },
-  handler: async (ctx, { cursor }) => {
+  handler: async (ctx, { cursor }): Promise<{ checked: Recounted[]; next: string | null }> => {
     const { page, isDone, continueCursor } = await ctx.db.query("rollCalls").paginate({ numItems: 40, cursor });
     const checked = [];
     for (const rollCall of page) {
@@ -276,6 +301,7 @@ export const recount = internalQuery({
         .withIndex("by_rollCall_state", (q) => q.eq("rollCallId", rollCall._id))
         .take(600);
       const counted = tally(ballots.map((ballot) => ballot.vote));
+      const same = counted.other === 0 && counted.yeas === rollCall.yeas && counted.nays === rollCall.nays && counted.present === rollCall.present && counted.notVoting === rollCall.notVoting;
       checked.push({
         key: rollCall.key,
         chamber: rollCall.chamber,
@@ -283,11 +309,22 @@ export const recount = internalQuery({
         addsUp: rollCall.addsUp,
         ballots: ballots.length,
         // A vote by name has no yeas and nays to recount: its names were counted when the file was read.
-        recounts: rollCall.kind === "election" || (counted.other === 0 && counted.yeas === rollCall.yeas && counted.nays === rollCall.nays && counted.present === rollCall.present && counted.notVoting === rollCall.notVoting),
-        billOwed: rollCall.billKey !== null && (await billOf(ctx, rollCall.billKey)) === null ? rollCall.billKey : null,
+        recounts: rollCall.kind === "election" || same,
+        billKey: rollCall.billKey,
+        billStored: rollCall.billKey !== null && (await billOf(ctx, rollCall.billKey)) !== null,
       });
     }
     return { checked, next: isDone ? null : continueCursor };
+  },
+});
+
+/** How many members the table has, by chamber, seated and not. */
+export const headcount = internalQuery({
+  args: {},
+  handler: async (ctx) => {
+    const members = { seated: { house: 0, senate: 0 }, notSeated: { house: 0, senate: 0 } };
+    for (const person of await ctx.db.query("legislators").take(5000)) members[person.seated ? "seated" : "notSeated"][person.chamber]++;
+    return members;
   },
 });
 
@@ -295,23 +332,29 @@ export const recount = internalQuery({
 export const audit = internalAction({
   args: {},
   handler: async (ctx) => {
-    const found = { rollCalls: { house: 0, senate: 0 }, ballots: 0, kinds: {} as Record<string, number>, notAddingUp: [] as string[], recountDiffers: [] as string[], billsOwed: [] as string[] };
+    const rollCalls = { house: 0, senate: 0 };
+    const kinds: Record<string, number> = {};
+    const notAddingUp: string[] = [];
+    const recountDiffers: string[] = [];
+    const named = new Set<string>();
+    const owed = new Set<string>();
+    let ballots = 0;
     let cursor: string | null = null;
     do {
-      const { checked, next }: { checked: { key: string; chamber: Chamber; kind: string; addsUp: boolean; ballots: number; recounts: boolean; billOwed: string | null }[]; next: string | null } =
-        await ctx.runQuery(internal.congress.recount, { cursor });
+      const { checked, next }: { checked: Recounted[]; next: string | null } = await ctx.runQuery(internal.congress.recount, { cursor });
       for (const rollCall of checked) {
-        found.rollCalls[rollCall.chamber]++;
-        found.ballots += rollCall.ballots;
+        rollCalls[rollCall.chamber]++;
+        ballots += rollCall.ballots;
         const kind = `${rollCall.chamber} ${rollCall.kind}`;
-        found.kinds[kind] = (found.kinds[kind] ?? 0) + 1;
-        if (!rollCall.addsUp) found.notAddingUp.push(rollCall.key);
-        if (!rollCall.recounts) found.recountDiffers.push(rollCall.key);
-        if (rollCall.billOwed && !found.billsOwed.includes(rollCall.billOwed)) found.billsOwed.push(rollCall.billOwed);
+        kinds[kind] = (kinds[kind] ?? 0) + 1;
+        if (!rollCall.addsUp) notAddingUp.push(rollCall.key);
+        if (!rollCall.recounts) recountDiffers.push(rollCall.key);
+        if (rollCall.billKey) (rollCall.billStored ? named : owed).add(rollCall.billKey);
       }
       cursor = next;
     } while (cursor !== null);
-    return found;
+    const members: { seated: { house: number; senate: number }; notSeated: { house: number; senate: number } } = await ctx.runQuery(internal.congress.headcount, {});
+    return { rollCalls, ballots, kinds, notAddingUp, recountDiffers, billsStored: named.size, billsOwed: [...owed], members };
   },
 });
 
@@ -355,6 +398,9 @@ const ballotView = v.object({
 const { searchText: _searchText, ...billFields } = schema.tables.bills.validator.fields;
 const billView = v.object(billFields);
 
+/** How many to return: what was asked for, between one and the most allowed. */
+const within = (asked: number | undefined, usual: number, most: number) => (asked === undefined || !Number.isFinite(asked) ? usual : Math.min(Math.max(Math.floor(asked), 1), most));
+
 function viewOf(rollCall: Doc<"rollCalls">) {
   const { _id, _creationTime, ...stored } = rollCall;
   return { ...stored, said: said(stored) };
@@ -395,7 +441,7 @@ export const pole = query({
       .query("rollCalls")
       .withIndex("by_at", (q) => (before === undefined ? q : q.lt("at", before)))
       .order("desc")
-      .take(Math.min(Math.max(Math.floor(limit ?? 12), 1), 30));
+      .take(within(limit, 12, 30));
     // The largest state has 54 members. Members who left during the year are still here, marked as not seated.
     const people = byId(
       await ctx.db
@@ -455,7 +501,7 @@ export const record = query({
   handler: async (ctx, { who, before, limit }) => {
     const person = await personOf(ctx, who);
     if (!person) return null;
-    const most = Math.min(Math.max(Math.floor(limit ?? 20), 1), 50);
+    const most = within(limit, 20, 50);
     // A senator first met in a vote file has their earliest ballots under the Senate's id.
     const ids = person.senateId && person.senateId !== person.who ? [person.who, person.senateId] : [person.who];
     const pages = await Promise.all(

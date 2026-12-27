@@ -76,10 +76,21 @@ describe("keeping a roll call", () => {
   it("says a bill is owed until the bill is stored, and stores a bill once", async () => {
     const t = fresh();
     const bill = readBill(bill6504, "119-hr-6504", BILL);
-    expect(await t.mutation(internal.congress.keepBill, { bill })).toBe(true);
-    expect(await t.mutation(internal.congress.keepBill, { bill })).toBe(false);
+    expect(await t.mutation(internal.congress.keepBill, { bill })).toBe("new");
+    expect(await t.mutation(internal.congress.keepBill, { bill })).toBe("same");
     expect(await count(t, "bills")).toBe(1);
     expect(await keep(t, "house", house383, HOUSE_383, [])).toEqual({ kept: true, owesBill: false });
+  });
+
+  it("corrects a stored bill when its file says something new, and only then", async () => {
+    const t = fresh();
+    const bill = readBill(bill6504, "119-hr-6504", BILL);
+    await t.mutation(internal.congress.keepBill, { bill });
+    const signed = { ...bill, latestAction: { date: "2026-12-23", text: "Became Public Law No: 119-170." } };
+    expect(await t.mutation(internal.congress.keepBill, { bill: signed })).toBe("changed");
+    expect(await t.mutation(internal.congress.keepBill, { bill: signed })).toBe("same");
+    const stored = await t.run((ctx) => ctx.db.query("bills").collect());
+    expect(stored.map((row) => row.latestAction)).toEqual([{ date: "2026-12-23", text: "Became Public Law No: 119-170." }]);
   });
 });
 
@@ -253,8 +264,13 @@ describe("counting the stored record again", () => {
       kinds: { "house passage": 1, "senate procedure": 1 },
       notAddingUp: [],
       recountDiffers: [],
+      billsStored: 0,
       billsOwed: ["119-hr-6504", "119-s-4784"],
+      // The five listed members, and everybody else who voted in the two roll calls.
+      members: { seated: { house: 2, senate: 3 }, notSeated: { house: 431, senate: 97 } },
     });
+    await t.mutation(internal.congress.keepBill, { bill: readBill(bill6504, "119-hr-6504", BILL) });
+    expect(await t.action(internal.congress.audit, {})).toMatchObject({ billsStored: 1, billsOwed: ["119-s-4784"] });
   });
 
   it("notices a vote changed behind its back", async () => {
@@ -344,6 +360,52 @@ describe("the hourly look", () => {
     expect(asked).toEqual([billUrl("119-s-4784"), houseUrl(2026, 384), senateListUrl(2026)]);
     expect([await count(t, "rollCalls"), await count(t, "ballots")]).toEqual([4, 532]);
     expect(await watch(t)).toMatchObject({ runs: 2, requests: 10, kept: 2, billsMissing: 2 });
+  });
+
+  it("reads the members and the bills on recent roll calls again the next day", async () => {
+    const t = await oneBehind();
+    sites(world);
+    await t.mutation(internal.congress.hourly, {});
+    await t.finishAllScheduledFunctions(() => {});
+
+    // A day and an hour later the bill's file has a new latest action, and a member's office has a new phone.
+    vi.setSystemTime(Date.parse("2026-12-28T13:00:00Z"));
+    const changed = {
+      ...world,
+      // The same words are in the bill's list of actions too, so every copy is changed.
+      [BILL]: bill6504.replaceAll("On motion that the House suspend the rules and agree to the Senate amendments Failed by the Yeas and Nays: (2/3 required): 182 - 150 (Roll no. 383).", "Motion to reconsider laid on the table."),
+      [MEMBERS]: JSON.stringify(listed).replaceAll("202-225-4431", "202-225-0000"),
+    };
+    const { asked } = sites(changed);
+    await t.mutation(internal.congress.hourly, {});
+    await t.finishAllScheduledFunctions(() => {});
+    expect(asked).toEqual([MEMBERS, BILL, billUrl("119-s-4784"), houseUrl(2026, 384), senateListUrl(2026)]);
+    expect((await t.query(api.congress.rollCall, { key: "house-2026-383" }))?.bill?.latestAction).toEqual({ date: "2026-12-21", text: "Motion to reconsider laid on the table." });
+    expect((await t.query(api.congress.record, { who: "D000197" }))?.member.phone).toBe("202-225-0000");
+    // No roll call and no vote was written again.
+    expect([await count(t, "rollCalls"), await count(t, "ballots"), await count(t, "bills")]).toEqual([4, 532, 1]);
+  });
+
+  it("goes on with who it knows when the list of members is not there", async () => {
+    const t = await oneBehind();
+    const { [MEMBERS]: _gone, ...withoutList } = world;
+    sites(withoutList);
+    await t.mutation(internal.congress.hourly, {});
+    await t.finishAllScheduledFunctions(() => {});
+    expect(await watch(t)).toMatchObject({ kept: 2, stopped: null, membersReadAt: 0 });
+    // Everybody is known only from the vote files for now.
+    expect((await t.query(api.congress.pole, { state: "CO" }))[0].ballots[3]).toMatchObject({ who: "D000197", name: "DeGette", seated: false });
+
+    // The next hour the list is back: it is read, and the same people take their details from it.
+    const { asked } = sites(world);
+    await t.mutation(internal.congress.hourly, {});
+    await t.finishAllScheduledFunctions(() => {});
+    expect(asked[0]).toBe(MEMBERS);
+    expect((await t.query(api.congress.pole, { state: "CO" }))[0].ballots[3]).toMatchObject({ who: "D000197", name: "Diana DeGette", seated: true });
+    const senate = (await t.query(api.congress.pole, { state: "CO" })).find((rollCall) => rollCall.key === "senate-2026-340");
+    // His ballot keeps the Senate's id it was written with, and is still joined to him.
+    expect(senate?.ballots[0]).toMatchObject({ who: "S330", name: "Michael F. Bennet", seated: true });
+    expect((await t.query(api.congress.record, { who: "B001267" }))?.ballots.map((ballot) => ballot.rollCall.key)).toEqual(["senate-2026-340"]);
   });
 
   it("stops the run when a site says to slow down, and picks up the next hour", async () => {
