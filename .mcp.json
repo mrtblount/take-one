@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "take-one": {
+      "type": "http",
+      "url": "https://tacit-marlin-861.convex.site/mcp"
+    }
+  }
+}
