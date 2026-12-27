@@ -44,7 +44,8 @@ down, and the pole lists it with what the record says.
 | `corrections.ts` | Files a reader's "this is wrong" with Sentry as feedback. |
 | `towns.ts` | Ask for your town. |
 | `presence.ts` | Who is standing at a pole right now. |
-| `http.ts` | A share page for each tab, AssemblyAI's callback, and the site itself. |
+| `http.ts` | A share page for each tab, AssemblyAI's callback, the record for agents, and the site itself. |
+| `mcp.ts`, `mcp/` | The record for agents: an open, read-only MCP server at `POST /mcp` with nine tools, limited per caller address. Written by hand, because Convex's own MCP component is for apps where people sign in. |
 | `legistar.ts`, `crons.ts` | Every night, new meetings on each clerk's public calendar are listed as waiting for a recording. |
 | `uscongress.ts`, `rollcall/` | Congress: every roll call of the House and the Senate, copied from the chambers' own files each hour and counted against their totals. No recording and no model. Nothing on the site shows it yet. |
 | `schema.ts`, `states.ts`, `views.ts` | The tables, the states a flyer can be in, and the shapes the pages receive. |

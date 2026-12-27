@@ -45,6 +45,9 @@ legislature or Congress would use the same line.
 7. **How it works** (`/how`). The checks, the measured result against the clerks' records, what it
    cannot do yet, and the life of a flyer drawn from the rules that run it.
 8. **Ask for your town** (`/ask`). A short form. Requests are counted publicly.
+9. **For an agent** (`POST /mcp`). The same record through the Model Context Protocol: open,
+   read-only, no sign-in. Nine tools, five for the councils and four for Congress. An agent is
+   told only what a page would show.
 
 ## How a meeting goes up
 
@@ -205,8 +208,7 @@ in 2026, copied from the chambers' own files each hour (`convex/uscongress.ts`).
 House votes by card, so there are no spoken answers to cut.
 
 Later: live meetings as they happen; a corrections desk with organisations, roles and an audit log;
-a member's year of votes; search across meetings; an MCP server so an assistant can answer "how did
-my council member vote on housing"; cities that do not use Legistar or Granicus.
+a member's year of votes; cities that do not use Legistar or Granicus.
 
 ## Decisions to review (made by Claude on 2026-12-24 while Tony was away)
 
@@ -297,3 +299,11 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
     went to the dev site first. Tony looked and said "we'll go with it", and it went live the same
     day. To undo: revert the pull request for CVX-21 and run `npm run deploy`.
 ||||||| ecb2cea
+20. **An open MCP server, written by hand.** Tony's idea of 2026-12-25: "We'll make an MCP out of
+    it." Convex's own MCP component was the first choice and did not fit: it is for apps where
+    people sign in and approve an agent to see their private data, and this record is public with
+    no accounts. So `POST /mcp` is a small open endpoint, read-only, limited to 120 calls a minute
+    per caller address. The address is hashed before it is used to count, with no secret in the
+    hash, so that is a light cover and not anonymity. A `.mcp.json` at the root offers the server
+    to anyone who opens the repository with a coding agent. To undo: revert the pull request for
+    CVX-19 and run `npm run deploy`.

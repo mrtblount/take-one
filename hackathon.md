@@ -2,7 +2,7 @@
 
 - **Project:** Take One
 - **Event:** Build Break
-- **What it does:** Turns a city council meeting's recording into flyers on a telephone pole: one flyer per decision, one tear-off tab per member, and tearing a tab plays that member's own roll-call answer and words from the recording.
+- **What it does:** Turns a city council meeting's recording into flyers on a telephone pole: one flyer per decision, one tear-off tab per member, and tearing a tab plays that member's own roll-call answer and words from the recording. An open MCP server lets an AI agent read the same record, and every 2026 roll call of Congress.
 - **Live app:** https://tacit-marlin-861.convex.site
 - **Repo:** https://github.com/mrtblount/take-one
 - **Frontend:** Convex static hosting
@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** anthropic/claude-sonnet-5.6 (Convex AI Gateway, writes headlines and picks quotes); assemblyai/universal-3-6-pro, elevenlabs/scribe-v2 and openai/whisper-large-v3-turbo (speech to text, Convex AI Gateway); assemblyai-stt-3-7 (AssemblyAI's own API, off until a key is set)
 - **Started:** 2026-12-24T19:21:34Z
-- **Last updated:** 2026-12-27T06:29:29Z
+- **Last updated:** 2026-12-27T07:34:59Z
 
 ## Partner evidence
 
@@ -115,3 +115,16 @@ side and every member across the top, and a name narrows it to one member (`src/
 `src/votes/`). The sheet is put together by one pure function with tests (`src/votes/sheet.ts`,
 `tests/votes.test.ts`). A flyer reached by a link is pointed out. Front end only: the queries did
 not change.
+
+### 2026-12-27 - 2e99359
+The record can now be read by an agent. `POST /mcp` on the app's own HTTP router is an open,
+read-only MCP server with nine tools: five for the councils and four for Congress
+(`convex/mcp.ts`, `convex/mcp/`, `convex/http.ts`). Convex's own MCP component was the first
+choice and did not fit: it is for apps where people sign in and approve an agent to see their
+private data, and this record is public with no accounts. So the endpoint is written by hand and
+limited to 120 calls a minute per caller address by the rate-limiter component
+(`convex/counts.ts`). The tools read through the views the pages use, so an agent is told nothing
+a page would not show: a blank vote stays blank, and a flyer that was taken down cannot be found.
+The official MCP client lists the tools and calls each one against the live address
+(`scripts/try-mcp.ts`), and Claude Code connects to it. Not yet tried from inside claude.ai or
+ChatGPT.

@@ -454,7 +454,8 @@ export const pole = query({
   args: { state: v.string(), before: v.optional(v.number()), limit: v.optional(v.number()) },
   returns: v.array(v.object({ ...rollCallView.fields, ballots: v.array(ballotView) })),
   handler: async (ctx, { state, before, limit }) => {
-    const wanted = state.trim().toUpperCase().slice(0, 2);
+    // Only a two-letter code is taken. A name cut to two letters would be the wrong place: "Alaska" is not AL.
+    const wanted = /^[a-z]{2}$/i.test(state.trim()) ? state.trim().toUpperCase() : "";
     const most = within(limit, 12, 30);
     const page = await ctx.db
       .query("rollCalls")
@@ -592,5 +593,205 @@ export const newest = query({
       return found ? { key: found.key, date: found.date, number: found.number } : null;
     };
     return { house: await last("house"), senate: await last("senate") };
+  },
+});
+
+// ---- For agents (mcp/congress.ts) ----
+// The same record, asked the way an agent asks: who sits for a state, one roll call with one state's
+// votes and never everybody's, the roll calls on bills that have certain words, and a member found by name.
+
+/** One state's votes in a roll call, each with who the member is. */
+async function votesOf(ctx: QueryCtx, rollCall: Doc<"rollCalls">, state: string) {
+  const people = byId(
+    await ctx.db
+      .query("legislators")
+      .withIndex("by_state_chamber", (q) => q.eq("state", state))
+      .take(200),
+  );
+  const ballots = await ctx.db
+    .query("ballots")
+    .withIndex("by_rollCall_state", (q) => q.eq("rollCallId", rollCall._id).eq("state", state))
+    .take(100);
+  return ballots.map((ballot) => ballotOf(ballot, people.get(ballot.who)));
+}
+
+/**
+ * A state's members: its senators, then its representatives by district. Somebody whose votes are
+ * stored and who is no longer on the list of sitting members comes last. `listUrl`: where that list is.
+ */
+export const seats = internalQuery({
+  args: { state: v.string() },
+  returns: v.object({ members: v.array(v.object({ ...schema.tables.legislators.validator.fields })), listUrl: v.string() }),
+  handler: async (ctx, { state }) => {
+    const rows = await ctx.db
+      .query("legislators")
+      .withIndex("by_state_chamber", (q) => q.eq("state", state))
+      .take(200);
+    const order = (person: Doc<"legislators">) => [person.seated ? 0 : 1, person.chamber === "senate" ? 0 : 1, person.district ?? 0];
+    rows.sort((a, b) => order(a).map((rank, at) => rank - order(b)[at]).find((gap) => gap !== 0) ?? a.lastName.localeCompare(b.lastName));
+    return { members: rows.map(({ _id, _creationTime, ...member }) => member), listUrl: MEMBERS };
+  },
+});
+
+/** One roll call with the bill it names, and one state's votes in it when a state is given. Never every member's vote. */
+export const called = internalQuery({
+  args: { key: v.string(), state: v.optional(v.string()) },
+  returns: v.union(v.object({ rollCall: rollCallView, bill: v.union(billView, v.null()), ballots: v.array(ballotView) }), v.null()),
+  handler: async (ctx, { key, state }) => {
+    const found = await rollCallOf(ctx, key);
+    if (!found) return null;
+    const bill = found.billKey ? await billOf(ctx, found.billKey) : null;
+    return { rollCall: viewOf(found), bill: bill ? billViewOf(bill) : null, ballots: state ? await votesOf(ctx, found, state) : [] };
+  },
+});
+
+/**
+ * The roll calls on bills whose names, subjects or official summary have the words, newest first,
+ * with one state's votes when a state is given. The search finds a bill with any of the words. When
+ * some bills have every word, only those are kept, and `every` says so. A vote on a nominee names no
+ * bill, so it is not found here.
+ */
+export const onBills = internalQuery({
+  args: { words: v.string(), state: v.optional(v.string()), before: v.optional(v.number()), limit: v.optional(v.number()) },
+  returns: v.object({ every: v.boolean(), rollCalls: v.array(v.object({ ...rollCallView.fields, ballots: v.array(ballotView) })) }),
+  handler: async (ctx, { words, state, before, limit }) => {
+    const wanted = words.trim().slice(0, 80);
+    if (wanted.length < 2) return { every: false, rollCalls: [] };
+    const most = within(limit, 12, 30);
+    const matching = await ctx.db
+      .query("bills")
+      .withSearchIndex("words", (q) => q.search("searchText", wanted))
+      .take(12);
+    const each = wanted.toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) ?? [];
+    const withEvery = matching.filter((bill) => each.every((word) => bill.searchText.toLowerCase().includes(word)));
+    const bills = withEvery.length > 0 ? withEvery : matching;
+    const theirs = await Promise.all(
+      bills.map((bill) =>
+        ctx.db
+          .query("rollCalls")
+          .withIndex("by_bill_at", (q) => (before === undefined ? q.eq("billKey", bill.key) : q.eq("billKey", bill.key).lt("at", before)))
+          .order("desc")
+          .take(most + SAME_MINUTE),
+      ),
+    );
+    const inOrder = theirs.flat().sort((a, b) => b.at - a.at);
+    // As on a state's pole, a page never ends between two roll calls held in the same minute.
+    const upTo = inOrder[most - 1]?.at;
+    const page = inOrder.filter((rollCall, index) => index < most || rollCall.at === upTo);
+    const rollCalls = await Promise.all(page.map(async (rollCall) => ({ ...viewOf(rollCall), ballots: state ? await votesOf(ctx, rollCall, state) : [] })));
+    return { every: withEvery.length > 0, rollCalls };
+  },
+});
+
+/** The words of a name, without accents or capitals, and without the titles people put in front. */
+function wordsOf(name: string): string[] {
+  const words = name
+    .normalize("NFD")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .split(/[\s-]+/)
+    .filter(Boolean);
+  return words.filter((word) => !TITLES.has(word));
+}
+const TITLES = new Set(["sen", "senator", "rep", "representative", "congressman", "congresswoman", "congressmember", "delegate", "mr", "mrs", "ms", "dr", "the", "hon", "honorable"]);
+
+/**
+ * Who a name means among these members. First whoever has exactly that whole name or last name,
+ * then whoever's name has every word that was given, then whoever's last name it ends with, since
+ * people are often called by a short first name the list does not have ("Mike" for Michael).
+ * Empty when nobody fits.
+ */
+function named(people: Doc<"legislators">[], asked: string): Doc<"legislators">[] {
+  const wanted = wordsOf(asked);
+  if (wanted.length === 0) return [];
+  const whole = wanted.join(" ");
+  const ways: ((person: Doc<"legislators">) => boolean)[] = [
+    (person) => wordsOf(person.name).join(" ") === whole || wordsOf(person.lastName).join(" ") === whole,
+    (person) => {
+      const theirs = new Set([...wordsOf(person.name), ...wordsOf(person.lastName)]);
+      return wanted.every((word) => theirs.has(word));
+    },
+    (person) => {
+      const last = wordsOf(person.lastName);
+      return last.length > 0 && last.length <= wanted.length && last.every((word, at) => wanted[wanted.length - last.length + at] === word);
+    },
+  ];
+  for (const fits of ways) {
+    const fitting = people.filter(fits);
+    if (fitting.length > 0) return fitting;
+  }
+  return [];
+}
+
+/** "Diana DeGette (D-CO, House, id D000197)": enough to tell two members of one name apart. */
+const introduced = (person: Doc<"legislators">) =>
+  `${person.name} (${person.party}-${person.state}, ${person.chamber === "house" ? "House" : "Senate"}, id ${person.who})`;
+
+// How many of one member's votes are counted at once. A year in the House is under seven hundred.
+const TALLIED = 1500;
+
+/**
+ * Who a name or an id means, and how their stored votes add up: all of them, or the newest 1,500
+ * when there are more (`capped`). The `record` query takes the id this gives. When a name fits more
+ * than one member, or none, says so in a sentence that lists who it could be.
+ */
+export const who = internalQuery({
+  args: { member: v.string(), state: v.optional(v.string()) },
+  returns: v.union(
+    v.object({ ok: v.literal(false), problem: v.string() }),
+    v.object({
+      ok: v.literal(true),
+      who: v.string(),
+      votes: v.number(),
+      capped: v.boolean(),
+      tally: v.object({ yeas: v.number(), nays: v.number(), present: v.number(), notVoting: v.number(), other: v.number() }),
+    }),
+  ),
+  handler: async (ctx, { member, state }) => {
+    const asked = member.trim();
+    // An id first: the one the House prints, or the Senate's own.
+    const id = asked.toUpperCase();
+    const byTheirId =
+      (await personOf(ctx, id)) ??
+      (await ctx.db
+        .query("legislators")
+        .withIndex("by_senateId", (q) => q.eq("senateId", id))
+        .first());
+    let person = byTheirId;
+    if (!person) {
+      const people = state
+        ? await ctx.db
+            .query("legislators")
+            .withIndex("by_state_chamber", (q) => q.eq("state", state))
+            .take(200)
+        : await ctx.db.query("legislators").take(5000);
+      const fitting = named(people, asked);
+      const where = state ? ` from ${state}` : "";
+      if (fitting.length === 0) {
+        return { ok: false as const, problem: `No member of Congress${where} is called "${asked}" here. Call congress_members with a state for who sits for it, with their ids.` };
+      }
+      if (fitting.length > 1) {
+        const some = fitting.slice(0, 8).map(introduced).join("; ");
+        const more = fitting.length > 8 ? `, and ${fitting.length - 8} more` : "";
+        return { ok: false as const, problem: `"${asked}" fits ${fitting.length} members${where}: ${some}${more}. Give the id, the whole name, or the state as well.` };
+      }
+      person = fitting[0];
+    }
+    // A senator first met in a vote file has their earliest votes under the Senate's id.
+    const ids = person.senateId && person.senateId !== person.who ? [person.who, person.senateId] : [person.who];
+    const theirs = await Promise.all(
+      ids.map((each) =>
+        ctx.db
+          .query("ballots")
+          .withIndex("by_who_at", (q) => q.eq("who", each))
+          .order("desc")
+          .take(TALLIED),
+      ),
+    );
+    const newest = theirs
+      .flat()
+      .sort((a, b) => b.at - a.at)
+      .slice(0, TALLIED);
+    return { ok: true as const, who: person.who, votes: newest.length, capped: theirs.some((page) => page.length === TALLIED), tally: tally(newest.map((ballot) => ballot.vote)) };
   },
 });

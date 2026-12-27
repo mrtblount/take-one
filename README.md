@@ -35,6 +35,31 @@ On a first visit a few handwritten notes name the parts. They leave at the first
 - **Every vote** (`/votes/denver`) is one sheet per council: every decision down the side, every
   member across the top, and how each voted. A name narrows it to one member.
 
+## Ask it from an agent
+
+Take One is also an MCP server, so an AI agent can read how city councils and Congress voted
+without opening the site. Point Claude, ChatGPT, Cursor or any other MCP client at:
+
+    https://tacit-marlin-861.convex.site/mcp
+
+It only reads, and it needs no sign-in and no key. Open the address in a browser for a plain-text
+guide. In Claude Code: `claude mcp add --transport http take-one https://tacit-marlin-861.convex.site/mcp`.
+
+Nine tools. For city councils: `list_poles`, `get_meeting`, `find_decisions`, `get_member_votes`
+and `get_tab` (one vote, with the member's words, the audio clip and a share link). For Congress:
+`congress_votes` (the newest roll calls with a state's members on each, or the votes on a
+subject), `congress_roll_call`, `congress_member_votes` and `congress_members`.
+
+- An agent is told only what is stored. A blank vote stays blank with its reason, and where the
+  recording and the clerk's record differ it gets both. Every answer carries the links to check it.
+- The Congress record is every roll call of the House and the Senate in 2026, copied each hour
+  from the chambers' own published files. No model is involved, and there are no voices for it:
+  the House votes by card. Nothing on the site shows Congress yet.
+- Checked with the official MCP client, which lists the tools and calls each one
+  (`npx tsx scripts/try-mcp.ts https://tacit-marlin-861.convex.site/mcp CO`), and Claude Code
+  connects to it. Not yet tried from inside claude.ai, ChatGPT or Cursor.
+- One address may make 120 calls a minute.
+
 ## How a meeting goes up
 
 1. **Someone brings the recording.** A person downloads it from the city's public player.

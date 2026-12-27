@@ -1,12 +1,27 @@
 // What the pages read: the street, one meeting on its city's pole, one tab. Each returns exactly the shape in views.ts.
 import { v } from "convex/values";
-import type { Doc } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { query, type QueryCtx } from "./_generated/server";
-import { clerkAgrees } from "./checks";
+import { clerkAgrees, plain } from "./checks";
+import { internalQuery } from "./functions";
 import { machines } from "./machines";
 import { torn } from "./counts";
 import { totalOf } from "./totals";
-import { foundFlyer, poleSummary, poleView, rulebook, score, tabPage, waitingMeeting, type FlyerView, type Stage, type TabView } from "./views";
+import {
+  flyerView as flyerShape,
+  foundFlyer,
+  poleSummary,
+  poleView,
+  rulebook,
+  score,
+  tabPage,
+  vote,
+  waitingMeeting,
+  type FlyerView,
+  type Stage,
+  type TabPage,
+  type TabView,
+} from "./views";
 
 /** Every meeting that is up, newest first. A city has one pole: the pages group these by city. */
 export const street = query({
@@ -164,28 +179,35 @@ export const tab = query({
   handler: async (ctx, { id }) => {
     const tabId = ctx.db.normalizeId("tabs", id);
     const row = tabId ? await ctx.db.get("tabs", tabId) : null;
-    if (!row) return null;
-    const flyer = await ctx.db.get("flyers", row.flyerId);
-    const meeting = await ctx.db.get("meetings", row.meetingId);
-    const city = meeting ? await ctx.db.get("cities", meeting.cityId) : null;
-    const member = await ctx.db.get("members", row.memberId);
-    if (!flyer || !meeting || !city || !member) return null;
-    if (flyer.state.kind !== "posted" && flyer.state.kind !== "flagged") return null;
-    return {
-      tab: await tabView(ctx, row, member, meeting, flyer.voteAtMs),
-      flyer: {
-        id: flyer._id,
-        fileNumber: flyer.items[0]?.fileNumber ?? null,
-        headline: flyer.headline,
-        gist: flyer.gist,
-        paper: flyer.paper,
-        outcome: flyer.outcome,
-      },
-      city: cityView(city),
-      meeting: meetingView(meeting),
-    };
+    const flyer = row ? await ctx.db.get("flyers", row.flyerId) : null;
+    if (!row || !flyer || !isUp(flyer)) return null;
+    return await tabPageOf(ctx, row, flyer);
   },
 });
+
+/** A flyer that is on the pole: posted, or posted and marked by a reader. */
+const isUp = (flyer: Doc<"flyers">) => flyer.state.kind === "posted" || flyer.state.kind === "flagged";
+
+/** A tab with the flyer and the meeting it came from. Null when any of them has gone. */
+async function tabPageOf(ctx: QueryCtx, row: Doc<"tabs">, flyer: Doc<"flyers">): Promise<TabPage | null> {
+  const meeting = await ctx.db.get("meetings", row.meetingId);
+  const city = meeting ? await ctx.db.get("cities", meeting.cityId) : null;
+  const member = await ctx.db.get("members", row.memberId);
+  if (!meeting || !city || !member) return null;
+  return {
+    tab: await tabView(ctx, row, member, meeting, flyer.voteAtMs),
+    flyer: {
+      id: flyer._id,
+      fileNumber: flyer.items[0]?.fileNumber ?? null,
+      headline: flyer.headline,
+      gist: flyer.gist,
+      paper: flyer.paper,
+      outcome: flyer.outcome,
+    },
+    city: cityView(city),
+    meeting: meetingView(meeting),
+  };
+}
 
 const cityView = (city: Doc<"cities">) => ({
   slug: city.slug,
@@ -364,5 +386,213 @@ export const scorecard = query({
       if (card) return { note: card.note, rows: card.rows };
     }
     return null;
+  },
+});
+
+// ---- For agents (mcp.ts) ----
+// The same views the pages get, reached the way an agent asks: by words, by a flyer and a member's
+// name, by one member across meetings. Built from the functions above, so an agent is never told
+// anything a page would not show.
+
+const seated = (ctx: QueryCtx, cityId: Id<"cities">) =>
+  ctx.db
+    .query("members")
+    .withIndex("by_city", (q) => q.eq("cityId", cityId))
+    .take(60);
+
+/** "Flor Alvidrez (alvidrez), Kevin Flynn (flynn)": what to offer when a name fits nobody. */
+const roster = (members: Doc<"members">[]) => members.map((member) => `${member.name} (${member.slug})`).join(", ");
+
+/**
+ * The member somebody means by an id, a last name or a whole name, however it is capitalised or
+ * accented, with or without a title in front. Null when nobody fits, or more than one does.
+ */
+function whichMember(members: Doc<"members">[], wanted: string): Doc<"members"> | null {
+  const sought = plain(wanted);
+  if (sought === "") return null;
+  const ways: ((member: Doc<"members">) => boolean)[] = [
+    (member) => [member.slug, member.lastName, member.name].some((name) => plain(name) === sought),
+    (member) => plain(member.name).includes(sought),
+    (member) => sought.endsWith(plain(member.lastName)),
+  ];
+  for (const fits of ways) {
+    const fitting = members.filter(fits);
+    if (fitting.length > 0) return fitting.length === 1 ? fitting[0] : null;
+  }
+  return null;
+}
+
+/** Why a flyer that is not on the pole is not, in a sentence. */
+function whyNotUp(flyer: Doc<"flyers">): string {
+  const state = flyer.state;
+  if (state.kind === "withdrawn") return `That decision was taken down from the pole. ${state.reason} Nothing is claimed about its votes.`;
+  if (state.kind === "held") return `That decision is not on the pole, because a check failed. ${state.reasons.join(" ")} Nothing is claimed about its votes.`;
+  return "That decision is still being checked and is not on the pole yet.";
+}
+
+/** A flyer as it hangs, with its city and its meeting. */
+const hungFlyer = v.object({ city: poleView.fields.city, meeting: poleView.fields.meeting, flyer: flyerShape });
+
+/** Flyers that are up and carry the words, each as it hangs on its pole with its tabs. The same search the site runs. */
+export const found = internalQuery({
+  args: { text: v.string(), limit: v.number() },
+  returns: v.array(hungFlyer),
+  handler: async (ctx, { text, limit }) => {
+    const wanted = text.trim().slice(0, 80);
+    if (wanted.length < 2) return [];
+    const flyers = await ctx.db
+      .query("flyers")
+      .withSearchIndex("words", (q) => q.search("searchText", wanted))
+      .take(24);
+    const up = flyers.filter(isUp).slice(0, Math.max(1, Math.min(limit, 10)));
+    const hung = await Promise.all(
+      up.map(async (flyer) => {
+        const meeting = await ctx.db.get("meetings", flyer.meetingId);
+        const city = meeting ? await ctx.db.get("cities", meeting.cityId) : null;
+        if (!meeting || !city) return null;
+        return { city: cityView(city), meeting: meetingView(meeting), flyer: await flyerView(ctx, flyer, meeting, await seated(ctx, city._id)) };
+      }),
+    );
+    return hung.filter((one) => one !== null);
+  },
+});
+
+/**
+ * One tab as its own page shows it, named by its id, or by its flyer and a member's name. When there
+ * is no such tab to show, says why in a sentence.
+ */
+export const tabFor = internalQuery({
+  args: { tab: v.optional(v.string()), flyer: v.optional(v.string()), member: v.optional(v.string()) },
+  returns: v.union(
+    v.object({ ok: v.literal(false), problem: v.string() }),
+    // `together`: the flyer is several items passed on one roll call, so it has no one file or title.
+    v.object({ ok: v.literal(true), page: tabPage, flagged: v.boolean(), together: v.boolean(), officialTitle: v.string(), announcedAyes: v.union(v.number(), v.null()) }),
+  ),
+  handler: async (ctx, { tab: givenTab, flyer: givenFlyer, member: wanted }) => {
+    let row: Doc<"tabs"> | null;
+    if (givenTab !== undefined) {
+      const tabId = ctx.db.normalizeId("tabs", givenTab);
+      row = tabId ? await ctx.db.get("tabs", tabId) : null;
+      if (!row) return { ok: false as const, problem: `There is no tab with the id "${givenTab}". get_member_votes gives tab ids, or give get_tab a decision id and a member instead.` };
+    } else {
+      const flyerId = ctx.db.normalizeId("flyers", givenFlyer ?? "");
+      const flyer = flyerId ? await ctx.db.get("flyers", flyerId) : null;
+      const meeting = flyer ? await ctx.db.get("meetings", flyer.meetingId) : null;
+      if (!flyer || !meeting) return { ok: false as const, problem: `There is no decision with the id "${givenFlyer ?? ""}". find_decisions and get_meeting give decision ids.` };
+      if (!isUp(flyer)) return { ok: false as const, problem: whyNotUp(flyer) };
+      const members = await seated(ctx, meeting.cityId);
+      const member = whichMember(members, wanted ?? "");
+      if (!member) return { ok: false as const, problem: `No one member of this council matches "${wanted ?? ""}". Its members are: ${roster(members)}.` };
+      const tabs = await ctx.db
+        .query("tabs")
+        .withIndex("by_flyer", (q) => q.eq("flyerId", flyer._id))
+        .take(100);
+      row = tabs.find((tab) => tab.memberId === member._id) ?? null;
+      if (!row) return { ok: false as const, problem: `${member.name} has no tab on that decision.` };
+    }
+    const flyer = await ctx.db.get("flyers", row.flyerId);
+    if (flyer && !isUp(flyer)) return { ok: false as const, problem: whyNotUp(flyer) };
+    const page = flyer ? await tabPageOf(ctx, row, flyer) : null;
+    if (!flyer || !page) return { ok: false as const, problem: "That tab's decision is no longer in the record." };
+    return {
+      ok: true as const,
+      page,
+      flagged: flyer.state.kind === "flagged",
+      together: flyer.kind === "together",
+      officialTitle: flyer.items[0]?.title ?? flyer.motionText,
+      announcedAyes: flyer.announcedAyes,
+    };
+  },
+});
+
+/** One member's tab on every flyer that is up, across the finished meetings on their council's pole, newest meeting first. */
+export const memberTabs = internalQuery({
+  args: { city: v.string(), member: v.string(), limit: v.number() },
+  returns: v.union(
+    v.object({ ok: v.literal(false), problem: v.string() }),
+    v.object({
+      ok: v.literal(true),
+      city: poleView.fields.city,
+      member: v.object({ id: v.string(), name: v.string() }),
+      meetings: v.number(),
+      // Over every tab of theirs that is up, not only the rows returned.
+      total: v.number(),
+      tally: v.object({ aye: v.number(), no: v.number(), absent: v.number(), abstain: v.number(), excused: v.number(), recused: v.number(), blank: v.number() }),
+      rows: v.array(
+        v.object({
+          key: v.string(),
+          date: v.string(),
+          flyerId: v.string(),
+          headline: v.string(),
+          outcome: flyerShape.fields.outcome,
+          tabId: v.string(),
+          vote: v.union(vote, v.null()),
+          blankReason: v.union(v.string(), v.null()),
+          said: v.union(v.string(), v.null()),
+          clerkVote: v.union(vote, v.null()),
+          matchesClerk: v.union(v.boolean(), v.null()),
+        }),
+      ),
+    }),
+  ),
+  handler: async (ctx, { city: wantedCity, member: wantedMember, limit }) => {
+    const cities = await ctx.db.query("cities").take(100);
+    // By its id or its name, or by its name with more after it: "Denver, CO", "Denver City Council".
+    const called = (fits: (name: string) => boolean) => cities.filter((one) => fits(plain(one.slug)) || fits(plain(one.name)));
+    const exact = called((name) => name === plain(wantedCity));
+    const [city, another] = exact.length > 0 ? exact : called((name) => plain(wantedCity).startsWith(name));
+    if (!city || another) return { ok: false as const, problem: `There is no council for "${wantedCity}" here. The cities are: ${cities.map((one) => `${one.name} (${one.slug})`).join(", ")}.` };
+    const members = await seated(ctx, city._id);
+    const member = whichMember(members, wantedMember);
+    if (!member) return { ok: false as const, problem: `No one member of the ${city.name} ${city.body} matches "${wantedMember}". Its members are: ${roster(members)}.` };
+    const posted = await ctx.db
+      .query("meetings")
+      .withIndex("by_status_date", (q) => q.eq("status", "posted"))
+      .order("desc")
+      .take(24);
+    const meetings = posted.filter((meeting) => meeting.cityId === city._id);
+    const theirs = (
+      await Promise.all(
+        meetings.map(async (meeting) => {
+          const flyers = await ctx.db
+            .query("flyers")
+            .withIndex("by_meeting", (q) => q.eq("meetingId", meeting._id))
+            .take(120);
+          return await Promise.all(
+            flyers.filter(isUp).map(async (flyer) => {
+              const tabs = await ctx.db
+                .query("tabs")
+                .withIndex("by_flyer", (q) => q.eq("flyerId", flyer._id))
+                .take(100);
+              return { meeting, flyer, row: tabs.find((tab) => tab.memberId === member._id) };
+            }),
+          );
+        }),
+      )
+    ).flat();
+    const tally = { aye: 0, no: 0, absent: 0, abstain: 0, excused: 0, recused: 0, blank: 0 };
+    const rows = [];
+    for (const { meeting, flyer, row } of theirs) {
+      if (!row) continue;
+      tally[row.vote ?? "blank"]++;
+      if (rows.length >= Math.max(1, Math.min(limit, 60))) continue;
+      // The tab as its page shows it, so the words are only there when the page would print them.
+      const view = await tabView(ctx, row, member, meeting, flyer.voteAtMs);
+      rows.push({
+        key: meeting.key,
+        date: meeting.date,
+        flyerId: flyer._id,
+        headline: flyer.headline,
+        outcome: flyer.outcome,
+        tabId: view.id,
+        vote: view.vote,
+        blankReason: view.blankReason,
+        said: view.remark?.text ?? null,
+        clerkVote: view.clerkVote,
+        matchesClerk: view.checks.matchesClerk,
+      });
+    }
+    const total = Object.values(tally).reduce((sum, n) => sum + n, 0);
+    return { ok: true as const, city: cityView(city), member: { id: member.slug, name: member.name }, meetings: meetings.length, total, tally, rows };
   },
 });
