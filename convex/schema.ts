@@ -205,4 +205,121 @@ export default defineSchema({
     detail: v.optional(v.string()),
     costUsd: v.optional(v.number()),
   }).index("by_meeting", ["meetingId", "startedAt"]),
+
+  // Congress. Everything from here down is copied from the House's and the Senate's own published
+  // files (congress.ts). Nothing in it was heard in a recording, and nothing was written or decided by a model.
+
+  // A member of the House or the Senate. `who` is the id the House prints for a member; for a senator
+  // the public list of sitting members does not have, it is the Senate's own id. `seated`: on that list today.
+  // Somebody who voted and is not on the list gets a row made from the vote file, with `seated` false.
+  legislators: defineTable({
+    who: v.string(),
+    senateId: orNull(v.string()),
+    chamber: literals("house", "senate"),
+    name: v.string(),
+    lastName: v.string(),
+    party: v.string(),
+    state: v.string(),
+    district: orNull(v.number()),
+    phone: orNull(v.string()),
+    office: orNull(v.string()),
+    site: orNull(v.string()),
+    termEnds: orNull(v.string()),
+    seated: v.boolean(),
+  })
+    .index("by_who", ["who"])
+    .index("by_senateId", ["senateId"])
+    .index("by_state_chamber", ["state", "chamber"]),
+
+  // One roll call, as the chamber printed it. `date` is the day in Washington and `at` the moment itself.
+  // `kind`, `needs` and `passed` are worked out by rule from the printed question and result (rollcall/kinds.ts).
+  rollCalls: defineTable({
+    // "house-2026-383", "senate-2026-340"
+    key: v.string(),
+    chamber: literals("house", "senate"),
+    congress: v.number(),
+    session: v.number(),
+    year: v.number(),
+    number: v.number(),
+    date: v.string(),
+    at: v.number(),
+    question: v.string(),
+    kind: literals("passage", "amendment", "nomination", "procedure", "quorum", "election", "other"),
+    // What it took to carry. null for a call of the roll, which decides nothing.
+    needs: v.union(literals("a majority", "two thirds", "three fifths"), v.null()),
+    result: v.string(),
+    // null when the result is not a yes or a no.
+    passed: orNull(v.boolean()),
+    // "H.R. 6504", and "119-hr-6504" when it is a bill or a resolution with a status file.
+    measure: orNull(v.string()),
+    billKey: orNull(v.string()),
+    // The chamber's own short description, and the longer line the Senate prints under it: the bill's
+    // official title, the nominee, or what an amendment would do. The House prints one line only.
+    title: v.string(),
+    about: orNull(v.string()),
+    amendment: v.union(v.object({ number: v.string(), by: orNull(v.string()), purpose: orNull(v.string()) }), v.null()),
+    yeas: v.number(),
+    nays: v.number(),
+    present: v.number(),
+    notVoting: v.number(),
+    // The Vice President's vote when the Senate tied. It is printed apart from the count.
+    tieBreaker: v.union(v.object({ by: v.string(), vote: v.string() }), v.null()),
+    // True when the members' votes in the file add up to the totals the same file prints.
+    addsUp: v.boolean(),
+    sourceUrl: v.string(),
+  })
+    .index("by_key", ["key"])
+    .index("by_chamber_year_number", ["chamber", "year", "number"])
+    .index("by_at", ["at"])
+    .index("by_bill_at", ["billKey", "at"]),
+
+  // One member's vote in one roll call: "yea", "nay", "present", "not-voting", or the printed word when
+  // it is something else, such as a name when the House elects its Speaker. `at` is copied from the
+  // roll call so one member's record reads in date order.
+  ballots: defineTable({
+    rollCallId: v.id("rollCalls"),
+    who: v.string(),
+    state: v.string(),
+    chamber: literals("house", "senate"),
+    at: v.number(),
+    vote: v.string(),
+  })
+    .index("by_rollCall_state", ["rollCallId", "state"])
+    .index("by_who_at", ["who", "at"]),
+
+  // A bill or resolution that a roll call names, from its status file at govinfo.gov. The summary is the
+  // Congressional Research Service's, as plain text.
+  bills: defineTable({
+    key: v.string(),
+    congress: v.number(),
+    type: v.string(),
+    number: v.number(),
+    title: v.string(),
+    policyArea: orNull(v.string()),
+    subjects: v.array(v.string()),
+    summary: orNull(v.string()),
+    summaryAsOf: orNull(v.string()),
+    latestAction: v.union(v.object({ date: v.string(), text: v.string() }), v.null()),
+    sourceUrl: v.string(),
+    searchText: v.string(),
+  })
+    .index("by_key", ["key"])
+    .searchIndex("words", { searchField: "searchText" }),
+
+  // The catch-up job's own notebook, one row: when it last read the list of members, whether a run is
+  // under way (so two runs never ask one site at the same time), and what it has done so far.
+  congressWatch: defineTable({
+    membersReadAt: v.number(),
+    busyUntil: v.number(),
+    runs: v.number(),
+    requests: v.number(),
+    ms: v.number(),
+    kept: v.number(),
+    ballots: v.number(),
+    bills: v.number(),
+    billsMissing: v.number(),
+    lastRunAt: v.number(),
+    // Why the last run stopped early, in words. null when it did not.
+    stopped: orNull(v.string()),
+  }),
 });
