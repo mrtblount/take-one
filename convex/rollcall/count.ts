@@ -16,13 +16,17 @@ const WORDS: Record<string, "yea" | "nay" | "present" | "not-voting"> = {
 /** A vote as it is stored: "yea", "nay", "present", "not-voting", or the printed word when it is none of those. */
 export const voteOf = (printed: string): string => WORDS[printed.trim().toLowerCase()] ?? printed.trim();
 
-/** How the members' votes add up. A vote that is not one of the four words is counted under `other`. */
+/**
+ * How the members' votes add up. Two printed forms are counted where the Senate itself counts them:
+ * in an impeachment trial "Guilty" is a yea and "Not Guilty" a nay, and a senator who is "Present,
+ * Giving Live Pair" is present. Any other word is counted under `other`.
+ */
 export function tally(votes: string[]): Totals & { other: number } {
   const sum = { yeas: 0, nays: 0, present: 0, notVoting: 0, other: 0 };
   for (const vote of votes) {
-    if (vote === "yea") sum.yeas++;
-    else if (vote === "nay") sum.nays++;
-    else if (vote === "present") sum.present++;
+    if (vote === "yea" || vote === "Guilty") sum.yeas++;
+    else if (vote === "nay" || vote === "Not Guilty") sum.nays++;
+    else if (vote === "present" || /^present,/i.test(vote)) sum.present++;
     else if (vote === "not-voting") sum.notVoting++;
     else sum.other++;
   }
