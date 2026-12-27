@@ -1,6 +1,8 @@
-// The sitting members of Congress, read from the public-domain list kept by volunteers at
-// github.com/unitedstates/congress-legislators. Its ids match both chambers' vote files: `bioguide`
-// is the id the House prints, and `lis` is the id the Senate prints.
+// The members of Congress as the public-domain list kept by volunteers has them
+// (github.com/unitedstates/congress-legislators). Its ids match both chambers' vote files: `bioguide`
+// is the id the House prints, and `lis` is the id the Senate prints. That makes it the one place
+// that ties a senator's votes to the id used everywhere else. Who is sitting is decided by the
+// chambers' own lists (rosters.ts); this list fills in what those do not carry.
 import type { Chamber } from "./clock";
 import type { Cast } from "./types";
 
@@ -20,18 +22,21 @@ export type Person = {
   seated: boolean;
 };
 
-type Listed = {
+/** A member as the volunteers' list has them, with the day their present term began. */
+export type Listed = Person & { termBegan: string | null };
+
+type Entry = {
   id?: { bioguide?: string; lis?: string };
   name?: { first?: string; last?: string; official_full?: string };
-  terms?: { type?: string; state?: string; district?: number; party?: string; phone?: string; address?: string; office?: string; url?: string; end?: string }[];
+  terms?: { type?: string; state?: string; district?: number; party?: string; phone?: string; address?: string; office?: string; url?: string; start?: string; end?: string }[];
 };
 
 const stringOr = (value: unknown): string | null => (typeof value === "string" && value.trim() ? value.trim() : null);
 
-/** Every sitting member on the list, as a row. An entry with no id or no term is left out. */
-export function readPeople(list: unknown): Person[] {
+/** Everybody on the list, as a row. An entry with no id or no term is left out. */
+export function readPeople(list: unknown): Listed[] {
   if (!Array.isArray(list)) throw new Error("The list of members is not a list.");
-  return (list as Listed[]).flatMap((listed) => {
+  return (list as Entry[]).flatMap((listed) => {
     const who = stringOr(listed.id?.bioguide);
     // A member's latest term says where they sit now.
     const term = listed.terms?.[listed.terms.length - 1];
@@ -55,6 +60,7 @@ export function readPeople(list: unknown): Person[] {
         site: stringOr(term.url),
         termEnds: stringOr(term.end),
         seated: true,
+        termBegan: stringOr(term.start),
       },
     ];
   });
