@@ -1,5 +1,6 @@
 import { Link, NavLink } from "react-router";
-import { CongressParts, useCongress } from "../congress/CongressSign";
+import { useCongress } from "../congress/address";
+import { CongressParts } from "../congress/CongressSign";
 import { sheetOfVotes } from "../congress/places";
 import { heldBy } from "../data/towns";
 import { count, signDate } from "../lib/format";

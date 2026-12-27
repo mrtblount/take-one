@@ -3,8 +3,8 @@ import { useTowns } from "../data/hooks";
 import { count } from "../lib/format";
 import { keepMyState, useMyState, useSeats } from "./data";
 import { PLACES, poleOf, sheetOfVotes, tabOf, type Place } from "./places";
-import { cameOut } from "./RollCallLines";
 import {
+  cameOut,
   headlineOf,
   inOrder,
   isProcedure,
@@ -34,7 +34,9 @@ export function StateLink({
     >
       <b>{place.name}</b>{" "}
       {seats && (
-        <span>{count(seats.senators + seats.representatives, "member")}</span>
+        <span>
+          {count(seats.senators + seats.representatives, "member")} sitting now
+        </span>
       )}
     </Link>
   );

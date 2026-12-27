@@ -77,7 +77,11 @@ export function FarPole({ town }: { town: Town }) {
 }
 
 /** The pole itself, with whatever is stapled to it: one scrap of colour for each flyer. */
-function Wood({ pole: { key, flyers } }: { pole: PoleSummary }) {
+export function Wood({
+  pole: { key, flyers },
+}: {
+  pole: Pick<PoleSummary, "key" | "flyers">;
+}) {
   const next = random(seedOf(key));
   return (
     <span aria-hidden className="far-wood">

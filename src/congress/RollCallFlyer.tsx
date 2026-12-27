@@ -1,7 +1,8 @@
 import { useId } from "react";
 import { Hung } from "../flyer/Hung";
 import { Stamp } from "../flyer/Stamp";
-import { across, Tabs } from "../flyer/Tabs";
+import { across } from "../flyer/across";
+import { Tabs } from "../flyer/Tabs";
 import { count, longDate } from "../lib/format";
 import { useTornIds } from "../pocket/torn";
 import type { Place } from "./places";
@@ -115,8 +116,8 @@ export function RollCallFlyer({ place, rollCall, cue = false, at }: Props) {
       </div>
       <p className="flyer-ours toner">
         {ballots.length
-          ? `How ${place.name}’s ${count(ballots.length, one)} voted`
-          : `No tab for ${place.name}: ${chamber === "senate" ? "it has no senators" : "its member of the House has no vote on this"}`}
+          ? `How ${place.said}’s ${count(ballots.length, one)} voted`
+          : `No tab for ${place.said}: ${chamber === "senate" ? "it has no senators" : "its member of the House has no vote on this"}`}
       </p>
     </Hung>
   );

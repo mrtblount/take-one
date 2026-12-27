@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation, useParams } from "react-router";
+import { Link, Navigate, useLocation, useParams } from "react-router";
 import { useGoToAnchor } from "../find/useGoToAnchor";
 import { count, longDate, shortDate, weekdayAndDay } from "../lib/format";
 import { Note, NotesSwitch } from "../notes/Note";
@@ -7,7 +7,7 @@ import { Nothing } from "../pages/Nothing";
 import { Notice } from "../scene/Notice";
 import { Scene } from "../scene/Scene";
 import { WoodType } from "../type/WoodType";
-import { useDay, useNewest } from "./data";
+import { useDay, useNewest, useStretches } from "./data";
 import { DayPlates } from "./Days";
 import { placeOf, poleOf, sheetOfVotes, type Place } from "./places";
 import { RollCallFlyer } from "./RollCallFlyer";
@@ -21,14 +21,42 @@ export function CongressPole() {
   if (!place) return <Nothing title="No state goes by that name." />;
   if (day !== undefined && !isDay(day))
     return <Nothing title="That is not a day." />;
+  if (!place.isState && day === undefined)
+    return <LastVoted key={place.code} place={place} />;
   // Keyed, because how much of a day has been asked for belongs to that day.
   return <Pole key={`${place.code} ${day}`} place={place} day={day} />;
 }
 
+/** How far back to look for a day when somebody without a vote on most things had one. */
+const LOOK_BACK = 26;
+
+/**
+ * The one member D.C. and each territory sends to the House can vote on some amendments and on nothing
+ * else, so the newest day would be a pole without a tab. This finds the last day there was one.
+ */
+function LastVoted({ place }: { place: Place }) {
+  const [stretches, setStretches] = useState(1);
+  const { rollCalls, here, ended } = useStretches(place, stretches);
+  const last = rollCalls.find(({ ballots }) => ballots.length > 0);
+  if (last) return <Navigate to={poleOf(place, last.date)} replace />;
+  if (here && !ended && stretches < LOOK_BACK) setStretches(stretches + 1);
+  if (here && (ended || stretches >= LOOK_BACK))
+    return <Pole place={place} day={undefined} />;
+  return (
+    <Scene here="" beside={null} loading>
+      {null}
+    </Scene>
+  );
+}
+
 function Pole({ place, day }: { place: Place; day: string | undefined }) {
   const { date, rollCalls, before, here } = useDay(place, day);
-  const decisions = rollCalls.filter((rollCall) => !isProcedure(rollCall));
-  const steps = rollCalls.filter(isProcedure);
+  // Where some of a day's votes have no tab for this place, the ones that do hang first.
+  const inTheirOrder = [...rollCalls].sort(
+    (a, b) => Number(b.ballots.length > 0) - Number(a.ballots.length > 0),
+  );
+  const decisions = inTheirOrder.filter((rollCall) => !isProcedure(rollCall));
+  const steps = inTheirOrder.filter(isProcedure);
   return (
     <Scene
       loading={!here}
@@ -64,12 +92,14 @@ function HowTheyVoted({ place, date, rollCalls }: HowProps) {
   return (
     <div className="statement">
       <WoodType as="h1" height={0.54}>
-        {`How ${place.name} voted in Congress on ${weekdayAndDay(date)}.`}
+        {`How ${place.said} voted in Congress on ${weekdayAndDay(date)}.`}
       </WoodType>{" "}
       {rollCalls.length > 0 && (
         <p>
-          <b>{howOften(rollCalls)}</b> Each flyer is one vote. Each tab is one
-          of {place.name}&rsquo;s own members. Tear one to see who it is.{" "}
+          <b>{howOften(rollCalls)}</b> Each flyer is one vote.{" "}
+          {place.isState
+            ? `Each tab is one of ${place.said}’s own members. Tear one to see who it is.`
+            : `The tab is ${place.said}’s one member of the House, who can vote on some amendments and not on passing a bill.`}{" "}
           <NotesSwitch />
         </p>
       )}{" "}
@@ -114,7 +144,9 @@ function Flyers({ place, decisions, steps }: SplitProps & { place: Place }) {
         {!up && (
           <div>
             <p>
-              <b>{count(steps.length, "more vote")} that day</b>
+              <b>{count(steps.length, "more vote")} that day</b>{" "}
+              {steps.length === 1 ? "was" : "were"} on procedure: steps such as
+              starting or ending debate. They pass nothing by themselves.
             </p>
             <button
               type="button"
@@ -127,7 +159,7 @@ function Flyers({ place, decisions, steps }: SplitProps & { place: Place }) {
         )}
         <p>
           <Link to={sheetOfVotes(place)}>
-            Every vote by {place.name}&rsquo;s members, on one sheet
+            Every vote by {place.said}&rsquo;s members, on one sheet
           </Link>
         </p>
         <Honest />

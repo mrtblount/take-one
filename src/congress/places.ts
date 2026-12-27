@@ -9,6 +9,7 @@ const NAMES: Record<string, string> = {
   VA: "Virginia", WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
   DC: "District of Columbia", PR: "Puerto Rico", GU: "Guam", VI: "U.S. Virgin Islands", AS: "American Samoa", MP: "Northern Mariana Islands",
 };
+const TAKES_THE = ["DC", "VI", "MP"];
 const NOT_STATES = ["DC", "PR", "GU", "VI", "AS", "MP"];
 
 /** Somewhere that has a seat in Congress. */
@@ -16,6 +17,8 @@ export type Place = {
   /** "CO" */
   code: string;
   name: string;
+  /** Its name inside a sentence: "Colorado", "the District of Columbia". */
+  said: string;
   /** False for D.C. and the territories, whose one member of the House cannot vote when it passes a bill. */
   isState: boolean;
 };
@@ -24,7 +27,7 @@ export type Place = {
 export function placeOf(code: string | undefined): Place | null {
   const wanted = (code ?? "").toUpperCase();
   const name = /^[A-Z]{2}$/.test(wanted) ? NAMES[wanted] : undefined;
-  return name ? { code: wanted, name, isState: !NOT_STATES.includes(wanted) } : null;
+  return name ? { code: wanted, name, said: TAKES_THE.includes(wanted) ? `the ${name}` : name, isState: !NOT_STATES.includes(wanted) } : null;
 }
 
 /** Every place by name: the states, and then the rest. */

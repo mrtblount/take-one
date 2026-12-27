@@ -48,11 +48,13 @@ export function DayPlates({ place, here }: { place: Place; here: string }) {
             </li>
           );
         })}
-        <li aria-hidden>
-          <Note of="meeting" points="left" on="wide">
-            other days
-          </Note>
-        </li>
+        {days[days.length - 1] !== here && (
+          <li aria-hidden>
+            <Note of="meeting" points="left" on="wide">
+              other days
+            </Note>
+          </li>
+        )}
       </ul>
     </nav>
   );

@@ -32,7 +32,9 @@ export function Ground() {
         <p>
           The recordings and the records are the cities’ own: Denver, Pittsburgh
           and Oakland, from their public meeting players and their clerks’
-          public records. Take One is not affiliated with any city.
+          public records. Congress’s votes are the House Clerk’s and the
+          Senate’s own published files. Take One is not affiliated with any city
+          or with Congress.
         </p>
         <p>
           Type: League Gothic, Overpass and Covered By Your Grace (SIL Open Font

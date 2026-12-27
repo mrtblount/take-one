@@ -14,7 +14,14 @@ import { useRollCall } from "./data";
 import { placeOf, poleOf, sheetOfVotes, tabOf } from "./places";
 import { idOf, type MemberTab } from "./tab";
 import { Office, SeatAndVote, Source } from "./Voted";
-import { billPage, CHAMBER, headlineOf, paperOf, wordFor } from "./words";
+import {
+  billPage,
+  CHAMBER,
+  headlineOf,
+  paperOf,
+  summaryOf,
+  wordFor,
+} from "./words";
 
 /** One tab off Congress's pole, on its own page: what a shared link opens. */
 export function MemberPage() {
@@ -47,7 +54,7 @@ function WhatThisIs({ tab: { place, rollCall, ballot } }: { tab: MemberTab }) {
       <p>
         Somebody tore this tab off a flyer. The flyer is one vote in the{" "}
         {CHAMBER[rollCall.chamber].full} on {longDate(rollCall.date)}. The tab
-        is how one of {place.name}&rsquo;s members voted.
+        is how one of {place.said}&rsquo;s members voted.
       </p>
       <p>
         <Link
@@ -84,7 +91,7 @@ function LooseTab({ tab }: { tab: MemberTab }) {
         <Office ballot={ballot} />
         <div className="loose-controls">
           <Link to={flyer} className="block-button voted-everyone">
-            See how all of {place.name}&rsquo;s members voted
+            See how all of {place.said}&rsquo;s members voted
           </Link>
           <CopyLink
             address={tabOf(place, rollCall.key, ballot.who)}
@@ -111,13 +118,16 @@ function About({ tab: { rollCall }, bill }: { tab: MemberTab; bill: Bill }) {
         What the vote was
       </WoodType>
       <p>{said}</p>
-      {bill && page && (
+      {bill?.summary && (
         <p>
-          The bill is{" "}
+          Congress&rsquo;s own researchers sum it up: {summaryOf(bill.summary)}
+        </p>
+      )}
+      {page && (
+        <p>
           <a href={page} target="_blank" rel="noreferrer">
-            {measure}
+            Read {measure} at congress.gov
           </a>
-          : {bill.title}
         </p>
       )}
       <p className="made">

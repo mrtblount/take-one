@@ -25,8 +25,9 @@ import {
 
 /** The most columns that can be read across a page. A bigger delegation gets its votes in piles. */
 const MOST_COLUMNS = 17;
-/** How many stretches of the record are read to begin with. */
+/** How many stretches of the record are read to begin with, and for somebody with few votes in it. */
 const TO_BEGIN = 2;
+const TO_BEGIN_RARE = 10;
 
 /** Every vote by one state's members, in the same sheet a council has, back to the start of the year. */
 export function CongressVotes() {
@@ -42,7 +43,9 @@ export function CongressVotes() {
 }
 
 function Tallied({ place }: { place: Place }) {
-  const [stretches, setStretches] = useState(TO_BEGIN);
+  const [stretches, setStretches] = useState(
+    place.isState ? TO_BEGIN : TO_BEGIN_RARE,
+  );
   const [withSteps, setWithSteps] = useState(true);
   const { rollCalls, here, ended } = useStretches(place, stretches);
   const [params] = useSearchParams();
@@ -60,6 +63,7 @@ function Tallied({ place }: { place: Place }) {
     const kept = of.filter(
       (rollCall) =>
         (withSteps || !isProcedure(rollCall)) &&
+        rollCall.ballots.length > 0 &&
         (!member || rollCall.ballots.some(({ who }) => who === member.who)),
     );
     return kept.length ? [{ date, of: kept }] : [];
@@ -110,9 +114,11 @@ function Tallied({ place }: { place: Place }) {
         ) : (
           <Lines place={place} days={shown} alone={member} />
         ))}
-      {here && ended && !people.length && (
+      {!place.isState && (
         <p>
-          {place.name}&rsquo;s member of the House has no vote on any of these.
+          {place.name} has one member of the House, who can vote on some
+          amendments and not on passing a bill. Only the votes they had are
+          here.
         </p>
       )}
       <p role="status">

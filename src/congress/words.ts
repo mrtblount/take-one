@@ -121,7 +121,8 @@ export const stampOf = (result: string) => (ENDINGS.exec(result.trim())?.[1] ?? 
 export function paperOf(rollCall: Pick<RollCall, "chamber" | "kind" | "number">): Paper {
   if (isProcedure(rollCall)) return "white";
   const [one, other]: Paper[] = rollCall.chamber === "house" ? ["canary", "green"] : ["pink", "blue"];
-  return rollCall.number % 2 ? one : other;
+  // By twos, because the Senate often takes a step and a decision by turns.
+  return Math.floor(rollCall.number / 2) % 2 ? one : other;
 }
 
 /** The page about a bill that Congress keeps for readers, from the key it is stored under: "119-hr-6504". */
@@ -132,6 +133,15 @@ export function billPage(billKey: string | null): string | null {
     hjres: "house-joint-resolution", sjres: "senate-joint-resolution", hconres: "house-concurrent-resolution", sconres: "senate-concurrent-resolution",
   }[type];
   return kind ? `https://www.congress.gov/bill/${congress}th-congress/${kind}/${number}` : null;
+}
+
+/** The start of a bill's official summary, as many whole sentences as fit. Its first line is only the title. */
+export function summaryOf(summary: string, most = 420): string {
+  const lines = summary.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+  const text = (lines.length > 1 && !/[.:]$/.test(lines[0]) ? lines.slice(1) : lines).join(" ");
+  if (text.length <= most) return text;
+  const whole = /^.*[.](?=\s)/s.exec(text.slice(0, most))?.[0];
+  return whole && whole.length > most / 4 ? whole : clipped(text, most);
 }
 
 const PARTIES: Record<string, string> = { D: "Democrat", R: "Republican", I: "Independent", ID: "Independent" };
@@ -214,3 +224,8 @@ export function nextToTake(ballots: Ballot[], isTorn: (ballot: Ballot) => boolea
   const off = (ballot: Ballot) => Math.abs(within.indexOf(ballot) - middle);
   return [...voted].sort((a, b) => same(a) - same(b) || off(a) - off(b))[0] ?? within.find((ballot) => !isTorn(ballot)) ?? null;
 }
+
+/** How a roll call came out, in one line of a list: "House: failed, 182 to 150". */
+export const cameOut = ({ chamber, result, yeas, nays }: RollCall) =>
+  `${CHAMBER[chamber].name}: ${stampOf(result).toLowerCase()}${yeas + nays ? `, ${yeas}\u00a0to\u00a0${nays}` : ""}`;
+

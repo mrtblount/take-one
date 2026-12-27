@@ -17,7 +17,7 @@ export function SeatAndVote({
   return (
     <div className="voted">
       <div>
-        <p>{seatOf(ballot, place.name)}</p>
+        <p>{seatOf(ballot, place.said)}</p>
         <p className="voted-on">
           {to ? (
             <Link to={to}>{headlineOf(rollCall)}</Link>

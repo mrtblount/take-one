@@ -30,6 +30,10 @@
     line-height: 0.96;
     text-align: center;
   }
+  /* One or two tabs are as wide as the sheet. The vote is printed as large as on any other, not wider. */
+  .fringe[data-few] .vote .toner {
+    width: min(100% - 4px, var(--cell-h) * 2.7);
+  }
   /* So many tabs that they go up in rows, one under the other. */
   .fringe[data-many] {
     --strip-h: clamp(92px, 15cqw, 120px);

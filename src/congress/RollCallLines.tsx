@@ -3,11 +3,7 @@ import { Link } from "react-router";
 import { count } from "../lib/format";
 import { prefersStillness, useMedia } from "../lib/media";
 import { useAtMiddle } from "../lib/middle";
-import { CHAMBER, headlineOf, stampOf, type RollCall } from "./words";
-
-/** How a roll call came out, in one line of a list: "House: failed, 182 to 150". */
-export const cameOut = ({ chamber, result, yeas, nays }: RollCall) =>
-  `${CHAMBER[chamber].name}: ${stampOf(result).toLowerCase()}${yeas + nays ? `, ${yeas}\u00a0to\u00a0${nays}` : ""}`;
+import { cameOut, headlineOf, type RollCall } from "./words";
 
 type Props = {
   rollCalls: RollCall[];
