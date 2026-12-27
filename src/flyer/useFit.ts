@@ -9,8 +9,15 @@ const STEP = 6;
  * the hand-lettered cue under them. How tall a flyer comes out depends on where its words break, so it is
  * tried on, before anything is drawn. A phone has its own layout and is left alone. If even the smallest
  * is too tall, that is what it gets.
+ *
+ * `counted` turns true when the count of torn tabs arrives, which can add a line. It is tried on again
+ * then, and never because a tab was torn: nothing may move under the hand that is tearing.
  */
-export function useFit(hung: RefObject<HTMLElement | null>, first: boolean) {
+export function useFit(
+  hung: RefObject<HTMLElement | null>,
+  first: boolean,
+  counted: boolean,
+) {
   useLayoutEffect(() => {
     const sheet = hung.current;
     if (!first || !sheet) return;
@@ -40,5 +47,5 @@ export function useFit(hung: RefObject<HTMLElement | null>, first: boolean) {
     window.addEventListener("resize", fit);
     void document.fonts.ready.then(fit);
     return () => window.removeEventListener("resize", fit);
-  }, [hung, first]);
+  }, [hung, first, counted]);
 }

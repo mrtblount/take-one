@@ -53,7 +53,8 @@ export function Flyer({
   const reasons = useId();
   const [asked, setAsked] = useState(false);
   const torn = useTornIds();
-  const tornByAll = useTornCounts(pole.meeting.key)?.flyers[flyer.id] ?? 0;
+  const counts = useTornCounts(pole.meeting.key);
+  const tornByAll = counts?.flyers[flyer.id] ?? 0;
   const next = cue ? nextToTake(flyer, torn, pole.takeFirst) : null;
   const takenHere = flyer.tabs.some((tab) => torn.has(tab.id));
   const caveats = caveatsOn(flyer.tabs);
@@ -61,7 +62,7 @@ export function Flyer({
   const hang = useMemo(() => hangOf({ id, kind }, place), [id, kind, place]);
 
   const hung = useRef<HTMLDivElement>(null);
-  useFit(hung, place === 0);
+  useFit(hung, place === 0, counts !== undefined);
 
   return (
     <div
