@@ -27,7 +27,8 @@ export function Cue({ children, narrow, wide, apart }: Props) {
       </svg>
       <span className="cue-words">{children}</span>
       <Note of="tab">
-        one tab is one member&rsquo;s vote. tear it to hear them
+        one tab,{" "}
+        <span className="whitespace-nowrap">one member&rsquo;s vote</span>
       </Note>
     </span>
   );

@@ -38,7 +38,7 @@ export function TownList({ towns, here, onSheet }: TownsProps) {
             >
               <b>
                 {city.name} <small>{city.state}</small>
-              </b>
+              </b>{" "}
               <span>
                 {up.length
                   ? `${count(up.length, "meeting")}, ${decisions(up.reduce((sum, { flyers }) => sum + flyers, 0))}`
@@ -66,7 +66,7 @@ export function MeetingList({ town, here }: MeetingsProps) {
         to={`/pole/${meeting.key}`}
         aria-current={meeting.key === here?.key || undefined}
       >
-        <b>{signDate(meeting.date)}</b>
+        <b>{signDate(meeting.date)}</b>{" "}
         <span>
           {meeting.stage === "posted"
             ? `${duration(meeting.durationMs)}, ${decisions(meeting.flyers)}`
@@ -113,8 +113,7 @@ export function DecisionList({ meeting, decisions, here }: DecisionsProps) {
             to={{ pathname: `/pole/${meeting.key}`, hash: flyer.id }}
             aria-current={flyer.id === here || undefined}
           >
-            <b>{flyer.headline}</b>
-            <span>{cameOut(flyer)}</span>
+            <b>{flyer.headline}</b> <span>{cameOut(flyer)}</span>
           </Link>
         </li>
       ))}
@@ -132,7 +131,7 @@ export function VoteList({ flyer, here }: { flyer: FlyerView; here: string }) {
             to={`/tab/${tab.id}`}
             aria-current={tab.id === here || undefined}
           >
-            <b>{tab.memberName}</b>
+            <b>{tab.memberName}</b>{" "}
             <span>
               {tab.vote
                 ? voteWord({ vote: tab.vote, answer: tab.answer })

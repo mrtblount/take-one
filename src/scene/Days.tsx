@@ -43,11 +43,14 @@ export function Days({ town, here }: Props) {
       <p>{city.name}&rsquo;s meetings</p>
       {plates(
         first,
-        <li aria-hidden>
-          <Note of="meeting" points="left" on="wide">
-            other meetings
-          </Note>
-        </li>,
+        // It points at the last plate, so it is left out where that is the meeting being read.
+        !isHere(first[first.length - 1]) && (
+          <li aria-hidden>
+            <Note of="meeting" points="left" on="wide">
+              other meetings
+            </Note>
+          </li>
+        ),
       )}
       {rest.length > 0 && (
         <details open={rest.some(isHere)}>

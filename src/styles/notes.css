@@ -45,7 +45,6 @@
     justify-content: flex-end;
     gap: 6px;
     margin: 12px -14px 0 0;
-    white-space: nowrap;
     rotate: -2deg;
   }
   .note[data-of="flyer"] svg {
@@ -81,7 +80,7 @@
       left: auto;
     }
     .cue[data-apart] .note[data-of="tab"] {
-      top: -10px;
+      top: -28px;
       right: auto;
       left: 40px;
     }
@@ -96,8 +95,8 @@
   .note[data-of="meeting"] {
     gap: 2px;
     width: 98px;
-    margin: -8px -50px -8px -6px;
-    font-size: 23px;
+    margin: -8px -44px -8px -8px;
+    font-size: 22px;
     line-height: 0.86;
     rotate: -3deg;
   }
@@ -106,6 +105,18 @@
     width: 26px;
     height: 21px;
     margin-top: 10px;
+  }
+
+  /* A narrower street has no room beside the plates, so it is written under the one it points at. */
+  @media (68rem <= width < 86rem) {
+    .note[data-of="meeting"] {
+      width: 150px;
+      margin: -4px -50px -4px 104px;
+    }
+    .note[data-of="meeting"] svg {
+      margin: 0 4px 0 0;
+      rotate: 84deg;
+    }
   }
 
   .note[data-of="town"] {
@@ -122,7 +133,12 @@
     height: 45px;
     margin-top: 14px;
   }
-  @media (width < 68rem) {
+  /* It belongs with the other notes, and those are where the flyers are. */
+  .scene:not(:has(.statement)) .note[data-of="town"] {
+    display: none;
+  }
+  /* Where the second pole stands this close to the first, there is no sky between them to write on. */
+  @media (width < 80rem) {
     .note[data-of="town"] {
       display: none;
     }

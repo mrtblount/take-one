@@ -73,11 +73,10 @@
   }
 
   /* The two marks a box can carry. */
-  [data-why]::after,
-  [data-differs]::before {
+  .tally-marks i,
+  .piles a::after {
     font-family: var(--font-wood);
     font-style: normal;
-    line-height: 1;
   }
   i[data-why]::after,
   .piles [data-why]::after {
@@ -134,6 +133,10 @@
   }
   .tally-day a {
     margin-left: auto;
+  }
+  /* A link to a month stops below the names, which stay up. */
+  .ledger .tally-day h2 {
+    scroll-margin-top: 126px;
   }
   .tally-headline {
     text-wrap: pretty;
@@ -296,23 +299,23 @@
     ) {
     font-size: 13.5px;
   }
-  .box[data-why]::after,
-  .box[data-differs]::before {
+  .box > span {
+    position: relative;
+  }
+  .box[data-why] > span::after,
+  .box[data-differs] > span::before {
     position: absolute;
-    right: 5px;
+    right: 3px;
     font-size: 19px;
+    line-height: 1;
   }
-  .box[data-why]::after {
+  .box[data-why] > span::after {
     content: "”";
-    top: 3px;
+    top: 2px;
   }
-  .box[data-differs]::before {
+  .box[data-differs] > span::before {
     content: "*";
-    bottom: -4px;
-  }
-  .box[data-vote="no"]::after,
-  .box[data-vote="no"]::before {
-    color: var(--paper);
+    bottom: -5px;
   }
 
   /* One decision after another. */
@@ -369,7 +372,9 @@
   }
   .piles dd [data-differs]::after {
     content: "*";
-    font-family: var(--font-wood);
+  }
+  .piles dd [data-why][data-differs]::after {
+    content: "” *";
   }
 
   @media (width >= 68rem) {

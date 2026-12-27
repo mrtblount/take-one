@@ -25,7 +25,7 @@
   .signs-name a {
     display: block;
     font-family: var(--font-wood);
-    font-size: 29px;
+    font-size: clamp(25px, 7.4vw, 29px);
     font-weight: 400;
     text-transform: uppercase;
     white-space: nowrap;
@@ -40,7 +40,7 @@
     align-items: center;
     justify-content: flex-end;
     gap: clamp(8px, 3.2vw, 18px);
-    font-size: clamp(12px, 3.45vw, 15px);
+    font-size: clamp(11px, 3.4vw, 15px);
     white-space: nowrap;
   }
   .signs-more a {
@@ -151,7 +151,10 @@
       width: 100%;
     }
     .sign-part {
-      flex: 1 0 auto;
+      flex: 1 1 auto;
+    }
+    .sign-value {
+      font-size: clamp(12.5px, 3.95vw, 15.5px);
     }
     /* All the way down to one member's vote is four parts, and takes a second line. */
     :root:has(.sign-part[data-long]) {
@@ -337,6 +340,12 @@
   }
   @media (68rem <= width < 82rem) {
     .signs-address:has([data-long]) .sign-part:has(> p) {
+      display: none;
+    }
+  }
+  @media (68rem <= width < 78rem) {
+    .signs-roomy,
+    .sign-part:has(> p) {
       display: none;
     }
   }

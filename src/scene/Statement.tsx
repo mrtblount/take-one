@@ -38,7 +38,7 @@ export function Statement({ meeting, city, flyers, held = 0, busy }: Props) {
       </p>
       {!busy && (
         <Note of="flyer" points="right" on="wide">
-          one flyer, one decision
+          one flyer, <span className="whitespace-nowrap">one decision</span>
         </Note>
       )}
     </div>

@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { usePole, usePoles, useTowns } from "../data/hooks";
-import { byMonth, heldBy, type Town } from "../data/towns";
+import { heldBy, type Town } from "../data/towns";
 import { VOTE_ORDER, voteWord } from "../flyer/votes";
-import { count, monthOf } from "../lib/format";
+import { count } from "../lib/format";
 import { useMedia } from "../lib/media";
 import { Staple } from "../scene/Staple";
 import { WoodType } from "../type/WoodType";
 import { Ledger } from "../votes/Ledger";
+import { Months } from "../votes/Months";
 import { onlyOf, sheetOf, totalsOf, type Sheet } from "../votes/sheet";
 import { Slips } from "../votes/Slips";
 import { Nothing } from "./Nothing";
@@ -46,6 +47,8 @@ function Tallied({ town }: { town: Town }) {
   const sheet = member ? onlyOf(whole, member.id) : whole;
   const roomy = useMedia("(width >= 68rem)");
   const further = Math.min(meetings.length - asked.length, AT_A_TIME);
+  // A table has room for a column each. Otherwise the votes are sorted into piles of names.
+  const inColumns = roomy && !member && whole.voters.length <= MOST_COLUMNS;
   const title = member ? `${member.name}’s votes` : "Every vote";
 
   return (
@@ -64,7 +67,9 @@ function Tallied({ town }: { town: Town }) {
           <p>
             {member
               ? "Press a vote to hear it. Press a decision to see its flyer."
-              : "Each line is one decision. Press a vote to hear it. Press a name to see one member’s votes."}
+              : inColumns
+                ? "Each line is one decision. Press a vote to hear it. Press a name to see one member’s votes."
+                : "Press a name to hear that vote. Press a decision to see its flyer."}
           </p>
           {whole.voters.length > 0 && (
             <WhoseVotes city={city.slug} sheet={whole} here={member?.id} />
@@ -74,10 +79,10 @@ function Tallied({ town }: { town: Town }) {
       {member && <Record sheet={sheet} />}
       <Marks sheet={sheet} />
       <Months sheet={sheet} />
-      {member || !roomy || sheet.voters.length > MOST_COLUMNS ? (
-        <Slips sheet={sheet} alone={!!member} />
-      ) : (
+      {inColumns ? (
         sheet.days.length > 0 && <Ledger sheet={sheet} city={city.slug} />
+      ) : (
+        <Slips sheet={sheet} alone={!!member} />
       )}
       {here && !meetings.length && <p>Nothing has been voted on here yet.</p>}
       {!here && <p role="status">Laying out the votes.</p>}
@@ -185,20 +190,5 @@ function Marks({ sheet }: { sheet: Sheet }) {
         </li>
       )}
     </ul>
-  );
-}
-
-/** The way down to an older month, once there is more than one. */
-function Months({ sheet: { days } }: { sheet: Sheet }) {
-  const months = byMonth(days);
-  if (months.length < 2) return null;
-  return (
-    <nav className="tally-months" aria-label="Months on this sheet">
-      {months.map(({ month, of: [first] }) => (
-        <a key={month} href={`#${first.key}`}>
-          {monthOf(first.date)}
-        </a>
-      ))}
-    </nav>
   );
 }
