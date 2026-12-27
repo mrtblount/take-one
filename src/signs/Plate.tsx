@@ -9,7 +9,7 @@ import { count } from "../lib/format";
 
 type Props = {
   /** Which part of the address this is: "Meeting". */
-  label: string;
+  label: ReactNode;
   /** What it says here: "Mon Dec 21, 2026". */
   children: ReactNode;
   /** What else it could be. Without this there is nothing to change, and it is only read. */
@@ -75,6 +75,15 @@ export function Plate({ label, children, list, long }: Props) {
         {list}
       </div>
     </li>
+  );
+}
+
+/** What the plate that counts a pole's flyers is called. */
+export function OnThisPole() {
+  return (
+    <>
+      On <span className="signs-words">this </span>pole
+    </>
   );
 }
 

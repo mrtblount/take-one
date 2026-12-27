@@ -14,7 +14,7 @@ import {
   StateList,
   VoteList,
 } from "./lists";
-import { Counted, Plate } from "./Plate";
+import { Counted, OnThisPole, Plate } from "./Plate";
 import { useAddress, type Address } from "./useAddress";
 
 /** The street sign over every page: where this is, part by part, and the way to anywhere else. */
@@ -133,7 +133,7 @@ function CouncilParts({
       )}
       {meeting && (
         <Plate
-          label={tab ? "Decision" : "On this pole"}
+          label={tab ? "Decision" : <OnThisPole />}
           long={!!tab}
           list={
             !!decisions?.length && (

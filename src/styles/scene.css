@@ -448,7 +448,7 @@
     container-type: inline-size;
     position: relative;
     display: grid;
-    /* Where each of the three signs hangs. One with more on it than usual moves the next one down. */
+    /* Where each of the signs hangs. One with more on it than usual moves the next one down. */
     grid-template-rows: 149px 113px minmax(118px, auto) auto 1fr;
     grid-template-columns: minmax(0, 1fr);
     width: var(--flyer-w);
@@ -501,28 +501,10 @@
     z-index: 2;
     grid-row: 3;
   }
-  /* The furthest one stands by the edge, so its signs point back this way. */
-  .distance .far-pole:nth-of-type(3) {
-    --far: 13px;
-    --at: 90%;
-    --top: 224px;
-    --paper-at: 350px;
-    --name: 17px;
-    --room: calc(44cqw - 22px);
-    z-index: 1;
-    grid-row: 4;
-    justify-self: end;
-    margin: 0 calc(100% - var(--at) - 3px) 0 0;
-    text-align: right;
-  }
   .far-pole,
   .far-pole > * {
     display: grid;
     justify-items: start;
-  }
-  .distance .far-pole:nth-of-type(3),
-  .distance .far-pole:nth-of-type(3) > * {
-    justify-items: end;
   }
   /* More on it than usual, so the next sign has to be told where this one ends. */
   .far-pole:has(.far-earlier, .plate-going-up) {
@@ -580,9 +562,6 @@
     line-height: normal;
     white-space: normal;
   }
-  .distance .far-pole:nth-of-type(3) .blade {
-    line-height: 1;
-  }
   .far-latest > .day-plate {
     margin: -3.6px 0 0 9px;
   }
@@ -590,18 +569,14 @@
     margin-top: -2px;
     font-size: 17px;
   }
-  .distance .far-pole:nth-of-type(3) .far-latest > .day-plate {
-    margin: 4px 9px 0 0;
-    font-size: 16px;
-  }
-  /* Narrow enough for the first one to stay clear of the pole behind it, and the others to stay in sight. */
+  /* Narrow enough for the first one to stay clear of the pole behind it, and the second to stay in sight. */
   .far-pole .plate:not(.plate-going-up) {
     max-width: 92px;
     margin-inline: 12px;
     text-wrap: balance;
     white-space: normal;
   }
-  .distance .far-pole:nth-of-type(n + 2) .plate:not(.plate-going-up) {
+  .distance .far-pole:nth-of-type(2) .plate:not(.plate-going-up) {
     max-width: calc(var(--room) - 7px);
   }
   /* The boards are out for the pole they hang on, so they must not cover the next one's name. */
@@ -645,8 +620,8 @@
     color: #1d1d1c;
   }
 
-  /* Where the third pole would be when there are more cities than poles in sight: a signpost of its own,
-     by itself at the end of the wires, pointing on to all the rest. */
+  /* After the poles in sight, a signpost of its own by itself at the end of the wires, pointing on to all
+     the rest. */
   .signpost {
     --post: 11px;
     --tip: 12px;
@@ -744,7 +719,7 @@
   }
   /* A long state's name takes two lines. */
   .signpost li {
-    max-width: calc(var(--room) + 40px);
+    max-width: calc(var(--room) + 26px);
   }
   .signpost a {
     text-align: center;
@@ -925,7 +900,7 @@
     .distance {
       /* The poles further along begin below the sign on this one, so that nobody takes it for theirs. */
       --lift: 52px;
-      grid-template-rows: 339px 143px minmax(136px, auto) auto 1fr;
+      grid-template-rows: 339px 105px minmax(124px, auto) auto 1fr;
       width: auto;
       margin: 0;
       background: none;
@@ -938,21 +913,13 @@
       --paper-at: 324px;
     }
     .distance .far-pole:nth-of-type(2) {
-      --paper-at: 390px;
+      --paper-at: 352px;
     }
-    .distance .far-pole:nth-of-type(3) {
-      --paper-at: 484px;
-    }
-    /* Less street to stand on, so the far ones move apart and the last sign gets smaller. */
+    /* Less street to stand on, so the second one moves in and the signpost gets smaller. */
     @media (width < 80rem) {
       .distance .far-pole:nth-of-type(2) {
         --at: 43%;
         --room: calc(57cqw - 22px);
-      }
-      .distance .far-pole:nth-of-type(3) {
-        --at: 93%;
-        --name: 15px;
-        --room: calc(50cqw - 22px);
       }
       .far-pole .plate-going-up {
         max-width: 80px;
@@ -962,6 +929,18 @@
       .signpost {
         --room: calc(57cqw - 44px - var(--tip));
         margin-left: calc(43% + 32px);
+      }
+      .signpost li {
+        max-width: calc(var(--room) + 12px);
+      }
+      /* The second pole stands too close for its few words to go on one line. */
+      .far-pole[data-bare] .plate:not(.plate-going-up) {
+        max-width: 50px;
+      }
+      .signpost p {
+        padding-inline: 0.5em;
+        font-size: 12px;
+        white-space: nowrap;
       }
     }
   }

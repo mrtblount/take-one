@@ -144,7 +144,7 @@
     display: none;
   }
   /* Who votes gives way before the day does: the pole itself has the whole name on it. */
-  .sign-part:nth-child(2) {
+  .signs-address:not(:has([data-long])) .sign-part:nth-child(2) {
     flex-shrink: 1;
   }
   .sign-list-none {
@@ -214,7 +214,7 @@
       width: 100%;
     }
     .sign-part {
-      flex: 1 1 auto;
+      flex: 1 0 auto;
     }
     .sign-value {
       font-size: clamp(12.5px, 3.95vw, 15.5px);
@@ -238,13 +238,13 @@
     }
     .sign-plate {
       width: 100%;
-      padding-inline: 9px 6px;
+      padding-inline: 8px 6px;
     }
     .sign-plate:is(button) {
-      padding-right: 23px;
+      padding-right: 21px;
     }
     .sign-plate:is(button)::after {
-      right: 7px;
+      right: 6px;
     }
   }
 
@@ -420,7 +420,24 @@
       display: none;
     }
   }
+  /* The day of the week and the year go before the name of a council does. */
+  @media (68rem <= width < 89rem) {
+    .signs-address time .signs-roomy {
+      display: none;
+    }
+  }
+  @media (68rem <= width < 82rem) {
+    .signs-address ol:has(.sign-part + .sign-part) .signs-whole {
+      display: none;
+    }
+    .signs-address ol:has(.sign-part + .sign-part) .signs-short {
+      display: inline;
+    }
+  }
   @media (68rem <= width < 78rem) {
+    .sign-part[data-long] {
+      min-width: 86px;
+    }
     .signs-roomy,
     .sign-part:has(> p) {
       display: none;

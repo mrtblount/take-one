@@ -1,6 +1,6 @@
 import type { Congress } from "./address";
 import { signDate } from "../lib/format";
-import { Counted, Plate } from "../signs/Plate";
+import { Counted, OnThisPole, Plate } from "../signs/Plate";
 import { useDay, useRollCall, useStretches } from "./data";
 import { DayList } from "./Days";
 import { BallotList, PeopleList, RollCallList } from "./lists";
@@ -50,7 +50,7 @@ function Votes(props: { place: Place; date: string; rollCalls: RollCall[] }) {
   const { rollCalls } = props;
   return (
     <Plate
-      label="On this pole"
+      label={<OnThisPole />}
       list={rollCalls.length > 0 && <RollCallList {...props} />}
     >
       <Counted n={rollCalls.length} one="vote" />

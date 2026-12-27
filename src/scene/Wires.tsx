@@ -26,7 +26,10 @@ const WIRES = [
 /** Where there is no pole in sight they go by overhead. */
 const PAST = "Q40 46 102 30";
 
-/** Telephone wires, sagging from pole to pole until they are out of sight. Drawn once, behind everything. */
+/**
+ * Telephone wires, sagging from pole to pole until they are out of sight. Drawn once, behind everything.
+ * The picture that a link unfurls with has all three poles in it.
+ */
 export function Wires({ poles = 3 }: { poles?: number }) {
   return (
     <svg
