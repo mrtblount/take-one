@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** anthropic/claude-sonnet-5.6 (Convex AI Gateway, writes headlines and picks quotes); assemblyai/universal-3-6-pro, elevenlabs/scribe-v2 and openai/whisper-large-v3-turbo (speech to text, Convex AI Gateway); assemblyai-stt-3-7 (AssemblyAI's own API, off until a key is set)
 - **Started:** 2026-12-24T19:21:34Z
-- **Last updated:** 2026-12-27T07:34:59Z
+- **Last updated:** 2026-12-27T08:51:21Z
 
 ## Partner evidence
 
@@ -98,7 +98,9 @@ schedules itself again while more remains, so the first run filled the year in 1
 and a half minutes (`convex/uscongress.ts`, `convex/crons.ts`). The readers are plain code tested
 on real files (`convex/rollcall/`, `tests/rollcall/`). It has no voices: the House votes by card,
 so there is no spoken answer to cut. On production the first fill took about six minutes, and a
-recount there gives the same numbers.
+recount there gives the same numbers. Who is sitting now comes from each chamber's own member list,
+read once a day (`convex/rollcall/rosters.ts`, `convex/rollcall/seating.ts`). The volunteers' list
+first used for that left out a representative who had voted that week.
 
 ### 2026-12-27 - 2da05c7
 The owner loved the poles and could not tell what he was looking at or how to get around, and
