@@ -161,6 +161,19 @@ describe("two Grahams of South Carolina", () => {
     expect(seating([], all).decisions.some((decision) => decision.now.who === "G000608")).toBe(false);
   });
 
+  it("keep her seat through a recess, when the Senate prints its list again and has not voted since", () => {
+    const seated = seating([lindsey, darline], { ...all, lastSenateVote: december }).decisions.find((decision) => decision.was === "S441")!.now;
+    expect(seated.seated).toBe(true);
+    // The list is printed again on December 22. The newest roll call is still the one of December 20.
+    const reprinted = { ...senate, printed: "2026-12-22" };
+    const { decisions } = seating([lindsey, seated], { ...all, senate: reprinted, lastSenateVote: december });
+    expect(decisions.find((decision) => decision.was === "S441")?.now).toEqual(seated);
+    expect(decisions.find((decision) => decision.was === "S293")?.now).toEqual(lindsey);
+    // When the Senate's list no longer has a Graham of South Carolina, her row is not seated any more.
+    const without = { ...reprinted, sitting: reprinted.sitting.filter((member) => member.lastName !== "Graham") };
+    expect(seating([lindsey, seated], { ...all, senate: without, lastSenateVote: december }).decisions.find((decision) => decision.was === "S441")?.now.seated).toBe(false);
+  });
+
   it("are not matched when two untied senators of the state share the name", () => {
     const another = fromSenate("S999", "Somebody", "Graham", "SC");
     const { decisions } = seating([darline, another], { ...all, lastSenateVote: { date: "2026-12-20", voters: ["S441", "S999"] } });

@@ -87,10 +87,11 @@ export function seating(stored: Person[], sources: Sources): { decisions: Decisi
   // When the newest roll call is no older than that list, and exactly one such senator and exactly one
   // untied voter in it share a state and a last name, the Senate's own two files say they are one person.
   // The voter's row is seated with the list's details. No id is changed: only the volunteers' list does that.
+  // A row seated this way stays so while the Senate's list still has that senator, votes or no votes since.
   const untied = (rosters.senate?.sitting ?? []).filter((member) => !rowOf.has(member.who) && !onList.has(member.who));
   const vote = sources.lastSenateVote;
-  const current = vote !== null && rosters.senate !== null && vote.date >= rosters.senate.printed;
-  const voters = current ? stored.filter((row) => row.senateId === row.who && row.chamber === "senate" && !listBySenateId.has(row.who) && vote.voters.includes(row.who)) : [];
+  const votingNow = vote !== null && rosters.senate !== null && vote.date >= rosters.senate.printed ? vote.voters : [];
+  const voters = stored.filter((row) => row.senateId === row.who && row.chamber === "senate" && !listBySenateId.has(row.who) && (row.seated || votingNow.includes(row.who)));
   const paired = new Map<string, Sitting>();
   for (const member of untied) {
     const same = (state: string, lastName: string) => state === member.state && plainName(lastName) === plainName(member.lastName);
