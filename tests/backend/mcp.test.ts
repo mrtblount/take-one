@@ -1213,9 +1213,10 @@ describe("congress_members", () => {
       "Colorado in Congress: 1 senator and 1 representative on the list of sitting members.",
       "  Michael F. Bennet (D). Phone 202-224-5852. 261 Russell Senate Office Building Washington DC 20510. https://www.bennet.senate.gov. Term ends 2029-01-03. Id B001267.",
       "  District 1: Diana DeGette (D). Phone 202-225-4431. 2111 Rayburn House Office Building Washington DC 20515-0601. https://degette.house.gov. Term ends 2027-01-03. Id D000197.",
-      "Not on the list of sitting members now, though votes of theirs are stored. Only what the vote files printed is known:",
+      "Not on the list of sitting members now, though votes of theirs are stored:",
       "  John Hickenlooper (D), Senate. Id S408.",
-      "From the public list of sitting members kept by volunteers, read once a day: https://unitedstates.github.io/congress-legislators/legislators-current.json",
+      "Who is sitting, with name, district, office and phone, is from the House Clerk's and the Senate's own lists of their members: https://clerk.house.gov/xml/lists/MemberData.xml and https://www.senate.gov/general/contact_information/senators_cfm.xml",
+      "Websites and term dates are from the public list kept by volunteers: https://unitedstates.github.io/congress-legislators/legislators-current.json. All three are read once a day.",
     ]) {
       expect(lines).toContain(line);
     }
@@ -1261,8 +1262,10 @@ describe("what the server says about Congress", () => {
       expect(tool.description).toMatch(/[Nn]o model/);
       expect(tool.description).toMatch(/no audio/);
     }
-    // The members are not from a chamber's file, and the tool says where they are from.
-    expect(tools.find((tool: any) => tool.name === "congress_members").description).toContain("github.com/unitedstates/congress-legislators");
+    // The members are from each chamber's own list of them and from the list volunteers keep, and the tool says so.
+    const members = tools.find((tool: any) => tool.name === "congress_members").description;
+    expect(members).toContain("the House Clerk's and the Senate's own lists of their members");
+    expect(members).toContain("github.com/unitedstates/congress-legislators");
   });
 });
 

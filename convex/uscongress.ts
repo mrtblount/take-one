@@ -818,7 +818,7 @@ async function votesOf(ctx: QueryCtx, rollCall: Doc<"rollCalls">, state: string)
 
 /**
  * A state's members: its senators, then its representatives by district. Somebody whose votes are
- * stored and who is no longer on the list of sitting members comes last. `listUrl`: where that list is.
+ * stored and who is no longer sitting comes last. `listUrl`: where the volunteers' list is.
  */
 export const seats = internalQuery({
   args: { state: v.string() },

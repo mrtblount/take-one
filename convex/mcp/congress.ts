@@ -7,6 +7,7 @@
 import type { FunctionReturnType } from "convex/server";
 import { api, internal } from "../_generated/api";
 import { easternToUtc } from "../rollcall/clock";
+import { HOUSE_ROSTER, SENATE_ROSTER } from "../rollcall/rosters";
 import { cut } from "../rollcall/types";
 import { list, orNull, shape, some, takes, text, textOrNull, when, whole, yesNo, type Tool } from "./shapes";
 
@@ -379,7 +380,7 @@ export const CONGRESS: Tool[] = [
         chamber: text("house or senate."),
         state: text("Their state or territory, as two letters."),
         district: { type: ["integer", "null"], description: "Their district, for a representative. 0 is a member at large." },
-        seated: yesNo("True when they are on the public list of sitting members now."),
+        seated: yesNo("True when their chamber's own list of its members has them now."),
         phone: textOrNull("Their office's phone."),
         office: textOrNull("Their office in Washington."),
         site: textOrNull("Their own website."),
@@ -465,8 +466,9 @@ export const CONGRESS: Tool[] = [
     title: "Congress: who sits for a state",
     description:
       "The senators and representatives of one state or territory, with party, district, office in Washington, phone and website, and the id congress_member_votes takes. " +
-      "This comes from the public list of sitting members that volunteers keep at github.com/unitedstates/congress-legislators, read once a day. " +
-      "Somebody whose votes are stored and who is no longer on that list is shown apart, with only what the vote files printed.",
+      "Who is sitting, and each member's name, party, district, office and phone, come from the House Clerk's and the Senate's own lists of their members. " +
+      "Websites and the day a term ends come from the public list that volunteers keep at github.com/unitedstates/congress-legislators. All three are read once a day. " +
+      "Somebody whose votes are stored and who is no longer sitting is shown apart.",
     inputSchema: takes({ state: text("A state or territory, by its two letters or its name, such as CO or Colorado.", { minLength: 2, maxLength: 40 }) }, ["state"]),
     outputSchema: shape({
       state: text("The state or territory, as two letters."),
@@ -474,19 +476,19 @@ export const CONGRESS: Tool[] = [
       members: list(
         shape({
           id: text("The member's id. congress_member_votes takes it."),
-          name: text("The member's name. For somebody not on the list it is the name as a vote file printed it."),
+          name: text("The member's name. For somebody no longer sitting it is the name the House's list gives for whoever left a seat, or else the name as a vote file printed it."),
           party: text("Their party's letter: D, R or I."),
           chamber: text("house or senate."),
-          district: { type: ["integer", "null"], description: "Their district, for a representative on the list. 0 is a member at large." },
+          district: { type: ["integer", "null"], description: "Their district, for a representative the House's list names. 0 is a member at large." },
           phone: textOrNull("Their office's phone."),
           office: textOrNull("Their office in Washington."),
           site: textOrNull("Their own website."),
-          termEnds: textOrNull("The day their term ends."),
-          seated: yesNo("True when they are on the list of sitting members now. False: votes of theirs are stored, and they are not on the list now."),
+          termEnds: textOrNull("The day their term ends. For somebody the House's list says has left a seat, the day they left it."),
+          seated: yesNo("True when their chamber's own list of its members has them now. False: votes of theirs are stored, and they are not sitting now."),
         }),
-        "Senators first, then representatives by district, then anybody who is no longer on the list.",
+        "Senators first, then representatives by district, then anybody who is no longer sitting.",
       ),
-      sourceUrl: text("The public list of sitting members these details come from."),
+      sourceUrl: text("The public list kept by volunteers, one of the three lists these details come from. The text names the two chambers' own lists."),
     }),
     run: async (ctx, { state }: { state: string }) => {
       const code = stateOf(state);
@@ -516,10 +518,11 @@ export const CONGRESS: Tool[] = [
         ...senators.map((person) => `  ${person.name} (${person.party}). ${reached(person)}.`),
         ...when(representatives.length > 0, "", "Representatives:"),
         ...representatives.map((person) => `  ${person.district === null ? "" : person.district === 0 ? "At large: " : `District ${person.district}: `}${person.name} (${person.party}). ${reached(person)}.`),
-        ...when(gone.length > 0, "", "Not on the list of sitting members now, though votes of theirs are stored. Only what the vote files printed is known:"),
+        ...when(gone.length > 0, "", "Not on the list of sitting members now, though votes of theirs are stored:"),
         ...gone.map((person) => `  ${person.name} (${person.party}), ${person.chamber === "house" ? "House" : "Senate"}. Id ${person.id}.`),
         "",
-        `From the public list of sitting members kept by volunteers, read once a day: ${listUrl}`,
+        `Who is sitting, with name, district, office and phone, is from the House Clerk's and the Senate's own lists of their members: ${HOUSE_ROSTER} and ${SENATE_ROSTER}`,
+        `Websites and term dates are from the public list kept by volunteers: ${listUrl}. All three are read once a day.`,
         "Call congress_member_votes with a name or an id for how one of them voted.",
       ];
       return { text: lines.join("\n"), data: { state: code, name: STATES[code], members, sourceUrl: listUrl } };
