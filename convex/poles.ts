@@ -537,8 +537,11 @@ export const memberTabs = internalQuery({
   ),
   handler: async (ctx, { city: wantedCity, member: wantedMember, limit }) => {
     const cities = await ctx.db.query("cities").take(100);
-    const city = cities.find((one) => [one.slug, one.name].some((name) => plain(name) === plain(wantedCity)));
-    if (!city) return { ok: false as const, problem: `There is no council for "${wantedCity}" here. The cities are: ${cities.map((one) => `${one.name} (${one.slug})`).join(", ")}.` };
+    // By its id or its name, or by its name with more after it: "Denver, CO", "Denver City Council".
+    const called = (fits: (name: string) => boolean) => cities.filter((one) => fits(plain(one.slug)) || fits(plain(one.name)));
+    const exact = called((name) => name === plain(wantedCity));
+    const [city, another] = exact.length > 0 ? exact : called((name) => plain(wantedCity).startsWith(name));
+    if (!city || another) return { ok: false as const, problem: `There is no council for "${wantedCity}" here. The cities are: ${cities.map((one) => `${one.name} (${one.slug})`).join(", ")}.` };
     const members = await seated(ctx, city._id);
     const member = whichMember(members, wantedMember);
     if (!member) return { ok: false as const, problem: `No one member of the ${city.name} ${city.body} matches "${wantedMember}". Its members are: ${roster(members)}.` };

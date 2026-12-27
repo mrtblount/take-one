@@ -352,6 +352,7 @@ describe("opening the address without a call", () => {
     expect(page).toContain("It only reads, and it needs no sign-in and no key.");
     for (const tool of TOOLS) expect(page).toContain(`  ${tool.name}: ${tool.title}`);
     expect(page).toContain(`Protocol versions: ${VERSIONS.join(", ")}.`);
+    expect(page).toContain("One address may make 120 calls a minute.");
   });
 
   it("GET tells a client that wants a stream of events that there is none", async () => {
@@ -379,6 +380,22 @@ describe("opening the address without a call", () => {
 
   it("DELETE has no session to end", async () => {
     expect((await street.t.fetch("/mcp", { method: "DELETE" })).status).toBe(405);
+  });
+
+  it("a client looking for a sign-in is told there is none, and not handed the site's home page", async () => {
+    for (const path of [
+      "/.well-known/oauth-protected-resource/mcp",
+      "/.well-known/oauth-protected-resource",
+      "/.well-known/oauth-authorization-server",
+      "/.well-known/oauth-authorization-server/mcp",
+      "/.well-known/openid-configuration",
+      "/.well-known/openid-configuration/mcp",
+    ]) {
+      const response = await street.t.fetch(path, { method: "GET" });
+      expect(response.status).toBe(404);
+      expect(response.headers.get("Content-Type")).toBe("application/json");
+      expect(await response.json()).toEqual({ error: "not_found", error_description: "This MCP server is open. It needs no sign-in and no key." });
+    }
   });
 });
 
@@ -635,6 +652,13 @@ describe("get_member_votes", () => {
     }
   });
 
+  it("knows a city by its id or its name, with or without more after it", async () => {
+    const { call } = caller(street.t);
+    for (const city of ["denver", "Denver", "DENVER", "Denver, CO", "Denver City Council"]) {
+      expect((await call("get_member_votes", { city, member: "gilmore" })).structuredContent.member).toMatchObject({ id: "gilmore", city: "Denver" });
+    }
+  });
+
   it("counts only finished meetings", async () => {
     const { content, structuredContent } = await caller(street.t).call("get_member_votes", { city: "pittsburgh", member: "Coghill" });
     expect(structuredContent).toMatchObject({ member: { id: "coghill", city: "Pittsburgh" }, meetings: 0, total: 0, votes: [] });
@@ -831,6 +855,17 @@ describe("the limit", () => {
     vi.setSystemTime(new Date("2026-12-27T12:01:01Z"));
     for (let made = 0; made < 60; made++) expect((await busy.ask("ping")).status).toBe(200);
     expect((await busy.ask("ping")).status).toBe(429);
+  });
+
+  it("counts callers whose address is not known together, and reads the address from Cloudflare's header when that is all there is", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-27T12:00:00Z"));
+    const { t } = await seeded();
+    const ping = (headers: Record<string, string> = {}) =>
+      t.fetch("/mcp", { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }) });
+    for (let made = 0; made < 60; made++) expect((await ping()).status).toBe(200);
+    expect((await ping()).status).toBe(429);
+    expect((await ping({ "cf-connecting-ip": "198.51.100.9" })).status).toBe(200);
   });
 
   it("counts every message of a batch, and a whole block of IPv6 addresses as one caller", async () => {

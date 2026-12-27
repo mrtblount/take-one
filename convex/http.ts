@@ -92,6 +92,10 @@ http.route({ path: "/mcp", method: "POST", handler: mcp.post });
 http.route({ path: "/mcp", method: "GET", handler: mcp.guide });
 http.route({ path: "/mcp", method: "OPTIONS", handler: mcp.preflight });
 http.route({ path: "/mcp", method: "DELETE", handler: mcp.noSession });
+// The places a client looks for a sign-in. There is none here, and each of these says so.
+for (const kind of ["oauth-protected-resource", "oauth-authorization-server", "openid-configuration"]) {
+  for (const path of [`/.well-known/${kind}`, `/.well-known/${kind}/mcp`]) http.route({ path, method: "GET", handler: mcp.noSignIn });
+}
 
 // Everything else is the site, served from this deployment. Exact routes above win over this catch-all.
 registerStaticRoutes(http, components.staticHosting);

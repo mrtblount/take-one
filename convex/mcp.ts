@@ -7,7 +7,7 @@
 //
 // This file is the door. The protocol is in mcp/protocol.ts and the tools are in mcp/tools.ts.
 import { env, httpAction, type ActionCtx } from "./_generated/server";
-import { limits } from "./counts";
+import { limits, MCP_CALLS_A_MINUTE } from "./counts";
 import { answer, VERSIONS, type Server } from "./mcp/protocol";
 import { TOOLS } from "./mcp/tools";
 
@@ -20,6 +20,7 @@ const INSTRUCTIONS = [
   "Start with list_poles, then get_meeting for a meeting's decisions, or find_decisions to search every meeting by words.",
   "get_tab gives one member's vote with their words and the audio, and get_member_votes gives one member's votes across meetings.",
   "Votes were read from the roll call by code, never decided by a model, and checked against the clerk's own record where there is one.",
+  "Headlines and summaries are a model's words, kept only after code checked them against the agenda and the recording.",
   "Say only what the tools return: a blank vote means the answer could not be made out, and where the recording and the clerk's record differ, give both.",
   "Pass on the links in the answers so a person can check.",
 ].join(" ");
@@ -29,12 +30,14 @@ const INSTRUCTIONS = [
 const OPEN = { "Access-Control-Allow-Origin": "*", "Access-Control-Expose-Headers": "Retry-After" };
 
 const site = () => env.CONVEX_SITE_URL.replace(/\/+$/, "");
+const LONGEST_CALL = 64_000;
 
 /** Every call an agent makes. */
 export const post = httpAction(async (ctx, request) => {
+  // A call here is a few hundred letters. Anything much longer is not one, and is not read.
+  if (Number(request.headers.get("Content-Length") ?? 0) > LONGEST_CALL) return new Response(null, { status: 413, headers: OPEN });
   const text = await request.text();
-  // A call here is a few hundred letters. Anything much longer is not one.
-  if (text.length > 64_000) return new Response(null, { status: 413, headers: OPEN });
+  if (text.length > LONGEST_CALL) return new Response(null, { status: 413, headers: OPEN });
   const server: Server = {
     info: { ...NAME, websiteUrl: site() },
     instructions: INSTRUCTIONS,
@@ -46,7 +49,11 @@ export const post = httpAction(async (ctx, request) => {
     },
     admit: (calls) => admit(ctx, request, calls),
   };
-  const { status, body, headers } = await answer(request.headers, text, server);
+  const { status, body, headers } = await answer(request.headers, text, server).catch((error: unknown) => {
+    // Nothing above is meant to throw. If something does, the client still gets an answer it can read.
+    console.error("mcp: a call could not be answered", error);
+    return { status: 500, body: { jsonrpc: "2.0", error: { code: -32603, message: "Internal error. Try again." } }, headers: undefined };
+  });
   if (body === undefined) return new Response(null, { status, headers: { ...OPEN, ...headers } });
   return new Response(JSON.stringify(body), { status, headers: { ...OPEN, ...headers, "Content-Type": "application/json" } });
 });
@@ -86,7 +93,7 @@ export const guide = httpAction(async (_ctx, request) => {
     `    -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_poles","arguments":{}}}'`,
     "",
     `Protocol versions: ${VERSIONS.join(", ")}.`,
-    "One address may make 120 calls a minute.",
+    `One address may make ${MCP_CALLS_A_MINUTE} calls a minute.`,
     `The site, for people: ${site()}`,
     "",
   ].join("\n");
@@ -102,6 +109,15 @@ export const preflight = httpAction(async (_ctx, request) => {
     "Access-Control-Max-Age": "86400",
   };
   return new Response(null, { status: 204, headers });
+});
+
+/**
+ * Some clients look for a sign-in to send their user through before they call. There is none, and
+ * "not found" is how they are told. Without this the site's catch-all would answer with the home page.
+ */
+export const noSignIn = httpAction(async () => {
+  const said = { error: "not_found", error_description: "This MCP server is open. It needs no sign-in and no key." };
+  return new Response(JSON.stringify(said), { status: 404, headers: { ...OPEN, "Content-Type": "application/json" } });
 });
 
 /** There are no sessions to end and no stream of events to open. */
@@ -134,7 +150,10 @@ async function admit(ctx: ActionCtx, request: Request, calls: number): Promise<n
  * counter does not keep addresses. Callers with no address share one allowance.
  */
 async function callerKey(ctx: ActionCtx, request: Request): Promise<string> {
-  const { ip } = await ctx.meta.getRequestMetadata();
+  const ip = await ctx.meta.getRequestMetadata().then(
+    (metadata) => metadata.ip,
+    () => null,
+  );
   // Cloudflare stands in front of every deployment and sets this header itself.
   const address = ip ?? request.headers.get("cf-connecting-ip");
   if (!address) return "anyone";

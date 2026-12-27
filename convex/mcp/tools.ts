@@ -50,8 +50,11 @@ const result = shape(
 const decision = shape({
   id: text("The decision's id. get_tab takes it."),
   url: text("The flyer on the site, for a person to open and check."),
-  headline: text("The headline printed on the flyer."),
-  summary: textOrNull("What the item does, in plain words, as printed on the flyer. Null when the flyer has none."),
+  headline: text(
+    "The headline printed on the flyer: a model's words, or the clerk's own title cut short, or for items passed together a count written by code. " +
+      "Code checked that every number in it is in the agenda, the item's own documents or the recording, and that it does not report the vote.",
+  ),
+  summary: textOrNull("What the item does, in plain words, as printed on the flyer. A model wrote it and code checked it the same way. Null when the flyer has none."),
   stage: textOrNull("Where the item is in its life, when the flyer says."),
   fileNumber: textOrNull("The clerk's file number. Null when there is none, or when several items were passed together."),
   together: orNull(
