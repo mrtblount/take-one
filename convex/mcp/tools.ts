@@ -550,7 +550,10 @@ export const TOOLS: Tool[] = [
       listenUrl: text("The same moment in the full official recording."),
       shareUrl: text("The tab's own page, for a person to open, hear and pass on."),
       clerk: shape(
-        { vote: voteOrNull("What the clerk's own record has for this member. Null when it was not compared."), agrees: { type: ["boolean", "null"], description: "Whether it agrees with the vote read from the recording. Null when there is nothing to compare." } },
+        {
+          vote: voteOrNull("What the clerk's own record has for this member. Null when it was not compared, and on a blank tab, which is never filled from the clerk's record."),
+          agrees: { type: ["boolean", "null"], description: "Whether it agrees with the vote read from the recording. Null when there is nothing to compare." },
+        },
         "The clerk's own record, in cities that publish one.",
       ),
       note: textOrNull("Set when two speech models heard this answer two ways: what each wrote."),
@@ -588,7 +591,8 @@ export const TOOLS: Tool[] = [
         audio: one.clipUrl ? { url: one.clipUrl, seconds: Math.round(one.clipMs / 100) / 10 } : null,
         listenUrl: one.listenUrl,
         shareUrl: `${site}/t/${one.id}`,
-        clerk: { vote: one.clerkVote, agrees: one.checks.matchesClerk },
+        // The site does not fill a blank tab from the clerk's record, which is the answer key, so neither does this.
+        clerk: { vote: one.vote === null ? null : one.clerkVote, agrees: one.checks.matchesClerk },
         note: one.note,
       };
       const { answer, audio, quote } = data;
@@ -604,9 +608,9 @@ export const TOOLS: Tool[] = [
         ...when(quote !== null, `Their words, as a speech model heard them: “${quote}”`),
         audio ? `Audio clip, ${audio.seconds} seconds, cut from the official recording: ${audio.url}` : "There is no audio clip for this tab.",
         `The same moment in the full recording: ${one.listenUrl}`,
-        one.clerkVote === null
-          ? "Not compared with a clerk's record."
-          : `The clerk's own record has ${one.clerkVote}${one.checks.matchesClerk === false ? ", which differs. Both are shown: the app does not pick one." : one.checks.matchesClerk ? ", which agrees." : ". The recording gives nothing to compare it with."}`,
+        data.clerk.vote === null
+          ? `Not compared with a clerk's record${one.vote === null ? ": a blank tab has nothing to compare" : ""}.`
+          : `The clerk's own record has ${data.clerk.vote}${data.clerk.agrees ? ", which agrees." : ", which differs. Both are shown: the app does not pick one."}`,
         `Share page: ${data.shareUrl}`,
         `The flyer: ${data.decision.url}`,
         `The clerk's page for the meeting: ${meeting.sourceUrl}`,

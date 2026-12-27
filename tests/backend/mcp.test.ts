@@ -746,13 +746,14 @@ describe("get_tab", () => {
       quote: null,
       audio: null,
       listenUrl: expect.stringContaining("entrytime="),
-      // The clerk's record has a vote for them. It is given as the clerk's, with nothing heard to compare it with.
-      clerk: { vote: "aye", agrees: null },
+      // The clerk's record has a vote for them. A blank is not filled from it: the record is the answer key.
+      clerk: { vote: null, agrees: null },
     });
     const [{ text }] = content;
     expect(text).toContain(`Vote: blank. Nothing is claimed for this member. ${BLANK_WHY}`);
     expect(text).toContain("There is no audio clip for this tab.");
-    expect(text).toContain("The clerk's own record has aye. The recording gives nothing to compare it with.");
+    expect(text.split("\n")).toContain("Not compared with a clerk's record: a blank tab has nothing to compare.");
+    expect(text).not.toContain("The clerk's own record has");
     // What a speech model wrote down for the unclear answer is not passed on.
     expect(text).not.toContain("as a speech model wrote it");
     expect(mismatches(structuredContent, schemaOf("get_tab"))).toEqual([]);
