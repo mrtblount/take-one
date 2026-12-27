@@ -46,6 +46,7 @@ down, and the pole lists it with what the record says.
 | `presence.ts` | Who is standing at a pole right now. |
 | `http.ts` | A share page for each tab, AssemblyAI's callback, and the site itself. |
 | `legistar.ts`, `crons.ts` | Every night, new meetings on each clerk's public calendar are listed as waiting for a recording. |
+| `uscongress.ts`, `rollcall/` | Congress: every roll call of the House and the Senate, copied from the chambers' own files each hour and counted against their totals. No recording and no model. Nothing on the site shows it yet. |
 | `schema.ts`, `states.ts`, `views.ts` | The tables, the states a flyer can be in, and the shapes the pages receive. |
 
 ## Components, each with a job

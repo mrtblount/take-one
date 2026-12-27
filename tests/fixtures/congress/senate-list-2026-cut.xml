@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><vote_summary>
+  <congress>119</congress>
+  <session>2</session>
+  <congress_year>2026</congress_year>
+  <votes>
+    <vote>
+      <vote_number>00340</vote_number>
+      <vote_date>20-Dec</vote_date>
+      <issue>S. 4784</issue>
+      <question>On Cloture on the Motion to Proceed
+         </question>
+      <result>Rejected</result>
+      <vote_tally>
+        <yeas>56</yeas>
+        <nays>42</nays>
+      </vote_tally>
+      <title>Upon Reconsideration, Motion to Invoke Cloture on the Motion to Proceed to S. 4784; An original bill to authorize appropriations for fiscal year 2027 for military activities of the Department of Defense, for military construction, and for defense activities of the Department of Energy, to prescribe military personnel strengths for such fiscal year, and for other purposes.</title>
+    </vote>
+    <vote>
+      <vote_number>00339</vote_number>
+      <vote_date>20-Dec</vote_date>
+      <issue>S. 1353</issue>
+      <question>On the Motion
+         </question>
+      <result>Agreed to</result>
+      <vote_tally>
+        <yeas>73</yeas>
+        <nays>25</nays>
+      </vote_tally>
+      <title>Motion to Concur in the House Amendment to S. 1353; A bill to extend the authority for modifications to the Second Division Memorial in the District of Columbia.</title>
+    </vote>
+    <vote>
+      <vote_number>00338</vote_number>
+      <vote_date>20-Dec</vote_date>
+      <issue>PN1429-2</issue>
+      <question>On the Nomination
+         </question>
+      <result>Confirmed</result>
+      <vote_tally>
+        <yeas>51</yeas>
+        <nays>47</nays>
+      </vote_tally>
+      <title>Confirmation: Gregory Todd Butler, of Mississippi, to be U.S. Circuit Judge for the Fifth Circuit</title>
+    </vote>
+  </votes>
+</vote_summary>
