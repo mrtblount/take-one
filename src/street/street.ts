@@ -48,14 +48,11 @@ export const standsAt = (poles: Pole[], id: string | undefined) =>
   poles.findIndex((pole) => idOf(pole) === id);
 
 /**
- * As many poles as can be seen from here, in street order, and the ones further on. A pole with nothing
- * on it is the first to be left out: there is nowhere to go to there.
+ * As many poles as can be seen from a pole, in street order, and the ones further on. A pole with nothing
+ * on it is left out: there is nowhere to go to there. It stands on the street's own page and nowhere else.
  */
 export function inSight(poles: Pole[], room: number): [Pole[], Pole[]] {
-  const seen =
-    poles.length > room
-      ? poles.filter(({ of }) => of !== "legislature")
-      : poles;
+  const seen = poles.filter(({ of }) => of !== "legislature");
   return [seen.slice(0, room), seen.slice(room)];
 }
 

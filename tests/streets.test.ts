@@ -50,12 +50,9 @@ describe("the poles in sight", () => {
   const poles = (code: string, here?: string) => polesOn(at(code), towns).filter((pole) => idOf(pole) !== here);
   const seen = (code: string, here?: string) => inSight(poles(code, here), 2).map((some) => some.map(idOf));
 
-  it("are all of them when they fit", () => {
-    expect(seen("PA", "pittsburgh")).toEqual([["legislature", "congress"], []]);
-    expect(seen("PA", "congress")).toEqual([["pittsburgh", "legislature"], []]);
-  });
-
-  it("leave out the bare one first", () => {
+  it("are the ones there is somewhere to go to: never the bare one", () => {
+    expect(seen("PA", "pittsburgh")).toEqual([["congress"], []]);
+    expect(seen("PA", "congress")).toEqual([["pittsburgh"], []]);
     expect(seen("PA")).toEqual([["pittsburgh", "congress"], []]);
   });
 
