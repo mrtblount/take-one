@@ -6,7 +6,8 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { internalAction, internalMutation, internalQuery, query, type ActionCtx, type MutationCtx, type QueryCtx } from "./_generated/server";
-import { billUrl, houseUrl, newestListed, readBill, readHouse, readPeople, readSenate, rosterOf, said, senateListUrl, senateUrl, seriesToWatch, tally, type Chamber, type Known, type Read } from "./rollcall";
+import * as rollcall from "./rollcall";
+import { newestListed, rosterOf, senateListUrl, type Chamber, type Known, type Read } from "./rollcall";
 import schema from "./schema";
 
 /** Fetches the roll calls that are missing, oldest first, a bounded number per run, and goes again at once while more remain. */
@@ -21,7 +22,7 @@ export const catchUp = internalAction({
     let more = false;
     try {
       const plan = await ctx.runQuery(internal.uscongress.plan, { now: started });
-      // Once a day the public list of sitting members is read again, and so are the bills on recent roll calls.
+      // Once a day each chamber's list of its members is read again, and so are the bills on recent roll calls.
       const roster = rosterOf(plan.daily ? await fetchMembers(ctx, web, plan.people) : plan.people);
       for (const key of plan.bills) await fetchBill(ctx, web, did, key);
       for (const { chamber, year, stored } of plan.series) {
@@ -126,13 +127,37 @@ function politely() {
   };
 }
 
-/** The list of sitting members, read and seated. When the list is not there today, the look goes on with who is known. */
+/**
+ * The three lists of members, read: each chamber's own, which decide who is sitting, and the one
+ * volunteers keep, which ties a senator's votes to them. A list that is not there today, or makes
+ * no sense, is passed over. A site that says to slow down is different: that throws, and ends the run.
+ */
+async function fetchLists(web: Web) {
+  const read = async <T>(url: string, reader: (file: string) => T): Promise<T | undefined> => {
+    const file = await web.get(url);
+    try {
+      if (file === null) throw new Error("It is not there.");
+      return reader(file);
+    } catch (error) {
+      console.warn(`${url} could not be read: ${error instanceof Error ? error.message : String(error)}`);
+      return undefined;
+    }
+  };
+  return {
+    house: await read(rollcall.HOUSE_ROSTER, rollcall.readHouseRoster),
+    senate: await read(rollcall.SENATE_ROSTER, rollcall.readSenateRoster),
+    // No list is an empty list: nobody is added from it, and nobody loses a seat over it.
+    people: (await read(MEMBERS, (file) => rollcall.readPeople(JSON.parse(file)))) ?? [],
+  };
+}
+
+/** The lists of members, read and applied. When that cannot be done today, the look goes on with who is known. */
 async function fetchMembers(ctx: ActionCtx, web: Web, known: Known[]): Promise<Known[]> {
-  const file = await web.get(MEMBERS);
+  const lists = await fetchLists(web);
   try {
-    return await ctx.runMutation(internal.uscongress.seat, { people: readPeople(JSON.parse(file ?? "null")) });
+    return await ctx.runMutation(internal.uscongress.seat, lists);
   } catch (error) {
-    console.warn(`The list of members could not be read: ${error instanceof Error ? error.message : String(error)}`);
+    console.warn(`The lists of members could not be applied: ${error instanceof Error ? error.message : String(error)}`);
     return known;
   }
 }
@@ -143,11 +168,11 @@ async function fetchMembers(ctx: ActionCtx, web: Web, known: Known[]): Promise<K
  * chamber only. A site that says to slow down is different: that throws, and ends the run.
  */
 async function fetchRollCall(web: Web, chamber: Chamber, year: number, number: number, unread: string[]): Promise<Read | null> {
-  const url = chamber === "house" ? houseUrl(year, number) : senateUrl(year, number);
+  const url = chamber === "house" ? rollcall.houseUrl(year, number) : rollcall.senateUrl(year, number);
   const file = await web.get(url);
   try {
     // A number that does not exist yet: the Senate answers "not found", the House answers with a short note that is not a roll call.
-    const read = file === null ? null : chamber === "house" ? readHouse(file, url) : readSenate(file, url);
+    const read = file === null ? null : chamber === "house" ? rollcall.readHouse(file, url) : rollcall.readSenate(file, url);
     if (read && (read.rollCall.year !== year || read.rollCall.number !== number)) throw new Error(`${url} is not roll call ${number} of ${year}.`);
     return read;
   } catch (error) {
@@ -158,12 +183,12 @@ async function fetchRollCall(web: Web, chamber: Chamber, year: number, number: n
 
 /** A bill's status file, read and kept. A file that is missing or makes no sense is counted and costs the roll call nothing. */
 async function fetchBill(ctx: ActionCtx, web: Web, did: { bills: number; billsMissing: number }, key: string) {
-  const url = billUrl(key);
+  const url = rollcall.billUrl(key);
   // A site that says to slow down still stops the run: only "not there" and "not a bill's file" are let pass.
   const file = url ? await web.get(url) : null;
   try {
     if (!url || file === null) throw new Error(`There is no status file for ${key}.`);
-    await ctx.runMutation(internal.uscongress.keepBill, { bill: readBill(file, key, url) });
+    await ctx.runMutation(internal.uscongress.keepBill, { bill: rollcall.readBill(file, key, url) });
     did.bills++;
   } catch (error) {
     did.billsMissing++;
@@ -180,7 +205,7 @@ export const plan = internalQuery({
     const watch = await ctx.db.query("congressWatch").first();
     const named = new Set<string>();
     const series = [];
-    for (const { chamber, year } of seriesToWatch(now)) {
+    for (const { chamber, year } of rollcall.seriesToWatch(now)) {
       const newest = await ctx.db
         .query("rollCalls")
         .withIndex("by_chamber_year_number", (q) => q.eq("chamber", chamber).eq("year", year))
@@ -200,37 +225,202 @@ export const plan = internalQuery({
   },
 });
 
+// The lists of members as a run hands them over. `people` is the volunteers' list, and empty when it was not read.
+const textOrNull = v.union(v.string(), v.null());
+const rosterRow = v.object({
+  chamber: v.union(v.literal("house"), v.literal("senate")),
+  printed: v.string(),
+  sitting: v.array(
+    v.object({ who: v.string(), name: v.string(), lastName: v.string(), party: v.string(), state: v.string(), district: v.union(v.number(), v.null()), phone: textOrNull, office: textOrNull, site: textOrNull }),
+  ),
+  left: v.array(v.object({ who: v.string(), name: v.string(), lastName: v.string(), state: v.string(), district: v.number(), on: v.string() })),
+});
+const lists = {
+  people: v.array(v.object({ ...schema.tables.legislators.validator.fields, termBegan: v.optional(textOrNull) })),
+  house: v.optional(rosterRow),
+  senate: v.optional(rosterRow),
+};
+type Lists = { people: (rollcall.Person & { termBegan?: string | null })[]; house?: rollcall.Roster; senate?: rollcall.Roster };
+
+/** What the rule in rollcall/seating.ts makes of the stored members and the lists read today (`now`). Writes nothing. */
+async function decide(ctx: QueryCtx, { people, house, senate }: Lists, now: number) {
+  const rows = await ctx.db.query("legislators").take(5000);
+  // Who sits in the Senate now by its own count: everybody in its newest roll call.
+  const newest = await ctx.db
+    .query("rollCalls")
+    .withIndex("by_chamber_year_number", (q) => q.eq("chamber", "senate"))
+    .order("desc")
+    .first();
+  const inIt = newest
+    ? await ctx.db
+        .query("ballots")
+        .withIndex("by_rollCall_state", (q) => q.eq("rollCallId", newest._id))
+        .take(600)
+    : [];
+  const decided = rollcall.seating(
+    rows.map(({ _id, _creationTime, ...person }) => person),
+    {
+      house: house ?? null,
+      senate: senate ?? null,
+      listed: people.length > 0 ? people.map((person) => ({ ...person, termBegan: person.termBegan ?? null })) : null,
+      lastSenateVote: newest ? { date: newest.date, voters: inIt.map((ballot) => ballot.who) } : null,
+      today: rollcall.isoDay(rollcall.easternDay(now)),
+    },
+  );
+  return { rows, ...decided };
+}
+
 /**
- * Brings the members' table in line with the public list of sitting members: new members are added,
- * changed details are corrected, and anybody no longer on the list is marked as not seated.
- * Nobody is removed: their votes are still theirs. Returns who is known now.
+ * Brings the members' table in line with the lists read today. Each chamber's own list decides who
+ * is sitting and gives their name, district, office and phone; the volunteers' list adds the rest
+ * (rollcall/seating.ts has the rule). New members are added, details corrected, and somebody who has
+ * left is marked as not seated. Nobody is removed: their votes are still theirs. Returns who is known now.
  */
 export const seat = internalMutation({
-  args: { people: v.array(schema.tables.legislators.validator) },
-  handler: async (ctx, { people }) => {
-    const rows = await ctx.db.query("legislators").take(5000);
+  args: lists,
+  handler: async (ctx, given) => {
+    const { rows, decisions, ties, notes } = await decide(ctx, given, Date.now());
     const byWho = new Map(rows.map((row) => [row.who, row]));
-    const listed = new Set(people.map((person) => person.who));
-    for (const person of people) {
-      // A senator first met in a vote file is known by the Senate's id. Once the list has them, the same row takes the id the list uses.
-      const row = byWho.get(person.who) ?? (person.senateId ? byWho.get(person.senateId) : undefined);
-      if (!row) await ctx.db.insert("legislators", person);
-      else if (FIELDS.some((name) => row[name] !== person[name])) await ctx.db.patch("legislators", row._id, person);
+    for (const { was, now } of decisions) {
+      const row = was === null ? undefined : byWho.get(was);
+      if (!row) await ctx.db.insert("legislators", now);
+      else if (FIELDS.some((name) => row[name] !== now[name])) await ctx.db.patch("legislators", row._id, now);
     }
-    // An empty list means the file was not the list. Nobody loses their seat over that.
-    const senateIds = new Set(people.map((person) => person.senateId));
-    for (const row of people.length > 0 ? rows : []) {
-      const stillListed = listed.has(row.who) || (row.senateId !== null && senateIds.has(row.senateId));
-      if (row.seated && !stillListed) await ctx.db.patch("legislators", row._id, { seated: false });
-    }
+    for (const line of notes) console.warn(line);
+    // A senator first met in a vote file has votes stored under the Senate's id. Once the volunteers' list
+    // ties that id to them, those votes are moved to their one id, so one member has one record.
+    const astray = [];
+    for (const tie of ties) if (await votesUnder(ctx, tie.from, 1)) astray.push(tie);
+    if (astray.length > 0) await ctx.scheduler.runAfter(0, internal.uscongress.mend, { ties: astray });
     const watch = await ctx.db.query("congressWatch").first();
-    if (watch && people.length > 0) await ctx.db.patch("congressWatch", watch._id, { membersReadAt: Date.now() });
+    if (watch && (given.house || given.senate || given.people.length > 0)) await ctx.db.patch("congressWatch", watch._id, { membersReadAt: Date.now() });
     const known = await ctx.db.query("legislators").take(5000);
     return known.map(({ who, senateId, state }) => ({ who, senateId, state }));
   },
 });
 
 const FIELDS = ["who", "senateId", "chamber", "name", "lastName", "party", "state", "district", "phone", "office", "site", "termEnds", "seated"] as const;
+
+/** How many votes are stored under an id, counted up to `most`. */
+async function votesUnder(ctx: QueryCtx, who: string, most: number) {
+  const found = await ctx.db
+    .query("ballots")
+    .withIndex("by_who_at", (q) => q.eq("who", who))
+    .take(most);
+  return found.length;
+}
+
+// How many votes one run of `mend` moves. It goes again by itself while more are left.
+const MOVED_AT_ONCE = 2000;
+
+/** The ties the members' table holds: a row stored under one id that carries a different Senate id. */
+async function tiesHeld(ctx: QueryCtx) {
+  const rows = await ctx.db.query("legislators").take(5000);
+  return rows.flatMap((row) => (row.senateId !== null && row.senateId !== row.who ? [{ from: row.senateId, to: row.who }] : []));
+}
+
+/**
+ * Moves votes stored under a senator's Senate id to the id their row has now. It changes the id on
+ * those votes and nothing else: no vote and no roll call is added, removed or altered. Only a tie the
+ * members' table itself holds is acted on, a bounded number of votes at a time, and running it again
+ * finds nothing left to do. By hand: `npx convex run uscongress:mend`.
+ */
+export const mend = internalMutation({
+  args: { ties: v.optional(v.array(v.object({ from: v.string(), to: v.string() }))) },
+  handler: async (ctx, { ties }) => {
+    const held = await tiesHeld(ctx);
+    const wanted = (ties ?? held).filter((tie) => held.some((one) => one.from === tie.from && one.to === tie.to));
+    let moved = 0;
+    for (const { from, to } of wanted) {
+      const astray = await ctx.db
+        .query("ballots")
+        .withIndex("by_who_at", (q) => q.eq("who", from))
+        .take(MOVED_AT_ONCE - moved);
+      for (const ballot of astray) await ctx.db.patch("ballots", ballot._id, { who: to });
+      moved += astray.length;
+      if (moved >= MOVED_AT_ONCE) {
+        await ctx.scheduler.runAfter(0, internal.uscongress.mend, { ties: wanted });
+        break;
+      }
+    }
+    return moved;
+  },
+});
+
+/**
+ * What the lists read today would make of the members' table, without writing: which lists were read,
+ * who would change and why, and everybody who is not sitting with the reason. `refresh` asks this.
+ */
+export const sitting = internalQuery({
+  args: { ...lists, now: v.number() },
+  handler: async (ctx, { now, ...given }) => {
+    const { rows, decisions, notes } = await decide(ctx, given, now);
+    const byWho = new Map(rows.map((row) => [row.who, row]));
+    const changes = [];
+    const notSeated = [];
+    const seated = { house: 0, senate: 0 };
+    const decidedFor = new Set(decisions.map((decision) => decision.was));
+    // A row the rule did not touch counts as it stands.
+    for (const row of rows) if (!decidedFor.has(row.who) && row.seated) seated[row.chamber]++;
+    for (const { was, now, why } of decisions) {
+      const row = was === null ? undefined : byWho.get(was);
+      if (now.seated) seated[now.chamber]++;
+      else notSeated.push({ who: now.who, name: now.name, chamber: now.chamber, state: now.state, district: now.district, phone: now.phone, termEnds: now.termEnds, why });
+      const fields = row ? FIELDS.filter((name) => row[name] !== now[name]) : [...FIELDS];
+      if (fields.length > 0) changes.push({ who: now.who, name: now.name, chamber: now.chamber, state: now.state, seated: now.seated, wasSeated: row?.seated ?? null, changed: row ? fields : ["new"], why });
+    }
+    return {
+      read: {
+        house: given.house ? `${given.house.sitting.length} sitting, printed ${given.house.printed}` : null,
+        senate: given.senate ? `${given.senate.sitting.length} sitting, printed ${given.senate.printed}` : null,
+        volunteers: given.people.length > 0 ? `${given.people.length} listed` : null,
+      },
+      seated,
+      changes: changes.slice(0, 1000),
+      changesInAll: changes.length,
+      notSeated: notSeated.slice(0, 1000),
+      notSeatedInAll: notSeated.length,
+      notes,
+    };
+  },
+});
+
+/** Takes the watch for a run that is not the hourly one. False when a look is under way. */
+export const hold = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const watch = await ctx.db.query("congressWatch").first();
+    if (watch && watch.busyUntil > Date.now()) return false;
+    await note(ctx, watch, { busyUntil: Date.now() + LEASE });
+    return true;
+  },
+});
+
+/**
+ * Reads the three lists of members now and applies them, and says what changed and who is not
+ * sitting, with the reason for each. With `dryRun` it only says, and writes nothing. It waits its
+ * turn like the hourly look. By hand: `npx convex run uscongress:refresh`.
+ */
+export const refresh = internalAction({
+  args: { dryRun: v.optional(v.boolean()) },
+  handler: async (ctx, { dryRun }): Promise<unknown> => {
+    const started = Date.now();
+    const free: boolean = await ctx.runMutation(internal.uscongress.hold, {});
+    if (!free) return "A look is under way. Try again in a few minutes.";
+    const web = politely();
+    let stopped: string | null = null;
+    let found: unknown = null;
+    try {
+      const given = await fetchLists(web);
+      found = await ctx.runQuery(internal.uscongress.sitting, { ...given, now: started });
+      if (!dryRun) await ctx.runMutation(internal.uscongress.seat, given);
+    } catch (error) {
+      stopped = error instanceof Error ? error.message : String(error);
+    }
+    await ctx.runMutation(internal.uscongress.finish, { kept: 0, ballots: 0, bills: 0, billsMissing: 0, requests: web.requests(), ms: Date.now() - started, stopped, hops: null });
+    return stopped ?? found;
+  },
+});
 
 /** Keeps a bill the first time a roll call names it, and corrects the stored one when its file has changed since. */
 export const keepBill = internalMutation({
@@ -315,7 +505,7 @@ export const recount = internalQuery({
         .query("ballots")
         .withIndex("by_rollCall_state", (q) => q.eq("rollCallId", rollCall._id))
         .take(600);
-      const counted = tally(ballots.map((ballot) => ballot.vote));
+      const counted = rollcall.tally(ballots.map((ballot) => ballot.vote));
       const matches = counted.other === 0 && counted.yeas === rollCall.yeas && counted.nays === rollCall.nays && counted.present === rollCall.present && counted.notVoting === rollCall.notVoting;
       checked.push({
         key: rollCall.key,
@@ -340,6 +530,16 @@ export const headcount = internalQuery({
     const members = { seated: { house: 0, senate: 0 }, notSeated: { house: 0, senate: 0 } };
     for (const person of await ctx.db.query("legislators").take(5000)) members[person.seated ? "seated" : "notSeated"][person.chamber]++;
     return members;
+  },
+});
+
+/** How many votes are still stored under a Senate id whose senator is stored under another id. None, once `mend` has run. */
+export const astray = internalQuery({
+  args: {},
+  handler: async (ctx) => {
+    let votes = 0;
+    for (const { from } of await tiesHeld(ctx)) votes += await votesUnder(ctx, from, 2000);
+    return votes;
   },
 });
 
@@ -369,7 +569,8 @@ export const audit = internalAction({
       cursor = next;
     } while (cursor !== null);
     const members: { seated: { house: number; senate: number }; notSeated: { house: number; senate: number } } = await ctx.runQuery(internal.uscongress.headcount, {});
-    return { rollCalls, ballots, kinds, notAddingUp, recountDiffers, billsStored: named.size, billsOwed: [...owed], members };
+    const votesUnderAnOldId: number = await ctx.runQuery(internal.uscongress.astray, {});
+    return { rollCalls, ballots, kinds, notAddingUp, recountDiffers, billsStored: named.size, billsOwed: [...owed], members, votesUnderAnOldId };
   },
 });
 
@@ -421,7 +622,7 @@ const within = (asked: number | undefined, usual: number, most: number) => (aske
 
 function viewOf(rollCall: Doc<"rollCalls">) {
   const { _id, _creationTime, ...stored } = rollCall;
-  return { ...stored, said: said(stored) };
+  return { ...stored, said: rollcall.said(stored) };
 }
 
 /** A ballot with the member's own details. A member the table does not have is shown by their id alone. */
@@ -792,6 +993,6 @@ export const who = internalQuery({
       .flat()
       .sort((a, b) => b.at - a.at)
       .slice(0, TALLIED);
-    return { ok: true as const, who: person.who, votes: newest.length, capped: theirs.some((page) => page.length === TALLIED), tally: tally(newest.map((ballot) => ballot.vote)) };
+    return { ok: true as const, who: person.who, votes: newest.length, capped: theirs.some((page) => page.length === TALLIED), tally: rollcall.tally(newest.map((ballot) => ballot.vote)) };
   },
 });
