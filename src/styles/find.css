@@ -89,6 +89,10 @@
   .finder + .found {
     margin-top: 0;
   }
+  /* What is found grows under the board. The browser must not hold on to what is below it instead. */
+  .scene:has(.finder input:focus) {
+    overflow-anchor: none;
+  }
   .found > .notice-sheet > p:first-child {
     margin-bottom: -0.25em;
   }

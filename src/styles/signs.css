@@ -248,8 +248,8 @@
     text-decoration: none;
   }
   .sign-list a[aria-current] b::after {
-    content: "you are here";
-    margin-left: 0.7em;
+    content: "\00a0 you are here";
+    margin-left: 0.2em;
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;

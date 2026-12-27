@@ -1,4 +1,10 @@
-import { useId, useRef, type MouseEvent, type ReactNode } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 
 type Props = {
   /** Which part of the address this is: "Meeting". */
@@ -19,6 +25,7 @@ export function Plate({ label, children, list, long }: Props) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
   const words = (
     <>
       <span className="sign-label">{label}</span>{" "}
@@ -50,6 +57,7 @@ export function Plate({ label, children, list, long }: Props) {
         type="button"
         className="sign-plate"
         popoverTarget={id}
+        aria-expanded={open}
       >
         {words}
       </button>
@@ -60,6 +68,7 @@ export function Plate({ label, children, list, long }: Props) {
         popover="auto"
         className="sign-list"
         onBeforeToggle={hang}
+        onToggle={({ newState }) => setOpen(newState === "open")}
         onClick={choose}
       >
         {list}
