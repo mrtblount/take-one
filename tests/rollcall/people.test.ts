@@ -6,7 +6,7 @@ import { fixture } from "./helpers";
 // Rico's Resident Commissioner, a senator sworn in days ago, and a senator who was a representative before.
 const people = readPeople(JSON.parse(fixture("legislators-current-cut.json")));
 
-describe("the list of sitting members", () => {
+describe("the list of members that volunteers keep", () => {
   it("makes a row for each, from their latest term", () => {
     expect(people).toHaveLength(5);
     expect(people[0]).toEqual({
@@ -23,6 +23,7 @@ describe("the list of sitting members", () => {
       site: "https://www.bennet.senate.gov",
       termEnds: "2029-01-03",
       seated: true,
+      termBegan: "2023-01-03",
     });
     expect(people[1]).toMatchObject({ who: "D000197", senateId: null, chamber: "house", name: "Diana DeGette", state: "CO", district: 1, party: "D" });
     expect(people[2]).toMatchObject({ who: "H001103", chamber: "house", state: "PR", district: 0 });
@@ -34,6 +35,17 @@ describe("the list of sitting members", () => {
 
   it("seats somebody where they sit now, not where they sat before", () => {
     expect(people[4]).toMatchObject({ who: "H001082", senateId: "S442", name: "Kevin Hern", chamber: "senate", state: "OK", district: null });
+  });
+
+  it("keeps the day each present term began, which says whether a chamber's list could know the member yet", () => {
+    expect(people.map((person) => [person.lastName, person.termBegan])).toEqual([
+      ["Bennet", "2023-01-03"],
+      ["DeGette", "2025-01-03"],
+      ["Hernández Rivera", "2025-01-03"],
+      // Sworn in days ago, and months ago.
+      ["Brown", "2026-12-15"],
+      ["Hern", "2026-11-30"],
+    ]);
   });
 
   it("skips an entry with no id or no term, and refuses something that is not a list", () => {
