@@ -1,4 +1,4 @@
-// HTTP: a share page for each tab, and the site itself.
+// HTTP: a share page for each tab, the record for agents, and the site itself.
 //
 // A link to a tab opens the single-page app, which a link preview cannot read. So /t/<id> answers
 // with a small page of its own that names the member, the vote and their words for the preview, and
@@ -7,6 +7,7 @@ import { registerStaticRoutes } from "@convex-dev/static-hosting";
 import { httpRouter } from "convex/server";
 import { api, components, internal } from "./_generated/api";
 import { env, httpAction } from "./_generated/server";
+import * as mcp from "./mcp";
 
 const http = httpRouter();
 
@@ -85,6 +86,12 @@ http.route({
     return new Response(null, { status: 200 });
   }),
 });
+
+// The record for agents: an MCP server, open and read-only (mcp.ts). A call is a POST. A GET says what the address is.
+http.route({ path: "/mcp", method: "POST", handler: mcp.post });
+http.route({ path: "/mcp", method: "GET", handler: mcp.guide });
+http.route({ path: "/mcp", method: "OPTIONS", handler: mcp.preflight });
+http.route({ path: "/mcp", method: "DELETE", handler: mcp.noSession });
 
 // Everything else is the site, served from this deployment. Exact routes above win over this catch-all.
 registerStaticRoutes(http, components.staticHosting);

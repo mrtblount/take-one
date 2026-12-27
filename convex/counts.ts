@@ -26,6 +26,9 @@ export const limits = new RateLimiter(components.rateLimiter, {
   tear: { kind: "token bucket", rate: 40, period: MINUTE, capacity: 20 },
   flag: { kind: "token bucket", rate: 6, period: HOUR, capacity: 3 },
   ask: { kind: "token bucket", rate: 4, period: HOUR, capacity: 2 },
+  // What an agent reads through /mcp (mcp.ts), per address it calls from: two a second, sixty at once.
+  // One address can be many people, since every Claude or ChatGPT user's calls arrive from that company's servers.
+  mcp: { kind: "token bucket", rate: 120, period: MINUTE, capacity: 60 },
 });
 
 /** A visitor's browser makes up its own id. It is only ever used to count them once. */
