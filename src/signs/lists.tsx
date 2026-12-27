@@ -35,6 +35,7 @@ export function StateList({ towns, here }: StatesProps) {
     <li key={place.code}>
       <Link
         to={streetOf(place)}
+        viewTransition
         aria-current={place.code === here?.code || undefined}
       >
         <b>{place.name}</b> {stands && <span>{stands}</span>}
@@ -99,6 +100,7 @@ export function PoleList({ place, poles, here, onSheet }: PolesProps) {
               <li key={id}>
                 <Link
                   to={onSheet ? sheetOfVotes(place) : poleOf(place)}
+                  viewTransition
                   aria-current={current}
                 >
                   <b>Congress</b>{" "}
@@ -116,6 +118,7 @@ export function PoleList({ place, poles, here, onSheet }: PolesProps) {
             <li key={id}>
               <Link
                 to={onSheet ? `/votes/${city.slug}` : `/pole/${newest.key}`}
+                viewTransition
                 aria-current={current}
               >
                 <b>
@@ -132,7 +135,9 @@ export function PoleList({ place, poles, here, onSheet }: PolesProps) {
         })}
       </ul>
       <p className="sign-list-other">
-        <Link to={streetOf(place)}>All of {whose(place)} street</Link>
+        <Link to={streetOf(place)} viewTransition>
+          All of {whose(place)} street
+        </Link>
       </p>
     </>
   );
@@ -147,6 +152,7 @@ export function MeetingList({ town, here }: MeetingsProps) {
     <li key={meeting.key}>
       <Link
         to={`/pole/${meeting.key}`}
+        viewTransition
         aria-current={meeting.key === here?.key || undefined}
       >
         <b>{signDate(meeting.date)}</b>{" "}

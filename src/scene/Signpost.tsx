@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 import { useTowns } from "../data/hooks";
-import { EVERY_STATE, statesWithTowns, streetOf } from "../street/street";
+import {
+  EVERY_STATE,
+  statesWithTowns,
+  streetNamed,
+  streetOf,
+} from "../street/street";
 import { StatesSays, StreetSays } from "../tip/says";
 import { TipLink } from "../tip/TipLink";
 import { widthOnSign } from "../type/signs";
@@ -10,6 +15,8 @@ export type Blade = {
   name: string;
   state?: string;
   to: string;
+  /** What the browser follows it by, for the name of a street. */
+  follow?: string;
   /** What is there, for a pointer that rests on it. */
   says: ReactNode;
 };
@@ -20,13 +27,17 @@ export function Signpost({ blades }: { blades: Blade[] }) {
     <div className="signpost">
       <p>Further along</p>
       <ul>
-        {blades.map(({ name, state = "", to, says }) => (
+        {blades.map(({ name, state = "", to, follow, says }) => (
           <li key={to}>
             <TipLink
               to={to}
               side="left"
               says={says}
-              style={{ "--wide": widthOnSign({ name, state }).toFixed(2) }}
+              style={{
+                "--wide": widthOnSign({ name, state }).toFixed(2),
+                viewTransitionName: follow,
+                viewTransitionClass: follow && "travels",
+              }}
             >
               {name}
               {state && (
@@ -52,6 +63,7 @@ export function StatesSignpost() {
         ...statesWithTowns(towns).map(({ place, towns: its }) => ({
           name: place.name,
           to: streetOf(place),
+          follow: streetNamed(place),
           says: <StreetSays place={place} towns={its} />,
         })),
         { name: "Every state", to: EVERY_STATE, says: <StatesSays /> },

@@ -25,7 +25,12 @@ export function FarPole({ town }: { town: Town }) {
   return (
     <li className="far-pole" style={{ "--wide": widthOnSign(city).toFixed(2) }}>
       <TipLink to={to} className="far-name" says={<CouncilSays town={town} />}>
-        <PoleName name={city.name} state={city.state} body={COUNCIL} />
+        <PoleName
+          id={city.slug}
+          name={city.name}
+          state={city.state}
+          body={COUNCIL}
+        />
       </TipLink>
       <TipLink
         to={to}

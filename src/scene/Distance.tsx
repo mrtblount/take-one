@@ -7,6 +7,7 @@ import {
   idOf,
   inSight,
   signOf,
+  streetNamed,
   streetOf,
   townsIn,
   WASHINGTON,
@@ -66,6 +67,7 @@ export function Distance({ place, poles }: Props) {
           {
             name: `${signOf(place)} street`,
             to: streetOf(place),
+            follow: streetNamed(place),
             says: <StreetSays place={place} towns={townsIn(place, towns)} />,
           },
           { name: "Other states", to: EVERY_STATE, says: <StatesSays /> },

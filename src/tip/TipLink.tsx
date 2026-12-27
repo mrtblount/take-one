@@ -53,6 +53,7 @@ export function TipLink({
   return (
     <>
       <Link
+        viewTransition
         {...link}
         ref={thing}
         aria-describedby={up ? id : undefined}
@@ -65,7 +66,11 @@ export function TipLink({
           if (target.matches(":focus-visible")) now(true);
         }}
         onBlur={() => now(false)}
-        onClick={() => now(false)}
+        onClick={() => {
+          now(false);
+          // One beside something else may still be up, and would be in the picture of the page being left.
+          takeDown?.();
+        }}
       >
         {children}
       </Link>

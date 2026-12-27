@@ -28,7 +28,7 @@ export function Scene({ beside, children, loading = false }: Props) {
       <div className="pole">
         {sign && (
           <p className="pole-name">
-            <PoleName {...sign} />
+            <PoleName id={standsHere ?? "here"} {...sign} />
           </p>
         )}
         <div className="beside">

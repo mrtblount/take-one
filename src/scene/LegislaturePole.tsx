@@ -12,7 +12,7 @@ export function LegislaturePole({ place: { name } }: { place: Place }) {
       style={{ "--wide": widthOnSign({ name, state: "" }).toFixed(2) }}
     >
       <Wood name={name} flyers={0} />
-      <PoleName name={name} body="State legislature" />{" "}
+      <PoleName id="legislature" name={name} body="State legislature" />{" "}
       <span className="plate">Not up yet</span>
     </li>
   );

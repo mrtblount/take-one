@@ -67,7 +67,9 @@ function Welcome({ towns }: { towns: Town[] }) {
       <PickState towns={towns} />
       {mine && (
         <p>
-          <Link to={streetOf(mine)}>Back to {whose(mine)} street</Link>
+          <Link to={streetOf(mine)} viewTransition>
+            Back to {whose(mine)} street
+          </Link>
         </p>
       )}
       {towns.length > 0 && (
@@ -78,7 +80,7 @@ function Welcome({ towns }: { towns: Town[] }) {
               .sort((a, b) => a.city.name.localeCompare(b.city.name))
               .map((town) => (
                 <li key={town.city.slug}>
-                  <Link to={`/pole/${town.pole.key}`}>
+                  <Link to={`/pole/${town.pole.key}`} viewTransition>
                     {town.city.name}
                     <small>
                       , {placeOfTown(town)?.name ?? town.city.state}
@@ -107,7 +109,7 @@ function PickState({ towns }: { towns: Town[] }) {
         value=""
         onChange={({ target: { value } }) => {
           const place = placeOf(value);
-          if (place) void go(streetOf(place));
+          if (place) void go(streetOf(place), { viewTransition: true });
         }}
       >
         <option value="" disabled>
@@ -143,7 +145,7 @@ function Example({ pole }: { pole: PoleView }) {
     <>
       <p className="example">
         An example from{" "}
-        <Link to={`/pole/${meeting.key}`}>
+        <Link to={`/pole/${meeting.key}`} viewTransition>
           {city.name}, {weekdayAndDay(meeting.date).split(", ")[1]}
         </Link>
       </p>
@@ -163,7 +165,7 @@ function Where({ towns }: { towns: Town[] }) {
         const its = withTowns.find((one) => one.place.code === place.code);
         return (
           <li key={place.code}>
-            <Link to={streetOf(place)}>
+            <Link to={streetOf(place)} viewTransition>
               <b>{place.name}</b> {its && <span>{named(its.towns)}</span>}
             </Link>
           </li>

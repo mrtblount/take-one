@@ -15,7 +15,9 @@ export function Nothing({ title }: { title: string }) {
         <WoodType as="h1">{title}</WoodType>
         <p>
           {mine ? (
-            <Link to={streetOf(mine)}>Back to {whose(mine)} street</Link>
+            <Link to={streetOf(mine)} viewTransition>
+              Back to {whose(mine)} street
+            </Link>
           ) : (
             <Link to="/">Back to the start</Link>
           )}

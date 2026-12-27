@@ -14,6 +14,9 @@ export const WASHINGTON = { name: "Washington", state: "DC", body: "Congress" };
 /** The address of a state's street. */
 export const streetOf = ({ code }: Pick<Place, "code">) =>
   `/state/${code.toLowerCase()}`;
+/** What the browser follows a street's name by, from a signpost to the street and back. */
+export const streetNamed = ({ code }: Pick<Place, "code">) =>
+  `street-${code.toLowerCase()}`;
 /** Where every state is listed, on the landing page. */
 export const EVERY_STATE = "/#where";
 

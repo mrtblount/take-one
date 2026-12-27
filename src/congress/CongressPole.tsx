@@ -102,7 +102,7 @@ function HowTheyVoted({ place, date, rollCalls }: HowProps) {
       )}{" "}
       <p className="from-files">
         Copied from the House&rsquo;s and the Senate&rsquo;s own files.{" "}
-        <Link to={EVERY_STATE} className="whitespace-nowrap">
+        <Link to={EVERY_STATE} viewTransition className="whitespace-nowrap">
           Not your state?
         </Link>
       </p>

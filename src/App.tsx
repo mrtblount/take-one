@@ -19,6 +19,7 @@ import { Votes } from "./pages/Votes";
 import { Pocket } from "./pocket/Pocket";
 import { Ground } from "./scene/Ground";
 import { SignBar } from "./signs/SignBar";
+import { Going } from "./street/Going";
 import { EVERY_STATE } from "./street/street";
 import { TearProvider } from "./tear/TearProvider";
 
@@ -49,6 +50,7 @@ function Frame() {
       <Ground />
       <Pocket />
       <ScrollRestoration storageKey={PLACES} />
+      <Going />
     </TearProvider>
   );
 }

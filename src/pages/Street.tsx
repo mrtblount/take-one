@@ -9,6 +9,7 @@ import {
   named,
   polesOn,
   signOf,
+  streetNamed,
   townsIn,
   whose,
 } from "../street/street";
@@ -31,9 +32,16 @@ function WholeStreet({ place }: { place: Place }) {
       <title>{`${signOf(place)} street | Take One`}</title>
       <Rooftops />
       <div className="street-words">
-        <WoodType as="h1" height={0.54} largest={0.4}>
-          {place.name}
-        </WoodType>
+        <div
+          style={{
+            viewTransitionName: streetNamed(place),
+            viewTransitionClass: "travels",
+          }}
+        >
+          <WoodType as="h1" height={0.54} largest={0.4}>
+            {place.name}
+          </WoodType>
+        </div>
         {here && (
           <p>
             {here.length > 0 ? (
@@ -55,7 +63,9 @@ function WholeStreet({ place }: { place: Place }) {
           Your town is not here? <Link to="/ask">Ask for it.</Link>
         </p>
         <p>
-          <Link to={EVERY_STATE}>Other states</Link>
+          <Link to={EVERY_STATE} viewTransition>
+            Other states
+          </Link>
         </p>
       </div>
       {towns && (

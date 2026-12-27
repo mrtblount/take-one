@@ -28,7 +28,7 @@ export function WashingtonPole({ place }: { place: Place }) {
         className="far-name"
         says={<CongressSays place={place} />}
       >
-        <PoleName {...WASHINGTON} />
+        <PoleName id="congress" {...WASHINGTON} />
       </TipLink>
       <TipLink
         to={to}

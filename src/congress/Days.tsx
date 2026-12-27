@@ -97,6 +97,7 @@ export function DayList({ place, here }: { place: Place; here?: string }) {
               <li key={date}>
                 <Link
                   to={poleOf(place, date)}
+                  viewTransition
                   aria-current={date === here || undefined}
                 >
                   <b>{signDate(date)}</b> <span>{inShort(votes)}</span>
@@ -123,7 +124,7 @@ export function DayList({ place, here }: { place: Place; here?: string }) {
           const day = new FormData(event.currentTarget).get("day");
           if (typeof day !== "string" || !isDay(day)) return;
           event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
-          void go(poleOf(place, day));
+          void go(poleOf(place, day), { viewTransition: true });
         }}
       >
         <label>
