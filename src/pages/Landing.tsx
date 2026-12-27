@@ -56,10 +56,13 @@ function Welcome({ towns }: { towns: Town[] }) {
         Hear how they voted.
       </WoodType>
       <p>
-        A city council meets for hours. Take One hangs each meeting on a
-        telephone pole. <b>Every flyer is one decision.</b> Every tab is one
-        member&rsquo;s vote, in their own voice. Tear a tab to hear it.{" "}
-        <NotesSwitch />
+        <span className="if-room">A city council meets for hours. </span>
+        Take One hangs each council meeting on a telephone pole.{" "}
+        <b>Every flyer is one decision.</b> Every tab is one member&rsquo;s
+        vote, in their own voice.{" "}
+        <span className="if-room">
+          Tear a tab to hear it. <NotesSwitch />
+        </span>
       </p>
       <Note of="flyer" points="right" on="wide">
         try this one
@@ -74,7 +77,10 @@ function Welcome({ towns }: { towns: Town[] }) {
       )}
       {towns.length > 0 && (
         <div className="walk-up">
-          <p>Or walk straight up to a pole:</p>
+          <p>
+            Or walk <span className="if-room">straight </span>up to
+            <span className="if-room"> a pole</span>:
+          </p>
           <ul>
             {[...towns]
               .sort((a, b) => a.city.name.localeCompare(b.city.name))

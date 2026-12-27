@@ -33,8 +33,20 @@
       display: inline;
       font-size: min(13.6vw, 80px);
     }
-    .walk-up small {
+    .walk-up small,
+    .welcome .if-room,
+    /* The words over it have just said so. */
+    .example + .hung > .note[data-on="narrow"] {
       display: none;
+    }
+    .welcome {
+      gap: 9px;
+    }
+    .pick-state select {
+      height: 40px;
+    }
+    .beside:has(.welcome) {
+      padding-block: 11px 12px;
     }
   }
   .walk-up small {
