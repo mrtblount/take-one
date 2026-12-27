@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router";
 import type { TabPage as TabPageView, TabView } from "../../convex/views";
-import { useAnnounced, useTab, useTornCounts } from "../data/hooks";
+import { useAnnounced, useFile, useTab, useTornCounts } from "../data/hooks";
 import { FlagButton } from "../flag/FlagButton";
 import { missing } from "../flyer/caveats";
 import { Result } from "../flyer/Result";
@@ -75,6 +75,7 @@ function WhatThisIs({ page: { tab, city, meeting } }: { page: TabPageView }) {
 function LooseTab({ page }: { page: TabPageView }) {
   const { tab, flyer, meeting } = page;
   const torn = useTornCounts(meeting.key)?.tabs[tab.id] ?? 0;
+  const file = useFile(page);
   return (
     <article className="loose-tab" data-paper={flyer.paper}>
       <title>{`${tab.memberName} on ${flyer.headline} | Take One`}</title>
@@ -93,6 +94,13 @@ function LooseTab({ page }: { page: TabPageView }) {
           >
             {flyer.headline}
           </Link>
+        </p>
+        <p className="loose-file">
+          <a href={meeting.sourceUrl} target="_blank" rel="noreferrer">
+            {file
+              ? `File ${file}, in the clerk’s record`
+              : "The clerk’s record of this meeting"}
+          </a>
         </p>
         {hasVoice(page) ? (
           <>

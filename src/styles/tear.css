@@ -57,6 +57,52 @@
   }
 }
 
+/* In a low window the first flyer gives up some of the length of its tabs, and the cue some of its size,
+   before the flyer itself is cut any smaller. A name is always set to fit the tab it is on. */
+@layer components {
+  @media (width >= 68rem) {
+    .hung[data-first] .fringe {
+      --strip-h: clamp(
+        116px,
+        min(max(20.5cqw, var(--longest, 1) * 13px + 22px), 15.5svh),
+        178px
+      );
+    }
+  }
+  @media (width >= 68rem) and (height < 860px) {
+    .scene .pole {
+      padding-top: 16px;
+    }
+    .hung[data-first] .fringe {
+      --strip-h: 116px;
+    }
+    .hung[data-first] .cue {
+      margin-top: -8px;
+    }
+    .hung[data-first] .cue-arrow {
+      width: 42px;
+    }
+    .hung[data-first] .cue-words {
+      top: 6px;
+      font-size: 42px;
+    }
+    /* On one line, past the end of "take one": two would reach up over the tabs. */
+    .hung[data-first] .cue:not([data-apart]) .note[data-of="tab"] {
+      top: 20px;
+      left: 188px;
+      width: auto;
+      font-size: 21px;
+      white-space: nowrap;
+    }
+    .hung[data-first]
+      .cue[data-wide="left"]:not([data-apart])
+      .note[data-of="tab"] {
+      right: 182px;
+      left: auto;
+    }
+  }
+}
+
 /* A strip between the flyer and the hand. FlyingStrip.tsx moves it frame by frame. */
 @layer components {
   .flying {

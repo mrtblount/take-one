@@ -159,18 +159,38 @@
     /* The path is one unit long, but a stroke that does not scale is measured on the screen, where the
        loop comes out up to twice that. */
     stroke-dasharray: 2.2;
-    animation: loop 3.6s ease-in-out both;
+    animation: loop 8s ease-in-out both;
   }
   .mark path {
     vector-effect: non-scaling-stroke;
+  }
+  .this-one {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 8px;
+    margin: -6px 0 6px;
+    font-family: var(--font-marker);
+    font-size: clamp(40px, 8.4cqi, 52px);
+    line-height: 0.9;
+    rotate: -2deg;
+  }
+  .this-one svg {
+    width: 28px;
+    margin-top: 6px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   @keyframes loop {
     0% {
       stroke-dashoffset: 2.2;
       opacity: 1;
     }
-    18%,
-    82% {
+    9%,
+    92% {
       stroke-dashoffset: 0;
       opacity: 1;
     }

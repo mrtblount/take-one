@@ -119,6 +119,11 @@
       --room: 14px;
       --is: var(--cut-to);
     }
+    /* The first one is cut to be seen whole (src/flyer/useFit.ts), and hangs in the middle. */
+    .hung[data-first] {
+      width: var(--fit, 100%);
+      margin-inline: auto;
+    }
     /* A narrower pole. However the flyers are cut, a big council's tabs must still take a hand. */
     @container stack (width < 570px) {
       .stack > .hung {

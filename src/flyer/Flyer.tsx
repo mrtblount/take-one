@@ -1,8 +1,8 @@
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import type { FlyerView, PoleView } from "../../convex/views";
 import { useTornCounts } from "../data/hooks";
 import { FlagButton } from "../flag/FlagButton";
-import { Mark } from "../find/Mark";
+import { Mark, ThisOne } from "../find/Mark";
 import { count, longDate } from "../lib/format";
 import { Note } from "../notes/Note";
 import { useTornIds } from "../pocket/torn";
@@ -16,6 +16,7 @@ import { nextToTake } from "./next";
 import { Reasons } from "./Reasons";
 import { Result } from "./Result";
 import { Together } from "./Together";
+import { useFit } from "./useFit";
 
 /** Above the old paper and the job sheets, however long the pole is. */
 const HIGHEST = 200;
@@ -35,7 +36,8 @@ type Props = {
 function decidedTogether({ passed, word }: FlyerView["outcome"]): string {
   if (!passed) return "These failed together, on one roll call.";
   // A bill "ordered published" has passed the first of its two votes.
-  if (word === "ORDERED PUBLISHED") return "These cleared a first vote together, on one roll call.";
+  if (word === "ORDERED PUBLISHED")
+    return "These cleared a first vote together, on one roll call.";
   return "These passed together, on one roll call.";
 }
 
@@ -58,9 +60,14 @@ export function Flyer({
   const { id, kind } = flyer;
   const hang = useMemo(() => hangOf({ id, kind }, place), [id, kind, place]);
 
+  const hung = useRef<HTMLDivElement>(null);
+  useFit(hung, place === 0);
+
   return (
     <div
+      ref={hung}
       className="hung"
+      data-first={place === 0 || undefined}
       data-side={hang.side}
       data-tucked={place > 0 || undefined}
       data-cued={cue || undefined}
@@ -93,6 +100,7 @@ export function Flyer({
         style={{ zIndex: HIGHEST - place }}
       >
         <div className="sheet flyer-sheet">
+          <ThisOne id={id} />
           <p className="flyer-top toner" data-top={hang.top}>
             <span>
               {pole.city.name} {pole.city.body}

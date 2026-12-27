@@ -50,6 +50,10 @@
     font-size: 18px;
     line-height: 1.3;
   }
+  .loose-file {
+    margin-top: 8px;
+    font-size: 16px;
+  }
   .loose-tab .said-words {
     padding-top: 22px;
     font-size: clamp(27px, 6.6cqi, 42px);

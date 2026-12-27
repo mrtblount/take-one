@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { FoundFlyer } from "../../convex/views";
 import { useSearch } from "../data/hooks";
@@ -15,6 +15,15 @@ export function Found({ text, onClear }: Props) {
   // While the next answer is on its way, the last one stays up. Nothing flickers as somebody types.
   const [found, setFound] = useState(answer);
   if (answer && answer !== found) setFound(answer);
+
+  // Somebody who opened an address with a search in it is still at the top of the page, a flyer away.
+  const isIn = found !== undefined;
+  useEffect(() => {
+    if (isIn && window.scrollY === 0)
+      document
+        .querySelector(".finder")
+        ?.scrollIntoView({ behavior: "instant" });
+  }, [isIn]);
 
   return (
     <Notice name="found" className="found">

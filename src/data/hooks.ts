@@ -63,6 +63,15 @@ export function useAnnounced(key: string, flyerId: string): string | null | unde
   return pole && flyer && announcedOn(flyer, pole.city);
 }
 
+/**
+ * The file number of the bill a tab is about, once it is known. Null for a tab off several items that
+ * passed together: they have a number each, and the tab does not say which one it is.
+ */
+export function useFile({ meeting, flyer }: TabPage): string | null {
+  const whole = usePole(meeting.key)?.flyers.find(({ id }) => id === flyer.id);
+  return whole && !whole.together ? whole.fileNumber : null;
+}
+
 /** Fewer letters than this find everything, which is to say nothing. */
 export const SHORTEST_SEARCH = 2;
 
