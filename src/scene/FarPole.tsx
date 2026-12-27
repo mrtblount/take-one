@@ -1,15 +1,15 @@
 import { Link } from "react-router";
-import type { PoleSummary } from "../../convex/views";
+import { usePole } from "../data/hooks";
 import { few, type Town } from "../data/towns";
+import { cameOut } from "../flyer/caveats";
 import { count, duration } from "../lib/format";
-import { random, seedOf } from "../paper/random";
-import { Span } from "../street/Span";
 import { COUNCIL } from "../street/street";
+import { CouncilSays, MeetingSays } from "../tip/says";
+import { TipLink } from "../tip/TipLink";
 import { widthOnSign } from "../type/signs";
 import { Day, GoingUpPlate } from "./Plates";
 import { PoleName } from "./PoleName";
-
-const PAPERS = ["canary", "pink", "green", "white", "blue"] as const;
+import { Wood } from "./Wood";
 
 /** How many plates there is room for under the latest one before the next pole's sign begins. */
 const UNDER = 3;
@@ -19,15 +19,24 @@ export function FarPole({ town }: { town: Town }) {
   const { city, pole, earlier, goingUp } = town;
   const [next] = goingUp;
   const [days, more] = few(earlier, UNDER);
+  const isUp = pole.stage === "posted";
+  const to = `/pole/${pole.key}`;
+  const whole = usePole(isUp ? pole.key : undefined);
   return (
     <li className="far-pole" style={{ "--wide": widthOnSign(city).toFixed(2) }}>
-      <Link to={`/pole/${pole.key}`} className="far-latest">
-        <Wood pole={pole} />
-        <PoleName name={city.name} state={city.state} body={COUNCIL} />{" "}
+      <TipLink to={to} className="far-name" says={<CouncilSays town={town} />}>
+        <PoleName name={city.name} state={city.state} body={COUNCIL} />
+      </TipLink>
+      <TipLink
+        to={to}
+        className="far-latest"
+        says={<MeetingSays meeting={pole} />}
+      >
+        <span className="sr-only">{city.name}, </span>
         <span className="day-plate">
           <Day date={pole.date} />
         </span>{" "}
-        {pole.stage === "posted" ? (
+        {isUp ? (
           <span className="plate">
             {/* It may break between the hours and the minutes, but not inside either. */}
             {duration(pole.durationMs).replace(/(\d) /g, "$1\u00a0")}
@@ -41,27 +50,43 @@ export function FarPole({ town }: { town: Town }) {
         ) : (
           <GoingUpPlate />
         )}
-      </Link>
+      </TipLink>
+      <Wood
+        name={pole.key}
+        flyers={pole.flyers}
+        all={to}
+        scraps={whole?.flyers.map((flyer) => ({
+          id: flyer.id,
+          to: `${to}#${flyer.id}`,
+          paper: flyer.paper,
+          headline: flyer.headline,
+          result: cameOut(flyer),
+        }))}
+      />
       {next && (
-        <Link to={`/pole/${next.key}`}>
+        <TipLink to={`/pole/${next.key}`} says={<MeetingSays meeting={next} />}>
           <span className="sr-only">{city.name}, </span>
           <GoingUpPlate>
             <u>
               <Day date={next.date} under={pole.date} />
             </u>
           </GoingUpPlate>
-        </Link>
+        </TipLink>
       )}
       {days.length > 0 && (
         <div className="far-earlier">
           <p>Earlier</p>
           <ul>
-            {days.map(({ key, date }) => (
-              <li key={key}>
-                <Link to={`/pole/${key}`} className="day-plate">
+            {days.map((meeting) => (
+              <li key={meeting.key}>
+                <TipLink
+                  to={`/pole/${meeting.key}`}
+                  className="day-plate"
+                  says={<MeetingSays meeting={meeting} />}
+                >
                   <span className="sr-only">{city.name}, </span>
-                  <Day date={date} under={pole.date} />
-                </Link>
+                  <Day date={meeting.date} under={pole.date} />
+                </TipLink>
               </li>
             ))}
           </ul>
@@ -74,58 +99,5 @@ export function FarPole({ town }: { town: Town }) {
         </div>
       )}
     </li>
-  );
-}
-
-/** The pole itself, with whatever is stapled to it: one scrap of colour for each flyer. */
-export function Wood({
-  pole: { key, flyers },
-}: {
-  pole: Pick<PoleSummary, "key" | "flyers">;
-}) {
-  const next = random(seedOf(key));
-  return (
-    <span aria-hidden className="far-wood">
-      <Crossarm />
-      {/* Drawn only where the whole street is seen. Elsewhere one picture has all the wires in it. */}
-      <Span />
-      <span className="far-papers">
-        {Array.from({ length: Math.min(flyers, 9) }, (_, i) => (
-          <i
-            key={i}
-            data-paper={PAPERS[i % PAPERS.length]}
-            style={{
-              rotate: `${(next() - 0.5) * 14}deg`,
-              translate: `${(next() - 0.5) * 30}% 0`,
-            }}
-          />
-        ))}
-      </span>
-    </span>
-  );
-}
-
-/** The arm and insulators that carry the wires. */
-export function Crossarm() {
-  return (
-    <svg aria-hidden className="far-arm" viewBox="0 0 160 60">
-      <path d="M4 34H156" stroke="currentColor" strokeWidth="9" />
-      <path
-        d="M50 38L80 66L110 38"
-        stroke="currentColor"
-        strokeWidth="4"
-        fill="none"
-      />
-      <path
-        d="M14 30V19M48 30V19M112 30V19M146 30V19"
-        stroke="currentColor"
-        strokeWidth="7"
-      />
-      <path
-        d="M14 19V14M48 19V14M112 19V14M146 19V14"
-        stroke="currentColor"
-        strokeWidth="11"
-      />
-    </svg>
   );
 }

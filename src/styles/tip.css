@@ -1,0 +1,55 @@
+/* A scrap of paper that says what a thing is, pinned beside it while a pointer rests on it or the keyboard
+   is at it. Every small thing on a pole further along has one. */
+@layer components {
+  .tip {
+    position: fixed;
+    inset: auto;
+    width: max-content;
+    max-width: min(310px, 100vw - 16px);
+    margin: 0;
+    padding: 0 5px 6px 0;
+    overflow: visible;
+    background: none;
+    color: var(--color-toner);
+    line-height: 1.3;
+  }
+  .tip-sheet {
+    display: grid;
+    gap: 6px;
+    padding: 18px 16px 12px;
+    border: 2px solid var(--color-toner);
+    outline: 1px solid var(--color-chalk);
+    /* Hard, like the edge of a card held off the wood. */
+    box-shadow: 5px 6px 0 rgb(12 9 7 / 0.55);
+    font-family: var(--font-typed);
+    font-size: 15.5px;
+  }
+  .tip h2 {
+    font-family: var(--font-wood);
+    font-size: 27px;
+    line-height: 0.95;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .tip ul {
+    display: grid;
+    gap: 7px;
+    padding-top: 9px;
+    border-top: 2px solid;
+  }
+  .tip li b {
+    font-weight: 400;
+  }
+  .tip li span {
+    display: block;
+    font-family: var(--font-sign);
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  /* What pressing it does, in the type of the signs. */
+  .tip-go {
+    font-family: var(--font-sign);
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+}

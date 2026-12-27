@@ -4,6 +4,8 @@ import { byMonth } from "../data/towns";
 import { count, monthOf, signDate } from "../lib/format";
 import { Note } from "../notes/Note";
 import { Day } from "../scene/Plates";
+import { DaySays } from "../tip/says";
+import { TipLink } from "../tip/TipLink";
 import { useNewest, useStretches } from "./data";
 import { poleOf, type Place } from "./places";
 import { byDay, isDay, type RollCall } from "./words";
@@ -41,9 +43,13 @@ export function DayPlates({ place, here }: { place: Place; here: string }) {
                   {words}
                 </span>
               ) : (
-                <Link to={poleOf(place, date)} className="day-plate">
+                <TipLink
+                  to={poleOf(place, date)}
+                  className="day-plate"
+                  says={<DaySays place={place} date={date} />}
+                >
                   {words}
-                </Link>
+                </TipLink>
               )}
             </li>
           );

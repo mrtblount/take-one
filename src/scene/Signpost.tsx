@@ -1,10 +1,18 @@
-import { Link } from "react-router";
+import type { ReactNode } from "react";
 import { useTowns } from "../data/hooks";
 import { EVERY_STATE, statesWithTowns, streetOf } from "../street/street";
+import { StatesSays, StreetSays } from "../tip/says";
+import { TipLink } from "../tip/TipLink";
 import { widthOnSign } from "../type/signs";
 
 /** One way to go. `state` is the two small letters after a town's name. */
-export type Blade = { name: string; state?: string; to: string };
+export type Blade = {
+  name: string;
+  state?: string;
+  to: string;
+  /** What is there, for a pointer that rests on it. */
+  says: ReactNode;
+};
 
 /** A signpost by itself at the end of the wires, pointing on to everything that is not in sight. */
 export function Signpost({ blades }: { blades: Blade[] }) {
@@ -12,10 +20,12 @@ export function Signpost({ blades }: { blades: Blade[] }) {
     <div className="signpost">
       <p>Further along</p>
       <ul>
-        {blades.map(({ name, state = "", to }) => (
+        {blades.map(({ name, state = "", to, says }) => (
           <li key={to}>
-            <Link
+            <TipLink
               to={to}
+              side="left"
+              says={says}
               style={{ "--wide": widthOnSign({ name, state }).toFixed(2) }}
             >
               {name}
@@ -24,7 +34,7 @@ export function Signpost({ blades }: { blades: Blade[] }) {
                   &nbsp;<small>{state}</small>
                 </>
               )}
-            </Link>
+            </TipLink>
           </li>
         ))}
       </ul>
@@ -39,11 +49,12 @@ export function StatesSignpost() {
   return (
     <Signpost
       blades={[
-        ...statesWithTowns(towns).map(({ place }) => ({
+        ...statesWithTowns(towns).map(({ place, towns: its }) => ({
           name: place.name,
           to: streetOf(place),
+          says: <StreetSays place={place} towns={its} />,
         })),
-        { name: "Every state", to: EVERY_STATE },
+        { name: "Every state", to: EVERY_STATE, says: <StatesSays /> },
       ]}
     />
   );

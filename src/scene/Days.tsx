@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router";
 import type { PoleSummary } from "../../convex/views";
 import { few, newestFirst, type Town } from "../data/towns";
 import { Note } from "../notes/Note";
+import { MeetingSays } from "../tip/says";
+import { TipLink } from "../tip/TipLink";
 import { Day, GoingUpPlate } from "./Plates";
 
 /** How many plates there is room for beside the pole before the rest are folded away. */
@@ -58,14 +59,18 @@ export function Days({ town, here }: Props) {
           {plates(rest)}
         </details>
       )}
-      {boards.map(({ key, date }) => (
-        <Link key={key} to={`/pole/${key}`}>
+      {boards.map((meeting) => (
+        <TipLink
+          key={meeting.key}
+          to={`/pole/${meeting.key}`}
+          says={<MeetingSays meeting={meeting} />}
+        >
           <GoingUpPlate>
             <u>
-              <Day date={date} under={pole.date} />
+              <Day date={meeting.date} under={pole.date} />
             </u>
           </GoingUpPlate>
-        </Link>
+        </TipLink>
       ))}
     </nav>
   );
@@ -90,8 +95,12 @@ function Plate({ meeting, top, isHere }: PlateProps) {
       {words}
     </span>
   ) : (
-    <Link to={`/pole/${meeting.key}`} className="day-plate">
+    <TipLink
+      to={`/pole/${meeting.key}`}
+      className="day-plate"
+      says={<MeetingSays meeting={meeting} />}
+    >
       {words}
-    </Link>
+    </TipLink>
   );
 }

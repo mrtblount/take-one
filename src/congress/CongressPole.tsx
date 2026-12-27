@@ -13,7 +13,7 @@ import { DayPlates } from "./Days";
 import { placeOf, poleOf, sheetOfVotes, type Place } from "./places";
 import { RollCallFlyer } from "./RollCallFlyer";
 import { Listed } from "./RollCallLines";
-import { howOften, isDay, isProcedure, type RollCall } from "./words";
+import { asHung, howOften, isDay, isProcedure, type RollCall } from "./words";
 
 /** One state's pole: what Congress voted on in a day, with a tab for each of that state's members. */
 export function CongressPole() {
@@ -52,10 +52,7 @@ function LastVoted({ place }: { place: Place }) {
 
 function Pole({ place, day }: { place: Place; day: string | undefined }) {
   const { date, rollCalls, before, here } = useDay(place, day);
-  // Where some of a day's votes have no tab for this place, the ones that do hang first.
-  const inTheirOrder = [...rollCalls].sort(
-    (a, b) => Number(b.ballots.length > 0) - Number(a.ballots.length > 0),
-  );
+  const inTheirOrder = asHung(rollCalls);
   const decisions = inTheirOrder.filter((rollCall) => !isProcedure(rollCall));
   const steps = inTheirOrder.filter(isProcedure);
   return (

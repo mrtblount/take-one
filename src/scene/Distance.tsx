@@ -1,4 +1,5 @@
 import { poleOf, type Place } from "../congress/places";
+import { useTowns } from "../data/hooks";
 import { Note } from "../notes/Note";
 import { PoleAlong } from "../street/PoleAlong";
 import {
@@ -7,10 +8,12 @@ import {
   inSight,
   signOf,
   streetOf,
+  townsIn,
   WASHINGTON,
   whose,
   type Pole,
 } from "../street/street";
+import { CongressSays, CouncilSays, StatesSays, StreetSays } from "../tip/says";
 import { Signpost, StatesSignpost, type Blade } from "./Signpost";
 import { Wires } from "./Wires";
 
@@ -25,11 +28,20 @@ type Props = {
 
 const bladeTo = (pole: Pole, place: Place): Blade =>
   pole.of === "council"
-    ? { ...pole.town.city, to: `/pole/${pole.town.pole.key}` }
-    : { ...WASHINGTON, to: poleOf(place) };
+    ? {
+        ...pole.town.city,
+        to: `/pole/${pole.town.pole.key}`,
+        says: <CouncilSays town={pole.town} />,
+      }
+    : {
+        ...WASHINGTON,
+        to: poleOf(place),
+        says: <CongressSays place={place} />,
+      };
 
 /** The next poles along the wires. On a phone this is a photocopied picture, stapled up like the rest. */
 export function Distance({ place, poles }: Props) {
+  const towns = useTowns() ?? [];
   const [near, further] = inSight(poles, ROOM);
   return (
     <nav
@@ -51,8 +63,12 @@ export function Distance({ place, poles }: Props) {
       <Signpost
         blades={[
           ...further.map((pole) => bladeTo(pole, place)),
-          { name: `${signOf(place)} street`, to: streetOf(place) },
-          { name: "Other states", to: EVERY_STATE },
+          {
+            name: `${signOf(place)} street`,
+            to: streetOf(place),
+            says: <StreetSays place={place} towns={townsIn(place, towns)} />,
+          },
+          { name: "Other states", to: EVERY_STATE, says: <StatesSays /> },
         ]}
       />
     </nav>

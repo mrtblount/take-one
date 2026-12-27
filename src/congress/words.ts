@@ -198,6 +198,12 @@ export function pilesOf(ballots: Ballot[]): { vote: string; of: Ballot[] }[] {
   return [...piles].map(([vote, of]) => ({ vote, of })).sort((a, b) => rank(a.vote) - rank(b.vote));
 }
 
+/** A day's roll calls in the order they hang: what was decided, then the steps. On top, the ones with a tab. */
+export function asHung<T extends Pick<RollCall, "kind" | "ballots">>(rollCalls: T[]): T[] {
+  const low = (rollCall: T) => Number(isProcedure(rollCall)) * 2 + Number(!rollCall.ballots.length);
+  return [...rollCalls].sort((a, b) => low(a) - low(b));
+}
+
 /** How often one member cast each vote on these. */
 export function tallyOf(rollCalls: Pick<RollCall, "ballots">[], who: string): [vote: string, times: number][] {
   const cast = rollCalls.flatMap(({ ballots }) => ballots.filter((ballot) => ballot.who === who));

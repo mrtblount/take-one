@@ -1,6 +1,6 @@
 import "./share.css";
 import { stubPath, tornLine } from "../paper/edges";
-import { Crossarm } from "../scene/FarPole";
+import { Crossarm } from "../scene/Crossarm";
 import { Staple } from "../scene/Staple";
 import { Wires } from "../scene/Wires";
 import { Strip, TEAR_DEPTH } from "../tear/Strip";

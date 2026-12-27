@@ -27,6 +27,11 @@ export function useMembers(place: Place): number | undefined {
   return seats && seats.senators + seats.representatives;
 }
 export const useNewest = () => useQuery(api.uscongress.newest, {});
+/** The last day either chamber voted. */
+export function useNewestDay(): string | undefined {
+  const newest = useNewest();
+  return [newest?.house?.date, newest?.senate?.date].sort().pop();
+}
 export const useRollCall = (key: string | undefined) => useQuery(api.uscongress.rollCall, key === undefined ? "skip" : { key });
 
 /**
