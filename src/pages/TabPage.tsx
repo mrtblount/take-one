@@ -49,13 +49,26 @@ export function TabSheets({ page }: { page: TabPageView }) {
 }
 
 /** Most people arrive here from a link, with no idea what they are looking at. */
-function WhatThisIs({ page: { city, meeting } }: { page: TabPageView }) {
+function WhatThisIs({ page: { tab, city, meeting } }: { page: TabPageView }) {
   return (
-    <p>
-      Somebody tore this tab off a flyer. The flyer is one decision by the{" "}
-      {city.name} {city.body} on {shortDate(meeting.date)}. The tab is one
-      member&rsquo;s vote.
-    </p>
+    <div className="grid gap-3">
+      <p>
+        Somebody tore this tab off a flyer. The flyer is one decision by the{" "}
+        {city.name} {city.body} on {shortDate(meeting.date)}. The tab is one
+        member&rsquo;s vote.
+      </p>
+      <p>
+        <Link
+          to={{
+            pathname: `/votes/${city.slug}`,
+            search: `?member=${tab.memberId}`,
+          }}
+          className="font-bold underline"
+        >
+          See all of {tab.memberName}&rsquo;s votes
+        </Link>
+      </p>
+    </div>
   );
 }
 

@@ -5,7 +5,7 @@
 // Poles, tabs and the street are "kept": their live queries stay open for a few minutes after a reader
 // turns the page. Going back to a long pole shows it at once, at the flyer they left, and still live.
 import usePresence from "@convex-dev/presence/react";
-import { useQuery as useKeptQuery } from "convex-helpers/react/cache";
+import { useQueries as useKeptQueries, useQuery as useKeptQuery } from "convex-helpers/react/cache";
 import { useMutation, useQuery } from "convex/react";
 import { useCallback, useMemo } from "react";
 import { api } from "../../convex/_generated/api";
@@ -33,9 +33,26 @@ export function useTowns(): Town[] | undefined {
   return useMemo(() => street && townsOn(street), [street]);
 }
 
-/** One meeting and all of its flyers. */
-export function usePole(key: string): PoleView | null | undefined {
-  return useKeptQuery(api.poles.pole, { key });
+/** One meeting and all of its flyers. Without a key there is nothing to look for, and it stays undefined. */
+export function usePole(key: string | undefined): PoleView | null | undefined {
+  return useKeptQuery(api.poles.pole, key === undefined ? "skip" : { key });
+}
+
+/** Several meetings with all of their flyers: the ones that are here so far, and whether that is all of them. */
+export function usePoles(keys: string[]): { poles: PoleView[]; here: boolean } {
+  const all = keys.join(" ");
+  const wanted = useMemo(
+    () => Object.fromEntries(all.split(" ").flatMap((key) => (key ? [[key, { query: api.poles.pole, args: { key } }]] : []))),
+    [all],
+  );
+  const answers = useKeptQueries(wanted) as Record<string, PoleView | null | undefined | Error>;
+  return useMemo(() => {
+    const known = all.split(" ").flatMap((key) => (key ? [answers[key]] : []));
+    return {
+      poles: known.filter((pole): pole is PoleView => !!pole && !(pole instanceof Error)),
+      here: known.every((pole) => pole !== undefined),
+    };
+  }, [all, answers]);
 }
 
 /** The count the clerk read out for one flyer, such as "12 ayes". Null when none was made out, undefined until it is known. */
@@ -67,8 +84,8 @@ export function usePeopleHere(key: string): number | undefined {
 }
 
 /** One tab, with the flyer and meeting it belongs to. */
-export function useTab(id: string): TabPage | null | undefined {
-  return useKeptQuery(api.poles.tab, { id });
+export function useTab(id: string | undefined): TabPage | null | undefined {
+  return useKeptQuery(api.poles.tab, id === undefined ? "skip" : { id });
 }
 
 /** Tells the backend that this visitor tore a tab, for the counts everyone sees. */

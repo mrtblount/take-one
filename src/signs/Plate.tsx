@@ -1,0 +1,69 @@
+import { useId, useRef, type MouseEvent, type ReactNode } from "react";
+
+type Props = {
+  /** Which part of the address this is: "Meeting". */
+  label: string;
+  /** What it says here: "Mon Dec 21, 2026". */
+  children: ReactNode;
+  /** What else it could be. Without this there is nothing to change, and it is only read. */
+  list?: ReactNode;
+  /** The part that may be cut short when the sign runs out of room. */
+  long?: boolean;
+};
+
+/** Room kept between a list and the edge of the window. */
+const EDGE = 8;
+
+/** One part of the address on the sign: a small word for what it is, and a large one for which. */
+export function Plate({ label, children, list, long }: Props) {
+  const id = useId();
+  const button = useRef<HTMLButtonElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const words = (
+    <>
+      <span className="sign-label">{label}</span>{" "}
+      <span className="sign-value">{children}</span>
+    </>
+  );
+  if (!list)
+    return (
+      <li className="sign-part" data-long={long || undefined}>
+        <p className="sign-plate">{words}</p>
+      </li>
+    );
+
+  // It hangs from its own plate, moved over if it would leave the window.
+  const hang = () => {
+    const plate = button.current?.getBoundingClientRect();
+    if (!plate || !sheet.current) return;
+    const { style } = sheet.current;
+    style.setProperty("--from", `${Math.max(EDGE, plate.left)}px`);
+    style.setProperty("--under", `${plate.bottom}px`);
+  };
+  const choose = ({ target }: MouseEvent) => {
+    if ((target as HTMLElement).closest("a")) sheet.current?.hidePopover();
+  };
+  return (
+    <li className="sign-part" data-long={long || undefined}>
+      <button
+        ref={button}
+        type="button"
+        className="sign-plate"
+        popoverTarget={id}
+      >
+        {words}
+      </button>
+      {/* Pressing Enter on a link in here arrives as a click too. */}
+      <div
+        ref={sheet}
+        id={id}
+        popover="auto"
+        className="sign-list"
+        onBeforeToggle={hang}
+        onClick={choose}
+      >
+        {list}
+      </div>
+    </li>
+  );
+}

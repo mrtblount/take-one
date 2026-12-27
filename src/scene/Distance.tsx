@@ -1,4 +1,5 @@
 import { few, type Town } from "../data/towns";
+import { Note } from "../notes/Note";
 import { FarPole } from "./FarPole";
 import { Signpost } from "./Signpost";
 import { Wires } from "./Wires";
@@ -11,8 +12,11 @@ export function Distance({ towns }: { towns: Town[] }) {
   if (!towns.length) return null;
   const [inSight, further] = few(towns, ROOM);
   return (
-    <nav className="distance" aria-label="Other poles on this street">
+    <nav className="distance" aria-label="Other towns">
       <Wires poles={inSight.length} />
+      <Note of="town" points="down">
+        other towns
+      </Note>
       <ul>
         {inSight.map((town) => (
           <FarPole key={town.city.slug} town={town} />

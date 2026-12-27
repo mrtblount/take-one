@@ -8,6 +8,7 @@ type Props = { text: string; onText: (text: string) => void };
  */
 export function Finder({ text, onText }: Props) {
   const slip = useId();
+  const where = useId();
   return (
     <form
       role="search"
@@ -29,8 +30,10 @@ export function Finder({ text, onText }: Props) {
           autoComplete="off"
           enterKeyHint="search"
           placeholder="a park, a street, a fee"
+          aria-describedby={where}
           onChange={(event) => onText(event.target.value)}
         />
+        <p id={where}>Searches every decision, in every town</p>
       </div>
     </form>
   );

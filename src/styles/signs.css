@@ -1,0 +1,343 @@
+/* The sign over the street. One long blade, the same black and chalk as the signs on the poles, that
+   says where this is from the widest part to the narrowest. Each part opens a list of what else it could be. */
+@layer components {
+  :root {
+    /* How tall it is, and how much of it stays at the top of the window. */
+    --sign-h: 98px;
+    --sign-kept: 58px;
+  }
+  .signs {
+    position: sticky;
+    z-index: 40;
+    /* On a phone the name scrolls away and the address stays. */
+    top: calc(var(--sign-kept) - var(--sign-h));
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    height: var(--sign-h);
+    padding: 0 10px 7px;
+    background: #1d1d1c;
+    color: var(--color-chalk);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .signs-name a {
+    display: block;
+    font-family: var(--font-wood);
+    font-size: 29px;
+    font-weight: 400;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .signs-name p {
+    display: none;
+  }
+  .signs-more {
+    grid-row: 1;
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(8px, 3.2vw, 18px);
+    font-size: clamp(12px, 3.45vw, 15px);
+    white-space: nowrap;
+  }
+  .signs-more a {
+    padding-block: 11px 9px;
+    text-decoration-line: underline;
+  }
+  .signs-more a[aria-current] {
+    text-decoration-thickness: 0.22em;
+  }
+  .signs-more .sign-label {
+    display: none;
+  }
+  .signs-more .sign-value {
+    font: inherit;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .signs-address {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    height: 51px;
+  }
+  .signs-address ol:not(.sign-list *) {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    height: 100%;
+    /* The lines between the parts are the chalk showing through. */
+    gap: 2px;
+    border: 2px solid var(--color-chalk);
+    background: var(--color-chalk);
+  }
+  .sign-part {
+    display: flex;
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+  /* A headline can be any length. It gives way before the rest of the address does. */
+  .sign-part[data-long] {
+    flex-shrink: 1;
+  }
+  .sign-plate {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 4px 11px 1px;
+    background: #1d1d1c;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .sign-plate:is(button) {
+    padding-right: 29px;
+  }
+  .sign-label {
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .sign-value {
+    overflow: hidden;
+    font-size: 15.5px;
+    font-weight: 780;
+    letter-spacing: 0.02em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+  }
+  .sign-value small {
+    font-size: 0.62em;
+    line-height: 0;
+    vertical-align: 0.5em;
+  }
+  /* The mark of a plate that opens. */
+  .sign-plate:is(button)::after {
+    content: "";
+    position: absolute;
+    right: 10px;
+    bottom: 13px;
+    width: 12px;
+    height: 7px;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  .sign-plate:is(button):hover,
+  .sign-part:has(:popover-open) > .sign-plate {
+    background: var(--color-chalk);
+    color: #1d1d1c;
+  }
+  .sign-part:has(:popover-open) > .sign-plate::after {
+    rotate: 180deg;
+  }
+  .signs :focus-visible {
+    z-index: 1;
+    outline-color: var(--color-canary);
+    outline-offset: -1px;
+    box-shadow: 0 0 0 5px #1d1d1c;
+  }
+  /* City Council has no other body beside it yet, so on a phone it gives its room to what can be changed. */
+  @media (width < 48rem) {
+    .sign-part:has(> p) {
+      display: none;
+    }
+    .signs-roomy {
+      display: none;
+    }
+    .signs-address ol:not(.sign-list *) {
+      width: 100%;
+    }
+    .sign-part {
+      flex: 1 0 auto;
+    }
+    /* All the way down to one member's vote is four parts, and takes a second line. */
+    :root:has(.sign-part[data-long]) {
+      --sign-h: 149px;
+    }
+    .signs-address:has([data-long]) {
+      height: 102px;
+    }
+    .signs-address:has([data-long]) ol:not(.sign-list *) {
+      flex-wrap: wrap;
+    }
+    .sign-part[data-long] {
+      flex: 1 1 52%;
+    }
+    .sign-part[data-long] + .sign-part {
+      flex: 0 1 auto;
+      max-width: 46%;
+    }
+    .sign-plate {
+      width: 100%;
+      padding-inline: 9px 6px;
+    }
+    .sign-plate:is(button) {
+      padding-right: 23px;
+    }
+    .sign-plate:is(button)::after {
+      right: 7px;
+    }
+  }
+
+  /* What a plate opens: the same plate, let down. Black on chalk, like the days on the poles. */
+  .sign-list {
+    position: fixed;
+    inset: calc(var(--under, 0px) + 5px) auto auto
+      min(var(--from, 8px), calc(100vw - var(--broad) - 8px));
+    --broad: min(400px, 100vw - 16px);
+    width: max-content;
+    min-width: min(270px, 100vw - 16px);
+    max-width: var(--broad);
+    max-height: calc(100svh - var(--under, 0px) - 24px);
+    margin: 0;
+    padding: 4px 0;
+    overflow-y: auto;
+    border: 2px solid #1d1d1c;
+    outline: 2px solid var(--color-chalk);
+    background: var(--color-chalk);
+    color: #1d1d1c;
+    line-height: 1.25;
+  }
+  .sign-list li + li,
+  .sign-list section + section,
+  .sign-list-other {
+    border-top: 2px solid #1d1d1c;
+  }
+  .sign-list h2 {
+    padding: 13px 14px 5px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .sign-list a {
+    display: grid;
+    gap: 1px;
+    padding: 11px 14px 8px;
+    text-decoration: none;
+  }
+  .sign-list b {
+    font-size: 16px;
+    font-weight: 780;
+    text-decoration: underline 0.08em;
+    text-underline-offset: 0.18em;
+  }
+  .sign-list b small {
+    font-size: 0.66em;
+    vertical-align: 0.4em;
+  }
+  .sign-list span {
+    font-size: 14px;
+    font-weight: 550;
+  }
+  .sign-list-other a {
+    font-size: 15px;
+    text-decoration: underline 0.08em;
+    text-underline-offset: 0.18em;
+  }
+  .sign-list a:hover,
+  .sign-list a[aria-current] {
+    background: #1d1d1c;
+    color: var(--color-chalk);
+  }
+  .sign-list a[aria-current] b {
+    text-decoration: none;
+  }
+  .sign-list a[aria-current] b::after {
+    content: "you are here";
+    margin-left: 0.7em;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .sign-list :focus-visible {
+    outline-offset: -5px;
+    box-shadow: inset 0 0 0 5px #1d1d1c;
+  }
+
+  /* Room for all of it on one line. */
+  @media (width >= 68rem) {
+    :root {
+      --sign-h: 68px;
+      --sign-kept: 68px;
+    }
+    .signs {
+      display: flex;
+      gap: clamp(12px, 1.6vw, 30px);
+      padding: 0 34px 0 40px;
+    }
+    .signs-name a {
+      font-size: 34px;
+    }
+    .signs-address {
+      flex: 0 1 auto;
+      min-width: 0;
+      height: 50px;
+    }
+    .signs-more {
+      flex: none;
+      gap: clamp(12px, 1.6vw, 26px);
+      margin-left: auto;
+      font-size: 16px;
+    }
+    .sign-value {
+      font-size: 17px;
+    }
+    /* The way to every vote is a sign of its own. */
+    .signs-more .signs-every {
+      display: grid;
+      align-content: center;
+      gap: 4px;
+      height: 50px;
+      padding: 4px 13px 1px;
+      border: 2px solid var(--color-chalk);
+      text-decoration: none;
+    }
+    .signs-more .sign-label {
+      display: inline;
+    }
+    .signs-more .sign-value {
+      font-size: 17px;
+      font-weight: 780;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      text-decoration: underline 0.09em;
+      text-underline-offset: 0.16em;
+    }
+    .signs-every:is(:hover, [aria-current]) {
+      background: var(--color-chalk);
+      color: #1d1d1c;
+    }
+  }
+  @media (width >= 86rem) {
+    .signs-name {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .signs-name p {
+      display: block;
+      width: 9em;
+      padding-top: 3px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+  }
+  /* A tab's address is the longest there is. The headline on it needs the room more than the year does. */
+  @media (width >= 68rem) {
+    .signs:has([data-long]) .signs-name p,
+    .signs:has([data-long]) .signs-roomy {
+      display: none;
+    }
+    .sign-part[data-long] {
+      min-width: 118px;
+    }
+  }
+  @media (68rem <= width < 82rem) {
+    .signs-address:has([data-long]) .sign-part:has(> p) {
+      display: none;
+    }
+  }
+}

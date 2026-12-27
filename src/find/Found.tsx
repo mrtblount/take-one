@@ -24,10 +24,10 @@ export function Found({ text, onClear }: Props) {
       </WoodType>
       <p role="status">
         {!found
-          ? "Looking on every pole."
+          ? "Looking in every town."
           : found.length
-            ? `It is on ${count(found.length, "flyer")}.`
-            : "No flyer on any pole has these words."}
+            ? `It is in ${count(found.length, "decision")}.`
+            : "No decision in any town has these words."}
       </p>
       {found && found.length > 0 && (
         <>

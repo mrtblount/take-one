@@ -4,6 +4,7 @@ import { useTornCounts } from "../data/hooks";
 import { FlagButton } from "../flag/FlagButton";
 import { Mark } from "../find/Mark";
 import { count, longDate } from "../lib/format";
+import { Note } from "../notes/Note";
 import { useTornIds } from "../pocket/torn";
 import { Older } from "../scene/Older";
 import { Staple } from "../scene/Staple";
@@ -77,6 +78,11 @@ export function Flyer({
       {hang.under.map((under) => (
         <Older key={under.seed} {...under} />
       ))}
+      {cue && (
+        <Note of="flyer" points="down" on="narrow">
+          one flyer, one decision
+        </Note>
+      )}
       <article
         id={id}
         aria-labelledby={headline}
