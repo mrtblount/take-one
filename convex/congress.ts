@@ -307,7 +307,8 @@ type Recounted = { key: string; chamber: Chamber; kind: string; addsUp: boolean;
 export const recount = internalQuery({
   args: { cursor: v.union(v.string(), v.null()) },
   handler: async (ctx, { cursor }): Promise<{ checked: Recounted[]; next: string | null }> => {
-    const { page, isDone, continueCursor } = await ctx.db.query("rollCalls").paginate({ numItems: 40, cursor });
+    // Twenty roll calls of the House are under nine thousand ballots: well inside what one query may read.
+    const { page, isDone, continueCursor } = await ctx.db.query("rollCalls").paginate({ numItems: 20, cursor });
     const checked = [];
     for (const rollCall of page) {
       const ballots = await ctx.db
