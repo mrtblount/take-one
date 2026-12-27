@@ -20,6 +20,17 @@ council member vote, and what reason did they give. Take One answers with the re
 
 Built for [Build Break](https://buildbreak.sh), December 2026.
 
+## Getting around
+
+A sign across the top of every page says where you are: the town, who votes, the meeting, and how
+many decisions are on the pole. Each part opens a list.
+
+- **A pole** is one city's council. It shows one meeting at a time.
+- **A flyer** is one decision.
+- **A tab** is one member's vote. Tear it to hear them.
+- **Every vote** (`/votes/denver`) is one sheet per council: every decision down the side, every
+  member across the top, and how each voted. A name narrows it to one member.
+
 ## How a meeting goes up
 
 1. **Someone brings the recording.** A person downloads it from the city's public player.

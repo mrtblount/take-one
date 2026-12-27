@@ -15,22 +15,36 @@ four-hour video and a PDF of minutes.
 
 ## What a visitor sees
 
-1. **The street** (`/`). One telephone pole per city. The nearest carries the flyers from that
-   city's latest meeting, and the other cities' poles stand further along. One tab is asking to
-   be torn. Tear it: the tab comes off, the member's voice plays with the words lighting up as they
-   are spoken, and the tab drops into the visitor's pocket. No sign-up, nothing to upload, and
-   nothing is generated while they wait.
-2. **A city's pole** (`/pole/<meeting>`), showing one of its meetings. The latest is on top and
+Every page answers the same address, and any part of it can be changed: where (the town), who
+votes (the council), when (the meeting), what (one decision), and whose vote (one member). A state
+legislature or Congress would use the same line.
+
+1. **The sign.** A black street sign across the top of every page gives that address in plain
+   words: town, who votes, meeting, and how many decisions are on the pole. Each part opens a
+   list. On a tab's page it runs down to the decision and the member.
+2. **The street** (`/`). One telephone pole per city. The nearest carries the flyers from that
+   city's latest meeting, and the other cities' poles stand further along. The meeting's decisions
+   are listed beside the pole with their results. On a first visit a few handwritten notes name
+   the parts (one flyer is one decision, one tab is one member's vote) and leave at the first
+   tear. One tab is asking to be torn. Tear it: the tab comes off, the member's voice plays with
+   the words lighting up as they are spoken, and the tab drops into the visitor's pocket. No
+   sign-up, nothing to upload, and nothing is generated while they wait.
+3. **A city's pole** (`/pole/<meeting>`), showing one of its meetings. The latest is on top and
    the earlier ones are days on the same pole. Each decision is a flyer: a headline in plain
    words, a stamped result with the count (ORDERED PUBLISHED 8 TO 5), and a fringe of tabs, one per
    member, printed with the name and AYE, NAY or ABSENT. Items passed together on a consent agenda
-   share one flyer.
-3. **A tab** (`/tab/<id>`). The shareable page for one torn tab: the member, the vote, the words,
-   the clip, a link to that moment in the official recording, and what was checked.
-4. **The pocket.** The tabs this visitor has torn, kept in the browser.
-5. **How it works** (`/how`). The checks, the measured result against the clerks' records, what it
+   share one flyer. A flyer reached by a link is pointed out ("this one").
+4. **Every vote** (`/votes/<city>`). One sheet per council: every decision down the side, grouped
+   by meeting, every member across the top, and how each voted. A blank answer stays blank and
+   says why. A name narrows the sheet to one member. On a phone each decision lists the names by
+   vote.
+5. **A tab** (`/tab/<id>`). The shareable page for one torn tab: the member, the vote, the words,
+   the clip, a link to that moment in the official recording, the clerk's record, all of that
+   member's votes, and what was checked.
+6. **The pocket.** The tabs this visitor has torn, kept in the browser.
+7. **How it works** (`/how`). The checks, the measured result against the clerks' records, what it
    cannot do yet, and the life of a flyer drawn from the rules that run it.
-6. **Ask for your town** (`/ask`). A short form. Requests are counted publicly.
+8. **Ask for your town** (`/ask`). A short form. Requests are counted publicly.
 
 ## How a meeting goes up
 
@@ -238,8 +252,8 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
     change what judges see. Production was loaded from a snapshot of the dev deployment: the four
     poles and the records behind them, with every voice clip byte for byte the same, and nothing
     made while testing. Each Convex component started fresh there. Its tear count started at zero;
-    one tear on a Pittsburgh tab is Claude's check that counting works. The dev deployment stays up,
-    and its tear counts still include the tears made while testing.
+    two tears on Pittsburgh tabs were made while checking (2026-12-25 and 2026-12-27). The dev
+    deployment stays up, and its tear counts still include the tears made while testing.
 15. **A demo video and a screenshot were rendered by code** (a headless browser driving the live
     site, with each voice clip laid in at the moment the page played it). They are on the laptop,
     not in the repository, for Tony to upload if he wants them.
@@ -255,3 +269,15 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
     city, which is how he had read it and what "ask for your town" already implied. The interface
     work was done by Opus 5.6 at full effort, as Tony asked for all design work. To undo: revert
     the pull request for CVX-14 and run `npm run deploy`.
+18. **A sign, notes, and one sheet of every vote.** On 2026-12-27 Tony said he loved the poles and
+    wanted their look kept, but could not tell what he was looking at or how to get around, and
+    that a judge looking fast would not either. He wanted that settled before anything else,
+    including how someone would go through everything a town voted on over months. Claude
+    described three directions. Tony said the explanation did not make sense to him, and to build
+    the first so he could judge it by looking. Opus 5.6 built it: the sign that gives the address
+    on every page, handwritten notes on a first visit, the meeting's decisions on the home page,
+    plain words in every label (meeting, decision, vote), and the sheet of every vote. Two things
+    changed in the look: on a laptop the pole and its first flyer are drawn a little smaller so the
+    tabs fit under the sign, and the search box moved from the left column to under the flyer. It
+    went to the dev site first and goes live only after Tony has looked. To undo: revert the pull
+    request for CVX-21 and run `npm run deploy`.
