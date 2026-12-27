@@ -1,39 +1,19 @@
 import type { Congress } from "./address";
-import { count, signDate } from "../lib/format";
-import { Plate } from "../signs/Plate";
+import { signDate } from "../lib/format";
+import { Counted, OnThisPole, Plate } from "../signs/Plate";
 import { useDay, useRollCall, useStretches } from "./data";
 import { DayList } from "./Days";
-import { BallotList, PeopleList, RollCallList, StateList } from "./lists";
+import { BallotList, PeopleList, RollCallList } from "./lists";
 import type { Place } from "./places";
 import { headlineOf, peopleOn, type RollCall } from "./words";
 
-/** The sign over Congress's pages: which state, Congress, the day, the vote, and whose. */
+/** The parts of the sign that only Congress's pages have: the day, the vote, and whose. */
 export function CongressParts({ at }: { at: Congress }) {
   const { place, onSheet, key, who, day, lost } = at;
-  return (
-    <ol>
-      <Plate label="State" list={<StateList here={place} onSheet={onSheet} />}>
-        {place ? (
-          <>
-            <span className="signs-whole">{place.name}</span>
-            <span className="signs-short">{place.code}</span>
-          </>
-        ) : (
-          "Pick your state"
-        )}
-      </Plate>
-      {place && <Plate label="Who votes">Congress</Plate>}
-      {place &&
-        !lost &&
-        (onSheet ? (
-          <OnSheet place={place} who={who} />
-        ) : key ? (
-          <OnTab place={place} rollCall={key} who={who ?? ""} />
-        ) : (
-          <OnPole key={`${place.code} ${day}`} place={place} day={day} />
-        ))}
-    </ol>
-  );
+  if (!place || lost) return null;
+  if (onSheet) return <OnSheet place={place} who={who} />;
+  if (key) return <OnTab place={place} rollCall={key} who={who ?? ""} />;
+  return <OnPole key={`${place.code} ${day}`} place={place} day={day} />;
 }
 
 function DayPlate({ place, date }: { place: Place; date?: string }) {
@@ -70,10 +50,10 @@ function Votes(props: { place: Place; date: string; rollCalls: RollCall[] }) {
   const { rollCalls } = props;
   return (
     <Plate
-      label="On this pole"
+      label={<OnThisPole />}
       list={rollCalls.length > 0 && <RollCallList {...props} />}
     >
-      {count(rollCalls.length, "vote")}
+      <Counted n={rollCalls.length} one="vote" />
     </Plate>
   );
 }

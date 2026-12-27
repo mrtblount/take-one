@@ -1,0 +1,193 @@
+/* Going from one pole to another is seen. The browser holds up a picture of the old page and one of the new,
+   and this moves the parts of them that have a name: the sign of the pole that was pressed flies to the
+   top of the pole up close, and the street goes by. Which way is worked out in src/street/way.ts.
+   Where a browser cannot do it, the new page is simply there. */
+.pole {
+  view-transition-name: near;
+}
+.pole > :is(.stack, .hung, .loose-tab) {
+  view-transition-name: paper;
+}
+.distance {
+  view-transition-name: further;
+}
+/* These stay where they are, over everything that moves. */
+.signs {
+  view-transition-name: sign-bar;
+}
+.pocket {
+  view-transition-name: pocket;
+}
+
+:root {
+  --step: 36vw;
+}
+@media (width < 68rem) {
+  :root {
+    --step: 70vw;
+  }
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 440ms;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+/* What is left is gone early, so that two pages are hardly ever seen through each other. */
+::view-transition-old(*),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+}
+/* The browser puts what is new to the page over what was there before. This is the order they belong in. */
+::view-transition-group(near) {
+  z-index: 1;
+}
+::view-transition-group(paper) {
+  z-index: 2;
+}
+::view-transition-group(*.travels) {
+  z-index: 3;
+}
+::view-transition-group(sign-bar),
+::view-transition-group(pocket) {
+  z-index: 4;
+}
+::view-transition-old(sign-bar),
+::view-transition-old(pocket) {
+  display: none;
+}
+::view-transition-new(sign-bar),
+::view-transition-new(pocket) {
+  animation: none;
+}
+
+/* A sign is one thing that travels, not two that fade: the new one, from the old one's place and size. */
+::view-transition-old(*.travels) {
+  display: none;
+}
+::view-transition-new(*.travels) {
+  animation: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 0 50%;
+}
+
+/* The pole and its paper are as tall as what is on them, so they are not stretched from one height to the
+   other. The old ones stay as far down the page as they were being read. */
+::view-transition-group(near),
+::view-transition-group(paper),
+::view-transition-group(further) {
+  animation: none;
+}
+::view-transition-old(near),
+::view-transition-old(paper),
+::view-transition-old(further) {
+  top: var(--scrolled, 0);
+}
+
+/* On along the street: it all goes by to the left, and the next pole comes from the right. */
+[data-going="on"] {
+  --leaves: calc(var(--step) * -1);
+  --comes: var(--step);
+}
+[data-going="back"] {
+  --leaves: var(--step);
+  --comes: calc(var(--step) * -1);
+}
+:is([data-going="on"], [data-going="back"]) {
+  &::view-transition-old(near),
+  &::view-transition-old(paper),
+  &::view-transition-old(further) {
+    animation-name: leave-across;
+  }
+  &::view-transition-new(near),
+  &::view-transition-new(paper),
+  &::view-transition-new(further) {
+    animation-name: come-across;
+  }
+}
+/* Between two meetings the pole stays, and only its paper slides. Newer paper is further up. */
+[data-going="newer"] {
+  --leaves: 46vh;
+  --comes: -46vh;
+}
+[data-going="older"] {
+  --leaves: -46vh;
+  --comes: 46vh;
+}
+:is([data-going="newer"], [data-going="older"]) {
+  &::view-transition-old(paper) {
+    animation-name: leave-along;
+  }
+  &::view-transition-new(paper) {
+    animation-name: come-along;
+  }
+}
+/* Up to a pole, and standing back from one. */
+[data-going="in"] {
+  &::view-transition-new(near),
+  &::view-transition-new(paper) {
+    animation-name: come-up;
+  }
+}
+[data-going="out"] {
+  &::view-transition-old(near),
+  &::view-transition-old(paper) {
+    animation-name: step-back;
+  }
+}
+
+@keyframes leave-across {
+  to {
+    opacity: 0;
+    transform: translateX(var(--leaves));
+  }
+}
+@keyframes come-across {
+  from {
+    opacity: 0;
+    transform: translateX(var(--comes));
+  }
+  25% {
+    opacity: 1;
+  }
+}
+@keyframes leave-along {
+  to {
+    opacity: 0;
+    transform: translateY(var(--leaves));
+  }
+}
+@keyframes come-along {
+  from {
+    opacity: 0;
+    transform: translateY(var(--comes));
+  }
+  25% {
+    opacity: 1;
+  }
+}
+@keyframes come-up {
+  from {
+    opacity: 0;
+    transform: translateY(9vh);
+  }
+  45% {
+    opacity: 1;
+  }
+}
+@keyframes step-back {
+  to {
+    opacity: 0;
+    transform: translateY(7vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

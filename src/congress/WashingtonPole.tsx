@@ -1,40 +1,67 @@
-import { Link } from "react-router";
-import { Wood } from "../scene/FarPole";
 import { Day } from "../scene/Plates";
+import { PoleName } from "../scene/PoleName";
+import { Wood } from "../scene/Wood";
+import { howTheyVoted, WASHINGTON } from "../street/street";
+import { CongressSays, DaySays } from "../tip/says";
+import { TipLink } from "../tip/TipLink";
 import { widthOnSign } from "../type/signs";
-import { useMyState, useNewest } from "./data";
-import { poleOf } from "./places";
+import { useDay, useMembers, useNewestDay } from "./data";
+import { poleOf, type Place } from "./places";
+import { asHung, cameOut, headlineOf, paperOf } from "./words";
 
-/** Enough paper on it to say that there is a lot. */
-const SCRAPS = 9;
-const WASHINGTON = { name: "Washington", state: "DC" };
-
-/** The furthest pole on every council's street: Congress, by way of the state this visitor lives in. */
-export function WashingtonPole() {
-  const mine = useMyState();
-  const newest = useNewest();
-  const last = [newest?.house?.date, newest?.senate?.date].sort().pop();
+/** The last pole on every state's street: Congress, and how that state's own members voted in it. */
+export function WashingtonPole({ place }: { place: Place }) {
+  const members = useMembers(place);
+  // A member who can vote on hardly anything seldom had a vote on the newest day, so no day is promised.
+  const newest = useNewestDay();
+  const last = place.isState ? newest : undefined;
+  const day = useDay(place.isState ? place : null, undefined);
+  const rollCalls = asHung(day.rollCalls);
+  const to = poleOf(place);
   return (
     <li
       className="far-pole"
       style={{ "--wide": widthOnSign(WASHINGTON).toFixed(2) }}
     >
-      <Link to={mine ? poleOf(mine) : "/congress"} className="far-latest">
-        <Wood pole={{ key: "washington", flyers: SCRAPS }} />
-        <span className="blade">
-          {WASHINGTON.name}&nbsp;<small>{WASHINGTON.state}</small>
-        </span>{" "}
+      <TipLink
+        to={to}
+        className="far-name"
+        says={<CongressSays place={place} />}
+      >
+        <PoleName id="congress" {...WASHINGTON} />
+      </TipLink>
+      <TipLink
+        to={to}
+        className="far-latest"
+        says={
+          last ? (
+            <DaySays place={place} date={last} />
+          ) : (
+            <CongressSays place={place} />
+          )
+        }
+      >
         {last && (
           <span className="day-plate">
             <Day date={last} />
           </span>
         )}{" "}
         <span className="plate">
-          Congress
-          <br />
-          <u>{mine ? `How ${mine.said} voted` : "How your state voted"}</u>
+          <u>{howTheyVoted(place, members)}</u>
         </span>
-      </Link>
+      </TipLink>
+      <Wood
+        name="washington"
+        flyers={rollCalls.length}
+        all={to}
+        scraps={rollCalls.map((rollCall) => ({
+          id: rollCall.key,
+          to: `${poleOf(place, rollCall.date)}#${rollCall.key}`,
+          paper: paperOf(rollCall),
+          headline: headlineOf(rollCall),
+          result: cameOut(rollCall),
+        }))}
+      />
     </li>
   );
 }

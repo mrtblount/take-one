@@ -1,0 +1,258 @@
+/* Two ways to stand back: the landing page's words, and a whole state's street with every pole on it. */
+@layer components {
+  /* What this is, and where to go. The words are the ones beside any pole; these are the parts to press. */
+  .welcome {
+    display: grid;
+    gap: 12px;
+  }
+  .welcome a {
+    font-weight: 700;
+    text-decoration-line: underline;
+  }
+  .pick-state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    font-weight: 800;
+  }
+  .pick-state select {
+    flex: 1 1 170px;
+    min-width: 0;
+    height: 44px;
+    padding: 4px 8px 0;
+    border: 2px solid #1d1d1c;
+    outline: 2px solid var(--color-chalk);
+    background: var(--color-chalk);
+    color: #1d1d1c;
+    font-weight: 700;
+  }
+  @media (width < 68rem) {
+    /* One line of it, to leave the flyer in the first screen. */
+    .welcome .wood-line {
+      display: inline;
+      font-size: min(13.6vw, 80px);
+    }
+    .walk-up small,
+    .welcome .if-room,
+    /* The words over it have just said so. */
+    .example + .hung > .note[data-on="narrow"] {
+      display: none;
+    }
+    .welcome {
+      gap: 9px;
+    }
+    .pick-state select {
+      height: 40px;
+    }
+    .beside:has(.welcome) {
+      padding-block: 11px 12px;
+    }
+  }
+  .walk-up small {
+    font-size: 1em;
+  }
+  .walk-up {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+  .walk-up ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+  }
+  /* Written on the wood over the flyer. It is real words: which town's flyer this is. */
+  .example {
+    margin-bottom: 16px;
+    color: var(--color-chalk);
+    font-family: var(--font-marker);
+    font-size: 24px;
+    line-height: 1;
+    text-align: center;
+    rotate: -0.8deg;
+  }
+  .example a {
+    text-decoration-line: underline;
+  }
+  @media (width >= 68rem) {
+    .welcome {
+      gap: 16px;
+    }
+    .pick-state {
+      display: grid;
+      font-size: 1.12em;
+    }
+    .pick-state select {
+      height: 50px;
+    }
+    .walk-up,
+    .walk-up ul {
+      display: grid;
+      gap: 4px;
+    }
+    .example {
+      margin: -14px 0 8px;
+      font-size: 27px;
+    }
+  }
+
+  @media (68rem <= width < 80rem) {
+    .pick-state {
+      font-size: 1em;
+    }
+    .pick-state select {
+      padding-left: 4px;
+      font-size: 0.94em;
+    }
+  }
+
+  /* The whole street. The poles are the ones further along any street, nearer, in a row. */
+  .whole-street {
+    position: relative;
+    overflow-x: clip;
+    background:
+      var(--tx-paper, none) 0 0 / 760px,
+      var(--color-sky);
+  }
+  .street-words {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 22px 16px 26px;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  .street-words b {
+    font-weight: 800;
+  }
+  .street-words a {
+    font-weight: 700;
+    text-decoration-line: underline;
+  }
+  .street-poles .far-pole {
+    --far: 34px;
+    --at: 58px;
+    --top: 26px;
+    --paper-at: 96px;
+    --name: 25px;
+    /* Measured inside the padding, which is as wide as the pole and what is left of it. */
+    --room: calc(100cqw - 14px);
+    --beside: calc(var(--at) + var(--far) - 3px);
+    container-type: inline-size;
+    position: relative;
+    z-index: 0;
+    grid-area: auto;
+    place-self: stretch;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    min-height: 330px;
+    margin: 0;
+    padding: 112px 0 34px var(--beside);
+    overflow: clip;
+    border-bottom: 5px solid #c3c4be;
+  }
+  .street-poles .far-wood {
+    top: var(--top);
+  }
+  .street-poles .far-pole .plate:not(.plate-going-up) {
+    max-width: none;
+    font-size: 16px;
+    white-space: normal;
+  }
+  .street-poles .far-latest > .day-plate {
+    font-size: 21px;
+  }
+  .street-poles .far-earlier {
+    font-size: 16px;
+  }
+  .street-poles .far-earlier .day-plate {
+    font-size: 17px;
+  }
+  .street-poles .far-papers i {
+    height: calc(var(--far) * 0.72);
+  }
+
+  .span {
+    display: none;
+  }
+  .street-poles .span {
+    display: block;
+    /* As wide as the arm on this pole, which the insulators are measured across. */
+    --arm: calc(var(--far) * 4.6);
+    position: absolute;
+    top: calc(var(--far) * 0.93);
+    left: 50%;
+  }
+  .span > span {
+    position: absolute;
+    left: calc(var(--arm) * var(--x) / 100);
+  }
+  .span svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100cqw + var(--beside));
+    height: 40px;
+    overflow: visible;
+    fill: none;
+    stroke: #2a2927;
+    stroke-width: 1.6;
+  }
+  .span svg:first-child {
+    top: -70px;
+    left: -120px;
+    width: 120px;
+    height: 70px;
+  }
+  .span path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  @media (width >= 68rem) {
+    .whole-street {
+      display: grid;
+      min-height: calc(100svh - var(--sign-h));
+      grid-template-columns: clamp(270px, 25vw, 420px) minmax(0, 1fr);
+    }
+    .street-words {
+      gap: 16px;
+      padding: 30px 12px 40px 40px;
+      font-size: clamp(16px, 1.32vw, 21px);
+    }
+    .whole-street nav {
+      display: grid;
+      overflow: auto clip;
+    }
+    .street-poles {
+      display: grid;
+      grid-auto-columns: minmax(230px, 1fr);
+      grid-auto-flow: column;
+      padding-left: 84px;
+    }
+    .street-poles .far-pole {
+      --far: 44px;
+      --at: 20px;
+      --top: 92px;
+      --paper-at: 170px;
+      --name: 32px;
+      padding-top: 244px;
+      overflow: visible;
+      border: 0;
+    }
+    /* The last wires go on past the edge of the window. */
+    .street-poles .far-pole:last-child .span svg:last-child {
+      width: calc((100cqw + var(--beside)) * 1.4);
+    }
+    /* Only the first pole has wires coming down to it. The others hang on from the one before. */
+    .street-poles .far-pole:not(:first-child) .span svg:first-child {
+      display: none;
+    }
+    .span svg:first-child {
+      top: -140px;
+      left: -44px;
+      width: 44px;
+      height: 140px;
+    }
+  }
+}

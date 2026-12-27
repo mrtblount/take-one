@@ -1,0 +1,77 @@
+/* The days on a pole that has gathered many: folded under their months, and those under their years. */
+@layer components {
+  .time-tree summary {
+    padding-block: 5px 4px;
+    font-weight: 550;
+    cursor: pointer;
+  }
+  .time-tree summary b {
+    font-weight: 800;
+  }
+  .time-tree summary:hover b {
+    text-decoration: underline 0.1em;
+    text-underline-offset: 0.18em;
+  }
+  .time-tree details details {
+    margin-left: 1.05em;
+  }
+
+  /* Beside the pole. A long one has a place of its own to be scrolled in, and runs out in a fade. */
+  .days > .time-tree {
+    position: relative;
+    width: 100%;
+    max-height: max(200px, 34svh);
+    padding: 0 6px 22px 2px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+  }
+  .days .time-tree summary {
+    font-size: 0.9em;
+  }
+  .days .time-tree ul {
+    margin: 7px 0 11px 1.05em;
+    padding-left: 2px;
+  }
+  /* A few days, in more than one month: the month is written once, over its own. */
+  .days-months {
+    display: grid;
+    gap: 11px;
+  }
+  .days-months dt {
+    margin-bottom: 7px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  @media (width < 68rem) {
+    .days > :is(.time-tree, .days-months) {
+      grid-column: 1 / -1;
+    }
+    /* The flyers are under it here, so it takes less of the screen from them. */
+    .days > .time-tree {
+      max-height: 148px;
+    }
+  }
+
+  /* On the sign, in the same lines as everything else it lists. */
+  .sign-list .time-tree summary {
+    padding: 11px 14px 8px;
+    font-size: 15.5px;
+  }
+  .sign-list .time-tree :is(details + details, details > :not(summary)) {
+    border-top: 2px solid #1d1d1c;
+  }
+  .sign-list .time-tree details details {
+    margin-left: 0;
+  }
+  .sign-list .time-tree details details summary {
+    padding-left: 30px;
+  }
+  .sign-list .time-tree li a {
+    padding-left: 48px;
+  }
+  .sign-list .time-tree summary:hover {
+    background: #1d1d1c;
+    color: var(--color-chalk);
+  }
+}

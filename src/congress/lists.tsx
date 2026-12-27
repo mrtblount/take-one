@@ -1,8 +1,5 @@
 import { Link } from "react-router";
-import { useTowns } from "../data/hooks";
-import { count } from "../lib/format";
-import { keepMyState, useMyState, useSeats } from "./data";
-import { PLACES, poleOf, sheetOfVotes, tabOf, type Place } from "./places";
+import { poleOf, sheetOfVotes, tabOf, type Place } from "./places";
 import {
   cameOut,
   headlineOf,
@@ -14,74 +11,6 @@ import {
 } from "./words";
 
 // What the sign opens on Congress's pages, in the same lists as a council's.
-
-/** Goes to a state, and remembers it as this visitor's own. */
-export function StateLink({
-  place,
-  onSheet = false,
-  here,
-}: {
-  place: Place;
-  onSheet?: boolean;
-  here?: Place | null;
-}) {
-  const seats = useSeats()?.find(({ state }) => state === place.code);
-  return (
-    <Link
-      to={onSheet ? sheetOfVotes(place) : poleOf(place)}
-      aria-current={place.code === here?.code || undefined}
-      onClick={() => keepMyState(place)}
-    >
-      <b>{place.name}</b>{" "}
-      {seats && (
-        <span>
-          {count(seats.senators + seats.representatives, "member")} sitting now
-        </span>
-      )}
-    </Link>
-  );
-}
-
-/** Every state, the one this visitor chose before all the others, and then the towns with a council's pole. */
-export function StateList({
-  here,
-  onSheet,
-}: {
-  here: Place | null;
-  onSheet: boolean;
-}) {
-  const mine = useMyState();
-  const towns = useTowns() ?? [];
-  const states = [
-    ...(mine ? [mine] : []),
-    ...PLACES.filter(({ code }) => code !== mine?.code),
-  ];
-  return (
-    <>
-      <ul>
-        {states.map((place) => (
-          <li key={place.code}>
-            <StateLink place={place} onSheet={onSheet} here={here} />
-          </li>
-        ))}
-      </ul>
-      <section>
-        <h2>City councils</h2>
-        <ul>
-          {towns.map(({ city, pole }) => (
-            <li key={city.slug}>
-              <Link to={`/pole/${pole.key}`}>
-                <b>
-                  {city.name} <small>{city.state}</small>
-                </b>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </>
-  );
-}
 
 type RollCallsProps = {
   place: Place;

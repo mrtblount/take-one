@@ -4,7 +4,7 @@
   .finder {
     position: relative;
     width: var(--flyer-w);
-    margin: 0 auto 30px;
+    margin: 40px auto 30px;
     color: var(--color-toner);
     rotate: -0.9deg;
   }

@@ -3,6 +3,7 @@ import { useParams } from "react-router";
 import type { PoleView } from "../../convex/views";
 import { usePole, useTornCounts, useTowns } from "../data/hooks";
 import { meetingsOf, type Town } from "../data/towns";
+import { Search } from "../find/Search";
 import { useGoToAnchor } from "../find/useGoToAnchor";
 import { Flyer } from "../flyer/Flyer";
 import { leadFlyer } from "../flyer/next";
@@ -37,7 +38,6 @@ export function PolePage() {
     );
     return (
       <Scene
-        here={town?.city.slug}
         beside={
           town && (
             <div className="meeting">
@@ -61,7 +61,6 @@ export function Pole({ pole }: { pole: PoleView }) {
   const town = useTowns()?.find(({ city }) => city.slug === slug);
   return (
     <Scene
-      here={slug}
       beside={
         <Meeting pole={pole} town={town} flyers={up.flyers} busy={up.busy} />
       }
@@ -100,7 +99,9 @@ export function Meeting({ pole, town, flyers, busy }: MeetingProps) {
       <PeopleHere pole={city.slug} />
       <Days town={town} here={meeting.key} />
       {flyers.length > 1 && <Decisions flyers={flyers} />}
-      {torn > 0 && <p>{count(torn, "tab")} torn off so far.</p>}
+      {torn > 0 && (
+        <p className="torn-here">{count(torn, "tab")} torn off so far.</p>
+      )}
     </div>
   );
 }
@@ -128,6 +129,7 @@ export function Flyers({ pole, up }: { pole: PoleView; up: GoingUp }) {
           />
         ))}
       </div>
+      <Search />
       {(!busy || held.length > 0) && (
         <Notice name={`${meeting.key} foot`} torn="bottom">
           {flyers.length ? (

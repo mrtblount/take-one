@@ -1,105 +1,82 @@
-import type { ReactNode } from "react";
-import { Link, useSearchParams } from "react-router";
-import type { PoleView } from "../../convex/views";
-import { SHORTEST_SEARCH, usePole, useTowns } from "../data/hooks";
-import { Finder } from "../find/Finder";
-import { Found } from "../find/Found";
-import { Flyer } from "../flyer/Flyer";
-import { leadFlyer } from "../flyer/next";
-import { JobSheets } from "../going-up/JobSheets";
-import { count } from "../lib/format";
-import { Checked } from "../scene/Checked";
-import { Days } from "../scene/Days";
-import { Decisions } from "../scene/Decisions";
-import { Notice } from "../scene/Notice";
-import { PeopleHere } from "../scene/PeopleHere";
-import { Scene } from "../scene/Scene";
-import { Statement } from "../scene/Statement";
+import { Link, useParams } from "react-router";
+import { placeOf, type Place } from "../congress/places";
+import { useTowns } from "../data/hooks";
+import { Rooftops } from "../scene/Rooftops";
+import { PoleAlong } from "../street/PoleAlong";
+import {
+  EVERY_STATE,
+  idOf,
+  named,
+  polesOn,
+  signOf,
+  streetNamed,
+  townsIn,
+  whose,
+} from "../street/street";
+import { WoodType } from "../type/WoodType";
+import { Nothing } from "./Nothing";
 
-/** The first thing anyone sees: one pole up close, a flyer on it, and a tab asking to be torn. */
+/** A state's street, from far enough back to see all of it: every pole on it, in the order they stand. */
 export function Street() {
-  const towns = useTowns();
-  const town = towns?.[0];
-  const near = town?.pole;
-  const pole = usePole(near?.key);
-  // Kept in the address, so that Back from a flyer returns to what was found.
-  const [params, setParams] = useSearchParams();
-  const text = params.get("find") ?? "";
-  const lookFor = (find: string) =>
-    setParams(find ? { find } : {}, {
-      replace: true,
-      preventScrollReset: true,
-    });
-  return (
-    <Scene
-      here={town?.city.slug}
-      loading={towns === undefined}
-      beside={
-        near && (
-          <>
-            <Statement
-              meeting={near}
-              city={town.city.name}
-              flyers={near.flyers}
-              held={pole?.held.length}
-              busy={near.stage !== "posted"}
-            />
-            <PeopleHere pole={town.city.slug} />
-            <Days town={town} here={near.key} />
-            {pole && pole.flyers.length > 1 && (
-              <Decisions flyers={pole.flyers} on={`/pole/${near.key}`} />
-            )}
-          </>
-        )
-      }
-    >
-      <title>Take One</title>
-      {pole && (
-        <LeadFlyer pole={pole}>
-          <Finder text={text} onText={lookFor} />
-          {text.trim().length >= SHORTEST_SEARCH && (
-            <Found text={text.trim()} onClear={() => lookFor("")} />
-          )}
-        </LeadFlyer>
-      )}
-    </Scene>
-  );
+  const { state } = useParams();
+  const place = placeOf(state);
+  if (!place) return <Nothing title="No state goes by that name." />;
+  return <WholeStreet place={place} />;
 }
 
-type LeadProps = {
-  pole: PoleView;
-  /** What is nailed up under the flyer. */
-  children: ReactNode;
-};
-
-function LeadFlyer({ pole, children }: LeadProps) {
-  // Finished poles come first, so this is the only one there is, and somebody is still at it.
-  if (pole.stage !== "posted")
-    return (
-      <div className="stack">
-        <JobSheets pole={pole} />
-      </div>
-    );
-  const lead = leadFlyer(pole);
-  if (!lead) return null;
-  const {
-    flyers,
-    meeting: { key },
-  } = pole;
+function WholeStreet({ place }: { place: Place }) {
+  const towns = useTowns();
+  const here = towns && townsIn(place, towns);
   return (
-    <>
-      <Flyer pole={pole} flyer={lead} cue />
-      {children}
-      <Notice name={`${key} more`}>
-        {flyers.length > 1 && (
+    <div className="whole-street" aria-busy={!towns}>
+      <title>{`${signOf(place)} street | Take One`}</title>
+      <Rooftops />
+      <div className="street-words">
+        <div
+          style={{
+            viewTransitionName: streetNamed(place),
+            viewTransitionClass: "travels",
+          }}
+        >
+          <WoodType as="h1" height={0.54} largest={0.4}>
+            {place.name}
+          </WoodType>
+        </div>
+        {here && (
           <p>
-            <Link to={`/pole/${key}`}>
-              See all {count(flyers.length, "decision")} from this meeting
-            </Link>
+            {here.length > 0 ? (
+              <>
+                <b>
+                  {named(here)} {here.length === 1 ? "is" : "are"} on this
+                  street so far.
+                </b>{" "}
+              </>
+            ) : (
+              <>
+                <b>No town here has a pole yet.</b>{" "}
+              </>
+            )}
+            Congress stands at the end of it.
           </p>
         )}
-        <Checked />
-      </Notice>
-    </>
+        <p>
+          Your town is not here? <Link to="/ask">Ask for it.</Link>
+        </p>
+        <p>
+          <Link to={EVERY_STATE} viewTransition>
+            Other states
+          </Link>
+        </p>
+      </div>
+      {towns && (
+        <nav aria-label={`The poles on ${whose(place)} street`}>
+          <ul className="street-poles">
+            {polesOn(place, towns).map((pole) => (
+              <PoleAlong key={idOf(pole)} pole={pole} place={place} />
+            ))}
+          </ul>
+        </nav>
+      )}
+    </div>
   );
 }

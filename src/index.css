@@ -6,6 +6,7 @@
 @import "./styles/flyer.css";
 @import "./styles/tear.css";
 @import "./styles/scene.css";
+@import "./styles/street.css";
 @import "./styles/pocket.css";
 @import "./styles/pages.css";
 @import "./styles/flag.css";
@@ -13,8 +14,11 @@
 @import "./styles/going-up.css";
 @import "./styles/signs.css";
 @import "./styles/notes.css";
+@import "./styles/tip.css";
+@import "./styles/time.css";
 @import "./styles/votes.css";
 @import "./styles/congress.css";
+@import "./styles/going.css";
 
 @theme {
   /* The street is grey. The paper is the only thing with colour in it. */

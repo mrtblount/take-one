@@ -1,45 +1,73 @@
-import { Link } from "react-router";
-import { useMyState } from "../congress/data";
-import { poleOf } from "../congress/places";
-import type { Town } from "../data/towns";
+import type { ReactNode } from "react";
+import { useTowns } from "../data/hooks";
+import {
+  EVERY_STATE,
+  statesWithTowns,
+  streetNamed,
+  streetOf,
+} from "../street/street";
+import { StatesSays, StreetSays } from "../tip/says";
+import { TipLink } from "../tip/TipLink";
 import { widthOnSign } from "../type/signs";
 
-const CAPITAL = { name: "Congress", state: "" };
-
-/** Where the last pole in sight would be, a signpost: the way to the cities that are further along. */
-type Props = {
-  towns: Town[];
-  /** Whether the way to Washington is one of them. */
-  congress: boolean;
+/** One way to go. `state` is the two small letters after a town's name. */
+export type Blade = {
+  name: string;
+  state?: string;
+  to: string;
+  /** What the browser follows it by, for the name of a street. */
+  follow?: string;
+  /** What is there, for a pointer that rests on it. */
+  says: ReactNode;
 };
 
-export function Signpost({ towns, congress }: Props) {
-  const mine = useMyState();
+/** A signpost by itself at the end of the wires, pointing on to everything that is not in sight. */
+export function Signpost({ blades }: { blades: Blade[] }) {
   return (
     <div className="signpost">
       <p>Further along</p>
       <ul>
-        {towns.map(({ city, pole }) => (
-          <li key={city.slug}>
-            <Link
-              to={`/pole/${pole.key}`}
-              style={{ "--wide": widthOnSign(city).toFixed(2) }}
+        {blades.map(({ name, state = "", to, follow, says }) => (
+          <li key={to}>
+            <TipLink
+              to={to}
+              side="left"
+              says={says}
+              style={{
+                "--wide": widthOnSign({ name, state }).toFixed(2),
+                viewTransitionName: follow,
+                viewTransitionClass: follow && "travels",
+              }}
             >
-              {city.name}&nbsp;<small>{city.state}</small>
-            </Link>
+              {name}
+              {state && (
+                <>
+                  &nbsp;<small>{state}</small>
+                </>
+              )}
+            </TipLink>
           </li>
         ))}
-        {congress && (
-          <li>
-            <Link
-              to={mine ? poleOf(mine) : "/congress"}
-              style={{ "--wide": widthOnSign(CAPITAL).toFixed(2) }}
-            >
-              {CAPITAL.name}
-            </Link>
-          </li>
-        )}
       </ul>
     </div>
+  );
+}
+
+/** From a page that is on no street, the way to the states: the ones with a town, and then all of them. */
+export function StatesSignpost() {
+  const towns = useTowns();
+  if (!towns) return null;
+  return (
+    <Signpost
+      blades={[
+        ...statesWithTowns(towns).map(({ place, towns: its }) => ({
+          name: place.name,
+          to: streetOf(place),
+          follow: streetNamed(place),
+          says: <StreetSays place={place} towns={its} />,
+        })),
+        { name: "Every state", to: EVERY_STATE, says: <StatesSays /> },
+      ]}
+    />
   );
 }

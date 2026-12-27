@@ -147,6 +147,14 @@
     font-weight: 650;
     text-decoration: underline;
   }
+  .tray-all {
+    min-height: 40px;
+    margin: -12px 0 6px;
+    font-size: 15px;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   .tray-tab {
     display: grid;
     grid-template-columns: 66px 1fr;

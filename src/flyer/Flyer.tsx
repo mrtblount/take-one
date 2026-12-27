@@ -63,6 +63,7 @@ export function Flyer({
       place={place}
       arrived={arrived}
       settled={counts !== undefined}
+      tabs={flyer.tabs.map(({ id }) => id)}
       fringe={
         <Fringe
           pole={pole}

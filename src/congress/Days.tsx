@@ -1,9 +1,11 @@
 import { Link, useNavigate } from "react-router";
 import { useState } from "react";
-import { byMonth } from "../data/towns";
-import { count, monthOf, signDate } from "../lib/format";
+import { count, signDate } from "../lib/format";
 import { Note } from "../notes/Note";
 import { Day } from "../scene/Plates";
+import { monthsOf } from "../time/years";
+import { DaySays } from "../tip/says";
+import { TipLink } from "../tip/TipLink";
 import { useNewest, useStretches } from "./data";
 import { poleOf, type Place } from "./places";
 import { byDay, isDay, type RollCall } from "./words";
@@ -41,9 +43,13 @@ export function DayPlates({ place, here }: { place: Place; here: string }) {
                   {words}
                 </span>
               ) : (
-                <Link to={poleOf(place, date)} className="day-plate">
+                <TipLink
+                  to={poleOf(place, date)}
+                  className="day-plate"
+                  says={<DaySays place={place} date={date} />}
+                >
                   {words}
-                </Link>
+                </TipLink>
               )}
             </li>
           );
@@ -83,14 +89,15 @@ export function DayList({ place, here }: { place: Place; here?: string }) {
   const last = [newest?.house?.date, newest?.senate?.date].sort().pop();
   return (
     <>
-      {byMonth(whole).map(({ month, of }) => (
+      {monthsOf(whole).map(({ month, name, of }) => (
         <section key={month}>
-          <h2>{monthOf(of[0].date)}</h2>
+          <h2>{name}</h2>
           <ul>
             {of.map(({ date, of: votes }) => (
               <li key={date}>
                 <Link
                   to={poleOf(place, date)}
+                  viewTransition
                   aria-current={date === here || undefined}
                 >
                   <b>{signDate(date)}</b> <span>{inShort(votes)}</span>
@@ -117,7 +124,7 @@ export function DayList({ place, here }: { place: Place; here?: string }) {
           const day = new FormData(event.currentTarget).get("day");
           if (typeof day !== "string" || !isDay(day)) return;
           event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
-          void go(poleOf(place, day));
+          void go(poleOf(place, day), { viewTransition: true });
         }}
       >
         <label>
