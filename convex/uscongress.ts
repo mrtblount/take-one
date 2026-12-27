@@ -454,7 +454,8 @@ export const pole = query({
   args: { state: v.string(), before: v.optional(v.number()), limit: v.optional(v.number()) },
   returns: v.array(v.object({ ...rollCallView.fields, ballots: v.array(ballotView) })),
   handler: async (ctx, { state, before, limit }) => {
-    const wanted = state.trim().toUpperCase().slice(0, 2);
+    // Only a two-letter code is taken. A name cut to two letters would be the wrong place: "Alaska" is not AL.
+    const wanted = /^[a-z]{2}$/i.test(state.trim()) ? state.trim().toUpperCase() : "";
     const most = within(limit, 12, 30);
     const page = await ctx.db
       .query("rollCalls")

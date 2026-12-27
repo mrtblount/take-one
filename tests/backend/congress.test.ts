@@ -172,6 +172,13 @@ describe("a state's pole", () => {
     expect(pole.map((rollCall) => rollCall.ballots)).toEqual([[], []]);
   });
 
+  it("does not cut a state's name down to another state's two letters", async () => {
+    const t = await withBothChambers();
+    // "Connecticut" starts with CO, which is Colorado.
+    const pole = await t.query(api.uscongress.pole, { state: "Connecticut" });
+    expect(pole.map((rollCall) => rollCall.ballots)).toEqual([[], []]);
+  });
+
   it("puts Puerto Rico's Resident Commissioner on Puerto Rico's pole, though the House's file prints XX for his state", async () => {
     const t = fresh();
     const known = await t.mutation(internal.uscongress.seat, { people });
@@ -299,7 +306,9 @@ describe("counting the stored record again", () => {
   });
 });
 
-describe("the hourly look", () => {
+// These wait on the real pauses between two requests to one site, so they get more than the usual five
+// seconds: on a busy machine the pauses alone can use that up.
+describe("the hourly look", { timeout: 30_000 }, () => {
   /** Answers each address from a file, "not found" for anything else, and remembers what was asked. */
   function sites(files: Record<string, string | number>) {
     const asked: string[] = [];
