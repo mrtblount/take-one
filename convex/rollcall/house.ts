@@ -36,7 +36,9 @@ export function readHouse(xml: string, sourceUrl: string): Read | null {
   const offered = field(xml, meta, "amendment-author");
   // A vote on an amendment has no description of its own: the line that names the amendment is the description.
   const title = field(xml, meta, "vote-desc") || offered;
-  const kind = kindOf("house", question, title);
+  const voteType = field(xml, meta, "vote-type");
+  // The Clerk marks a call of the roll by its type as well as its question. Either is enough.
+  const kind = /^quorum$/i.test(voteType) ? "quorum" : kindOf("house", question, title);
   const named = measureOf(field(xml, meta, "legis-num"), congress);
   const amendmentNumber = field(xml, meta, "amendment-num");
 
@@ -72,7 +74,7 @@ export function readHouse(xml: string, sourceUrl: string): Read | null {
       at: easternToUtc(date, Number(time[1]), Number(time[2])),
       question,
       kind,
-      needs: houseNeeds(field(xml, meta, "vote-type"), kind),
+      needs: houseNeeds(voteType, kind),
       result,
       passed: passedOf(result, kind),
       measure: named?.measure ?? null,

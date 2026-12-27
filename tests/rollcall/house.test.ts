@@ -81,6 +81,11 @@ describe("a House roll call, read from the Clerk's file", () => {
     expect(rollCall).toMatchObject({ question: "Call of the House", kind: "quorum", needs: null, result: "Passed", passed: null, measure: null, billKey: null, title: "", present: 406, notVoting: 24 });
   });
 
+  it("knows a call of the roll by its type, whatever the question is called", () => {
+    const renamed = fixture("house-2026-001-cut.xml").replace("<vote-question>Call of the House</vote-question>", "<vote-question>Quorum Call</vote-question>");
+    expect(readHouse(renamed, "x")?.rollCall).toMatchObject({ question: "Quorum Call", kind: "quorum", needs: null, passed: null });
+  });
+
   it("reads the election of the Speaker, where each vote is a name, and checks the count of every name", () => {
     const { rollCall, cast } = readHouse(fixture("house-2025-002.xml"), houseUrl(2025, 2))!;
     expect(rollCall).toMatchObject({

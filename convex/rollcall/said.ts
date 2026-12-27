@@ -99,7 +99,7 @@ function counted({ yeas, nays, needs, tieBreaker }: Printed): string {
   return (needs === "two thirds" || needs === "three fifths" ? `. It needed ${needs}: ${count}.` : `, ${count}.`) + tie;
 }
 
-/** The fallback: nothing reworded. */
+/** What is said when the rules are not sure: the chamber's own words, with nothing reworded. */
 function asPrinted(rollCall: Printed): string {
   const { chamber, question, title, result, yeas, nays, needs, tieBreaker } = rollCall;
   const what = title ? `${question} (${cut(clean(title), 200)})` : question;
