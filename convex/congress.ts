@@ -95,7 +95,7 @@ const LEASE = 10 * 60 * 1000;
 // How many times a look may run again at once. A chain cannot go on for ever.
 const HOPS = 40;
 const DAY = 24 * 60 * 60 * 1000;
-// How many of a chamber's newest roll calls are checked for a bill whose file was not there yet.
+// How many of a chamber's newest roll calls have their bills looked after: read when owed, and read again once a day.
 const RECENT = 20;
 const NOTHING_YET = { membersReadAt: 0, busyUntil: 0, runs: 0, requests: 0, ms: 0, kept: 0, ballots: 0, bills: 0, billsMissing: 0, lastRunAt: 0, stopped: null as string | null };
 
@@ -206,8 +206,10 @@ export const seat = internalMutation({
       else if (FIELDS.some((name) => row[name] !== person[name])) await ctx.db.patch("legislators", row._id, person);
     }
     // An empty list means the file was not the list. Nobody loses their seat over that.
-    if (people.length > 0) {
-      for (const row of rows) if (row.seated && !listed.has(row.who) && !(row.senateId && people.some((person) => person.senateId === row.senateId))) await ctx.db.patch("legislators", row._id, { seated: false });
+    const senateIds = new Set(people.map((person) => person.senateId));
+    for (const row of people.length > 0 ? rows : []) {
+      const stillListed = listed.has(row.who) || (row.senateId !== null && senateIds.has(row.senateId));
+      if (row.seated && !stillListed) await ctx.db.patch("legislators", row._id, { seated: false });
     }
     const watch = await ctx.db.query("congressWatch").first();
     if (watch && people.length > 0) await ctx.db.patch("congressWatch", watch._id, { membersReadAt: Date.now() });
@@ -301,7 +303,7 @@ export const recount = internalQuery({
         .withIndex("by_rollCall_state", (q) => q.eq("rollCallId", rollCall._id))
         .take(600);
       const counted = tally(ballots.map((ballot) => ballot.vote));
-      const same = counted.other === 0 && counted.yeas === rollCall.yeas && counted.nays === rollCall.nays && counted.present === rollCall.present && counted.notVoting === rollCall.notVoting;
+      const matches = counted.other === 0 && counted.yeas === rollCall.yeas && counted.nays === rollCall.nays && counted.present === rollCall.present && counted.notVoting === rollCall.notVoting;
       checked.push({
         key: rollCall.key,
         chamber: rollCall.chamber,
@@ -309,7 +311,7 @@ export const recount = internalQuery({
         addsUp: rollCall.addsUp,
         ballots: ballots.length,
         // A vote by name has no yeas and nays to recount: its names were counted when the file was read.
-        recounts: rollCall.kind === "election" || same,
+        recounts: rollCall.kind === "election" || matches,
         billKey: rollCall.billKey,
         billStored: rollCall.billKey !== null && (await billOf(ctx, rollCall.billKey)) !== null,
       });
