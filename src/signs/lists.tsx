@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import type { FlyerView, PoleSummary } from "../../convex/views";
-import { useMyState } from "../congress/data";
-import { poleOf } from "../congress/places";
+import { useMembers } from "../congress/data";
+import { PLACES, poleOf, sheetOfVotes, type Place } from "../congress/places";
 import {
   byMonth,
   heldBy,
@@ -12,59 +12,129 @@ import {
 import { cameOut } from "../flyer/caveats";
 import { voteWord } from "../flyer/votes";
 import { count, duration, monthOf, signDate } from "../lib/format";
+import {
+  COUNCIL,
+  idOf,
+  statesWithTowns,
+  streetOf,
+  whose,
+  type Pole,
+} from "../street/street";
 
 /** From this many meetings on, the list is cut up by month. */
 const MANY = 7;
 
 const decisions = (n: number) => count(n, "decision");
 
-type TownsProps = {
-  towns: Town[];
-  here: Town | undefined;
-  /** From one council's sheet of votes to another's, and otherwise from pole to pole. */
+type StatesProps = { towns: Town[]; here: Place | null | undefined };
+
+/** Every state's street: the ones with a town on them first, and then the ones that have Congress only. */
+export function StateList({ towns, here }: StatesProps) {
+  const withTowns = statesWithTowns(towns);
+  const line = (place: Place, stands?: string) => (
+    <li key={place.code}>
+      <Link
+        to={streetOf(place)}
+        aria-current={place.code === here?.code || undefined}
+      >
+        <b>{place.name}</b> {stands && <span>{stands}</span>}
+      </Link>
+    </li>
+  );
+  return (
+    <>
+      <ul>
+        {withTowns.map(({ place, towns: its }) =>
+          line(
+            place,
+            [
+              ...its.map(({ city }) => `${city.name} ${COUNCIL}`),
+              "Congress",
+            ].join(", "),
+          ),
+        )}
+      </ul>
+      <section>
+        <h2>Only Congress so far</h2>
+        <ul>
+          {PLACES.filter(
+            ({ code }) => !withTowns.some(({ place }) => place.code === code),
+          ).map((place) => line(place))}
+        </ul>
+      </section>
+      <p className="sign-list-other">
+        <Link to="/ask">Not here? Ask for your town</Link>
+      </p>
+    </>
+  );
+}
+
+type PolesProps = {
+  place: Place;
+  /** The poles on its street, in the order they stand. */
+  poles: Pole[];
+  /** The one up close. */
+  here: string | undefined;
+  /** From one body's sheet of votes to another's, and otherwise from pole to pole. */
   onSheet: boolean;
 };
 
-/** Every town with a pole, and the way to ask for one that has none. */
-export function TownList({ towns, here, onSheet }: TownsProps) {
-  const mine = useMyState();
+/** Everybody who votes on one state's street, in the order their poles stand. */
+export function PoleList({ place, poles, here, onSheet }: PolesProps) {
+  const members = useMembers(place);
   return (
-    <ul>
-      {towns.map((town) => {
-        const { city, pole } = town;
-        const up = heldBy(town);
-        return (
-          <li key={city.slug}>
-            <Link
-              to={onSheet ? `/votes/${city.slug}` : `/pole/${pole.key}`}
-              aria-current={town === here || undefined}
-            >
-              <b>
-                {city.name} <small>{city.state}</small>
-              </b>{" "}
-              <span>
-                {up.length
-                  ? `${count(up.length, "meeting")}, ${decisions(up.reduce((sum, { flyers }) => sum + flyers, 0))}`
-                  : "Going up now"}
-              </span>
-            </Link>
-          </li>
-        );
-      })}
-      <li>
-        <Link to={mine ? poleOf(mine) : "/congress"}>
-          <b>Congress</b>{" "}
-          <span>
-            {mine
-              ? `How ${mine.name}’s members voted`
-              : "How your state’s members voted"}
-          </span>
-        </Link>
-      </li>
-      <li className="sign-list-other">
-        <Link to="/ask">Not here? Ask for your town</Link>
-      </li>
-    </ul>
+    <>
+      <ul>
+        {poles.map((pole) => {
+          const id = idOf(pole);
+          const current = id === here || undefined;
+          if (pole.of === "legislature")
+            return (
+              <li key={id} className="sign-list-none">
+                <b>State legislature</b> <span>Not up yet</span>
+              </li>
+            );
+          if (pole.of === "congress")
+            return (
+              <li key={id}>
+                <Link
+                  to={onSheet ? sheetOfVotes(place) : poleOf(place)}
+                  aria-current={current}
+                >
+                  <b>Congress</b>{" "}
+                  {members !== undefined && (
+                    <span>
+                      {whose(place)} {count(members, "member")}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            );
+          const { city, pole: newest } = pole.town;
+          const up = heldBy(pole.town);
+          return (
+            <li key={id}>
+              <Link
+                to={onSheet ? `/votes/${city.slug}` : `/pole/${newest.key}`}
+                aria-current={current}
+              >
+                <b>
+                  {city.name} {COUNCIL}
+                </b>{" "}
+                <span>
+                  {up.length
+                    ? `${count(up.length, "meeting")}, ${decisions(up.reduce((sum, { flyers }) => sum + flyers, 0))}`
+                    : "Going up now"}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="sign-list-other">
+        <Link to={streetOf(place)}>All of {whose(place)} street</Link>
+      </p>
+    </>
   );
 }
 

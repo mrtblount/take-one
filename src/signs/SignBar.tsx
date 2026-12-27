@@ -1,25 +1,30 @@
 import { Link, NavLink } from "react-router";
-import { useCongress } from "../congress/address";
 import { CongressParts } from "../congress/CongressSign";
+import { useKeepMyState } from "../congress/data";
 import { sheetOfVotes } from "../congress/places";
 import { heldBy } from "../data/towns";
-import { count, signDate } from "../lib/format";
+import { signDate } from "../lib/format";
+import { polesOn } from "../street/street";
 import { votersOn } from "../votes/sheet";
 import {
   DecisionList,
   MeetingList,
   MemberList,
-  TownList,
+  PoleList,
+  StateList,
   VoteList,
 } from "./lists";
-import { Plate } from "./Plate";
-import { useAddress } from "./useAddress";
+import { Counted, Plate } from "./Plate";
+import { useAddress, type Address } from "./useAddress";
 
 /** The street sign over every page: where this is, part by part, and the way to anywhere else. */
 export function SignBar() {
   const address = useAddress();
-  const congress = useCongress();
-  const slug = (address.town ?? address.towns?.[0])?.city.slug;
+  const { place, congress, town } = address;
+  useKeepMyState(place);
+  const sheet = congress
+    ? congress.place && sheetOfVotes(congress.place)
+    : town && `/votes/${town.city.slug}`;
   return (
     <header className="signs">
       <div className="signs-name">
@@ -33,18 +38,11 @@ export function SignBar() {
         </p>
       </div>
       <nav className="signs-address" aria-label="Where you are">
-        {congress ? <CongressParts at={congress} /> : <Parts {...address} />}
+        <Parts {...address} />
       </nav>
       <nav className="signs-more" aria-label="Main">
-        {(congress ? congress.place : slug) && (
-          <NavLink
-            to={
-              congress?.place
-                ? sheetOfVotes(congress.place)
-                : `/votes/${slug ?? ""}`
-            }
-            className="signs-every"
-          >
+        {sheet && (
+          <NavLink to={sheet} className="signs-every">
             <span className="sign-label">
               {congress ? "All days" : "All meetings"}
             </span>{" "}
@@ -59,34 +57,68 @@ export function SignBar() {
 }
 
 /** The address, widest part first. Each part that has others beside it opens a list of them. */
-function Parts({
-  towns,
+function Parts(address: Address) {
+  const { place, street, standsHere, sign, towns, congress, onSheet } = address;
+  // Until it is known where this is, there is nothing to say.
+  if (street === undefined) return null;
+  return (
+    <ol>
+      <Plate
+        label="State"
+        list={<StateList towns={towns ?? []} here={place} />}
+      >
+        {street ? (
+          <>
+            <span className="signs-whole">{street.name}</span>
+            <span className="signs-short">{street.code}</span>
+          </>
+        ) : (
+          "Pick your state"
+        )}
+      </Plate>
+      {place && sign && (
+        <Plate
+          label="Who votes"
+          list={
+            <PoleList
+              place={place}
+              poles={polesOn(place, towns ?? [])}
+              here={standsHere}
+              onSheet={onSheet}
+            />
+          }
+        >
+          {congress ? (
+            sign.body
+          ) : (
+            <>
+              {sign.name} <span className="signs-roomy">{sign.body}</span>
+            </>
+          )}
+        </Plate>
+      )}
+      {congress ? (
+        <CongressParts at={congress} />
+      ) : (
+        <CouncilParts {...address} />
+      )}
+    </ol>
+  );
+}
+
+/** What comes after the council: which of its meetings, which decision, and whose vote. */
+function CouncilParts({
   town,
-  body,
   meeting,
   decisions,
   tab,
   onSheet,
   member,
-}: ReturnType<typeof useAddress>) {
-  if (!towns) return null;
+}: Address) {
   const flyer = decisions?.find(({ id }) => id === tab?.flyer.id);
   const voters = onSheet && decisions ? votersOn(decisions) : [];
   return (
-    <ol>
-      <Plate
-        label="Town"
-        list={<TownList towns={towns} here={town} onSheet={onSheet} />}
-      >
-        {town ? (
-          <>
-            {town.city.name} <small>{town.city.state}</small>
-          </>
-        ) : (
-          "Pick a town"
-        )}
-      </Plate>
-      {town && body && <Plate label="Who votes">{body}</Plate>}
+    <>
       {town && (meeting || onSheet) && (
         <Plate
           label="Meeting"
@@ -113,7 +145,11 @@ function Parts({
             )
           }
         >
-          {tab ? tab.flyer.headline : count(meeting.flyers, "decision")}
+          {tab ? (
+            tab.flyer.headline
+          ) : (
+            <Counted n={meeting.flyers} one="decision" />
+          )}
         </Plate>
       )}
       {tab && (
@@ -134,7 +170,7 @@ function Parts({
           {voters.find(({ id }) => id === member)?.lastName ?? "Everyone"}
         </Plate>
       )}
-    </ol>
+    </>
   );
 }
 

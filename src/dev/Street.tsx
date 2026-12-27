@@ -1,36 +1,40 @@
 import { Link, useLocation } from "react-router";
 import type { PoleSummary, Stage } from "../../convex/views";
 import { usePole } from "../data/hooks";
+import { placeOf, type Place } from "../congress/places";
 import { meetingsOf, townsOn } from "../data/towns";
 import { Meeting } from "../pages/PolePage";
 import { Distance } from "../scene/Distance";
 import { Notice } from "../scene/Notice";
 import { Rooftops } from "../scene/Rooftops";
 import { MeetingList } from "../signs/lists";
+import { idOf, polesOn } from "../street/street";
 
 // Development only. Streets that the real data does not have yet: towns out of films and plays, and
 // meetings that never happened. Nothing here is a record of anything.
 const TOWNS = {
-  pawnee: ["Pawnee", "IN"],
-  corners: ["Grover’s Corners", "NH"],
-  bedford: ["Bedford Falls", "NY"],
-  cabot: ["Cabot Cove", "ME"],
-  hill: ["Hill Valley", "CA"],
-  twin: ["Twin Peaks", "WA"],
-  amity: ["Amity Island", "NY"],
-  hawkins: ["Hawkins", "IN"],
+  pawnee: "Pawnee",
+  corners: "Grover’s Corners",
+  bedford: "Bedford Falls",
+  cabot: "Cabot Cove",
+  hill: "Hill Valley",
+  twin: "Twin Peaks",
+  amity: "Amity Island",
+  hawkins: "Hawkins",
 };
 type Name = keyof typeof TOWNS;
+/** One street is one state, so here they are all in the same one. */
+const INDIANA = placeOf("IN") as Place;
 
 /** One town's meetings: a day for each, and the stage it is at when it is not up yet. */
 const met = (slug: Name, ...days: (string | [string, Stage])[]) =>
   days.map((day, i): PoleSummary => {
     const [date, stage] =
       typeof day === "string" ? ([day, "posted"] as const) : day;
-    const [name, state] = TOWNS[slug];
+    const name = TOWNS[slug];
     return {
       key: `${slug}-${date}`,
-      city: { slug, name, state },
+      city: { slug, name, state: INDIANA.code },
       date,
       title: "City Council",
       durationMs: (187 - i * 13) * 60_000,
@@ -115,7 +119,8 @@ const STREETS: { name: string; street: PoleSummary[]; here?: string }[] = [
 export function Component() {
   const { hash } = useLocation();
   const { street, here } = STREETS[Number(hash.slice(1))] ?? STREETS[0];
-  const [near, ...others] = townsOn(street);
+  const towns = townsOn(street);
+  const [near] = towns;
   const now = meetingsOf(near).find(({ key }) => key === here) ?? near.pole;
   const real = usePole("denver-13112");
   return (
@@ -151,7 +156,12 @@ export function Component() {
           </ul>
         </Notice>
       </div>
-      <Distance towns={others} />
+      <Distance
+        place={INDIANA}
+        poles={polesOn(INDIANA, towns).filter(
+          (pole) => idOf(pole) !== near.city.slug,
+        )}
+      />
       <div className="absolute top-4 right-4 z-10">
         <div className="sign-list" style={{ position: "static" }}>
           <MeetingList town={near} here={now} />

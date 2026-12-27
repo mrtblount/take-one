@@ -8,9 +8,9 @@ import { RouterProvider } from "react-router/dom";
 import { CongressPole } from "./congress/CongressPole";
 import { CongressVotes } from "./congress/CongressVotes";
 import { MemberPage } from "./congress/MemberPage";
-import { PickState } from "./congress/PickState";
 import { Ask } from "./pages/Ask";
 import { How } from "./pages/How";
+import { Landing } from "./pages/Landing";
 import { Nothing } from "./pages/Nothing";
 import { PolePage } from "./pages/PolePage";
 import { Street } from "./pages/Street";
@@ -19,6 +19,7 @@ import { Votes } from "./pages/Votes";
 import { Pocket } from "./pocket/Pocket";
 import { Ground } from "./scene/Ground";
 import { SignBar } from "./signs/SignBar";
+import { EVERY_STATE } from "./street/street";
 import { TearProvider } from "./tear/TearProvider";
 
 /** Where the router keeps how far down each page was left. */
@@ -72,13 +73,14 @@ const router = createBrowserRouter([
     element: <Frame />,
     hydrateFallbackElement: <></>,
     children: [
-      { path: "/", element: <Street /> },
+      { path: "/", element: <Landing /> },
+      { path: "/state/:state", element: <Street /> },
       { path: "/pole/:key", element: <PolePage /> },
       { path: "/tab/:id", element: <TabPage /> },
       // The backend answers /t/<id> first when it can. This is for when it is not in front.
       { path: "/t/:id", loader: ({ params }) => redirect(`/tab/${params.id}`) },
       { path: "/votes/:city", element: <Votes /> },
-      { path: "/congress", element: <PickState /> },
+      { path: "/congress", loader: () => redirect(EVERY_STATE) },
       { path: "/congress/:state/votes", element: <CongressVotes /> },
       { path: "/congress/:state/:day?", element: <CongressPole /> },
       { path: "/congress/:state/:key/:who", element: <MemberPage /> },

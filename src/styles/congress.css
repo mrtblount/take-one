@@ -48,6 +48,13 @@
   .from-files {
     margin-top: 8px;
   }
+  /* The notice at the foot of the pole says it too, and the sign has the other states. A phone has less
+     room over the first flyer. */
+  @media (width < 68rem) {
+    .statement .from-files {
+      display: none;
+    }
+  }
   .beside .from-files a {
     font-weight: 650;
     text-decoration-line: underline;
@@ -116,6 +123,9 @@
   }
 
   /* Where do you live: every state on one sheet, in columns to run a finger down. */
+  .pole > section > .pick {
+    margin-top: 40px;
+  }
   .pick ul {
     columns: 3;
     column-gap: 22px;
@@ -143,8 +153,16 @@
     text-decoration: underline 0.08em;
     text-underline-offset: 0.18em;
   }
+  /* A town whose council is up, written in by somebody. */
   .pick a span {
-    display: none;
+    font-family: var(--font-marker);
+    font-size: 25px;
+    line-height: 0.8;
+    padding-block: 5px 3px;
+    rotate: -2deg;
+  }
+  .pick a:has(span) b {
+    text-decoration-thickness: 0.2em;
   }
   .pick a:is(:hover, [aria-current]) {
     background: var(--color-toner);
@@ -154,11 +172,8 @@
     color: var(--paper);
   }
   @media (width >= 68rem) {
-    .pole > .pick {
+    .pole > section > .pick {
       width: var(--flyer-w);
-    }
-    .pole > .beside + .pick {
-      margin-top: 8px;
     }
   }
   @media (width < 48rem) {

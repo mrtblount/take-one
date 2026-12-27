@@ -126,16 +126,19 @@
   .note[data-of="town"] {
     position: absolute;
     z-index: 4;
-    top: 222px;
-    left: calc(10% + 46px);
-    width: 104px;
-    font-size: 28px;
-    rotate: -3deg;
+    /* In the open sky over the second pole, by the top of the first. */
+    top: 142px;
+    left: calc(10% + 72px);
+    gap: 6px;
+    font-size: 27px;
+    white-space: nowrap;
+    rotate: -2deg;
   }
   .note[data-of="town"] svg {
-    width: 30px;
-    height: 45px;
-    margin-top: 14px;
+    order: -1;
+    width: 34px;
+    height: 27px;
+    margin-top: 6px;
   }
   /* It belongs with the other notes, and those are where the flyers are. */
   .scene:not(:has(.statement)) .note[data-of="town"] {

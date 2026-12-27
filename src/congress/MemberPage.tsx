@@ -35,13 +35,13 @@ export function MemberPage() {
     return <Nothing title="There is no tab here." />;
   if (!page || !ballot)
     return (
-      <Scene here="" beside={null} loading>
+      <Scene beside={null} loading>
         {null}
       </Scene>
     );
   const tab = { place, rollCall: page.rollCall, ballot };
   return (
-    <Scene here="" beside={<WhatThisIs tab={tab} />}>
+    <Scene beside={<WhatThisIs tab={tab} />}>
       <LooseTab tab={tab} />
       <About tab={tab} bill={page.bill} />
     </Scene>

@@ -1,38 +1,38 @@
 import { Link } from "react-router";
 import { Wood } from "../scene/FarPole";
 import { Day } from "../scene/Plates";
+import { PoleName } from "../scene/PoleName";
+import { howTheyVoted, WASHINGTON } from "../street/street";
 import { widthOnSign } from "../type/signs";
-import { useMyState, useNewest } from "./data";
-import { poleOf } from "./places";
+import { useMembers, useNewest } from "./data";
+import { poleOf, type Place } from "./places";
 
 /** Enough paper on it to say that there is a lot. */
 const SCRAPS = 9;
-const WASHINGTON = { name: "Washington", state: "DC" };
 
-/** The furthest pole on every council's street: Congress, by way of the state this visitor lives in. */
-export function WashingtonPole() {
-  const mine = useMyState();
+/** The last pole on every state's street: Congress, and how that state's own members voted in it. */
+export function WashingtonPole({ place }: { place: Place }) {
   const newest = useNewest();
-  const last = [newest?.house?.date, newest?.senate?.date].sort().pop();
+  const members = useMembers(place);
+  // A member who can vote on hardly anything seldom had a vote on the newest day, so no day is promised.
+  const last = place.isState
+    ? [newest?.house?.date, newest?.senate?.date].sort().pop()
+    : undefined;
   return (
     <li
       className="far-pole"
       style={{ "--wide": widthOnSign(WASHINGTON).toFixed(2) }}
     >
-      <Link to={mine ? poleOf(mine) : "/congress"} className="far-latest">
+      <Link to={poleOf(place)} className="far-latest">
         <Wood pole={{ key: "washington", flyers: SCRAPS }} />
-        <span className="blade">
-          {WASHINGTON.name}&nbsp;<small>{WASHINGTON.state}</small>
-        </span>{" "}
+        <PoleName {...WASHINGTON} />{" "}
         {last && (
           <span className="day-plate">
             <Day date={last} />
           </span>
         )}{" "}
         <span className="plate">
-          Congress
-          <br />
-          <u>{mine ? `How ${mine.said} voted` : "How your state voted"}</u>
+          <u>{howTheyVoted(place, members)}</u>
         </span>
       </Link>
     </li>

@@ -88,7 +88,9 @@ export function howTheyVoted(
   return `How ${whose(place)} ${members === 1 ? "one member" : `${members} members`} voted`;
 }
 
-const AND = new Intl.ListFormat("en-US", { type: "conjunction" });
-/** "Denver", "Aurora and Denver", "Aurora, Boulder, and Denver". */
-export const named = (towns: Pick<Town, "city">[]) =>
-  AND.format(towns.map(({ city }) => city.name));
+/** "Denver", "Aurora and Denver", "Aurora, Boulder and Denver". */
+export function named(towns: Pick<Town, "city">[]): string {
+  const names = towns.map(({ city }) => city.name);
+  const last = names.pop() ?? "";
+  return names.length ? `${names.join(", ")} and ${last}` : last;
+}

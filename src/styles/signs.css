@@ -143,6 +143,18 @@
   .signs-short {
     display: none;
   }
+  /* Who votes gives way before the day does: the pole itself has the whole name on it. */
+  .sign-part:nth-child(2) {
+    flex-shrink: 1;
+  }
+  .sign-list-none {
+    display: grid;
+    gap: 1px;
+    padding: 11px 14px 8px;
+  }
+  .sign-list .sign-list-none b {
+    text-decoration: none;
+  }
   /* The way further back, and to one day, at the foot of a list of days. */
   .sign-list-more,
   .sign-list form {
@@ -181,8 +193,17 @@
     background: #1d1d1c;
     color: var(--color-chalk);
   }
-  /* City Council has no other body beside it yet, so on a phone it gives its room to what can be changed. */
+  /* A phone has room for what can be changed, in as few letters as will do. */
   @media (width < 48rem) {
+    .sign-part + .sign-part .signs-words {
+      display: none;
+    }
+    .signs-address ol:has(.sign-part + .sign-part) .signs-whole {
+      display: none;
+    }
+    .signs-address ol:has(.sign-part + .sign-part) .signs-short {
+      display: inline;
+    }
     .sign-part:has(> p) {
       display: none;
     }
@@ -247,7 +268,7 @@
     line-height: 1.25;
   }
   .sign-list li + li,
-  .sign-list section + section,
+  .sign-list :is(ul, section) + section,
   .sign-list-other {
     border-top: 2px solid #1d1d1c;
   }
@@ -368,6 +389,12 @@
       font-size: 14px;
       font-weight: 600;
       line-height: 1.15;
+    }
+  }
+  /* Once the address has a pole in it, it says more than the words beside the name do, and needs their room. */
+  @media (68rem <= width < 110rem) {
+    .signs:has(.sign-part + .sign-part) .signs-name p {
+      display: none;
     }
   }
   /* A tab's address is the longest there is. The headline on it needs the room more than the year does. */

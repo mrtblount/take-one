@@ -1,5 +1,5 @@
 import { useQueries, useQuery } from "convex-helpers/react/cache";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { persisted } from "../lib/persisted";
 import { placeOf, type Place } from "./places";
@@ -10,11 +10,22 @@ const STRETCH = 30;
 
 const isCode = (value: unknown): value is string => value === "" || (typeof value === "string" && placeOf(value) !== null);
 const chosen = persisted<string>("take-one/state", "", isCode);
-/** The state this visitor said they live in, kept in this browser. */
+/** The state whose street this visitor was last on, kept in this browser. */
 export const useMyState = (): Place | null => placeOf(chosen.use());
-export const keepMyState = ({ code }: Place) => chosen.set(code);
+/** Keeps it: whoever opens a street, or one of the poles on it, is on that street until they go to another. */
+export function useKeepMyState(place: Place | null | undefined) {
+  const code = place?.code;
+  useEffect(() => {
+    if (code) chosen.set(code);
+  }, [code]);
+}
 
 export const useSeats = () => useQuery(api.uscongress.states, {});
+/** How many people a place has sitting in Congress now. Undefined until it is known. */
+export function useMembers(place: Place): number | undefined {
+  const seats = useSeats()?.find(({ state }) => state === place.code);
+  return seats && seats.senators + seats.representatives;
+}
 export const useNewest = () => useQuery(api.uscongress.newest, {});
 export const useRollCall = (key: string | undefined) => useQuery(api.uscongress.rollCall, key === undefined ? "skip" : { key });
 

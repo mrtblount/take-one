@@ -108,7 +108,7 @@
     padding-top: calc(4.4cqi + 14px);
   }
   .hung[data-cued] + :is(.notice, .finder),
-  .stack:has(> .hung[data-cued]:last-child) + .notice {
+  .stack:has(> .hung[data-cued]:last-child) + .finder {
     margin-top: 124px;
   }
   @media (width >= 48rem) {
@@ -238,6 +238,41 @@
   .day-plate small {
     font-size: 0.55em;
     vertical-align: 0.6em;
+  }
+  /* Who votes here, on a line of its own under the name of the place. */
+  .blade-body {
+    display: block;
+    margin-top: 0.34em;
+    font-size: max(12px, 0.54em);
+    font-weight: 650;
+    line-height: 1.05;
+    text-transform: none;
+  }
+  /* The same sign on the pole up close. A phone has no room beside the pole, so it is a strip across it. */
+  .pole-name {
+    padding: 9px 14px 0;
+    background: rgb(12 9 7 / 0.74);
+  }
+  .pole-name + .beside {
+    padding-top: 9px;
+  }
+  .pole-name .blade {
+    display: block;
+    font-size: clamp(16px, 4.6vw, 19px);
+  }
+  .pole-name .blade-body {
+    display: inline;
+    margin-left: 0.4em;
+    font-size: 0.8em;
+  }
+  /* What a phone has no room for over the first flyer. Each flyer says how many of its own are torn. */
+  @media (width < 68rem) {
+    .meeting > .torn-here {
+      display: none;
+    }
+    .meeting > :is(.days, .decisions) {
+      margin-top: 9px;
+    }
   }
   /* The day of the meeting, on a smaller sign bolted under the first, the other way round. */
   .day-plate {
@@ -456,7 +491,7 @@
     color: var(--color-toner);
     white-space: nowrap;
   }
-  .far-pole:nth-of-type(2) {
+  .distance .far-pole:nth-of-type(2) {
     --far: 20px;
     --at: 46%;
     --top: 178px;
@@ -467,7 +502,7 @@
     grid-row: 3;
   }
   /* The furthest one stands by the edge, so its signs point back this way. */
-  .far-pole:nth-of-type(3) {
+  .distance .far-pole:nth-of-type(3) {
     --far: 13px;
     --at: 90%;
     --top: 224px;
@@ -485,8 +520,8 @@
     display: grid;
     justify-items: start;
   }
-  .far-pole:nth-of-type(3),
-  .far-pole:nth-of-type(3) > * {
+  .distance .far-pole:nth-of-type(3),
+  .distance .far-pole:nth-of-type(3) > * {
     justify-items: end;
   }
   /* More on it than usual, so the next sign has to be told where this one ends. */
@@ -545,17 +580,17 @@
     line-height: normal;
     white-space: normal;
   }
-  .far-pole:nth-of-type(3) .blade {
+  .distance .far-pole:nth-of-type(3) .blade {
     line-height: 1;
   }
   .far-latest > .day-plate {
     margin: -3.6px 0 0 9px;
   }
-  .far-pole:nth-of-type(2) .far-latest > .day-plate {
+  .distance .far-pole:nth-of-type(2) .far-latest > .day-plate {
     margin-top: -2px;
     font-size: 17px;
   }
-  .far-pole:nth-of-type(3) .far-latest > .day-plate {
+  .distance .far-pole:nth-of-type(3) .far-latest > .day-plate {
     margin: 4px 9px 0 0;
     font-size: 16px;
   }
@@ -566,7 +601,7 @@
     text-wrap: balance;
     white-space: normal;
   }
-  .far-pole:nth-of-type(n + 2) .plate:not(.plate-going-up) {
+  .distance .far-pole:nth-of-type(n + 2) .plate:not(.plate-going-up) {
     max-width: calc(var(--room) - 7px);
   }
   /* The boards are out for the pole they hang on, so they must not cover the next one's name. */
@@ -600,6 +635,13 @@
   }
   .far-latest:hover .blade {
     background: var(--color-chalk);
+    color: #1d1d1c;
+  }
+  /* Nothing to go to on this one yet, so its sign is the bare metal. */
+  .far-pole[data-bare] .blade {
+    border-color: #1d1d1c;
+    outline-color: #9fa29d;
+    background: #9fa29d;
     color: #1d1d1c;
   }
 
@@ -699,6 +741,34 @@
   .signpost small {
     font-size: 0.55em;
     vertical-align: 0.6em;
+  }
+  /* A long state's name takes two lines. */
+  .signpost li {
+    max-width: calc(var(--room) + 40px);
+  }
+  .signpost a {
+    text-align: center;
+    text-wrap: balance;
+  }
+  /* On a page that is on nobody's street there is no pole in sight, only the way to the states. */
+  .distance[data-poles="0"] {
+    --lift: 0px;
+    grid-template-rows: 90px auto;
+    min-height: 0;
+  }
+  .distance[data-poles="0"] .signpost {
+    --post: 15px;
+    --tip: 15px;
+    --room: calc(100cqw - 120px);
+    grid-area: 2 / 1;
+    margin: 0 20px;
+    padding-bottom: 60px;
+  }
+  .distance[data-poles="0"] .signpost p {
+    font-size: 16px;
+  }
+  .distance[data-poles="0"] .signpost a {
+    font-size: clamp(14px, calc(var(--room) / (var(--wide) + 1.4)), 21px);
   }
 
   /* Pavement: poured in slabs, with weeds where the pole goes in. */
@@ -816,30 +886,70 @@
       margin-top: 76px;
     }
 
+    .pole {
+      z-index: 1;
+    }
+    /* Bolted to the edge of the pole, out over the street, where it takes no room from the paper. */
+    .pole-name {
+      position: absolute;
+      top: 16px;
+      left: calc(100% - 34px);
+      z-index: 1;
+      padding: 0;
+      background: none;
+      white-space: nowrap;
+    }
+    .pole-name .blade {
+      /* Two bolts, where it is on the wood. */
+      --bolt: radial-gradient(
+        circle at 42% 38%,
+        #e4e1d8 0 1.6px,
+        #77746c 2.4px 4.4px,
+        transparent 5px
+      );
+      padding-left: 42px;
+      background:
+        var(--bolt) 9px 20% / 14px 14px no-repeat,
+        var(--bolt) 9px 80% / 14px 14px no-repeat,
+        #1d1d1c;
+      font-size: clamp(22px, 2.4vw, 36px);
+    }
+    .pole-name .blade-body {
+      display: block;
+      margin: 0.34em 0 0.06em;
+      font-size: 0.56em;
+    }
+    .pole-name + .beside {
+      padding-top: 30px;
+    }
     .distance {
-      --lift: 0px;
-      grid-template-rows: 287px 143px minmax(150px, auto) auto 1fr;
+      /* The poles further along begin below the sign on this one, so that nobody takes it for theirs. */
+      --lift: 52px;
+      grid-template-rows: 339px 143px minmax(136px, auto) auto 1fr;
       width: auto;
       margin: 0;
       background: none;
       rotate: none;
     }
+    .distance[data-poles="0"] {
+      grid-template-rows: 250px auto;
+    }
     .far-pole {
       --paper-at: 324px;
     }
-    .far-pole:nth-of-type(2) {
+    .distance .far-pole:nth-of-type(2) {
       --paper-at: 390px;
     }
-    .far-pole:nth-of-type(3) {
+    .distance .far-pole:nth-of-type(3) {
       --paper-at: 484px;
     }
     /* Less street to stand on, so the far ones move apart and the last sign gets smaller. */
     @media (width < 80rem) {
-      .far-pole:nth-of-type(2) {
+      .distance .far-pole:nth-of-type(2) {
         --at: 43%;
         --room: calc(57cqw - 22px);
       }
-      .far-pole:nth-of-type(3) {
+      .distance .far-pole:nth-of-type(3) {
         --at: 93%;
         --name: 15px;
         --room: calc(50cqw - 22px);

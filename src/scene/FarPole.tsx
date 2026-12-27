@@ -3,15 +3,18 @@ import type { PoleSummary } from "../../convex/views";
 import { few, type Town } from "../data/towns";
 import { count, duration } from "../lib/format";
 import { random, seedOf } from "../paper/random";
+import { Span } from "../street/Span";
+import { COUNCIL } from "../street/street";
 import { widthOnSign } from "../type/signs";
 import { Day, GoingUpPlate } from "./Plates";
+import { PoleName } from "./PoleName";
 
 const PAPERS = ["canary", "pink", "green", "white", "blue"] as const;
 
 /** How many plates there is room for under the latest one before the next pole's sign begins. */
 const UNDER = 3;
 
-/** Another city's pole, further down the street: its name, its latest meeting, and what is under that. */
+/** A town's pole, further down the street: its name, its latest meeting, and what is under that. */
 export function FarPole({ town }: { town: Town }) {
   const { city, pole, earlier, goingUp } = town;
   const [next] = goingUp;
@@ -20,9 +23,7 @@ export function FarPole({ town }: { town: Town }) {
     <li className="far-pole" style={{ "--wide": widthOnSign(city).toFixed(2) }}>
       <Link to={`/pole/${pole.key}`} className="far-latest">
         <Wood pole={pole} />
-        <span className="blade">
-          {city.name}&nbsp;<small>{city.state}</small>
-        </span>{" "}
+        <PoleName name={city.name} state={city.state} body={COUNCIL} />{" "}
         <span className="day-plate">
           <Day date={pole.date} />
         </span>{" "}
@@ -86,6 +87,8 @@ export function Wood({
   return (
     <span aria-hidden className="far-wood">
       <Crossarm />
+      {/* Drawn only where the whole street is seen. Elsewhere one picture has all the wires in it. */}
+      <Span />
       <span className="far-papers">
         {Array.from({ length: Math.min(flyers, 9) }, (_, i) => (
           <i

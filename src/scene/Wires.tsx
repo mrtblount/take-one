@@ -23,6 +23,9 @@ const WIRES = [
   },
 ];
 
+/** Where there is no pole in sight they go by overhead. */
+const PAST = "Q40 46 102 30";
+
 /** Telephone wires, sagging from pole to pole until they are out of sight. Drawn once, behind everything. */
 export function Wires({ poles = 3 }: { poles?: number }) {
   return (
@@ -35,7 +38,9 @@ export function Wires({ poles = 3 }: { poles?: number }) {
       {WIRES.map(({ from, to, on }) => (
         <path
           key={from}
-          d={from + to.slice(0, poles).join("") + on[poles - 1]}
+          d={
+            from + (poles ? to.slice(0, poles).join("") + on[poles - 1] : PAST)
+          }
         />
       ))}
     </svg>

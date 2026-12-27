@@ -6,6 +6,7 @@ import { Note, NotesSwitch } from "../notes/Note";
 import { Nothing } from "../pages/Nothing";
 import { Notice } from "../scene/Notice";
 import { Scene } from "../scene/Scene";
+import { EVERY_STATE } from "../street/street";
 import { WoodType } from "../type/WoodType";
 import { useDay, useNewest, useStretches } from "./data";
 import { DayPlates } from "./Days";
@@ -43,7 +44,7 @@ function LastVoted({ place }: { place: Place }) {
   if (here && (ended || stretches >= LOOK_BACK))
     return <Pole place={place} day={undefined} />;
   return (
-    <Scene here="" beside={null} loading>
+    <Scene beside={null} loading>
       {null}
     </Scene>
   );
@@ -60,7 +61,6 @@ function Pole({ place, day }: { place: Place; day: string | undefined }) {
   return (
     <Scene
       loading={!here}
-      here=""
       beside={
         here &&
         date && (
@@ -105,7 +105,7 @@ function HowTheyVoted({ place, date, rollCalls }: HowProps) {
       )}{" "}
       <p className="from-files">
         Copied from the House&rsquo;s and the Senate&rsquo;s own files.{" "}
-        <Link to="/congress" className="whitespace-nowrap">
+        <Link to={EVERY_STATE} className="whitespace-nowrap">
           Not your state?
         </Link>
       </p>
@@ -141,7 +141,7 @@ function Flyers({ place, decisions, steps }: SplitProps & { place: Place }) {
     <>
       <div className="stack">{hanging.map(flyer)}</div>
       <Notice name={`${place.code} foot`} torn="bottom">
-        {!up && (
+        {!up && steps.length > 0 && (
           <div>
             <p>
               <b>{count(steps.length, "more vote")} that day</b>{" "}

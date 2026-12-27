@@ -28,7 +28,6 @@ export function TabPage() {
   if (page === null) return <Nothing title="This tab is gone." />;
   return (
     <Scene
-      here={page?.city.slug}
       loading={page === undefined}
       beside={page && <WhatThisIs page={page} />}
     >

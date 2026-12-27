@@ -101,6 +101,6 @@ describe("the words for a street", () => {
   });
 
   it("names the towns in a sentence", () => {
-    expect([named(townsIn(at("PA"), towns)), named(townsIn(at("CO"), towns))]).toEqual(["Pittsburgh", "Aurora, Boulder, and Denver"]);
+    expect([named(townsIn(at("PA"), towns)), named(townsIn(at("CO"), towns))]).toEqual(["Pittsburgh", "Aurora, Boulder and Denver"]);
   });
 });
