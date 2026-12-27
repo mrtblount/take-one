@@ -827,6 +827,26 @@ describe("get_tab", () => {
   });
 });
 
+describe("the tab's own page, which get_tab reads from the same function", () => {
+  it("still answers a share link with the member, the vote and their words", async () => {
+    const gilmore = await street.tabOf(street.raises, "gilmore");
+    const page = await street.t.query(api.poles.tab, { id: gilmore._id });
+    expect(page).toMatchObject({ tab: { id: gilmore._id, lastName: "Gilmore", vote: "no", remark: { text: GILMORE_SAID } }, flyer: { id: street.raises, fileNumber: "26-1762" }, city: { slug: "denver" }, meeting: { key: "denver-13100" } });
+    const shared = await street.t.fetch(`/t/${gilmore._id}`, { method: "GET" });
+    expect(shared.status).toBe(200);
+    const html = await shared.text();
+    expect(html).toContain("<title>Gilmore: NO on “Raises for the mayor&#39;s appointees” · Take One</title>");
+    expect(html).toContain(`<meta http-equiv="refresh" content="0; url=/tab/${gilmore._id}">`);
+  });
+
+  it("still has no page for a tab whose flyer was taken down, or for an id that is not a tab", async () => {
+    const down = await street.tabOf(street.fees, "gilmore");
+    expect(await street.t.query(api.poles.tab, { id: down._id })).toBeNull();
+    expect(await street.t.query(api.poles.tab, { id: "nope" })).toBeNull();
+    expect((await street.t.fetch(`/t/${down._id}`, { method: "GET" })).status).toBe(302);
+  });
+});
+
 describe("a flyer a reader has flagged", () => {
   it("says so wherever it is given", async () => {
     const { t, raises } = await seeded();
