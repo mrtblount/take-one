@@ -615,8 +615,8 @@ async function votesOf(ctx: QueryCtx, rollCall: Doc<"rollCalls">, state: string)
 }
 
 /**
- * A state's members: its senators, then its representatives by district. Somebody who voted this
- * year and is no longer on the list of sitting members comes last. `listUrl`: where that list is.
+ * A state's members: its senators, then its representatives by district. Somebody whose votes are
+ * stored and who is no longer on the list of sitting members comes last. `listUrl`: where that list is.
  */
 export const seats = internalQuery({
   args: { state: v.string() },
@@ -726,9 +726,13 @@ function named(people: Doc<"legislators">[], asked: string): Doc<"legislators">[
 const introduced = (person: Doc<"legislators">) =>
   `${person.name} (${person.party}-${person.state}, ${person.chamber === "house" ? "House" : "Senate"}, id ${person.who})`;
 
+// How many of one member's votes are counted at once. A year in the House is under seven hundred.
+const TALLIED = 1500;
+
 /**
- * Who a name or an id means, and how all their stored votes add up. The `record` query takes the id
- * this gives. When a name fits more than one member, or none, says so in a sentence that lists who it could be.
+ * Who a name or an id means, and how their stored votes add up: all of them, or the newest 1,500
+ * when there are more (`capped`). The `record` query takes the id this gives. When a name fits more
+ * than one member, or none, says so in a sentence that lists who it could be.
  */
 export const who = internalQuery({
   args: { member: v.string(), state: v.optional(v.string()) },
@@ -738,6 +742,7 @@ export const who = internalQuery({
       ok: v.literal(true),
       who: v.string(),
       votes: v.number(),
+      capped: v.boolean(),
       tally: v.object({ yeas: v.number(), nays: v.number(), present: v.number(), notVoting: v.number(), other: v.number() }),
     }),
   ),
@@ -778,10 +783,14 @@ export const who = internalQuery({
         ctx.db
           .query("ballots")
           .withIndex("by_who_at", (q) => q.eq("who", each))
-          .take(1500),
+          .order("desc")
+          .take(TALLIED),
       ),
     );
-    const votes = theirs.flat().map((ballot) => ballot.vote);
-    return { ok: true as const, who: person.who, votes: votes.length, tally: tally(votes) };
+    const newest = theirs
+      .flat()
+      .sort((a, b) => b.at - a.at)
+      .slice(0, TALLIED);
+    return { ok: true as const, who: person.who, votes: newest.length, capped: theirs.some((page) => page.length === TALLIED), tally: tally(newest.map((ballot) => ballot.vote)) };
   },
 });

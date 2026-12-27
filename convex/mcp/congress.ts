@@ -101,7 +101,7 @@ const rollCallFields = {
   key: text("The roll call's key, such as house-2026-383. congress_roll_call takes it."),
   chamber: text("house or senate."),
   date: text("The day in Washington, as YYYY-MM-DD."),
-  at: text("The moment of the vote."),
+  at: text("The moment of the vote, as an ISO 8601 time in UTC."),
   said: text("One plain sentence saying what the chamber did, built by rule from the words and numbers the chamber printed. No model writes it."),
   question: text("The question as the chamber printed it."),
   measure: textOrNull("The bill, resolution or nomination it was on, such as H.R. 6504, when it names one."),
@@ -163,7 +163,7 @@ function delegationInWords(state: string, votes: ReturnType<typeof delegationOf>
     ...when(votes.notVoting.length > 0, `not voting ${votes.notVoting.join(", ")}`),
     ...votes.other.map(({ member, vote }) => `${member} is printed as “${vote}”`),
   ];
-  return groups.length > 0 ? `${STATES[state]}: ${groups.join("; ")}.` : `${STATES[state]}: nobody from the state is in this roll call.`;
+  return groups.length > 0 ? `${STATES[state]}: ${groups.join("; ")}.` : `${STATES[state]}: none of its members is in this roll call.`;
 }
 
 // ---- The tools ----
@@ -204,7 +204,7 @@ export const CONGRESS: Tool[] = [
         ctx.runQuery(api.uscongress.newest, {}),
       ]);
       const found = searched.rollCalls;
-      const through = currentThrough(newest);
+      const upToNow = currentThrough(newest);
       const rollCalls = found.map(({ ballots, ...rollCall }) => ({ ...rollCallOf(rollCall), delegation: code ? delegationOf(ballots) : null }));
       // A full page may have more behind it. The last moment on it is where the next one starts.
       const older = found.length >= limit ? new Date(found[found.length - 1].at).toISOString() : null;
@@ -218,7 +218,7 @@ export const CONGRESS: Tool[] = [
           ? "No roll call is stored before then."
           : `The ${rollCalls.length === 1 ? "newest roll call" : `${rollCalls.length} newest roll calls`} of Congress${before ? " before then" : ""}, newest first.`;
       const lines = [
-        `${opening} ${through.words}`,
+        `${opening} ${upToNow.words}`,
         WHERE_FROM,
         ...rollCalls.flatMap((one, at) => [
           "",
@@ -230,7 +230,7 @@ export const CONGRESS: Tool[] = [
         ]),
         ...when(older !== null, "", `For the ones before these, call congress_votes again with before "${older}".`),
       ];
-      return { text: lines.join("\n"), data: { currentThrough: through.data, state: code, about: words ?? null, everyWord: searched.every, rollCalls, older } };
+      return { text: lines.join("\n"), data: { currentThrough: upToNow.data, state: code, about: words ?? null, everyWord: searched.every, rollCalls, older } };
     },
   },
   {
@@ -287,15 +287,15 @@ export const CONGRESS: Tool[] = [
         ctx.runQuery(internal.uscongress.called, { key: key.trim().toLowerCase(), state: code ?? undefined }),
         ctx.runQuery(api.uscongress.newest, {}),
       ]);
-      const through = currentThrough(newest);
+      const upToNow = currentThrough(newest);
       if (!found) {
-        return { failed: true, text: `No roll call has the key "${key}". A key looks like house-2026-383 or senate-2026-340. ${through.words} congress_votes gives keys.` };
+        return { failed: true, text: `No roll call has the key "${key}". A key looks like house-2026-383 or senate-2026-340. ${upToNow.words} congress_votes gives keys.` };
       }
       const { rollCall, bill, ballots } = found;
       const votes = code ? delegationOf(ballots) : null;
       const amendment = rollCall.amendment ? { ...rollCall.amendment, purpose: rollCall.amendment.purpose ? cut(rollCall.amendment.purpose, 400) : null } : null;
       const data = {
-        currentThrough: through.data,
+        currentThrough: upToNow.data,
         rollCall: {
           ...rollCallOf(rollCall),
           congress: rollCall.congress,
@@ -331,7 +331,7 @@ export const CONGRESS: Tool[] = [
         ...when(one.about !== null, `The Senate's longer line: ${one.about}`),
         ...(amendment ? [`Amendment ${amendment.number}${amendment.by ? `, by ${amendment.by}` : ""}${amendment.purpose ? `: ${amendment.purpose}` : "."}`] : []),
         one.needs ? `It needed ${one.needs} to carry.` : "It decided nothing, so it needed nothing to carry.",
-        ...(one.tieBreaker ? [`The ${one.tieBreaker.by} voted ${one.tieBreaker.vote} to break the tie.`] : []),
+        ...(one.tieBreaker ? [`The ${one.tieBreaker.by} voted ${one.tieBreaker.vote.toLowerCase()} to break the tie.`] : []),
         one.addsUp ? "The members' votes in the file add up to the totals it prints." : DOES_NOT_ADD_UP,
         ...(code && votes ? [delegationInWords(code, votes)] : []),
         fileOf(one),
@@ -349,7 +349,7 @@ export const CONGRESS: Tool[] = [
             ]
           : when(rollCall.billKey !== null, "", "The status file of the bill it names is not stored here.")),
         "",
-        `${through.words} ${WHERE_FROM}`,
+        `${upToNow.words} ${WHERE_FROM}`,
       ];
       return { text: lines.join("\n"), data };
     },
@@ -384,7 +384,7 @@ export const CONGRESS: Tool[] = [
         office: textOrNull("Their office in Washington."),
         site: textOrNull("Their own website."),
       }),
-      stored: whole("How many votes of theirs are stored."),
+      stored: whole("How many votes of theirs the tally counts: all that are stored, or the newest 1,500 when there are more."),
       tally: shape(
         { yea: whole("Yeas."), nay: whole("Nays."), present: whole("Times they answered present."), notVoting: whole("Times they did not vote."), other: whole("Votes printed as some other word.") },
         "All their stored votes, counted the way the chambers count them.",
@@ -413,7 +413,7 @@ export const CONGRESS: Tool[] = [
       if (!meant.ok) return { failed: true, text: meant.problem };
       const [record, newest] = await Promise.all([ctx.runQuery(api.uscongress.record, { who: meant.who, before: upTo, limit }), ctx.runQuery(api.uscongress.newest, {})]);
       if (!record) return { failed: true, text: `No member of Congress has the id "${meant.who}" here.` };
-      const through = currentThrough(newest);
+      const upToNow = currentThrough(newest);
       const person = record.member;
       const votes = record.ballots.map(({ vote, rollCall }) => ({
         vote,
@@ -430,8 +430,8 @@ export const CONGRESS: Tool[] = [
       const seat = person.chamber === "senate" ? `senator for ${STATES[person.state] ?? person.state}` : `representative for ${STATES[person.state] ?? person.state}${person.district === null ? "" : person.district === 0 ? ", at large" : `, district ${person.district}`}`;
       const lines = [
         `${person.name} (${person.party}), ${seat}${person.seated ? "" : ". Not on the list of sitting members now"}. Id ${person.who}.`,
-        `${some(meant.votes, "vote")} stored: ${tally.yea} yea, ${tally.nay} nay, ${tally.present} present, ${tally.notVoting} not voting${tally.other > 0 ? `, ${tally.other} printed as some other word` : ""}.`,
-        `${through.words} ${WHERE_FROM}`,
+        `${meant.capped ? `Their newest ${meant.votes} votes` : `${some(meant.votes, "vote")} stored`}: ${tally.yea} yea, ${tally.nay} nay, ${tally.present} present, ${tally.notVoting} not voting${tally.other > 0 ? `, ${tally.other} printed as some other word` : ""}.`,
+        `${upToNow.words} ${WHERE_FROM}`,
         ...when(votes.length === 0, "", before ? "No vote of theirs is stored before then." : "No vote of theirs is stored."),
         ...votes.flatMap((one, at) => ["", `${at + 1}. ${one.date}, ${numbered(one)}: ${one.vote === "not-voting" ? "did not vote" : one.vote}. ${one.said}`, `   Key ${one.key}. ${fileOf(one)}`]),
         ...when(older !== null, "", `For the ones before these, call congress_member_votes again with before "${older}".`),
@@ -439,7 +439,7 @@ export const CONGRESS: Tool[] = [
       return {
         text: lines.join("\n"),
         data: {
-          currentThrough: through.data,
+          currentThrough: upToNow.data,
           member: {
             id: person.who,
             name: person.name,

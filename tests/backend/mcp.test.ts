@@ -1081,7 +1081,7 @@ describe("congress_roll_call", () => {
     expect((await call("congress_votes", { limit: 1 })).content[0].text.split("\n")).toContain("   The members' votes in this file do not add up to the totals it prints.");
     const senate = await call("congress_roll_call", { key: "senate-2026-340" });
     expect(senate.structuredContent.rollCall).toMatchObject({ needs: null, passed: null, tieBreaker: { by: "Vice President", vote: "Yea" } });
-    expect(senate.content[0].text.split("\n")).toEqual(expect.arrayContaining(["It decided nothing, so it needed nothing to carry.", "The Vice President voted Yea to break the tie."]));
+    expect(senate.content[0].text.split("\n")).toEqual(expect.arrayContaining(["It decided nothing, so it needed nothing to carry.", "The Vice President voted yea to break the tie."]));
     expect(mismatches(senate.structuredContent, schemaOf("congress_roll_call"))).toEqual([]);
   });
 
@@ -1160,6 +1160,21 @@ describe("congress_member_votes", () => {
 
     const nobody = await call("congress_member_votes", { member: "Zzyzx", state: "CO" });
     expect(nobody).toEqual({ content: [{ type: "text", text: 'No member of Congress from CO is called "Zzyzx" here. Call congress_members with a state for who sits for it, with their ids.' }], isError: true });
+  });
+
+  it("counts the newest 1,500 votes of a member who has more, and says that is what it counted", async () => {
+    // Years of votes, written as the hourly look would store them: 1,500 older yeas under the one real vote.
+    const { t } = await seeded();
+    await t.run(async (ctx) => {
+      const house = await ctx.db.query("rollCalls").withIndex("by_key", (q) => q.eq("key", "house-2026-383")).unique();
+      for (let earlier = 1; earlier <= 1500; earlier++) {
+        await ctx.db.insert("ballots", { rollCallId: house!._id, who: "D000197", state: "CO", chamber: "house", at: house!.at - earlier * 60_000, vote: "yea" });
+      }
+    });
+    const { content, structuredContent } = await caller(t).call("congress_member_votes", { member: "DeGette", limit: 1 });
+    // The newest 1,500 are her one "not voting" and 1,499 of the yeas. The oldest yea is left out.
+    expect(structuredContent).toMatchObject({ stored: 1500, tally: { yea: 1499, nay: 0, present: 0, notVoting: 1, other: 0 } });
+    expect(content[0].text.split("\n")[1]).toBe("Their newest 1500 votes: 1499 yea, 0 nay, 0 present, 1 not voting.");
   });
 
   it("goes further back, and says when there is nothing before a day", async () => {
