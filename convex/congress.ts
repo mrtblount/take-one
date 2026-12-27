@@ -103,13 +103,15 @@ type Web = ReturnType<typeof politely>;
 
 /** Fetches text, one request at a time per site with a pause between. null: the site says the file is not there. */
 function politely() {
+  // A run may follow another at once, so its first request waits as if the last run's had just been made.
+  const born = Date.now();
   const last = new Map<string, number>();
   let made = 0;
   return {
     requests: () => made,
     async get(url: string): Promise<string | null> {
       const host = new URL(url).host;
-      const wait = (last.get(host) ?? 0) + PAUSE - Date.now();
+      const wait = (last.get(host) ?? born) + PAUSE - Date.now();
       if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
       made++;
       // A site that does not answer in half a minute ends the run, like one that says to slow down.

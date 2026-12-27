@@ -288,20 +288,28 @@ describe("the hourly look", () => {
   function sites(files: Record<string, string | number>) {
     const asked: string[] = [];
     const agents = new Set<string | null>();
+    const gaps: number[] = [];
+    const lastAsked = new Map<string, number>();
     vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) => {
       const url = input instanceof Request ? input.url : String(input);
       asked.push(url);
       agents.add(new Headers(init?.headers).get("User-Agent"));
+      // How long since the same site was last asked, on a clock the test does not set.
+      const host = new URL(url).host;
+      const before = lastAsked.get(host);
+      if (before !== undefined) gaps.push(performance.now() - before);
+      lastAsked.set(host, performance.now());
       const answer = files[url];
       if (typeof answer === "number") return Promise.resolve(new Response("Slow down.", { status: answer }));
       return Promise.resolve(answer === undefined ? new Response("Not found.", { status: 404 }) : new Response(answer, { status: 200 }));
     });
-    return { asked, agents };
+    return { asked, agents, gaps };
   }
 
   /** A deployment on December 27, 2026 whose record stops one roll call short in each chamber. */
   async function oneBehind() {
-    vi.useFakeTimers({ toFake: ["Date"], now: Date.parse("2026-12-27T12:00:00Z") });
+    // Only the date is set. The clock still runs, so the pauses between requests are real ones.
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.parse("2026-12-27T12:00:00Z"), shouldAdvanceTime: true });
     const t = fresh();
     const house = readHouse(house383, HOUSE_383)!.rollCall;
     const senate = readSenate(senate340, SENATE_340)!.rollCall;
@@ -324,7 +332,7 @@ describe("the hourly look", () => {
 
   it("reads the members, keeps what each chamber has published since, and brings in the bill", async () => {
     const t = await oneBehind();
-    const { asked, agents } = sites(world);
+    const { asked, agents, gaps } = sites(world);
     expect(await t.mutation(internal.congress.hourly, {})).toBe(true);
     await t.finishAllScheduledFunctions(() => {});
 
@@ -340,6 +348,9 @@ describe("the hourly look", () => {
       billUrl("119-s-4784"),
     ]);
     expect([...agents]).toEqual(["civic-meeting-reader/0.1"]);
+    // Three sites were asked twice. Each time there was a pause of at least 300 ms in between.
+    expect(gaps).toHaveLength(3);
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(300);
     expect(await t.query(api.congress.newest, {})).toMatchObject({ house: { number: 383 }, senate: { number: 340 } });
     expect([await count(t, "ballots"), await count(t, "bills")]).toEqual([532, 1]);
     expect(await watch(t)).toMatchObject({ runs: 1, requests: 7, kept: 2, ballots: 532, bills: 1, billsMissing: 1, stopped: null, busyUntil: 0 });
