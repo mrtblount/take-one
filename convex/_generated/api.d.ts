@@ -11,7 +11,6 @@
 import type * as assemblyai from "../assemblyai.js";
 import type * as billposter from "../billposter.js";
 import type * as checks from "../checks.js";
-import type * as congress from "../congress.js";
 import type * as corrections from "../corrections.js";
 import type * as counts from "../counts.js";
 import type * as crons from "../crons.js";
@@ -63,6 +62,7 @@ import type * as tabs from "../tabs.js";
 import type * as totals from "../totals.js";
 import type * as towns from "../towns.js";
 import type * as transcripts from "../transcripts.js";
+import type * as uscongress from "../uscongress.js";
 import type * as views from "../views.js";
 import type * as words from "../words.js";
 
@@ -76,7 +76,6 @@ declare const fullApi: ApiFromModules<{
   assemblyai: typeof assemblyai;
   billposter: typeof billposter;
   checks: typeof checks;
-  congress: typeof congress;
   corrections: typeof corrections;
   counts: typeof counts;
   crons: typeof crons;
@@ -128,6 +127,7 @@ declare const fullApi: ApiFromModules<{
   totals: typeof totals;
   towns: typeof towns;
   transcripts: typeof transcripts;
+  uscongress: typeof uscongress;
   views: typeof views;
   words: typeof words;
 }>;

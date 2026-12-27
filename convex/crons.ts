@@ -10,6 +10,6 @@ crons.cron("look at each council's calendar", "17 11 * * *", internal.legistar.l
 
 // Both chambers publish a roll call within minutes of the vote, at any hour they sit. 23 past is off the
 // top of the hour. The hook does nothing when a look is still under way.
-crons.cron("look for new votes in Congress", "23 * * * *", internal.congress.hourly, {});
+crons.cron("look for new votes in Congress", "23 * * * *", internal.uscongress.hourly, {});
 
 export default crons;

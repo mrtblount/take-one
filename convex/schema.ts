@@ -207,7 +207,7 @@ export default defineSchema({
   }).index("by_meeting", ["meetingId", "startedAt"]),
 
   // Congress. Everything from here down is copied from the House's and the Senate's own published
-  // files (congress.ts). Nothing in it was heard in a recording, and nothing was written or decided by a model.
+  // files (uscongress.ts). Nothing in it was heard in a recording, and nothing was written or decided by a model.
 
   // A member of the House or the Senate. `who` is the id the House prints for a member; for a senator
   // the public list of sitting members does not have, it is the Senate's own id. `seated`: on that list today.

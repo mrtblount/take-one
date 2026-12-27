@@ -1,4 +1,4 @@
-// Everything that reads Congress's files, in one place for congress.ts. Plain code: nothing here touches the database.
+// Everything that reads Congress's files, in one place for uscongress.ts. Plain code: nothing here touches the database.
 export { billUrl, measureOf, readBill, type Bill } from "./bill";
 export { seriesToWatch, type Chamber } from "./clock";
 export { tally } from "./count";

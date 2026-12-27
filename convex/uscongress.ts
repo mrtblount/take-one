@@ -20,7 +20,7 @@ export const catchUp = internalAction({
     let stopped: string | null = null;
     let more = false;
     try {
-      const plan = await ctx.runQuery(internal.congress.plan, { now: started });
+      const plan = await ctx.runQuery(internal.uscongress.plan, { now: started });
       // Once a day the public list of sitting members is read again, and so are the bills on recent roll calls.
       const roster = rosterOf(plan.daily ? await fetchMembers(ctx, web, plan.people) : plan.people);
       for (const key of plan.bills) await fetchBill(ctx, web, did, key);
@@ -35,7 +35,7 @@ export const catchUp = internalAction({
           const read = await fetchRollCall(web, chamber, year, number, unread);
           // Not published yet, or not readable. This chamber waits for the next hour.
           if (!read) break;
-          const { owesBill } = await ctx.runMutation(internal.congress.keep, { rollCall: read.rollCall, ...roster.place(chamber, read.cast) });
+          const { owesBill } = await ctx.runMutation(internal.uscongress.keep, { rollCall: read.rollCall, ...roster.place(chamber, read.cast) });
           did.kept++;
           did.ballots += read.cast.length;
           // The first roll call to name a bill brings in the bill's status file.
@@ -47,7 +47,7 @@ export const catchUp = internalAction({
       stopped = error instanceof Error ? error.message : String(error);
     }
     const hops = more && !stopped && hopsLeft > 0 ? hopsLeft - 1 : null;
-    await ctx.runMutation(internal.congress.finish, { ...did, requests: web.requests(), ms: Date.now() - started, stopped: stopped ?? unread[0] ?? null, hops });
+    await ctx.runMutation(internal.uscongress.finish, { ...did, requests: web.requests(), ms: Date.now() - started, stopped: stopped ?? unread[0] ?? null, hops });
     return stopped ?? `Kept ${did.kept} roll calls and ${did.bills} bills.`;
   },
 });
@@ -77,7 +77,7 @@ export const hourly = internalMutation({
     const watch = await ctx.db.query("congressWatch").first();
     if (watch && watch.busyUntil > Date.now()) return false;
     await note(ctx, watch, { busyUntil: Date.now() + LEASE });
-    await ctx.scheduler.runAfter(0, internal.congress.catchUp, { hopsLeft: HOPS });
+    await ctx.scheduler.runAfter(0, internal.uscongress.catchUp, { hopsLeft: HOPS });
     return true;
   },
 });
@@ -130,7 +130,7 @@ function politely() {
 async function fetchMembers(ctx: ActionCtx, web: Web, known: Known[]): Promise<Known[]> {
   const file = await web.get(MEMBERS);
   try {
-    return await ctx.runMutation(internal.congress.seat, { people: readPeople(JSON.parse(file ?? "null")) });
+    return await ctx.runMutation(internal.uscongress.seat, { people: readPeople(JSON.parse(file ?? "null")) });
   } catch (error) {
     console.warn(`The list of members could not be read: ${error instanceof Error ? error.message : String(error)}`);
     return known;
@@ -163,7 +163,7 @@ async function fetchBill(ctx: ActionCtx, web: Web, did: { bills: number; billsMi
   const file = url ? await web.get(url) : null;
   try {
     if (!url || file === null) throw new Error(`There is no status file for ${key}.`);
-    await ctx.runMutation(internal.congress.keepBill, { bill: readBill(file, key, url) });
+    await ctx.runMutation(internal.uscongress.keepBill, { bill: readBill(file, key, url) });
     did.bills++;
   } catch (error) {
     did.billsMissing++;
@@ -286,7 +286,7 @@ export const finish = internalMutation({
       lastRunAt: now,
       stopped,
     });
-    if (hops !== null) await ctx.scheduler.runAfter(0, internal.congress.catchUp, { hopsLeft: hops });
+    if (hops !== null) await ctx.scheduler.runAfter(0, internal.uscongress.catchUp, { hopsLeft: hops });
   },
 });
 
@@ -343,7 +343,7 @@ export const headcount = internalQuery({
   },
 });
 
-/** Walks every stored roll call and says what is there and what does not add up. Run by hand: `npx convex run congress:audit`. */
+/** Walks every stored roll call and says what is there and what does not add up. Run by hand: `npx convex run uscongress:audit`. */
 export const audit = internalAction({
   args: {},
   handler: async (ctx) => {
@@ -356,7 +356,7 @@ export const audit = internalAction({
     let ballots = 0;
     let cursor: string | null = null;
     do {
-      const { checked, next }: { checked: Recounted[]; next: string | null } = await ctx.runQuery(internal.congress.recount, { cursor });
+      const { checked, next }: { checked: Recounted[]; next: string | null } = await ctx.runQuery(internal.uscongress.recount, { cursor });
       for (const rollCall of checked) {
         rollCalls[rollCall.chamber]++;
         ballots += rollCall.ballots;
@@ -368,7 +368,7 @@ export const audit = internalAction({
       }
       cursor = next;
     } while (cursor !== null);
-    const members: { seated: { house: number; senate: number }; notSeated: { house: number; senate: number } } = await ctx.runQuery(internal.congress.headcount, {});
+    const members: { seated: { house: number; senate: number }; notSeated: { house: number; senate: number } } = await ctx.runQuery(internal.uscongress.headcount, {});
     return { rollCalls, ballots, kinds, notAddingUp, recountDiffers, billsStored: named.size, billsOwed: [...owed], members };
   },
 });

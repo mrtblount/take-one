@@ -32,13 +32,13 @@ type Test = ReturnType<typeof fresh>;
 /** Keeps a vote file the way the hourly look does, given who the database knows. */
 async function keep(t: Test, chamber: "house" | "senate", file: string, url: string, known: Known[]) {
   const read = (chamber === "house" ? readHouse : readSenate)(file, url)!;
-  return await t.mutation(internal.congress.keep, { rollCall: read.rollCall, ...rosterOf(known).place(chamber, read.cast) });
+  return await t.mutation(internal.uscongress.keep, { rollCall: read.rollCall, ...rosterOf(known).place(chamber, read.cast) });
 }
 
 /** A deployment that knows the five listed members and has kept the two roll calls. */
 async function withBothChambers() {
   const t = fresh();
-  const known = await t.mutation(internal.congress.seat, { people });
+  const known = await t.mutation(internal.uscongress.seat, { people });
   await keep(t, "house", house383, HOUSE_383, known);
   await keep(t, "senate", senate340, SENATE_340, known);
   return t;
@@ -54,7 +54,7 @@ afterEach(() => {
 describe("keeping a roll call", () => {
   it("writes the roll call, every member's vote, and a row for each member not on the list, in one go", async () => {
     const t = fresh();
-    const known = await t.mutation(internal.congress.seat, { people });
+    const known = await t.mutation(internal.uscongress.seat, { people });
     expect(await keep(t, "house", house383, HOUSE_383, known)).toEqual({ kept: true, owesBill: true });
     expect(await count(t, "rollCalls")).toBe(1);
     expect(await count(t, "ballots")).toBe(432);
@@ -66,7 +66,7 @@ describe("keeping a roll call", () => {
 
   it("writes nothing the second time", async () => {
     const t = fresh();
-    const known = await t.mutation(internal.congress.seat, { people });
+    const known = await t.mutation(internal.uscongress.seat, { people });
     await keep(t, "house", house383, HOUSE_383, known);
     // The same file again, with the same strangers sent again.
     expect(await keep(t, "house", house383, HOUSE_383, known)).toEqual({ kept: false, owesBill: true });
@@ -76,8 +76,8 @@ describe("keeping a roll call", () => {
   it("says a bill is owed until the bill is stored, and stores a bill once", async () => {
     const t = fresh();
     const bill = readBill(bill6504, "119-hr-6504", BILL);
-    expect(await t.mutation(internal.congress.keepBill, { bill })).toBe("new");
-    expect(await t.mutation(internal.congress.keepBill, { bill })).toBe("same");
+    expect(await t.mutation(internal.uscongress.keepBill, { bill })).toBe("new");
+    expect(await t.mutation(internal.uscongress.keepBill, { bill })).toBe("same");
     expect(await count(t, "bills")).toBe(1);
     expect(await keep(t, "house", house383, HOUSE_383, [])).toEqual({ kept: true, owesBill: false });
   });
@@ -85,10 +85,10 @@ describe("keeping a roll call", () => {
   it("corrects a stored bill when its file says something new, and only then", async () => {
     const t = fresh();
     const bill = readBill(bill6504, "119-hr-6504", BILL);
-    await t.mutation(internal.congress.keepBill, { bill });
+    await t.mutation(internal.uscongress.keepBill, { bill });
     const signed = { ...bill, latestAction: { date: "2026-12-23", text: "Became Public Law No: 119-170." } };
-    expect(await t.mutation(internal.congress.keepBill, { bill: signed })).toBe("changed");
-    expect(await t.mutation(internal.congress.keepBill, { bill: signed })).toBe("same");
+    expect(await t.mutation(internal.uscongress.keepBill, { bill: signed })).toBe("changed");
+    expect(await t.mutation(internal.uscongress.keepBill, { bill: signed })).toBe("same");
     const stored = await t.run((ctx) => ctx.db.query("bills").collect());
     expect(stored.map((row) => row.latestAction)).toEqual([{ date: "2026-12-23", text: "Became Public Law No: 119-170." }]);
   });
@@ -97,7 +97,7 @@ describe("keeping a roll call", () => {
 describe("a state's pole", () => {
   it("has the newest roll calls of both chambers, newest first, with how the state's members voted", async () => {
     const t = await withBothChambers();
-    const pole = await t.query(api.congress.pole, { state: "CO" });
+    const pole = await t.query(api.uscongress.pole, { state: "CO" });
     expect(pole.map((rollCall) => rollCall.key)).toEqual(["house-2026-383", "senate-2026-340"]);
 
     const [house, senate] = pole;
@@ -141,13 +141,13 @@ describe("a state's pole", () => {
 
   it("pages back in time, and takes a state in small letters", async () => {
     const t = await withBothChambers();
-    expect((await t.query(api.congress.pole, { state: "CO", limit: 1 })).map((rollCall) => rollCall.key)).toEqual(["house-2026-383"]);
-    const older = await t.query(api.congress.pole, { state: "co", before: Date.parse("2026-12-21T21:41:00Z") });
+    expect((await t.query(api.uscongress.pole, { state: "CO", limit: 1 })).map((rollCall) => rollCall.key)).toEqual(["house-2026-383"]);
+    const older = await t.query(api.uscongress.pole, { state: "co", before: Date.parse("2026-12-21T21:41:00Z") });
     expect(older.map((rollCall) => rollCall.key)).toEqual(["senate-2026-340"]);
     expect(older[0].ballots).toHaveLength(2);
     // A limit out of range is brought back into it.
-    expect(await t.query(api.congress.pole, { state: "CO", limit: 500 })).toHaveLength(2);
-    expect(await t.query(api.congress.pole, { state: "CO", limit: -3 })).toHaveLength(1);
+    expect(await t.query(api.uscongress.pole, { state: "CO", limit: 500 })).toHaveLength(2);
+    expect(await t.query(api.uscongress.pole, { state: "CO", limit: -3 })).toHaveLength(1);
   });
 
   it("never ends a page between two roll calls held in the same minute", async () => {
@@ -155,28 +155,28 @@ describe("a state's pole", () => {
     const t = await withBothChambers();
     const { rollCall, cast } = readSenate(senate340, SENATE_340)!;
     const twin = { rollCall: { ...rollCall, key: "senate-2026-341", number: 341 }, ...rosterOf(people).place("senate", cast) };
-    await t.mutation(internal.congress.keep, twin);
+    await t.mutation(internal.uscongress.keep, twin);
 
-    const first = await t.query(api.congress.pole, { state: "CO", limit: 2 });
+    const first = await t.query(api.uscongress.pole, { state: "CO", limit: 2 });
     expect(first.map((each) => each.key)).toEqual(["house-2026-383", "senate-2026-341", "senate-2026-340"]);
-    expect(await t.query(api.congress.pole, { state: "CO", limit: 2, before: first[2].at })).toEqual([]);
+    expect(await t.query(api.uscongress.pole, { state: "CO", limit: 2, before: first[2].at })).toEqual([]);
     // The same for one member's record: asking for one vote gives both votes of that minute.
-    const record = await t.query(api.congress.record, { who: "B001267", limit: 1 });
+    const record = await t.query(api.uscongress.record, { who: "B001267", limit: 1 });
     expect(record?.ballots.map((ballot) => ballot.rollCall.key)).toEqual(["senate-2026-341", "senate-2026-340"]);
-    expect((await t.query(api.congress.record, { who: "B001267", limit: 1, before: record!.ballots[1].at }))?.ballots).toEqual([]);
+    expect((await t.query(api.uscongress.record, { who: "B001267", limit: 1, before: record!.ballots[1].at }))?.ballots).toEqual([]);
   });
 
   it("shows the roll calls with nobody under them for a place with no members", async () => {
     const t = await withBothChambers();
-    const pole = await t.query(api.congress.pole, { state: "ZZ" });
+    const pole = await t.query(api.uscongress.pole, { state: "ZZ" });
     expect(pole.map((rollCall) => rollCall.ballots)).toEqual([[], []]);
   });
 
   it("puts Puerto Rico's Resident Commissioner on Puerto Rico's pole, though the House's file prints XX for his state", async () => {
     const t = fresh();
-    const known = await t.mutation(internal.congress.seat, { people });
+    const known = await t.mutation(internal.uscongress.seat, { people });
     await keep(t, "house", house26, houseUrl(2026, 26), known);
-    const [rollCall] = await t.query(api.congress.pole, { state: "PR" });
+    const [rollCall] = await t.query(api.uscongress.pole, { state: "PR" });
     expect(rollCall.ballots).toEqual([expect.objectContaining({ who: "H001103", name: "Pablo José Hernández", state: "PR", district: 0, vote: "not-voting" })]);
     // The cut file's ten votes do not come to its printed totals, and the roll call says so.
     expect(rollCall.addsUp).toBe(false);
@@ -186,21 +186,21 @@ describe("a state's pole", () => {
 describe("one roll call", () => {
   it("comes with every vote, and with its bill once the bill is stored", async () => {
     const t = await withBothChambers();
-    const before = await t.query(api.congress.rollCall, { key: "house-2026-383" });
+    const before = await t.query(api.uscongress.rollCall, { key: "house-2026-383" });
     expect(before?.bill).toBeNull();
     expect(before?.ballots).toHaveLength(432);
     expect(before?.rollCall).toMatchObject({ key: "house-2026-383", measure: "H.R. 6504", sourceUrl: HOUSE_383 });
 
-    await t.mutation(internal.congress.keepBill, { bill: readBill(bill6504, "119-hr-6504", BILL) });
-    const after = await t.query(api.congress.rollCall, { key: "house-2026-383" });
+    await t.mutation(internal.uscongress.keepBill, { bill: readBill(bill6504, "119-hr-6504", BILL) });
+    const after = await t.query(api.uscongress.rollCall, { key: "house-2026-383" });
     expect(after?.bill).toMatchObject({ key: "119-hr-6504", policyArea: "Foreign Trade and International Finance", subjects: ["Caribbean area", "Haiti", "Tariffs"], summaryAsOf: "2025-12-30" });
     expect(after?.bill).not.toHaveProperty("searchText");
-    expect(await t.query(api.congress.rollCall, { key: "house-2026-999" })).toBeNull();
+    expect(await t.query(api.uscongress.rollCall, { key: "house-2026-999" })).toBeNull();
   });
 
   it("can be found through its bill's words", async () => {
     const t = await withBothChambers();
-    await t.mutation(internal.congress.keepBill, { bill: readBill(bill6504, "119-hr-6504", BILL) });
+    await t.mutation(internal.uscongress.keepBill, { bill: readBill(bill6504, "119-hr-6504", BILL) });
     const found = await t.run((ctx) => ctx.db.query("bills").withSearchIndex("words", (q) => q.search("searchText", "Haiti")).take(5));
     expect(found.map((bill) => bill.key)).toEqual(["119-hr-6504"]);
   });
@@ -209,30 +209,30 @@ describe("one roll call", () => {
 describe("one member's record", () => {
   it("has the member and their votes, newest first, each with its roll call", async () => {
     const t = await withBothChambers();
-    const record = await t.query(api.congress.record, { who: "D000197" });
+    const record = await t.query(api.uscongress.record, { who: "D000197" });
     expect(record?.member).toMatchObject({ who: "D000197", name: "Diana DeGette", chamber: "house", state: "CO", district: 1, seated: true });
     expect(record?.ballots.map((ballot) => [ballot.rollCall.key, ballot.vote])).toEqual([["house-2026-383", "not-voting"]]);
     expect(record?.ballots[0].rollCall.said).toContain("Haiti Economic Lift Program Extension Act");
-    expect(await t.query(api.congress.record, { who: "D000197", before: Date.parse("2026-12-21T21:41:00Z") })).toMatchObject({ ballots: [] });
-    expect(await t.query(api.congress.record, { who: "nobody" })).toBeNull();
+    expect(await t.query(api.uscongress.record, { who: "D000197", before: Date.parse("2026-12-21T21:41:00Z") })).toMatchObject({ ballots: [] });
+    expect(await t.query(api.uscongress.record, { who: "nobody" })).toBeNull();
   });
 
   it("keeps a senator's record whole when the list of members catches up with them", async () => {
     // The vote arrives first: nobody is on the list yet, so Bennet is known only by the Senate's id.
     const t = fresh();
     await keep(t, "senate", senate340, SENATE_340, []);
-    expect(await t.query(api.congress.record, { who: "S330" })).toMatchObject({ member: { who: "S330", name: "Michael Bennet", seated: false } });
+    expect(await t.query(api.uscongress.record, { who: "S330" })).toMatchObject({ member: { who: "S330", name: "Michael Bennet", seated: false } });
     expect(await count(t, "legislators")).toBe(100);
 
     // Then the list has him. The same row takes the list's id and details: no second row for him, or for
     // the two other listed senators who voted. Only the two listed members of the House are new.
-    await t.mutation(internal.congress.seat, { people });
+    await t.mutation(internal.uscongress.seat, { people });
     expect(await count(t, "legislators")).toBe(100 + 2);
-    const record = await t.query(api.congress.record, { who: "B001267" });
+    const record = await t.query(api.uscongress.record, { who: "B001267" });
     expect(record?.member).toMatchObject({ who: "B001267", senateId: "S330", name: "Michael F. Bennet", seated: true, phone: "202-224-5852" });
     expect(record?.ballots.map((ballot) => [ballot.rollCall.key, ballot.vote])).toEqual([["senate-2026-340", "nay"]]);
-    expect(await t.query(api.congress.record, { who: "S330" })).toBeNull();
-    const [onPole] = await t.query(api.congress.pole, { state: "CO" });
+    expect(await t.query(api.uscongress.record, { who: "S330" })).toBeNull();
+    const [onPole] = await t.query(api.uscongress.pole, { state: "CO" });
     expect(onPole.ballots[0]).toMatchObject({ name: "Michael F. Bennet", seated: true, vote: "nay" });
   });
 });
@@ -240,7 +240,7 @@ describe("one member's record", () => {
 describe("the members' table", () => {
   it("counts who is seated for each state and territory", async () => {
     const t = await withBothChambers();
-    const states = await t.query(api.congress.states, {});
+    const states = await t.query(api.uscongress.states, {});
     // Only the five listed members are seated. Everybody made from a vote file is not.
     expect(states).toEqual([
       { state: "CO", senators: 1, representatives: 1 },
@@ -252,29 +252,29 @@ describe("the members' table", () => {
 
   it("marks somebody who has left the list as not seated, and keeps their row and their votes", async () => {
     const t = await withBothChambers();
-    await t.mutation(internal.congress.seat, { people: people.filter((person) => person.who !== "D000197") });
-    const record = await t.query(api.congress.record, { who: "D000197" });
+    await t.mutation(internal.uscongress.seat, { people: people.filter((person) => person.who !== "D000197") });
+    const record = await t.query(api.uscongress.record, { who: "D000197" });
     expect(record?.member.seated).toBe(false);
     expect(record?.ballots).toHaveLength(1);
     // A file that is not the list changes nobody.
-    await t.mutation(internal.congress.seat, { people: [] });
-    expect((await t.query(api.congress.record, { who: "B001267" }))?.member.seated).toBe(true);
+    await t.mutation(internal.uscongress.seat, { people: [] });
+    expect((await t.query(api.uscongress.record, { who: "B001267" }))?.member.seated).toBe(true);
   });
 
   it("says how far each chamber's record goes", async () => {
     const t = await withBothChambers();
-    expect(await t.query(api.congress.newest, {})).toEqual({
+    expect(await t.query(api.uscongress.newest, {})).toEqual({
       house: { key: "house-2026-383", date: "2026-12-21", number: 383 },
       senate: { key: "senate-2026-340", date: "2026-12-20", number: 340 },
     });
-    expect(await fresh().query(api.congress.newest, {})).toEqual({ house: null, senate: null });
+    expect(await fresh().query(api.uscongress.newest, {})).toEqual({ house: null, senate: null });
   });
 });
 
 describe("counting the stored record again", () => {
   it("finds every roll call adding up, and names the bills still owed", async () => {
     const t = await withBothChambers();
-    expect(await t.action(internal.congress.audit, {})).toEqual({
+    expect(await t.action(internal.uscongress.audit, {})).toEqual({
       rollCalls: { house: 1, senate: 1 },
       ballots: 532,
       kinds: { "house passage": 1, "senate procedure": 1 },
@@ -285,8 +285,8 @@ describe("counting the stored record again", () => {
       // The five listed members, and everybody else who voted in the two roll calls.
       members: { seated: { house: 2, senate: 3 }, notSeated: { house: 431, senate: 97 } },
     });
-    await t.mutation(internal.congress.keepBill, { bill: readBill(bill6504, "119-hr-6504", BILL) });
-    expect(await t.action(internal.congress.audit, {})).toMatchObject({ billsStored: 1, billsOwed: ["119-s-4784"] });
+    await t.mutation(internal.uscongress.keepBill, { bill: readBill(bill6504, "119-hr-6504", BILL) });
+    expect(await t.action(internal.uscongress.audit, {})).toMatchObject({ billsStored: 1, billsOwed: ["119-s-4784"] });
   });
 
   it("notices a vote changed behind its back", async () => {
@@ -295,7 +295,7 @@ describe("counting the stored record again", () => {
       const ballot = await ctx.db.query("ballots").withIndex("by_who_at", (q) => q.eq("who", "B001267")).unique();
       await ctx.db.patch(ballot!._id, { vote: "yea" });
     });
-    expect((await t.action(internal.congress.audit, {})).recountDiffers).toEqual(["senate-2026-340"]);
+    expect((await t.action(internal.uscongress.audit, {})).recountDiffers).toEqual(["senate-2026-340"]);
   });
 });
 
@@ -349,7 +349,7 @@ describe("the hourly look", () => {
   it("reads the members, keeps what each chamber has published since, and brings in the bill", async () => {
     const t = await oneBehind();
     const { asked, agents, gaps } = sites(world);
-    expect(await t.mutation(internal.congress.hourly, {})).toBe(true);
+    expect(await t.mutation(internal.uscongress.hourly, {})).toBe(true);
     await t.finishAllScheduledFunctions(() => {});
 
     expect(asked).toEqual([
@@ -367,21 +367,21 @@ describe("the hourly look", () => {
     // Three sites were asked twice. Each time there was a pause of at least 300 ms in between.
     expect(gaps).toHaveLength(3);
     expect(Math.min(...gaps)).toBeGreaterThanOrEqual(300);
-    expect(await t.query(api.congress.newest, {})).toMatchObject({ house: { number: 383 }, senate: { number: 340 } });
+    expect(await t.query(api.uscongress.newest, {})).toMatchObject({ house: { number: 383 }, senate: { number: 340 } });
     expect([await count(t, "ballots"), await count(t, "bills")]).toEqual([532, 1]);
     expect(await watch(t)).toMatchObject({ runs: 1, requests: 7, kept: 2, ballots: 532, bills: 1, billsMissing: 1, stopped: null, busyUntil: 0 });
     expect((await watch(t))?.membersReadAt).toBeGreaterThanOrEqual(Date.parse("2026-12-27T12:00:00Z"));
-    expect((await t.query(api.congress.pole, { state: "CO" }))[0].ballots[3]).toMatchObject({ name: "Diana DeGette", seated: true });
+    expect((await t.query(api.uscongress.pole, { state: "CO" }))[0].ballots[3]).toMatchObject({ name: "Diana DeGette", seated: true });
   });
 
   it("asks again the next hour only for what is new, and for the bill that was not there", async () => {
     const t = await oneBehind();
     sites(world);
-    await t.mutation(internal.congress.hourly, {});
+    await t.mutation(internal.uscongress.hourly, {});
     await t.finishAllScheduledFunctions(() => {});
 
     const { asked } = sites(world);
-    await t.mutation(internal.congress.hourly, {});
+    await t.mutation(internal.uscongress.hourly, {});
     await t.finishAllScheduledFunctions(() => {});
     // The members were read today already, and nothing is kept twice.
     expect(asked).toEqual([billUrl("119-s-4784"), houseUrl(2026, 384), senateListUrl(2026)]);
@@ -392,7 +392,7 @@ describe("the hourly look", () => {
   it("reads the members and the bills on recent roll calls again the next day", async () => {
     const t = await oneBehind();
     sites(world);
-    await t.mutation(internal.congress.hourly, {});
+    await t.mutation(internal.uscongress.hourly, {});
     await t.finishAllScheduledFunctions(() => {});
 
     // A day and an hour later the bill's file has a new latest action, and a member's office has a new phone.
@@ -404,11 +404,11 @@ describe("the hourly look", () => {
       [MEMBERS]: JSON.stringify(listed).replaceAll("202-225-4431", "202-225-0000"),
     };
     const { asked } = sites(changed);
-    await t.mutation(internal.congress.hourly, {});
+    await t.mutation(internal.uscongress.hourly, {});
     await t.finishAllScheduledFunctions(() => {});
     expect(asked).toEqual([MEMBERS, BILL, billUrl("119-s-4784"), houseUrl(2026, 384), senateListUrl(2026)]);
-    expect((await t.query(api.congress.rollCall, { key: "house-2026-383" }))?.bill?.latestAction).toEqual({ date: "2026-12-21", text: "Motion to reconsider laid on the table." });
-    expect((await t.query(api.congress.record, { who: "D000197" }))?.member.phone).toBe("202-225-0000");
+    expect((await t.query(api.uscongress.rollCall, { key: "house-2026-383" }))?.bill?.latestAction).toEqual({ date: "2026-12-21", text: "Motion to reconsider laid on the table." });
+    expect((await t.query(api.uscongress.record, { who: "D000197" }))?.member.phone).toBe("202-225-0000");
     // No roll call and no vote was written again.
     expect([await count(t, "rollCalls"), await count(t, "ballots"), await count(t, "bills")]).toEqual([4, 532, 1]);
   });
@@ -417,28 +417,28 @@ describe("the hourly look", () => {
     const t = await oneBehind();
     const { [MEMBERS]: _gone, ...withoutList } = world;
     sites(withoutList);
-    await t.mutation(internal.congress.hourly, {});
+    await t.mutation(internal.uscongress.hourly, {});
     await t.finishAllScheduledFunctions(() => {});
     expect(await watch(t)).toMatchObject({ kept: 2, stopped: null, membersReadAt: 0 });
     // Everybody is known only from the vote files for now.
-    expect((await t.query(api.congress.pole, { state: "CO" }))[0].ballots[3]).toMatchObject({ who: "D000197", name: "DeGette", seated: false });
+    expect((await t.query(api.uscongress.pole, { state: "CO" }))[0].ballots[3]).toMatchObject({ who: "D000197", name: "DeGette", seated: false });
 
     // The next hour the list is back: it is read, and the same people take their details from it.
     const { asked } = sites(world);
-    await t.mutation(internal.congress.hourly, {});
+    await t.mutation(internal.uscongress.hourly, {});
     await t.finishAllScheduledFunctions(() => {});
     expect(asked[0]).toBe(MEMBERS);
-    expect((await t.query(api.congress.pole, { state: "CO" }))[0].ballots[3]).toMatchObject({ who: "D000197", name: "Diana DeGette", seated: true });
-    const senate = (await t.query(api.congress.pole, { state: "CO" })).find((rollCall) => rollCall.key === "senate-2026-340");
+    expect((await t.query(api.uscongress.pole, { state: "CO" }))[0].ballots[3]).toMatchObject({ who: "D000197", name: "Diana DeGette", seated: true });
+    const senate = (await t.query(api.uscongress.pole, { state: "CO" })).find((rollCall) => rollCall.key === "senate-2026-340");
     // His ballot keeps the Senate's id it was written with, and is still joined to him.
     expect(senate?.ballots[0]).toMatchObject({ who: "S330", name: "Michael F. Bennet", seated: true });
-    expect((await t.query(api.congress.record, { who: "B001267" }))?.ballots.map((ballot) => ballot.rollCall.key)).toEqual(["senate-2026-340"]);
+    expect((await t.query(api.uscongress.record, { who: "B001267" }))?.ballots.map((ballot) => ballot.rollCall.key)).toEqual(["senate-2026-340"]);
   });
 
   it("stops the run when a site says to slow down, and picks up the next hour", async () => {
     const t = await oneBehind();
     const { asked } = sites({ ...world, [HOUSE_383]: 429 });
-    await t.mutation(internal.congress.hourly, {});
+    await t.mutation(internal.uscongress.hourly, {});
     await t.finishAllScheduledFunctions(() => {});
     // Nothing after the refusal: the Senate is not asked either.
     expect(asked).toEqual([MEMBERS, HOUSE_383]);
@@ -446,7 +446,7 @@ describe("the hourly look", () => {
     expect(await count(t, "rollCalls")).toBe(2);
 
     sites(world);
-    await t.mutation(internal.congress.hourly, {});
+    await t.mutation(internal.uscongress.hourly, {});
     await t.finishAllScheduledFunctions(() => {});
     expect(await watch(t)).toMatchObject({ kept: 2, stopped: null });
   });
@@ -455,39 +455,39 @@ describe("the hourly look", () => {
     const t = await oneBehind();
     // The Senate's address for vote 340 answers with a different vote.
     sites({ ...world, [SENATE_340]: senate340.replace("<vote_number>340</vote_number>", "<vote_number>341</vote_number>") });
-    await t.mutation(internal.congress.hourly, {});
+    await t.mutation(internal.uscongress.hourly, {});
     await t.finishAllScheduledFunctions(() => {});
     expect(await watch(t)).toMatchObject({ kept: 1, stopped: `${SENATE_340} is not roll call 340 of 2026.` });
-    expect(await t.query(api.congress.newest, {})).toMatchObject({ house: { number: 383 }, senate: { number: 339 } });
+    expect(await t.query(api.uscongress.newest, {})).toMatchObject({ house: { number: 383 }, senate: { number: 339 } });
   });
 
   it("lets a House file that makes no sense hold up the House only", async () => {
     const t = await oneBehind();
     const { asked } = sites({ ...world, [HOUSE_383]: house383.replace(/ time-etz="[^"]*"/, "") });
-    await t.mutation(internal.congress.hourly, {});
+    await t.mutation(internal.uscongress.hourly, {});
     await t.finishAllScheduledFunctions(() => {});
     // The Senate is still asked, and its roll call kept.
     expect(asked).toEqual([MEMBERS, HOUSE_383, senateListUrl(2026), SENATE_340, billUrl("119-s-4784")]);
     expect(await watch(t)).toMatchObject({ kept: 1, busyUntil: 0, stopped: "A House roll call has no number, date or time." });
-    expect(await t.query(api.congress.newest, {})).toMatchObject({ house: { number: 382 }, senate: { number: 340 } });
+    expect(await t.query(api.uscongress.newest, {})).toMatchObject({ house: { number: 382 }, senate: { number: 340 } });
 
     // When the file is right again, the House carries on from where it was.
     sites(world);
-    await t.mutation(internal.congress.hourly, {});
+    await t.mutation(internal.uscongress.hourly, {});
     await t.finishAllScheduledFunctions(() => {});
-    expect(await t.query(api.congress.newest, {})).toMatchObject({ house: { number: 383 }, senate: { number: 340 } });
+    expect(await t.query(api.uscongress.newest, {})).toMatchObject({ house: { number: 383 }, senate: { number: 340 } });
     expect(await watch(t)).toMatchObject({ kept: 2, stopped: null });
   });
 
   it("does not start a second look while one is under way", async () => {
     const t = await oneBehind();
     const { asked } = sites(world);
-    expect(await t.mutation(internal.congress.hourly, {})).toBe(true);
-    expect(await t.mutation(internal.congress.hourly, {})).toBe(false);
+    expect(await t.mutation(internal.uscongress.hourly, {})).toBe(true);
+    expect(await t.mutation(internal.uscongress.hourly, {})).toBe(false);
     await t.finishAllScheduledFunctions(() => {});
     expect(asked.filter((url) => url === HOUSE_383)).toHaveLength(1);
     // Once it has finished, the next hour's look may start.
-    expect(await t.mutation(internal.congress.hourly, {})).toBe(true);
+    expect(await t.mutation(internal.uscongress.hourly, {})).toBe(true);
     await t.finishAllScheduledFunctions(() => {});
   });
 });
