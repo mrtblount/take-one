@@ -120,6 +120,9 @@ React 19 and Vite, served from Convex static hosting. Everything else is Convex.
 | `corrections` | A visitor saying a tab or flyer is wrong. |
 | `asks` | A request for a town. |
 | `runs` | Each step of turning a meeting into a pole, with its timing and cost. |
+| `rollCalls`, `ballots` | Congress: one roll call of the House or the Senate as the chamber printed it, and one member's vote in it. |
+| `legislators`, `bills` | Congress: a member with their office and phone, and a bill with its official summary and subjects. |
+| `congressWatch` | One row: when Congress's files were last looked at, and whether a look is under way. |
 
 ### Convex features and components, each with a job
 
@@ -197,6 +200,10 @@ In: three cities' poles carrying four meetings (Denver 2026-12-14 and 2026-12-21
 tearing, clips, word-timed captions, pocket, share pages, `/how` with the measured result, asking
 for a town, live counts, search across every flyer, the durable pipeline, the flyer state machine.
 
+Also in the database, with nothing on the site yet: every roll call of the House and the Senate
+in 2026, copied from the chambers' own files each hour (`convex/uscongress.ts`). Votes only. The
+House votes by card, so there are no spoken answers to cut.
+
 Later: live meetings as they happen; a corrections desk with organisations, roles and an audit log;
 a member's year of votes; search across meetings; an MCP server so an assistant can answer "how did
 my council member vote on housing"; cities that do not use Legistar or Granicus.
@@ -269,7 +276,15 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
     city, which is how he had read it and what "ask for your town" already implied. The interface
     work was done by Opus 5.6 at full effort, as Tony asked for all design work. To undo: revert
     the pull request for CVX-14 and run `npm run deploy`.
-18. **A sign, notes, and one sheet of every vote.** On 2026-12-27 Tony said he loved the poles and
+18. **The Congress record.** On 2026-12-25 and 12-26 Tony asked whether all of Congress could be
+    pulled in and kept current. Claude checked the sources (both chambers publish every roll call
+    as a file a program may read) and asked him what to build before the week closed. He did not
+    choose, and said to keep running what was already being built. So the record was built and
+    nothing else: 383 House and 340 Senate roll calls for 2026, each counted against its own
+    file's totals, refreshed hourly. How Congress and states should appear on the street is his
+    to decide and is not built. To undo: revert the pull request for CVX-18, run
+    `npm run deploy`, and the five Congress tables can be cleared.
+19. **A sign, notes, and one sheet of every vote.** On 2026-12-27 Tony said he loved the poles and
     wanted their look kept, but could not tell what he was looking at or how to get around, and
     that a judge looking fast would not either. He wanted that settled before anything else,
     including how someone would go through everything a town voted on over months. Claude
@@ -281,3 +296,4 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
     tabs fit under the sign, and the search box moved from the left column to under the flyer. It
     went to the dev site first and goes live only after Tony has looked. To undo: revert the pull
     request for CVX-21 and run `npm run deploy`.
+||||||| ecb2cea
