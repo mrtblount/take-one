@@ -283,8 +283,10 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
     as a file a program may read) and asked him what to build before the week closed. He did not
     choose, and said to keep running what was already being built. So the record was built and
     nothing else: 383 House and 340 Senate roll calls for 2026, each counted against its own
-    file's totals, refreshed hourly. How Congress and states should appear on the street is his
-    to decide and is not built. To undo: revert the pull request for CVX-18, run
+    file's totals, refreshed hourly. Who is sitting, and each member's name, district, office and
+    phone, come from the House Clerk's and the Senate's own member lists, read once a day; a
+    volunteers' public list fills in what those do not carry. How Congress and states should
+    appear on the street is his to decide and is not built. To undo: revert the pull request for CVX-18, run
     `npm run deploy`, and the five Congress tables can be cleared.
 19. **A sign, notes, and one sheet of every vote.** On 2026-12-27 Tony said he loved the poles and
     wanted their look kept, but could not tell what he was looking at or how to get around, and

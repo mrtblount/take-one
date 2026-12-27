@@ -210,8 +210,9 @@ export default defineSchema({
   // files (uscongress.ts). Nothing in it was heard in a recording, and nothing was written or decided by a model.
 
   // A member of the House or the Senate. `who` is the id the House prints for a member; for a senator
-  // the public list of sitting members does not have, it is the Senate's own id. `seated`: on that list today.
-  // Somebody who voted and is not on the list gets a row made from the vote file, with `seated` false.
+  // no list has yet tied to that id, it is the Senate's own. `seated`: sitting today, which each chamber's
+  // own list of its members decides (rollcall/seating.ts). Somebody who voted and is on no list gets a row
+  // made from the vote file, with `seated` false. `termEnds` is the day a term ends, or the day they left.
   legislators: defineTable({
     who: v.string(),
     senateId: orNull(v.string()),
@@ -306,7 +307,7 @@ export default defineSchema({
     .index("by_key", ["key"])
     .searchIndex("words", { searchField: "searchText" }),
 
-  // The catch-up job's own notebook, one row: when it last read the list of members, whether a run is
+  // The catch-up job's own notebook, one row: when it last read the lists of members, whether a run is
   // under way (so two runs never ask one site at the same time), and what it has done so far.
   congressWatch: defineTable({
     membersReadAt: v.number(),
