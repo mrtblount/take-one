@@ -4,7 +4,7 @@
 each tear-off tab is one member's vote. Tear a tab and hear that member say it, and why, in their
 own voice from the recording.**
 
-![A pink flyer stapled to a telephone pole: "Services for residents of Park Avenue supportive housing, FAILED 0 to 12". One tab has been torn off, and beside the flyer is the member's own explanation, with the word being spoken marked.](docs/take-one.jpg)
+![A pink flyer stapled to a telephone pole: "Services for residents of Park Avenue supportive housing, FAILED 0 to 12". One tab has been torn off, and beside the flyer is the member's own explanation, with the word being spoken marked. A black sign across the top reads: Denver CO, City Council, Mon Dec 21, 2026, 8 decisions.](docs/take-one.jpg)
 
 Denver City Council, December 21, 2026. The council voted a contract down 0 to 12. Tear Amanda
 Sandoval's tab and she says why: "it has nothing to do with the merits of the contract".
@@ -24,6 +24,10 @@ Built for [Build Break](https://buildbreak.sh), December 2026.
 
 A sign across the top of every page says where you are: the town, who votes, the meeting, and how
 many decisions are on the pole. Each part opens a list.
+
+![The same street on a first visit, with handwritten notes on it: "one flyer, one decision", "one tab, one member's vote", "other meetings", "other towns", and "take one" pointing at a tab.](docs/first-visit.jpg)
+
+On a first visit a few handwritten notes name the parts. They leave at the first tear.
 
 - **A pole** is one city's council. It shows one meeting at a time.
 - **A flyer** is one decision.

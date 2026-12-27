@@ -294,6 +294,6 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
     plain words in every label (meeting, decision, vote), and the sheet of every vote. Two things
     changed in the look: on a laptop the pole and its first flyer are drawn a little smaller so the
     tabs fit under the sign, and the search box moved from the left column to under the flyer. It
-    went to the dev site first and goes live only after Tony has looked. To undo: revert the pull
-    request for CVX-21 and run `npm run deploy`.
+    went to the dev site first. Tony looked and said "we'll go with it", and it went live the same
+    day. To undo: revert the pull request for CVX-21 and run `npm run deploy`.
 ||||||| ecb2cea
