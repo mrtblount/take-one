@@ -110,7 +110,7 @@ function LooseTab({ page }: { page: TabPageView }) {
             <div className="loose-controls">
               <PlayButton tab={page.tab} className="block-button" />
               <CopyLink
-                tabId={tab.id}
+                address={`/t/${tab.id}`}
                 className="block-button block-button-plain"
               />
             </div>

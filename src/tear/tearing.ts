@@ -1,4 +1,5 @@
 import { createContext, use } from "react";
+import type { MemberTab } from "../congress/tab";
 import type { VoicedPage } from "../flyer/votes";
 
 /** Where a strip of paper was on the screen, and how far it had turned, when it came away. */
@@ -20,6 +21,9 @@ export type Tearing = {
   tear: (page: VoicedPage, grip?: Grip) => void;
   /** Holds up a tab that was torn earlier and plays it again. */
   hold: (page: VoicedPage) => void;
+  /** The same two for a member of Congress. There is no voice behind these, so nothing plays. */
+  tearSilent: (tab: MemberTab, grip?: Grip) => void;
+  holdSilent: (tab: MemberTab) => void;
   /** Stops the voice and drops the tab into the pocket. */
   letGo: () => void;
 };

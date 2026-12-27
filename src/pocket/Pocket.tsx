@@ -1,5 +1,6 @@
 import { use, useId, useRef, useState } from "react";
 import { Link } from "react-router";
+import { tabOf } from "../congress/places";
 import { useTab } from "../data/hooks";
 import { hasVoice } from "../flyer/votes";
 import { count } from "../lib/format";
@@ -62,9 +63,15 @@ export function Pocket() {
         </div>
         {opened && torn.length > 0 && (
           <ul>
-            {[...torn].reverse().map((tab) => (
-              <TrayTab key={tab.id} torn={tab} onLeave={close} />
-            ))}
+            {[...torn]
+              .reverse()
+              .map((tab) =>
+                tab.congress ? (
+                  <MemberTrayTab key={tab.id} torn={tab} onLeave={close} />
+                ) : (
+                  <TrayTab key={tab.id} torn={tab} onLeave={close} />
+                ),
+              )}
           </ul>
         )}
         {torn.length === 0 && (
@@ -108,10 +115,40 @@ function TrayTab({ torn, onLeave }: { torn: Torn; onLeave: () => void }) {
               Play
             </button>
           )}
-          <CopyLink tabId={torn.id} />
+          <CopyLink address={`/t/${torn.id}`} />
           <Link to={`/tab/${torn.id}`} onClick={onLeave}>
             Open
           </Link>
+          <button type="button" onClick={() => putBack(torn.id)}>
+            Put it back
+          </button>
+        </p>
+      </div>
+    </li>
+  );
+}
+
+/** A tab off Congress's pole. A roll call is never taken down, and there is nothing to play. */
+function MemberTrayTab({ torn, onLeave }: { torn: Torn; onLeave: () => void }) {
+  const { state: code = "", key = "", who = "" } = torn.congress ?? {};
+  const page = tabOf({ code }, key, who);
+  return (
+    <li
+      className="tray-tab sheet"
+      data-paper={torn.paper}
+      style={{ clipPath: tornSheet(seedOf(torn.id), "left", 9, 12) }}
+    >
+      <p className="tray-vote" data-vote={torn.vote}>
+        {torn.word}
+      </p>
+      <div>
+        <p className="tray-name">{torn.name}</p>
+        <p className="tray-headline">{torn.headline}</p>
+        <p className="tray-actions">
+          <Link to={page} onClick={onLeave}>
+            Open
+          </Link>
+          <CopyLink address={page} />
           <button type="button" onClick={() => putBack(torn.id)}>
             Put it back
           </button>

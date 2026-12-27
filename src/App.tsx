@@ -5,6 +5,10 @@ import {
   ScrollRestoration,
 } from "react-router";
 import { RouterProvider } from "react-router/dom";
+import { CongressPole } from "./congress/CongressPole";
+import { CongressVotes } from "./congress/CongressVotes";
+import { MemberPage } from "./congress/MemberPage";
+import { PickState } from "./congress/PickState";
 import { Ask } from "./pages/Ask";
 import { How } from "./pages/How";
 import { Nothing } from "./pages/Nothing";
@@ -74,6 +78,10 @@ const router = createBrowserRouter([
       // The backend answers /t/<id> first when it can. This is for when it is not in front.
       { path: "/t/:id", loader: ({ params }) => redirect(`/tab/${params.id}`) },
       { path: "/votes/:city", element: <Votes /> },
+      { path: "/congress", element: <PickState /> },
+      { path: "/congress/:state/votes", element: <CongressVotes /> },
+      { path: "/congress/:state/:day?", element: <CongressPole /> },
+      { path: "/congress/:state/:key/:who", element: <MemberPage /> },
       { path: "/how", element: <How /> },
       { path: "/ask", element: <Ask /> },
       ...DEV_PAGES,
