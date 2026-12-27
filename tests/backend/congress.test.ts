@@ -150,6 +150,22 @@ describe("a state's pole", () => {
     expect(await t.query(api.congress.pole, { state: "CO", limit: -3 })).toHaveLength(1);
   });
 
+  it("never ends a page between two roll calls held in the same minute", async () => {
+    // As on December 20, 2026, when the Senate printed the same minute for votes 334 and 335.
+    const t = await withBothChambers();
+    const { rollCall, cast } = readSenate(senate340, SENATE_340)!;
+    const twin = { rollCall: { ...rollCall, key: "senate-2026-341", number: 341 }, ...rosterOf(people).place("senate", cast) };
+    await t.mutation(internal.congress.keep, twin);
+
+    const first = await t.query(api.congress.pole, { state: "CO", limit: 2 });
+    expect(first.map((each) => each.key)).toEqual(["house-2026-383", "senate-2026-341", "senate-2026-340"]);
+    expect(await t.query(api.congress.pole, { state: "CO", limit: 2, before: first[2].at })).toEqual([]);
+    // The same for one member's record: asking for one vote gives both votes of that minute.
+    const record = await t.query(api.congress.record, { who: "B001267", limit: 1 });
+    expect(record?.ballots.map((ballot) => ballot.rollCall.key)).toEqual(["senate-2026-341", "senate-2026-340"]);
+    expect((await t.query(api.congress.record, { who: "B001267", limit: 1, before: record!.ballots[1].at }))?.ballots).toEqual([]);
+  });
+
   it("shows the roll calls with nobody under them for a place with no members", async () => {
     const t = await withBothChambers();
     const pole = await t.query(api.congress.pole, { state: "ZZ" });

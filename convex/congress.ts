@@ -413,6 +413,9 @@ const ballotView = v.object({
 const { searchText: _searchText, ...billFields } = schema.tables.bills.validator.fields;
 const billView = v.object(billFields);
 
+// How many more roll calls than asked a member's page may hold, when the last ones share a minute.
+const SAME_MINUTE = 4;
+
 /** How many to return: what was asked for, between one and the most allowed. */
 const within = (asked: number | undefined, usual: number, most: number) => (asked === undefined || !Number.isFinite(asked) ? usual : Math.min(Math.max(Math.floor(asked), 1), most));
 
@@ -452,11 +455,23 @@ export const pole = query({
   returns: v.array(v.object({ ...rollCallView.fields, ballots: v.array(ballotView) })),
   handler: async (ctx, { state, before, limit }) => {
     const wanted = state.trim().toUpperCase().slice(0, 2);
-    const rollCalls = await ctx.db
+    const most = within(limit, 12, 30);
+    const page = await ctx.db
       .query("rollCalls")
       .withIndex("by_at", (q) => (before === undefined ? q : q.lt("at", before)))
       .order("desc")
-      .take(within(limit, 12, 30));
+      .take(most);
+    // Two roll calls can share a minute. A page never ends between them, so asking for what came
+    // `before` the last one skips nothing. A full page may therefore be one or two longer than asked.
+    const last = page.length === most ? page[page.length - 1] : undefined;
+    const sameMinute = last
+      ? await ctx.db
+          .query("rollCalls")
+          .withIndex("by_at", (q) => q.eq("at", last.at))
+          .order("desc")
+          .take(10)
+      : [];
+    const rollCalls = last ? [...page.filter((rollCall) => rollCall.at !== last.at), ...sameMinute] : page;
     // The largest state has 54 members. Members who left during the year are still here, marked as not seated.
     const people = byId(
       await ctx.db
@@ -525,13 +540,13 @@ export const record = query({
           .query("ballots")
           .withIndex("by_who_at", (q) => (before === undefined ? q.eq("who", id) : q.eq("who", id).lt("at", before)))
           .order("desc")
-          .take(most),
+          .take(most + SAME_MINUTE),
       ),
     );
-    const newest = pages
-      .flat()
-      .sort((a, b) => b.at - a.at)
-      .slice(0, most);
+    const inOrder = pages.flat().sort((a, b) => b.at - a.at);
+    // The Senate sometimes holds two roll calls in one minute. A page never ends between them.
+    const upTo = inOrder[most - 1]?.at;
+    const newest = inOrder.filter((ballot, index) => index < most || ballot.at === upTo);
     const { _id, _creationTime, ...member } = person;
     const ballots = await Promise.all(
       newest.map(async (ballot) => {
