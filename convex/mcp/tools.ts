@@ -60,7 +60,7 @@ const decision = shape({
         count: whole("How many items were passed on the one roll call."),
         items: list(
           shape({ fileNumber: textOrNull("The clerk's file number."), title: text("The clerk's own title, cut at 120 characters and ending in … when it is longer.") }),
-          "The items. get_meeting lists them all. find_decisions lists only the ones with a searched word.",
+          "The items. get_meeting lists them all. find_decisions lists only the ones with the searched words.",
         ),
       },
       "Set when this flyer is several items passed on one roll call, such as a consent agenda. Null for a single item.",
@@ -103,10 +103,15 @@ function cut(title: string, longest: number): string {
   return whole.length <= longest ? whole : `${whole.slice(0, longest).replace(/\s+\S*$/, "")}…`;
 }
 
-/** Whether a text has any of the words somebody searched for. */
-function hasAWord(within: string, sought: string): boolean {
-  const words = sought.toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) ?? [];
-  return words.some((word) => within.toLowerCase().includes(word));
+/**
+ * Of several items passed together, the ones somebody was searching for: those with every searched
+ * word, or when no item has them all, those with any. A file number such as 26-1801 is two words.
+ */
+function sought<Item extends { fileNumber: string | null; title: string }>(items: Item[], words: string): Item[] {
+  const wanted = words.toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) ?? [];
+  const has = (item: Item, word: string) => `${item.fileNumber ?? ""} ${item.title}`.toLowerCase().includes(word);
+  const withAll = items.filter((item) => wanted.length > 0 && wanted.every((word) => has(item, word)));
+  return withAll.length > 0 ? withAll : items.filter((item) => wanted.some((word) => has(item, word)));
 }
 
 /** What to call each member in a list: the last name, or the whole name where two members share one. */
@@ -115,12 +120,12 @@ function namer(tabs: TabView[]) {
   return (tab: TabView) => (shared.has(tab.lastName) ? tab.memberName : tab.lastName);
 }
 
-/** One flyer as an agent is given it. `sought`: the words of a search, when it was found by one. */
-function decisionOf(flyer: FlyerView, poleUrl: string, sought?: string) {
+/** One flyer as an agent is given it. `words`: the words of a search, when it was found by one. */
+function decisionOf(flyer: FlyerView, poleUrl: string, words?: string) {
   const name = namer(flyer.tabs);
   const blank = flyer.tabs.filter((tab) => tab.vote === null);
   const compared = flyer.tabs.filter((tab) => tab.checks.matchesClerk !== null);
-  const items = (flyer.together ?? []).filter(({ fileNumber, title }) => sought === undefined || hasAWord(`${fileNumber ?? ""} ${title}`, sought));
+  const items = words === undefined ? (flyer.together ?? []) : sought(flyer.together ?? [], words);
   const { word, passed, ayes, noes, absent, abstain } = flyer.outcome;
   return {
     id: flyer.id,
@@ -165,7 +170,7 @@ function decisionInWords(one: Decision): string[] {
   if (one.stage) lines.push(`  Stage: ${one.stage}.`);
   if (one.together) {
     const { count, items } = one.together;
-    const which = items.length === count ? ":" : items.length === 0 ? ". get_meeting lists them." : `. The ${items.length} with a searched word:`;
+    const which = items.length === count ? ":" : items.length === 0 ? ". get_meeting lists them." : `. The ${items.length} with the searched words:`;
     lines.push(`  ${some(count, "item")} decided on this one roll call${which}`);
     for (const item of items) lines.push(`    ${item.fileNumber ?? "No file number"}: ${item.title}`);
   }
@@ -387,17 +392,17 @@ export const TOOLS: Tool[] = [
       ),
     }),
     run: async (ctx, { query, limit = 5 }: { query: string; limit?: number }, site) => {
-      const sought = query.trim();
-      const hung = await ctx.runQuery(internal.poles.found, { text: sought, limit });
+      const words = query.trim();
+      const hung = await ctx.runQuery(internal.poles.found, { text: words, limit });
       const decisions = hung.map(({ city, meeting, flyer }) => ({
         meeting: { key: meeting.key, city: city.name, council: city.body, date: meeting.date, clerkRecordUrl: meeting.sourceUrl },
-        ...decisionOf(flyer, `${site}/pole/${meeting.key}`, sought),
+        ...decisionOf(flyer, `${site}/pole/${meeting.key}`, words),
       }));
       const lines =
         decisions.length === 0
-          ? [`No decision on any pole has the words “${sought}”. The search looks for the words themselves, so try fewer or other words, or read a meeting with list_poles and get_meeting.`]
+          ? [`No decision on any pole has the words “${words}”. The search looks for the words themselves, so try fewer or other words, or read a meeting with list_poles and get_meeting.`]
           : [
-              `${some(decisions.length, "decision has", "decisions have")} the words “${sought}”.`,
+              `${some(decisions.length, "decision has", "decisions have")} the words “${words}”.`,
               ...decisions.flatMap((one, at) => [
                 "",
                 `${at + 1}. ${one.meeting.city} ${one.meeting.council}, ${one.meeting.date} (meeting key ${one.meeting.key})`,
@@ -405,7 +410,7 @@ export const TOOLS: Tool[] = [
                 `     The clerk's page for the meeting: ${one.meeting.clerkRecordUrl}`,
               ]),
             ];
-      return { text: lines.join("\n"), data: { query: sought, decisions } };
+      return { text: lines.join("\n"), data: { query: words, decisions } };
     },
   },
   {

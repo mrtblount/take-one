@@ -178,8 +178,9 @@ async function withHandshake(header: string | null, body: unknown, server: Serve
 }
 
 /** Over the allowance: what a protocol call is told, and the header that says when to come back. */
+const waitFor = (seconds: number) => `Too many calls in a minute from this address. Wait ${seconds} second${seconds === 1 ? "" : "s"}`;
 const tooMany = (seconds: number) => ({
-  error: { code: TOO_MANY, message: `Too many calls in a minute from this address. Wait ${seconds} seconds.`, data: { retryAfterSeconds: seconds } },
+  error: { code: TOO_MANY, message: `${waitFor(seconds)}.`, data: { retryAfterSeconds: seconds } },
   status: 429,
   headers: { "Retry-After": String(seconds) },
 });
@@ -221,7 +222,7 @@ async function route(era: "stateless" | "handshake", method: string, params: Jso
       const args = params.arguments ?? {};
       if (!isObject(args)) return { error: { code: INVALID_PARAMS, message: "Invalid params: a tool's arguments are a JSON object." } };
       // A model reads a tool's answer and not a protocol error, so what it can put right comes back as an answer.
-      if (wait !== null) return { result: shown({ text: `Too many calls in a minute from this address. Wait ${wait} seconds, then call ${tool.name} again.`, failed: true }) };
+      if (wait !== null) return { result: shown({ text: `${waitFor(wait)}, then call ${tool.name} again.`, failed: true }) };
       const wrong = wrongWith(args, tool);
       if (wrong) return { result: shown({ text: wrong, failed: true }) };
       try {
