@@ -1,0 +1,96 @@
+/* Congress's pole. The same paper, tabs and signs as a council's. What is here is only what a council
+   does not have: counts in the hundreds, two-word votes, dozens of tabs, and a tab with nothing to hear. */
+@layer components {
+  /* 435 votes to count. The figures are cut to the width of the sheet like everything else on it. */
+  .flyer-count-long {
+    font-size: 15cqi;
+  }
+  /* Whose tabs these are: the last line on the sheet, right over them. */
+  .flyer-ours {
+    margin-top: 2.6cqi;
+    padding-top: 1.5cqi;
+    border-top: 2px solid;
+    font-size: clamp(15px, 2.9cqi, 21px);
+    line-height: 1.2;
+  }
+  @container flyer (min-width: 470px) {
+    .flyer-count-long {
+      font-size: 13cqi;
+    }
+    .flyer-tally:has(.flyer-count-long) {
+      text-align: center;
+    }
+  }
+  .vote:not([data-vote="aye"], [data-vote="no"]) {
+    font-size: min(var(--tab-w) * 0.36, var(--cell-h) * 0.56);
+  }
+  /* "Not voting" is two words, one over the other. */
+  .vote .toner[data-long] {
+    font-size: min(var(--tab-w) * 0.31, var(--cell-h) * 0.44);
+    line-height: 0.96;
+    text-align: center;
+  }
+  /* So many tabs that they go up in rows, one under the other. */
+  .fringe[data-many] {
+    --strip-h: clamp(92px, 15cqw, 120px);
+    row-gap: 6px;
+  }
+  @container flyer (width < 470px) {
+    [data-cued] .fringe[data-many]:has(.note, .cue) {
+      row-gap: 6px;
+    }
+  }
+
+  .from-files {
+    margin-top: 8px;
+  }
+  .beside .from-files a {
+    font-weight: 650;
+    text-decoration-line: underline;
+  }
+  .decisions-all {
+    position: relative;
+    max-height: max(170px, 100svh - 640px);
+    overflow-y: auto;
+    padding-bottom: 30px;
+    scrollbar-width: none;
+    mask-image: linear-gradient(#000 calc(100% - 34px), transparent);
+  }
+  .decisions-all ol {
+    max-height: none;
+    padding-bottom: 0;
+    overflow: visible;
+    mask-image: none;
+  }
+  .decisions-steps {
+    margin-top: 1em;
+    font-weight: 700;
+  }
+
+  /* A tab off this pole, in the hand and on its own page. */
+  .voted {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding-top: 14px;
+    font-size: 17px;
+    line-height: 1.3;
+  }
+  .voted-on {
+    margin-top: 6px;
+  }
+  .voted .said-stamp {
+    width: 116px;
+  }
+  .voted-source,
+  .voted-office {
+    margin-top: 12px;
+    font-size: 16px;
+    line-height: 1.32;
+  }
+  .voted-office {
+    padding-top: 10px;
+    border-top: 1px solid rgb(20 17 15 / 0.45);
+  }
+}

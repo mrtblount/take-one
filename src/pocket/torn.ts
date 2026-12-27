@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import type { Paper, Vote } from "../../convex/views";
+import { idOf, type MemberTab } from "../congress/tab";
+import { headlineOf, markFor, paperOf, wordFor } from "../congress/words";
 import { voteWord, type VoicedPage } from "../flyer/votes";
 import { persisted } from "../lib/persisted";
 
@@ -12,6 +14,8 @@ export type Torn = {
   word: string;
   paper: Paper;
   headline: string;
+  /** Where it came from, for a tab off Congress's pole. It has a page of its own and no voice. */
+  congress?: { state: string; key: string; who: string };
 };
 
 const isPocket = (value: unknown): value is Torn[] =>
@@ -35,6 +39,26 @@ export function putInPocket({ tab, flyer }: VoicedPage): void {
   pocket.set([
     ...pocket.get(),
     { id, name, lastName, vote, word: voteWord(tab), paper, headline },
+  ]);
+}
+
+export function putMemberInPocket(tab: MemberTab): void {
+  const id = idOf(tab);
+  if (pocket.get().some((torn) => torn.id === id)) return;
+  const { place, rollCall, ballot } = tab;
+  const { name, lastName, vote, who } = ballot;
+  pocket.set([
+    ...pocket.get(),
+    {
+      id,
+      name,
+      lastName,
+      vote: markFor(vote),
+      word: wordFor(vote),
+      paper: paperOf(rollCall),
+      headline: headlineOf(rollCall),
+      congress: { state: place.code, key: rollCall.key, who },
+    },
   ]);
 }
 

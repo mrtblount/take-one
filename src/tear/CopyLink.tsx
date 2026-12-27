@@ -1,15 +1,19 @@
 import { useEffect, useState } from "react";
 
-type Props = { tabId: string; className?: string };
+type Props = {
+  /** The page to link to, without the site's own address: "/t/<tab>". */
+  address: string;
+  className?: string;
+};
 
 /**
- * Copies a link to one tab. It is the short address the backend answers with a small page that link
- * previews can read, before it sends the reader on to /tab. If the browser will not copy, the
- * address is shown instead.
+ * Copies a link to one tab. For a council's tab it is the short address the backend answers with a small
+ * page that link previews can read, before it sends the reader on to /tab. If the browser will not copy,
+ * the address is shown instead.
  */
-export function CopyLink({ tabId, className }: Props) {
+export function CopyLink({ address, className }: Props) {
   const [state, setState] = useState<"ready" | "copied" | "refused">("ready");
-  const url = `${window.location.origin}/t/${tabId}`;
+  const url = `${window.location.origin}${address}`;
 
   useEffect(() => {
     if (state !== "copied") return;

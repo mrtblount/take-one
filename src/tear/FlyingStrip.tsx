@@ -1,5 +1,4 @@
 import { useEffect, useEffectEvent, useRef, type RefObject } from "react";
-import type { VoicedTab } from "../flyer/votes";
 import { LONGER, Strip } from "./Strip";
 import type { Grip } from "./tearing";
 
@@ -20,8 +19,11 @@ function spring(
   return [value + next * seconds, next] as const;
 }
 
+/** What is printed on a strip: a name, and at the loose end of a longer one a few words more. */
+export type Printed = { id: string; lastName: string; note?: string };
+
 type Props = {
-  tab: VoicedTab;
+  tab: Printed;
   grip: Grip;
   landing: RefObject<HTMLElement | null>;
   onLanded: () => void;
@@ -133,14 +135,14 @@ export function FlyingStrip({
         width: place.width,
         height: place.height,
         "--tab-w": `${place.width}px`,
-        "--strip-h": `${place.height / (tab.remark ? LONGER : 1)}px`,
+        "--strip-h": `${place.height / (tab.note ? LONGER : 1)}px`,
       }}
     >
       <Strip
         id={tab.id}
         name={tab.lastName}
-        note={tab.remark ? "says why" : undefined}
-        longer={!!tab.remark}
+        note={tab.note}
+        longer={!!tab.note}
         loose
       />
     </div>

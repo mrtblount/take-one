@@ -1,6 +1,13 @@
+import type { ReactNode } from "react";
 import { Note } from "../notes/Note";
 
 type Side = "left" | "right";
+
+const COUNCIL = (
+  <>
+    one tab, <span className="whitespace-nowrap">one member&rsquo;s vote</span>
+  </>
+);
 
 type Props = {
   children: string;
@@ -9,10 +16,12 @@ type Props = {
   wide: Side;
   /** On a wide sheet, whether there is more wood on the other side of the arrow than beyond the words. */
   apart: boolean;
+  /** What a tab is, beside the words, while the first-visit notes are up. */
+  note?: ReactNode;
 };
 
 /** Somebody with a paint marker, pointing at the tab to take. Decoration: the tab's own label says it all. */
-export function Cue({ children, narrow, wide, apart }: Props) {
+export function Cue({ children, narrow, wide, apart, note = COUNCIL }: Props) {
   return (
     <span
       aria-hidden
@@ -26,10 +35,7 @@ export function Cue({ children, narrow, wide, apart }: Props) {
         <path d="M9 23C14 18 20 12 24.500 5C28 11 33 17 39 21" />
       </svg>
       <span className="cue-words">{children}</span>
-      <Note of="tab">
-        one tab,{" "}
-        <span className="whitespace-nowrap">one member&rsquo;s vote</span>
-      </Note>
+      <Note of="tab">{note}</Note>
     </span>
   );
 }
