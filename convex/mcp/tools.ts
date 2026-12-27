@@ -79,7 +79,7 @@ const decision = shape({
     "Members whose tab is blank: a check failed, so no vote is claimed for them.",
   ),
   quoted: list({ type: "string" }, "Members whose tab carries their own words about the item. get_tab has the words and the audio."),
-  flagged: yesNo("True when a reader has said something on this flyer is wrong. It stays up, marked, until someone has looked."),
+  flagged: yesNo("True when a reader has said something on this flyer is wrong. It stays up, marked, while someone looks."),
   clerkRecord: shape(
     {
       votesCompared: whole("How many of these votes were compared with the clerk's own record. 0 means none were."),
@@ -188,9 +188,19 @@ function decisionInWords(one: Decision): string[] {
     const each = differ.map(({ member, recording, clerk }) => `${member} (recording: ${recording}, clerk's record: ${clerk})`);
     lines.push(`  Clerk's record: ${some(votesCompared, "vote")} compared. They differ for ${each.join("; ")}.`);
   }
-  if (one.flagged) lines.push("  Flagged: a reader says something on this flyer is wrong. It stays up, marked, until someone has looked.");
+  if (one.flagged) lines.push(`  ${FLAGGED}`);
   lines.push(`  Decision id: ${one.id}. Flyer: ${one.url}`);
   return lines;
+}
+
+/** What a flagged flyer is, in the words of the rules that run it (flyers.ts). */
+const FLAGGED = "Flagged: a reader says something on this flyer is wrong. It stays up, marked, while someone looks.";
+
+/** The roll-call moment in a sentence or two. Either part can be missing: a name nobody called, an answer with no word in it. */
+function momentInWords({ heard, calledAs, saidBy }: { heard: string; calledAs: string; saidBy: string }): string {
+  const called = calledAs ? `In the roll call the clerk called “${calledAs}”. ` : "";
+  const answered = heard ? `${calledAs ? "The answer" : "What was said"}, as a speech model wrote it: “${heard}”` : "No word of an answer was made out.";
+  return `${called}${answered}${saidBy === "clerk" ? " The clerk said it for them." : ""}`;
 }
 
 /** How a vote was settled, as the reader's rules put it. */
@@ -586,10 +596,10 @@ export const TOOLS: Tool[] = [
         `${one.memberName}, ${city.name} ${city.body}, ${meeting.date}.`,
         `Decision: “${flyer.headline}”${data.decision.fileNumber ? ` (File ${data.decision.fileNumber})` : ""}. ${resultInWords(data.decision.result)}`,
         ...when(data.decision.clerkTitle !== null, `The clerk's title: ${data.decision.clerkTitle}`),
-        ...when(flagged, "Flagged: a reader says something on this flyer is wrong. It stays up, marked, until someone has looked."),
+        ...when(flagged, FLAGGED),
         one.vote === null ? `Vote: blank. Nothing is claimed for this member. ${data.blank ?? "No reason is stored."}` : `Vote: ${one.vote}.`,
         ...when(data.settled !== null, `How it was settled. ${data.settled}`),
-        ...when(answer !== null, `In the roll call the clerk called “${answer?.calledAs}”. The answer, as a speech model wrote it${answer?.saidBy === "clerk" ? " and as the clerk said it for them" : ""}: “${answer?.heard}”`),
+        ...(answer ? [momentInWords(answer)] : []),
         ...when(one.note !== null, `${one.note}`),
         ...when(quote !== null, `Their words, as a speech model heard them: “${quote}”`),
         audio ? `Audio clip, ${audio.seconds} seconds, cut from the official recording: ${audio.url}` : "There is no audio clip for this tab.",

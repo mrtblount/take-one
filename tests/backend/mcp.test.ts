@@ -769,6 +769,33 @@ describe("get_tab", () => {
     expect(watson.content[0].text.split("\n")).toContain(HEARD_TWO_WAYS);
   });
 
+  it("says how a vote was settled when it was not simply heard", async () => {
+    // Three ways the reader settles a vote, written onto three of Pittsburgh's tabs as the reader would store them.
+    const { t, bridge, tabOf } = await seeded();
+    const [charland, gross, lavelle] = [await tabOf(bridge, "charland"), await tabOf(bridge, "gross"), await tabOf(bridge, "lavelle")];
+    await t.run(async (ctx) => {
+      // The answer had no word in it, and only an aye makes the clerk's count.
+      await ctx.db.patch(charland._id, { settledBy: "count", answer: { ...charland.answer!, heard: "" } });
+      // The clerk read out how this member votes, without calling their name.
+      await ctx.db.patch(gross._id, { settledBy: "exception", answer: { ...gross.answer!, heard: "Councilwoman Gross votes aye.", calledAs: "", saidBy: "clerk" } });
+      // The clerk never called this member: they were away, and there is no moment to play.
+      await ctx.db.patch(lavelle._id, { vote: "absent", settledBy: "not-called", answer: null, clip: null });
+    });
+    const { call } = caller(t);
+    const counted = await call("get_tab", { tab: charland._id });
+    expect(counted.structuredContent).toMatchObject({ vote: "aye", settledBy: "count", settled: "Count: the answer was not clear, and only this vote makes the count the clerk announced.", answer: { heard: "", calledAs: "Charland" } });
+    expect(counted.content[0].text.split("\n")).toContain("In the roll call the clerk called “Charland”. No word of an answer was made out.");
+
+    const excepted = await call("get_tab", { tab: gross._id });
+    expect(excepted.structuredContent).toMatchObject({ settledBy: "exception", settled: "Exception: the member, or the clerk for them, said they vote differently on this item.", answer: { saidBy: "clerk" } });
+    expect(excepted.content[0].text.split("\n")).toContain("What was said, as a speech model wrote it: “Councilwoman Gross votes aye.” The clerk said it for them.");
+
+    const away = await call("get_tab", { tab: lavelle._id });
+    expect(away.structuredContent).toMatchObject({ vote: "absent", settledBy: "not-called", settled: "Not called: the clerk did not call this member in the roll call, so they were away.", answer: null, audio: null });
+    expect(away.content[0].text).toContain("There is no audio clip for this tab.");
+    for (const { structuredContent } of [counted, excepted, away]) expect(mismatches(structuredContent, schemaOf("get_tab"))).toEqual([]);
+  });
+
   it("gives no single file or title for items that were passed together", async () => {
     const { structuredContent } = await caller(street.t).call("get_tab", { decision: street.consent, member: "sawyer" });
     expect(structuredContent).toMatchObject({ vote: "aye", quote: null, decision: { headline: "3 items passed in one vote", fileNumber: null, clerkTitle: null } });
@@ -808,11 +835,11 @@ describe("a flyer a reader has flagged", () => {
     const { call } = caller(t);
     const meeting = await call("get_meeting", { key: "denver-13100" });
     expect(meeting.structuredContent.decisions.map((one: any) => one.flagged)).toEqual([true, false]);
-    expect(meeting.content[0].text).toContain("  Flagged: a reader says something on this flyer is wrong. It stays up, marked, until someone has looked.");
+    expect(meeting.content[0].text).toContain("  Flagged: a reader says something on this flyer is wrong. It stays up, marked, while someone looks.");
     expect((await call("find_decisions", { query: "raises" })).structuredContent.decisions[0].flagged).toBe(true);
     const tab = await call("get_tab", { decision: raises, member: "gilmore" });
     expect(tab.structuredContent.decision.flagged).toBe(true);
-    expect(tab.content[0].text.split("\n")).toContain("Flagged: a reader says something on this flyer is wrong. It stays up, marked, until someone has looked.");
+    expect(tab.content[0].text.split("\n")).toContain("Flagged: a reader says something on this flyer is wrong. It stays up, marked, while someone looks.");
   });
 });
 
