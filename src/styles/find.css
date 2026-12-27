@@ -3,7 +3,8 @@
 @layer components {
   .finder {
     position: relative;
-    margin: 16px -4px 0;
+    width: var(--flyer-w);
+    margin: 0 auto 30px;
     color: var(--color-toner);
     rotate: -0.9deg;
   }
@@ -19,6 +20,7 @@
   .finder-board {
     position: relative;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 4px 12px;
     padding: 9px 14px 9px 16px;
@@ -53,7 +55,14 @@
     rotate: -1.5deg;
   }
   /* The slip is glued on. Whatever was typed on it last is the search. */
+  .finder-board > p {
+    flex: 1 0 100%;
+    font-size: 13.5px;
+    font-weight: 650;
+    line-height: 1.2;
+  }
   .finder input {
+    flex: 1;
     width: 100%;
     min-width: 0;
     height: 44px;
@@ -77,9 +86,12 @@
     box-shadow: 0 0 0 6px var(--color-toner);
   }
 
-  .pole > .beside + .found {
-    margin-top: 6px;
-    margin-bottom: 22px;
+  .finder + .found {
+    margin-top: 0;
+  }
+  /* What is found grows under the board. The browser must not hold on to what is below it instead. */
+  .scene:has(.finder input:focus) {
+    overflow-anchor: none;
   }
   .found > .notice-sheet > p:first-child {
     margin-bottom: -0.25em;
@@ -147,18 +159,38 @@
     /* The path is one unit long, but a stroke that does not scale is measured on the screen, where the
        loop comes out up to twice that. */
     stroke-dasharray: 2.2;
-    animation: loop 3.6s ease-in-out both;
+    animation: loop 8s ease-in-out both;
   }
   .mark path {
     vector-effect: non-scaling-stroke;
+  }
+  .this-one {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 8px;
+    margin: -6px 0 6px;
+    font-family: var(--font-marker);
+    font-size: clamp(40px, 8.4cqi, 52px);
+    line-height: 0.9;
+    rotate: -2deg;
+  }
+  .this-one svg {
+    width: 28px;
+    margin-top: 6px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   @keyframes loop {
     0% {
       stroke-dashoffset: 2.2;
       opacity: 1;
     }
-    18%,
-    82% {
+    9%,
+    92% {
       stroke-dashoffset: 0;
       opacity: 1;
     }
@@ -168,18 +200,16 @@
     }
   }
 
-  /* With street beside the pole, the board is nailed to the pole's edge and sticks out over it. */
   @media (width >= 68rem) {
     .finder {
-      margin: 34px -64px 0 -10px;
+      width: min(var(--flyer-w), 500px);
+      margin-bottom: 44px;
       rotate: -1.6deg;
     }
     .finder-board {
-      flex-direction: column;
-      align-items: flex-start;
-      padding: 15px 54px 20px 18px;
+      padding: 16px 40px 16px 42px;
     }
-    /* Two nails, where it lies on the pole. */
+    /* A nail at each end. */
     .finder-board::after {
       --nail: radial-gradient(
         circle at 40% 36%,
@@ -189,27 +219,26 @@
       );
       content: "";
       position: absolute;
-      top: 13%;
-      right: 9px;
-      bottom: 13%;
-      width: 22px;
+      inset: 12px 9px auto;
+      height: 22px;
+      pointer-events: none;
       background:
         var(--nail) 0 0 / 22px 22px no-repeat,
-        var(--nail) 4px 100% / 22px 22px no-repeat;
+        var(--nail) 100% 4px / 22px 22px no-repeat;
     }
     .finder label {
-      font-size: clamp(46px, 3.7vw, 60px);
+      font-size: 46px;
       line-height: 0.86;
     }
     .finder input {
       height: 48px;
-      margin-top: 4px;
-      font-size: clamp(16px, 1.2vw, 19px);
+      font-size: 18px;
     }
-    .pole > .beside + .found {
+    .finder-board > p {
+      font-size: 15px;
+    }
+    .finder + .found {
       width: min(var(--flyer-w), 560px);
-      margin-top: 24px;
-      margin-bottom: 44px;
     }
   }
 }

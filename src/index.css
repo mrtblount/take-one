@@ -11,6 +11,9 @@
 @import "./styles/flag.css";
 @import "./styles/find.css";
 @import "./styles/going-up.css";
+@import "./styles/signs.css";
+@import "./styles/notes.css";
+@import "./styles/votes.css";
 
 @theme {
   /* The street is grey. The paper is the only thing with colour in it. */
@@ -47,6 +50,8 @@
     color: var(--color-toner);
     font-family: var(--font-sign);
     -webkit-text-size-adjust: 100%;
+    /* The sign over the street stays up, so whatever a link goes to stops below it. */
+    scroll-padding-top: calc(var(--sign-kept) + 14px);
   }
   /* What shows when a phone is pulled past the top of the page: more pole. */
   @media (width < 68rem) {

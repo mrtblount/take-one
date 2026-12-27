@@ -1,10 +1,9 @@
-import { useEffect, useRef } from "react";
-import { Link, useParams } from "react-router";
-import type { FlyerView, PoleView } from "../../convex/views";
+import { useRef } from "react";
+import { useParams } from "react-router";
+import type { PoleView } from "../../convex/views";
 import { usePole, useTornCounts, useTowns } from "../data/hooks";
 import { meetingsOf, type Town } from "../data/towns";
 import { useGoToAnchor } from "../find/useGoToAnchor";
-import { isBlank, missing } from "../flyer/caveats";
 import { Flyer } from "../flyer/Flyer";
 import { leadFlyer } from "../flyer/next";
 import { JobSheets } from "../going-up/JobSheets";
@@ -14,15 +13,15 @@ import {
   useMakingRoom,
   type GoingUp,
 } from "../going-up/useGoingUp";
-import { count, duration, longDate, shortDate, weekday } from "../lib/format";
-import { prefersStillness, useMedia } from "../lib/media";
-import { useAtMiddle } from "../lib/middle";
+import { count, longDate } from "../lib/format";
 import { Checked } from "../scene/Checked";
 import { Days } from "../scene/Days";
+import { Decisions } from "../scene/Decisions";
 import { Notice } from "../scene/Notice";
 import { PeopleHere } from "../scene/PeopleHere";
-import { Day, GoingUpPlate } from "../scene/Plates";
+import { GoingUpPlate } from "../scene/Plates";
 import { Scene } from "../scene/Scene";
+import { Statement } from "../scene/Statement";
 import { Nothing } from "./Nothing";
 
 /** One meeting: every decision it made, stapled down the pole, the most divided votes first. */
@@ -42,7 +41,7 @@ export function PolePage() {
         beside={
           town && (
             <div className="meeting">
-              <Sign city={town.city} town={town} here={key} />
+              <Days town={town} here={key} />
             </div>
           )
         }
@@ -79,95 +78,30 @@ type MeetingProps = {
 
 /** Whose meeting this was, and what they decided, short enough to scan. */
 export function Meeting({ pole, town, flyers, busy }: MeetingProps) {
-  const { city, meeting, stage } = pole;
+  const { city, held, meeting, stage } = pole;
   const torn = useTornCounts(meeting.key)?.total ?? 0;
   return (
     <div className="meeting">
       <title>
         {`${city.name} ${city.body}, ${longDate(meeting.date)} | Take One`}
       </title>
-      <Sign city={city} town={town} here={meeting.key} />
-      <p>
-        {city.body}
-        <br />
-        {weekday(meeting.date)},{" "}
-        <span className="whitespace-nowrap">{shortDate(meeting.date)}</span>
-        <br />
-        {duration(meeting.durationMs)}
-        {torn > 0 && (
-          <>
-            <br />
-            {count(torn, "tab")} torn off so far
-          </>
-        )}
-      </p>
+      <Statement
+        meeting={meeting}
+        city={city.name}
+        flyers={flyers.length}
+        held={held.length}
+        busy={busy}
+      />
       {busy && (
         <GoingUpPlate>
           {doing(stage === "posted" ? "cutting" : stage)}
         </GoingUpPlate>
       )}
       <PeopleHere pole={city.slug} />
-      {flyers.length > 1 && <Decisions flyers={flyers} date={meeting.date} />}
+      <Days town={town} here={meeting.key} />
+      {flyers.length > 1 && <Decisions flyers={flyers} />}
+      {torn > 0 && <p>{count(torn, "tab")} torn off so far.</p>}
     </div>
-  );
-}
-
-type SignProps = {
-  city: Town["city"];
-  town: Town | undefined;
-  here: string;
-};
-
-/** Whose pole this is, and the days there are to choose from on it. */
-function Sign({ city, town, here }: SignProps) {
-  return (
-    <>
-      <h1 className="blade">
-        {city.name} <small>{city.state}</small>
-      </h1>
-      <Days town={town} here={here} />
-    </>
-  );
-}
-
-/** Every flyer from this meeting by name, with the one in front of the reader blacked out. */
-function Decisions({ flyers, date }: { flyers: FlyerView[]; date: string }) {
-  // On a phone the list would push the flyers off the screen, so it starts folded.
-  const roomy = useMedia("(width >= 68rem)");
-  const here = useAtMiddle(flyers.map(({ id }) => id));
-  const list = useRef<HTMLOListElement>(null);
-
-  // Keep the reader's place in the list in sight as they go down the pole.
-  useEffect(() => {
-    const line = list.current?.querySelector<HTMLElement>("[data-here]");
-    list.current?.scrollTo({
-      top: line ? line.offsetTop - list.current.clientHeight / 3 : 0,
-      behavior: prefersStillness() ? "instant" : "smooth",
-    });
-  }, [here]);
-
-  return (
-    <details className="decisions" open={roomy}>
-      <summary>
-        {count(flyers.length, "flyer")} from <Day date={date} under={date} />
-      </summary>
-      <ol ref={list}>
-        {flyers.map(({ id, headline, outcome, tabs }) => (
-          <li key={id} data-here={id === here || undefined}>
-            <Link to={{ hash: id }}>{headline}</Link>
-            <p>
-              {[
-                outcome.word.toLowerCase(),
-                `${outcome.ayes}\u00a0to\u00a0${outcome.noes}`,
-                missing(tabs.filter(isBlank).length),
-              ]
-                .filter(Boolean)
-                .join(", ")}
-            </p>
-          </li>
-        ))}
-      </ol>
-    </details>
   );
 }
 

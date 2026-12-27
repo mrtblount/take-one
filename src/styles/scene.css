@@ -50,8 +50,8 @@
   }
   /* Words written straight on the wood need it stained dark behind them. */
   .beside {
-    min-height: 74px;
-    padding: 52px 14px 20px;
+    min-height: 24px;
+    padding: 14px 14px 20px;
     background: linear-gradient(
       rgb(12 9 7 / 0.74),
       rgb(12 9 7 / 0.66) calc(100% - 24px),
@@ -107,7 +107,7 @@
   .hung[data-cued] + .hung .flyer-sheet {
     padding-top: calc(4.4cqi + 14px);
   }
-  .hung[data-cued] + .notice,
+  .hung[data-cued] + :is(.notice, .finder),
   .stack:has(> .hung[data-cued]:last-child) + .notice {
     margin-top: 124px;
   }
@@ -118,6 +118,11 @@
     .stack > .hung {
       --room: 14px;
       --is: var(--cut-to);
+    }
+    /* The first one is cut to be seen whole (src/flyer/useFit.ts), and hangs in the middle. */
+    .hung[data-first] {
+      width: var(--fit, 100%);
+      margin-inline: auto;
     }
     /* A narrower pole. However the flyers are cut, a big council's tabs must still take a hand. */
     @container stack (width < 570px) {
@@ -198,6 +203,9 @@
     line-height: 1.35;
   }
 
+  .statement b {
+    font-weight: 800;
+  }
   /* On a phone the statement is one short paragraph. With room beside the pole, its first sentence
      becomes a block of wood type. */
   @media (width < 68rem) {
@@ -208,32 +216,6 @@
       white-space: normal;
       -webkit-text-stroke: 0;
     }
-  }
-
-  .masthead {
-    position: absolute;
-    z-index: 20;
-    inset: 0 0 auto;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    padding: 13px 14px 0;
-    color: var(--color-chalk);
-  }
-  .masthead-name {
-    font-family: var(--font-wood);
-    font-size: 30px;
-    line-height: 1;
-    text-transform: uppercase;
-  }
-  .masthead nav {
-    display: flex;
-    gap: 16px;
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .masthead nav a {
-    text-decoration-line: underline;
   }
 
   /* A street sign: white on black, with the state set small and high like "ST" or "AVE". */
@@ -325,8 +307,9 @@
     text-transform: uppercase;
   }
 
-  .meeting p {
-    margin-top: 12px;
+  .meeting > p,
+  .beside-words > .people-here {
+    margin-top: 10px;
   }
   .meeting .plate-going-up {
     margin-top: 16px;
@@ -337,6 +320,24 @@
     justify-items: start;
     gap: 12px;
     margin-top: 14px;
+  }
+  /* On a phone they stand beside their name. */
+  @media (width < 68rem) {
+    .days {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+    }
+    .days > :not(p, p + ul) {
+      grid-column: 1 / -1;
+    }
+    .days > p {
+      margin-bottom: 0;
+    }
+  }
+  /* The same small word that names each part of the sign over the street. */
+  .days > p {
+    font-size: 14px;
+    font-weight: 700;
   }
   .days ul {
     display: flex;
@@ -368,9 +369,6 @@
   .days .plate-going-up {
     margin-top: 0;
   }
-  .meeting > .days + p {
-    margin-top: 16px;
-  }
   .decisions {
     margin-top: 14px;
   }
@@ -382,7 +380,7 @@
   /* A long pole has a long list. It runs out in a fade while there is more of it below. */
   .decisions ol {
     position: relative;
-    max-height: calc(100svh - 326px);
+    max-height: max(170px, 100svh - 600px);
     padding: 0 6px 30px 1.7em;
     overflow-y: auto;
     list-style: decimal;
@@ -392,9 +390,6 @@
   .decisions li {
     margin-top: 0.62em;
     line-height: 1.25;
-  }
-  .meeting .decisions p {
-    margin-top: 0;
   }
   .decisions a {
     font-weight: 700;
@@ -757,12 +752,17 @@
   /* Room beside the pole: words on the left, the rest of the street on the right. */
   @media (width >= 68rem) {
     .scene {
-      --pole-w: min(47vw + 60px, 92svh, 860px);
+      /* Its flyers are cut so that the first one, its tabs and the arrow under them fit in the window. */
+      --pole-w: clamp(
+        600px,
+        (100svh - var(--sign-h) - 236px) * 1.06,
+        min(47vw + 60px, 860px)
+      );
       --flyer-w: calc(var(--pole-w) - 76px);
       display: grid;
       padding-bottom: 0;
       grid-template-columns: 1fr var(--pole-w) 1.3fr;
-      min-height: 100svh;
+      min-height: calc(100svh - var(--sign-h));
       background:
         var(--tx-paper, none) 0 0 / 760px,
         var(--color-sky);
@@ -772,7 +772,7 @@
     }
     .pole {
       grid-column: 2;
-      padding: 34px 0 110px;
+      padding: 28px 0 110px;
     }
     .beside {
       position: absolute;
@@ -780,7 +780,7 @@
       right: 100%;
       bottom: 0;
       width: calc((100vw - var(--pole-w)) / 2.3);
-      padding: 104px 34px 0 40px;
+      padding: 30px 34px 40px 40px;
       background: none;
       color: var(--color-toner);
       font-size: clamp(16px, 1.32vw, 21px);
@@ -788,10 +788,17 @@
     }
     .beside-words {
       position: sticky;
-      top: 32px;
+      top: calc(var(--sign-h) + 24px);
+    }
+    /* The street has one flyer up close, so its words are not kept beside it: the whole list is there. */
+    .beside-words:not(:has(> .meeting)) {
+      position: static;
+    }
+    .beside-words > .decisions ol {
+      max-height: 620px;
     }
     .statement p {
-      margin-top: 18px;
+      margin-top: 16px;
     }
     .days .day-plate {
       font-size: clamp(14.6px, 1.14vw, 18px);
@@ -799,26 +806,8 @@
     .decisions {
       font-size: 0.88em;
     }
-    /* With days above it the list starts lower, and it still has to end before the window does. */
-    .days ~ .decisions ol {
-      max-height: calc(100svh - 376px);
-    }
-    .days:has(details[open]) ~ .decisions ol {
-      max-height: max(150px, calc(100svh - 570px));
-    }
     .ground {
       padding: 40px 40px 90px;
-    }
-    .masthead {
-      padding: 26px 34px 0 40px;
-      color: var(--color-toner);
-    }
-    .masthead-name {
-      font-size: 34px;
-    }
-    .masthead nav {
-      gap: 24px;
-      font-size: 16px;
     }
     .pole > .notice {
       width: min(var(--flyer-w), 470px);

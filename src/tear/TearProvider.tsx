@@ -4,6 +4,7 @@ import { player } from "../audio/player";
 import { rip } from "../audio/rip";
 import { useTear } from "../data/hooks";
 import type { VoicedPage } from "../flyer/votes";
+import { putNotesAway } from "../notes/notes";
 import { putInPocket } from "../pocket/torn";
 import { HeldSlip } from "./HeldSlip";
 import {
@@ -43,6 +44,7 @@ export function TearProvider({ children }: { children: ReactNode }) {
         rip();
         show(page, grip);
         putInPocket(page);
+        putNotesAway();
         recordTear(page.tab.id);
       },
       hold: show,

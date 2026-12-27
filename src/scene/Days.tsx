@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { PoleSummary } from "../../convex/views";
 import { few, newestFirst, type Town } from "../data/towns";
+import { Note } from "../notes/Note";
 import { Day, GoingUpPlate } from "./Plates";
 
 /** How many plates there is room for beside the pole before the rest are folded away. */
@@ -26,18 +28,30 @@ export function Days({ town, here }: Props) {
   const boards = goingUp.filter((meeting) => !isHere(meeting));
   if (days.length + boards.length < 2) return null;
   const [first, rest] = few(days, ROOM);
-  const plates = (meetings: PoleSummary[]) => (
+  const plates = (meetings: PoleSummary[], note?: ReactNode) => (
     <ul>
       {meetings.map((meeting) => (
         <li key={meeting.key}>
           <Plate meeting={meeting} top={days[0]} isHere={isHere(meeting)} />
         </li>
       ))}
+      {note}
     </ul>
   );
   return (
     <nav className="days" aria-label={`${city.name}’s meetings`}>
-      {plates(first)}
+      <p>{city.name}&rsquo;s meetings</p>
+      {plates(
+        first,
+        // It points at the last plate, so it is left out where that is the meeting being read.
+        !isHere(first[first.length - 1]) && (
+          <li aria-hidden>
+            <Note of="meeting" points="left" on="wide">
+              other meetings
+            </Note>
+          </li>
+        ),
+      )}
       {rest.length > 0 && (
         <details open={rest.some(isHere)}>
           <summary>{rest.length} more</summary>

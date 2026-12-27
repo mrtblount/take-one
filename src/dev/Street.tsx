@@ -6,6 +6,7 @@ import { Meeting } from "../pages/PolePage";
 import { Distance } from "../scene/Distance";
 import { Notice } from "../scene/Notice";
 import { Rooftops } from "../scene/Rooftops";
+import { MeetingList } from "../signs/lists";
 
 // Development only. Streets that the real data does not have yet: towns out of films and plays, and
 // meetings that never happened. Nothing here is a record of anything.
@@ -151,6 +152,11 @@ export function Component() {
         </Notice>
       </div>
       <Distance towns={others} />
+      <div className="absolute top-4 right-4 z-10">
+        <div className="sign-list" style={{ position: "static" }}>
+          <MeetingList town={near} here={now} />
+        </div>
+      </div>
     </div>
   );
 }

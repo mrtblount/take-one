@@ -23,6 +23,16 @@ export function voteWord({
     : WORDS[vote];
 }
 
+/** The order votes are listed in when they are sorted into piles. */
+export const VOTE_ORDER: Vote[] = [
+  "aye",
+  "no",
+  "abstain",
+  "recused",
+  "absent",
+  "excused",
+];
+
 /** The one vote that makes a count come out: "only a nay makes that count". */
 const ONE: Record<Vote, string> = {
   aye: "an aye",
