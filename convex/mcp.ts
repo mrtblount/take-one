@@ -11,7 +11,7 @@ import { limits, MCP_CALLS_A_MINUTE } from "./counts";
 import { answer, VERSIONS, type Server } from "./mcp/protocol";
 import { TOOLS } from "./mcp/tools";
 
-const NAME = { name: "take-one", title: "Take One", version: "1.0.0" };
+const NAME = { name: "take-one", title: "Take One", version: "1.1.0" };
 
 /** What a model is told once, before it picks a tool. */
 const INSTRUCTIONS = [

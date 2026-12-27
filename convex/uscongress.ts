@@ -696,18 +696,30 @@ const TITLES = new Set(["sen", "senator", "rep", "representative", "congressman"
 
 /**
  * Who a name means among these members. First whoever has exactly that whole name or last name,
- * then whoever's name has every word that was given. Empty when nobody fits.
+ * then whoever's name has every word that was given, then whoever's last name it ends with, since
+ * people are often called by a short first name the list does not have ("Mike" for Michael).
+ * Empty when nobody fits.
  */
 function named(people: Doc<"legislators">[], asked: string): Doc<"legislators">[] {
   const wanted = wordsOf(asked);
   if (wanted.length === 0) return [];
   const whole = wanted.join(" ");
-  const exact = people.filter((person) => wordsOf(person.name).join(" ") === whole || wordsOf(person.lastName).join(" ") === whole);
-  if (exact.length > 0) return exact;
-  return people.filter((person) => {
-    const theirs = new Set([...wordsOf(person.name), ...wordsOf(person.lastName)]);
-    return wanted.every((word) => theirs.has(word));
-  });
+  const ways: ((person: Doc<"legislators">) => boolean)[] = [
+    (person) => wordsOf(person.name).join(" ") === whole || wordsOf(person.lastName).join(" ") === whole,
+    (person) => {
+      const theirs = new Set([...wordsOf(person.name), ...wordsOf(person.lastName)]);
+      return wanted.every((word) => theirs.has(word));
+    },
+    (person) => {
+      const last = wordsOf(person.lastName);
+      return last.length > 0 && last.length <= wanted.length && last.every((word, at) => wanted[wanted.length - last.length + at] === word);
+    },
+  ];
+  for (const fits of ways) {
+    const fitting = people.filter(fits);
+    if (fitting.length > 0) return fitting;
+  }
+  return [];
 }
 
 /** "Diana DeGette (D-CO, House, id D000197)": enough to tell two members of one name apart. */

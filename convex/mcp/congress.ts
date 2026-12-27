@@ -366,7 +366,7 @@ export const CONGRESS: Tool[] = [
         member: text("The member's name, such as DeGette or Michael Bennet, or their id from congress_members.", { minLength: 2, maxLength: 80 }),
         state: text("The member's state or territory, by its two letters or its name. Needed only when the name fits more than one member.", { minLength: 2, maxLength: 40 }),
         before: text("Only votes before this: a day such as 2026-12-01, or the `older` value from an earlier answer to go further back.", { minLength: 8, maxLength: 40 }),
-        limit: whole("The most votes to return. 15 when left out, 40 at most.", { minimum: 1, maximum: 40 }),
+        limit: whole("The most votes to return. 15 when left out, 30 at most.", { minimum: 1, maximum: 30 }),
       },
       ["member"],
     ),

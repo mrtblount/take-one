@@ -13,7 +13,7 @@ type Street = Awaited<ReturnType<typeof seeded>>;
 type Sent = { status: number; headers: Headers; body: any };
 
 const NAMES = ["list_poles", "get_meeting", "find_decisions", "get_member_votes", "get_tab", "congress_votes", "congress_roll_call", "congress_member_votes", "congress_members"];
-const SERVER = { name: "take-one", title: "Take One", version: "1.0.0", websiteUrl: SITE };
+const SERVER = { name: "take-one", title: "Take One", version: "1.1.0", websiteUrl: SITE };
 const META = {
   "io.modelcontextprotocol/protocolVersion": NEWEST,
   "io.modelcontextprotocol/clientInfo": { name: "test", version: "1" },
@@ -1133,7 +1133,8 @@ describe("congress_member_votes", () => {
 
   it("finds a member by id, by either chamber's id, by name with a title, or by name and state", async () => {
     const { call } = caller(street.t);
-    for (const member of ["B001267", "b001267", "S330", "Bennet", "Michael Bennet", "Senator Michael F. Bennet", "bennet, michael"]) {
+    // "Mike" is not on the list. His last name is, and only one member has it.
+    for (const member of ["B001267", "b001267", "S330", "Bennet", "Michael Bennet", "Senator Michael F. Bennet", "bennet, michael", "Mike Bennet"]) {
       const { structuredContent, isError } = await call("congress_member_votes", { member });
       expect(isError).toBe(false);
       expect(structuredContent).toMatchObject({ member: { id: "B001267", name: "Michael F. Bennet", chamber: "senate", state: "CO", district: null }, stored: 1, tally: { nay: 1 }, votes: [{ vote: "nay", key: "senate-2026-340" }] });
