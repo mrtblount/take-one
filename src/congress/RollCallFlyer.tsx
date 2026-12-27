@@ -58,7 +58,7 @@ export function RollCallFlyer({ place, rollCall, cue = false, at }: Props) {
       headline={headlineOf(rollCall)}
       headlineId={headline}
       cue={cue}
-      note="one flyer, one vote in Congress"
+      note="one flyer, one vote"
       place={at}
       settled
       long={rows > 2}
@@ -79,14 +79,6 @@ export function RollCallFlyer({ place, rollCall, cue = false, at }: Props) {
                 ? {
                     tabId: idOf({ place, rollCall, ballot: next }),
                     words: ballots.some(isTorn) ? "take another" : "take one",
-                    note: (
-                      <>
-                        one tab,{" "}
-                        <span className="whitespace-nowrap">
-                          one {one}&rsquo;s vote
-                        </span>
-                      </>
-                    ),
                   }
                 : undefined
             }

@@ -1,5 +1,7 @@
 import { Link } from "react-router";
 import type { FlyerView, PoleSummary } from "../../convex/views";
+import { useMyState } from "../congress/data";
+import { poleOf } from "../congress/places";
 import {
   byMonth,
   heldBy,
@@ -25,6 +27,7 @@ type TownsProps = {
 
 /** Every town with a pole, and the way to ask for one that has none. */
 export function TownList({ towns, here, onSheet }: TownsProps) {
+  const mine = useMyState();
   return (
     <ul>
       {towns.map((town) => {
@@ -48,6 +51,16 @@ export function TownList({ towns, here, onSheet }: TownsProps) {
           </li>
         );
       })}
+      <li>
+        <Link to={mine ? poleOf(mine) : "/congress"}>
+          <b>Congress</b>{" "}
+          <span>
+            {mine
+              ? `How ${mine.name}’s members voted`
+              : "How your state’s members voted"}
+          </span>
+        </Link>
+      </li>
       <li className="sign-list-other">
         <Link to="/ask">Not here? Ask for your town</Link>
       </li>

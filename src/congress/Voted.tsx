@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { Stamp } from "../flyer/Stamp";
 import type { MemberTab } from "./tab";
 import { CHAMBER, headlineOf, seatOf, wordFor, type Ballot } from "./words";
@@ -7,14 +8,23 @@ import { CHAMBER, headlineOf, seatOf, wordFor, type Ballot } from "./words";
 /** Who they are, what it was about, and the vote, stamped. */
 export function SeatAndVote({
   tab: { place, rollCall, ballot },
+  to,
 }: {
   tab: MemberTab;
+  /** The flyer it came off, when it is not in front of the reader. */
+  to?: string;
 }) {
   return (
     <div className="voted">
       <div>
         <p>{seatOf(ballot, place.name)}</p>
-        <p className="voted-on">{headlineOf(rollCall)}</p>
+        <p className="voted-on">
+          {to ? (
+            <Link to={to}>{headlineOf(rollCall)}</Link>
+          ) : (
+            headlineOf(rollCall)
+          )}
+        </p>
       </div>
       <Stamp className="said-stamp">{wordFor(ballot.vote)}</Stamp>
     </div>

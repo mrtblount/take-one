@@ -22,7 +22,7 @@ export const wordFor = (vote: string) => WORDS[vote] ?? vote;
 export const markFor = (vote: string): Vote => (vote === "yea" ? "aye" : vote === "nay" ? "no" : vote === "not-voting" ? "absent" : "abstain");
 
 export const CHAMBER = {
-  house: { name: "House", full: "U.S. House of Representatives", one: "representative", file: "House Clerk’s file" },
+  house: { name: "House", full: "U.S. House", one: "representative", file: "House Clerk’s file" },
   senate: { name: "Senate", full: "U.S. Senate", one: "senator", file: "Senate’s file" },
 };
 
@@ -170,6 +170,29 @@ export function byDay<T extends Pick<RollCall, "date">>(rollCalls: T[]): { date:
 const byName = (a: Ballot, b: Ballot) => a.lastName.localeCompare(b.lastName) || a.name.localeCompare(b.name);
 /** A state's tabs on one flyer, by last name, which is how a reader looks for one. */
 export const inOrder = (ballots: Ballot[]) => [...ballots].sort(byName);
+
+/** Everyone with a vote on any of these, the senators first, and then by last name. */
+export function peopleOn(rollCalls: Pick<RollCall, "ballots">[]): Ballot[] {
+  const people = new Map<string, Ballot>();
+  for (const { ballots } of rollCalls) for (const ballot of ballots) if (!people.has(ballot.who)) people.set(ballot.who, ballot);
+  return [...people.values()].sort((a, b) => Number(b.chamber === "senate") - Number(a.chamber === "senate") || byName(a, b));
+}
+
+const ORDER = ["yea", "nay", "present", "not-voting"];
+const rank = (vote: string) => (ORDER.includes(vote) ? ORDER.indexOf(vote) : ORDER.length);
+
+/** One roll call's ballots sorted by how they voted, each pile by last name. */
+export function pilesOf(ballots: Ballot[]): { vote: string; of: Ballot[] }[] {
+  const piles = new Map<string, Ballot[]>();
+  for (const ballot of inOrder(ballots)) piles.set(ballot.vote, [...(piles.get(ballot.vote) ?? []), ballot]);
+  return [...piles].map(([vote, of]) => ({ vote, of })).sort((a, b) => rank(a.vote) - rank(b.vote));
+}
+
+/** How often one member cast each vote on these. */
+export function tallyOf(rollCalls: Pick<RollCall, "ballots">[], who: string): [vote: string, times: number][] {
+  const cast = rollCalls.flatMap(({ ballots }) => ballots.filter((ballot) => ballot.who === who));
+  return pilesOf(cast).map(({ vote, of }) => [vote, of.length]);
+}
 
 const times = (n: number) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
 /** "The House voted 3 times and the Senate once." */

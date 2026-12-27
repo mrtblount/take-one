@@ -1,4 +1,6 @@
 import { Link, NavLink } from "react-router";
+import { CongressParts, useCongress } from "../congress/CongressSign";
+import { sheetOfVotes } from "../congress/places";
 import { heldBy } from "../data/towns";
 import { count, signDate } from "../lib/format";
 import { votersOn } from "../votes/sheet";
@@ -15,6 +17,7 @@ import { useAddress } from "./useAddress";
 /** The street sign over every page: where this is, part by part, and the way to anywhere else. */
 export function SignBar() {
   const address = useAddress();
+  const congress = useCongress();
   const slug = (address.town ?? address.towns?.[0])?.city.slug;
   return (
     <header className="signs">
@@ -22,15 +25,28 @@ export function SignBar() {
         <Link to="/" aria-label="Take One, home">
           Take One
         </Link>
-        <p>Hear how your city council voted</p>
+        <p>
+          {congress
+            ? "See how your state voted in Congress"
+            : "Hear how your city council voted"}
+        </p>
       </div>
       <nav className="signs-address" aria-label="Where you are">
-        <Parts {...address} />
+        {congress ? <CongressParts at={congress} /> : <Parts {...address} />}
       </nav>
       <nav className="signs-more" aria-label="Main">
-        {slug && (
-          <NavLink to={`/votes/${slug}`} className="signs-every">
-            <span className="sign-label">All meetings</span>{" "}
+        {(congress ? congress.place : slug) && (
+          <NavLink
+            to={
+              congress?.place
+                ? sheetOfVotes(congress.place)
+                : `/votes/${slug ?? ""}`
+            }
+            className="signs-every"
+          >
+            <span className="sign-label">
+              {congress ? "All days" : "All meetings"}
+            </span>{" "}
             <span className="sign-value">Every vote</span>
           </NavLink>
         )}

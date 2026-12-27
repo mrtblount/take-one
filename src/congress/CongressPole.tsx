@@ -72,7 +72,7 @@ function HowTheyVoted({ place, date, rollCalls }: HowProps) {
           of {place.name}&rsquo;s own members. Tear one to see who it is.{" "}
           <NotesSwitch />
         </p>
-      )}
+      )}{" "}
       <p className="from-files">
         Copied from the House&rsquo;s and the Senate&rsquo;s own files.{" "}
         <Link to="/congress" className="whitespace-nowrap">
@@ -81,8 +81,7 @@ function HowTheyVoted({ place, date, rollCalls }: HowProps) {
       </p>
       {rollCalls.length > 0 && (
         <Note of="flyer" points="right" on="wide">
-          one flyer,{" "}
-          <span className="whitespace-nowrap">one vote in Congress</span>
+          one flyer, <span className="whitespace-nowrap">one vote</span>
         </Note>
       )}
     </div>

@@ -93,4 +93,109 @@
     padding-top: 10px;
     border-top: 1px solid rgb(20 17 15 / 0.45);
   }
+  .loose-tab .voted {
+    padding-top: 22px;
+    font-size: 19px;
+  }
+  .loose-tab .voted .said-stamp {
+    width: clamp(130px, 32cqi, 200px);
+  }
+  .loose-tab :is(.voted-source, .voted-office) {
+    font-size: 18px;
+  }
+  .voted-everyone {
+    flex: 1 0 200px;
+    text-align: center;
+  }
+  .sheet a.voted-everyone {
+    text-decoration: none;
+  }
+
+  /* Where do you live: every state on one sheet, in columns to run a finger down. */
+  .pick ul {
+    columns: 3;
+    column-gap: 22px;
+  }
+  .pick li {
+    break-inside: avoid;
+  }
+  .pick h3 {
+    padding-top: 0.7em;
+    border-top: 2px solid;
+  }
+  .pick a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 8px;
+    padding-block: 5px 2px;
+    font-size: 16.5px;
+    line-height: 1.15;
+    text-decoration: none;
+  }
+  .pick a b {
+    font-weight: 400;
+    text-decoration: underline 0.08em;
+    text-underline-offset: 0.18em;
+  }
+  .pick a span {
+    display: none;
+  }
+  .pick a:is(:hover, [aria-current]) {
+    background: var(--color-toner);
+    box-shadow:
+      0.3em 0 0 var(--color-toner),
+      -0.3em 0 0 var(--color-toner);
+    color: var(--paper);
+  }
+  @media (width >= 68rem) {
+    .pole > .pick {
+      width: var(--flyer-w);
+    }
+    .pole > .beside + .pick {
+      margin-top: 8px;
+    }
+  }
+  @media (width < 48rem) {
+    .pick ul {
+      columns: 2;
+    }
+    .pick a {
+      padding-block: 9px 5px;
+    }
+  }
+
+  /* The sheet of every vote. A senator has no box on a vote in the House, and the other way round. */
+  .ledger td[data-none] {
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent 0 5px,
+      rgb(20 17 15 / 0.13) 5px 6px
+    );
+  }
+  .ledger .box[data-vote="absent"] > span {
+    line-height: 0.95;
+    text-align: center;
+  }
+  .piles .box[data-vote="absent"] > span {
+    font-size: 13px;
+  }
+  .tally-steps {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tally-steps input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--color-toner);
+  }
+  .tally-since {
+    margin-top: 8px;
+    font-size: 14.5px;
+  }
+  .tally-outcome > small:first-child {
+    font-size: 0.7em;
+  }
 }

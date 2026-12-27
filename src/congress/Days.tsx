@@ -9,7 +9,7 @@ import { poleOf, type Place } from "./places";
 import { byDay, isDay, type RollCall } from "./words";
 
 /** How many days there is room for beside the pole. The sign has the rest. */
-const ROOM = 3;
+const ROOM = 2;
 
 /** The latest days Congress voted, to move between, and the day being read if it is an older one. */
 export function DayPlates({ place, here }: { place: Place; here: string }) {

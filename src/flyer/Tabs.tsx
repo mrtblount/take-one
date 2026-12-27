@@ -32,7 +32,7 @@ const nearMiddle = (i: number, across: number) =>
 type Props = {
   tabs: { id: string; lastName: string; tab: ReactNode }[];
   /** The tab the hand-lettered cue points at, and what it says. */
-  cue?: { tabId: string; words: string; note?: ReactNode };
+  cue?: { tabId: string; words: string };
 };
 
 /** The hand-cut row of tabs along the bottom of a flyer. A big council takes two rows on a phone. */
@@ -65,7 +65,6 @@ export function Tabs({ tabs, cue }: Props) {
               narrow={roomier(i % narrow, narrow)}
               wide={roomier(i % wide, wide)}
               apart={nearMiddle(i % wide, wide)}
-              note={cue.note}
             >
               {cue.words}
             </Cue>
