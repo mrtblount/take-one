@@ -16,6 +16,7 @@ export const catchUp = internalAction({
     const started = Date.now();
     const web = politely();
     const did = { kept: 0, ballots: 0, bills: 0, billsMissing: 0 };
+    const unread: string[] = [];
     let stopped: string | null = null;
     let more = false;
     try {
@@ -31,8 +32,8 @@ export const catchUp = internalAction({
             more = true;
             break;
           }
-          const read = await fetchRollCall(web, chamber, year, number);
-          // Not published yet. The next hour asks again.
+          const read = await fetchRollCall(web, chamber, year, number, unread);
+          // Not published yet, or not readable. This chamber waits for the next hour.
           if (!read) break;
           const { owesBill } = await ctx.runMutation(internal.congress.keep, { rollCall: read.rollCall, ...roster.place(chamber, read.cast) });
           did.kept++;
@@ -42,11 +43,11 @@ export const catchUp = internalAction({
         }
       }
     } catch (error) {
-      // A site said to slow down, or a file made no sense. The next hour picks up from here.
+      // A site said to slow down or did not answer. The next hour picks up from here.
       stopped = error instanceof Error ? error.message : String(error);
     }
     const hops = more && !stopped && hopsLeft > 0 ? hopsLeft - 1 : null;
-    await ctx.runMutation(internal.congress.finish, { ...did, requests: web.requests(), ms: Date.now() - started, stopped, hops });
+    await ctx.runMutation(internal.congress.finish, { ...did, requests: web.requests(), ms: Date.now() - started, stopped: stopped ?? unread[0] ?? null, hops });
     return stopped ?? `Kept ${did.kept} roll calls and ${did.bills} bills.`;
   },
 });
@@ -136,14 +137,23 @@ async function fetchMembers(ctx: ActionCtx, web: Web, known: Known[]): Promise<K
   }
 }
 
-/** One roll call from its chamber's site. null when it is not published yet. Throws when the file is some other roll call. */
-async function fetchRollCall(web: Web, chamber: Chamber, year: number, number: number): Promise<Read | null> {
+/**
+ * One roll call from its chamber's site. null when it is not published yet, and also when the file
+ * makes no sense or is some other roll call: that is written in `unread`, and it holds up its own
+ * chamber only. A site that says to slow down is different: that throws, and ends the run.
+ */
+async function fetchRollCall(web: Web, chamber: Chamber, year: number, number: number, unread: string[]): Promise<Read | null> {
   const url = chamber === "house" ? houseUrl(year, number) : senateUrl(year, number);
   const file = await web.get(url);
-  // A number that does not exist yet: the Senate answers "not found", the House answers with a short note that is not a roll call.
-  const read = file === null ? null : chamber === "house" ? readHouse(file, url) : readSenate(file, url);
-  if (read && (read.rollCall.year !== year || read.rollCall.number !== number)) throw new Error(`${url} is not roll call ${number} of ${year}.`);
-  return read;
+  try {
+    // A number that does not exist yet: the Senate answers "not found", the House answers with a short note that is not a roll call.
+    const read = file === null ? null : chamber === "house" ? readHouse(file, url) : readSenate(file, url);
+    if (read && (read.rollCall.year !== year || read.rollCall.number !== number)) throw new Error(`${url} is not roll call ${number} of ${year}.`);
+    return read;
+  } catch (error) {
+    unread.push(error instanceof Error ? error.message : String(error));
+    return null;
+  }
 }
 
 /** A bill's status file, read and kept. A file that is missing or makes no sense is counted and costs the roll call nothing. */
@@ -260,7 +270,7 @@ export const finish = internalMutation({
   },
   handler: async (ctx, { stopped, hops, ...did }) => {
     const now = Date.now();
-    if (stopped) console.error(`The look at Congress stopped: ${stopped}`);
+    if (stopped) console.error(`The look at Congress: ${stopped}`);
     const watch = await ctx.db.query("congressWatch").first();
     const before = watch ?? NOTHING_YET;
     await note(ctx, watch, {

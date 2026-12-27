@@ -445,6 +445,24 @@ describe("the hourly look", () => {
     expect(await t.query(api.congress.newest, {})).toMatchObject({ house: { number: 383 }, senate: { number: 339 } });
   });
 
+  it("lets a House file that makes no sense hold up the House only", async () => {
+    const t = await oneBehind();
+    const { asked } = sites({ ...world, [HOUSE_383]: house383.replace(/ time-etz="[^"]*"/, "") });
+    await t.mutation(internal.congress.hourly, {});
+    await t.finishAllScheduledFunctions(() => {});
+    // The Senate is still asked, and its roll call kept.
+    expect(asked).toEqual([MEMBERS, HOUSE_383, senateListUrl(2026), SENATE_340, billUrl("119-s-4784")]);
+    expect(await watch(t)).toMatchObject({ kept: 1, busyUntil: 0, stopped: "A House roll call has no number, date or time." });
+    expect(await t.query(api.congress.newest, {})).toMatchObject({ house: { number: 382 }, senate: { number: 340 } });
+
+    // When the file is right again, the House carries on from where it was.
+    sites(world);
+    await t.mutation(internal.congress.hourly, {});
+    await t.finishAllScheduledFunctions(() => {});
+    expect(await t.query(api.congress.newest, {})).toMatchObject({ house: { number: 383 }, senate: { number: 340 } });
+    expect(await watch(t)).toMatchObject({ kept: 2, stopped: null });
+  });
+
   it("does not start a second look while one is under way", async () => {
     const t = await oneBehind();
     const { asked } = sites(world);

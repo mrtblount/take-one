@@ -319,7 +319,7 @@ export default defineSchema({
     bills: v.number(),
     billsMissing: v.number(),
     lastRunAt: v.number(),
-    // Why the last run stopped early, in words. null when it did not.
+    // Why the last run stopped early, or the first file it could not read, in words. null when all went well.
     stopped: orNull(v.string()),
   }),
 });
