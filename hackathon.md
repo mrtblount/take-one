@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** anthropic/claude-sonnet-5.6 (Convex AI Gateway, writes headlines and picks quotes); assemblyai/universal-3-6-pro, elevenlabs/scribe-v2 and openai/whisper-large-v3-turbo (speech to text, Convex AI Gateway); assemblyai-stt-3-7 (AssemblyAI's own API, off until a key is set)
 - **Started:** 2026-12-24T19:21:34Z
-- **Last updated:** 2026-12-25T20:28:17Z
+- **Last updated:** 2026-12-27T06:29:29Z
 
 ## Partner evidence
 
@@ -85,3 +85,16 @@ between. Cities out of sight are named on a signpost of their own at the end of 
 People are counted at a city's pole, whichever of its meetings they are reading
 (`src/pages/PolePage.tsx`, `convex/presence.ts`). The grouping is one pure function with tests
 (`tests/street.test.ts`); the backend's queries did not change.
+
+### 2026-12-27 - e0f9d02
+The owner asked for Congress the same way. This is the record only: nothing on the site shows it
+yet. Every roll call of the House and the Senate in 2026 (383 and 340, about 199,000 member votes)
+is in the database, copied from the chambers' own published files, with the bill each was about
+and the Congressional Research Service's summary where one is published (302 bills). No model is
+involved. A vote is the word printed beside a member's name, and each roll call is counted against
+the totals in its own file: all 723 add up. An hourly cron starts a look unless one is under way.
+One action fetches what is missing, keeps a roll call and its votes in one transaction, and
+schedules itself again while more remains, so the first run filled the year in 13 runs and five
+and a half minutes (`convex/uscongress.ts`, `convex/crons.ts`). The readers are plain code tested
+on real files (`convex/rollcall/`, `tests/rollcall/`). It has no voices: the House votes by card,
+so there is no spoken answer to cut. It has run on the dev deployment only.

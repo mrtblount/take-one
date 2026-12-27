@@ -1,0 +1,338 @@
+[
+ {
+  "chamber": "house",
+  "question": "Call of the House",
+  "result": "Passed",
+  "count": 1
+ },
+ {
+  "chamber": "house",
+  "question": "On Agreeing to the Amendment",
+  "result": "Agreed to",
+  "count": 13
+ },
+ {
+  "chamber": "house",
+  "question": "On Agreeing to the Amendment",
+  "result": "Failed",
+  "count": 27
+ },
+ {
+  "chamber": "house",
+  "question": "On Agreeing to the Amendment, as Modified",
+  "result": "Agreed to",
+  "count": 1
+ },
+ {
+  "chamber": "house",
+  "question": "On Agreeing to the Resolution",
+  "result": "Failed",
+  "count": 12
+ },
+ {
+  "chamber": "house",
+  "question": "On Agreeing to the Resolution",
+  "result": "Passed",
+  "count": 46
+ },
+ {
+  "chamber": "house",
+  "question": "On Agreeing to the Resolution, as Amended",
+  "result": "Passed",
+  "count": 3
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Adjourn",
+  "result": "Failed",
+  "count": 1
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Adjourn",
+  "result": "Passed",
+  "count": 1
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Commit",
+  "result": "Failed",
+  "count": 3
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Concur in the Senate Amendment",
+  "result": "Passed",
+  "count": 1
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Concur in the Senate Amendments",
+  "result": "Passed",
+  "count": 2
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Discharge",
+  "result": "Passed",
+  "count": 5
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Recommit",
+  "result": "Failed",
+  "count": 37
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Refer",
+  "result": "Passed",
+  "count": 2
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Suspend the Rules and Agree",
+  "result": "Passed",
+  "count": 8
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Suspend the Rules and Agree, as Amended",
+  "result": "Failed",
+  "count": 1
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Suspend the Rules and Concur in Senate Adt to House Adt to Senate Adt",
+  "result": "Passed",
+  "count": 1
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Suspend the Rules and Concur in the Senate Amendment",
+  "result": "Failed",
+  "count": 1
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Suspend the Rules and Concur in the Senate Amendment",
+  "result": "Passed",
+  "count": 2
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Suspend the Rules and Concur in the Senate Amendments",
+  "result": "Failed",
+  "count": 1
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Suspend the Rules and Concur in the Senate Amendments",
+  "result": "Passed",
+  "count": 2
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Suspend the Rules and Pass",
+  "result": "Failed",
+  "count": 10
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Suspend the Rules and Pass",
+  "result": "Passed",
+  "count": 33
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Suspend the Rules and Pass, as Amended",
+  "result": "Failed",
+  "count": 1
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Suspend the Rules and Pass, as Amended",
+  "result": "Passed",
+  "count": 51
+ },
+ {
+  "chamber": "house",
+  "question": "On Motion to Table",
+  "result": "Passed",
+  "count": 2
+ },
+ {
+  "chamber": "house",
+  "question": "On Ordering the Previous Question",
+  "result": "Passed",
+  "count": 36
+ },
+ {
+  "chamber": "house",
+  "question": "On Passage",
+  "result": "Failed",
+  "count": 2
+ },
+ {
+  "chamber": "house",
+  "question": "On Passage",
+  "result": "Passed",
+  "count": 72
+ },
+ {
+  "chamber": "house",
+  "question": "On Retaining Division A",
+  "result": "Passed",
+  "count": 1
+ },
+ {
+  "chamber": "house",
+  "question": "On Retaining Divisions B and C",
+  "result": "Passed",
+  "count": 1
+ },
+ {
+  "chamber": "house",
+  "question": "Passage, Objections of the President To The Contrary Notwithstanding",
+  "result": "Failed",
+  "count": 2
+ },
+ {
+  "chamber": "house",
+  "question": "Passage, Objections of the President To The Contrary Notwithstanding",
+  "result": "Passed",
+  "count": 1
+ },
+ {
+  "chamber": "senate",
+  "question": "On Cloture on the Motion to Proceed",
+  "result": "Cloture on the Motion to Proceed Agreed to",
+  "count": 8
+ },
+ {
+  "chamber": "senate",
+  "question": "On Cloture on the Motion to Proceed",
+  "result": "Cloture on the Motion to Proceed Rejected",
+  "count": 16
+ },
+ {
+  "chamber": "senate",
+  "question": "On Overriding the Veto",
+  "result": "Veto Overridden",
+  "count": 1
+ },
+ {
+  "chamber": "senate",
+  "question": "On Passage of the Bill",
+  "result": "Bill Passed",
+  "count": 9
+ },
+ {
+  "chamber": "senate",
+  "question": "On the Amendment",
+  "result": "Amendment Agreed to",
+  "count": 5
+ },
+ {
+  "chamber": "senate",
+  "question": "On the Amendment",
+  "result": "Amendment Rejected",
+  "count": 16
+ },
+ {
+  "chamber": "senate",
+  "question": "On the Cloture Motion",
+  "result": "Cloture Motion Agreed to",
+  "count": 86
+ },
+ {
+  "chamber": "senate",
+  "question": "On the Cloture Motion",
+  "result": "Cloture Motion Rejected",
+  "count": 3
+ },
+ {
+  "chamber": "senate",
+  "question": "On the Concurrent Resolution",
+  "result": "Concurrent Resolution Agreed to",
+  "count": 2
+ },
+ {
+  "chamber": "senate",
+  "question": "On the Concurrent Resolution",
+  "result": "Concurrent Resolution Rejected",
+  "count": 2
+ },
+ {
+  "chamber": "senate",
+  "question": "On the Joint Resolution",
+  "result": "Joint Resolution Passed",
+  "count": 4
+ },
+ {
+  "chamber": "senate",
+  "question": "On the Motion",
+  "result": "Motion Agreed to",
+  "count": 6
+ },
+ {
+  "chamber": "senate",
+  "question": "On the Motion",
+  "result": "Motion Rejected",
+  "count": 33
+ },
+ {
+  "chamber": "senate",
+  "question": "On the Motion to Discharge",
+  "result": "Motion to Discharge Agreed to",
+  "count": 2
+ },
+ {
+  "chamber": "senate",
+  "question": "On the Motion to Discharge",
+  "result": "Motion to Discharge Rejected",
+  "count": 15
+ },
+ {
+  "chamber": "senate",
+  "question": "On the Motion to Proceed",
+  "result": "Motion to Proceed Agreed to",
+  "count": 14
+ },
+ {
+  "chamber": "senate",
+  "question": "On the Motion to Proceed",
+  "result": "Motion to Proceed Rejected",
+  "count": 23
+ },
+ {
+  "chamber": "senate",
+  "question": "On the Motion to Table",
+  "result": "Motion to Table Agreed to",
+  "count": 9
+ },
+ {
+  "chamber": "senate",
+  "question": "On the Nomination",
+  "result": "Nomination Confirmed",
+  "count": 79
+ },
+ {
+  "chamber": "senate",
+  "question": "On the Nomination",
+  "result": "Nomination Rejected",
+  "count": 2
+ },
+ {
+  "chamber": "senate",
+  "question": "On the Point of Order",
+  "result": "Point of Order Well Taken",
+  "count": 2
+ },
+ {
+  "chamber": "senate",
+  "question": "On the Resolution",
+  "result": "Resolution Agreed to",
+  "count": 3
+ }
+]
