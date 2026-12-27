@@ -14,13 +14,13 @@ export function TabOfMember({ tab, torn }: Props) {
   const gesture = useTearGesture(torn, (grip) =>
     torn ? holdSilent(tab) : tearSilent(tab, grip),
   );
-  const { name, lastName, vote } = tab.ballot;
+  const { name, lastName, vote, phone } = tab.ballot;
   const word = wordFor(vote);
   const id = idOf(tab);
   // Starts with exactly what is printed, so that "click Nay Crow" works for people who speak to their browser.
   const label = torn
     ? `${word} again. ${name}'s torn tab.`
-    : `${word} ${lastName}. Tear this tab to see ${name}'s vote and how to reach them.`;
+    : `${word} ${lastName}. Tear this tab to see ${name}'s vote${phone ? " and how to reach them" : ""}.`;
   return (
     <button {...gesture} type="button" className="tab" aria-label={label}>
       <span aria-hidden className="vote" data-vote={markFor(vote)}>
