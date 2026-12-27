@@ -65,11 +65,13 @@ export type VoicedTab = TabView & {
 export type VoicedPage = TabPage & { tab: VoicedTab };
 
 /** Only these can be torn. A blank tab claims nothing, and a member who was not called said nothing. */
+export const isVoiced = (tab: TabView): tab is VoicedTab =>
+  tab.state === "posted" &&
+  tab.vote !== null &&
+  tab.clipUrl !== null &&
+  tab.answer !== null;
 export const hasVoice = (page: TabPage): page is VoicedPage =>
-  page.tab.state === "posted" &&
-  page.tab.vote !== null &&
-  page.tab.clipUrl !== null &&
-  page.tab.answer !== null;
+  isVoiced(page.tab);
 
 type Outcome = TabPage["flyer"]["outcome"];
 

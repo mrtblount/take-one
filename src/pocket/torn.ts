@@ -4,6 +4,7 @@ import { idOf, type MemberTab } from "../congress/tab";
 import { headlineOf, markFor, paperOf, wordFor } from "../congress/words";
 import { voteWord, type VoicedPage } from "../flyer/votes";
 import { persisted } from "../lib/persisted";
+import { without } from "./back";
 
 /** What a torn tab has printed on it. The sound and the words are fetched again when it is played. */
 export type Torn = {
@@ -62,7 +63,6 @@ export function putMemberInPocket(tab: MemberTab): void {
   ]);
 }
 
-/** The tab goes back on its flyer. */
-export function putBack(id: string): void {
-  pocket.set(pocket.get().filter((torn) => torn.id !== id));
-}
+/** The tabs go back on their flyers. */
+export const putBack = (ids: string[]): void =>
+  pocket.set(without(pocket.get(), ids));

@@ -124,6 +124,10 @@
       width: var(--fit, 100%);
       margin-inline: auto;
     }
+    /* By itself on the pole, a short one is stopped by the edge of the wood and not by the window. */
+    .pole > .hung[data-first] {
+      max-width: var(--flyer-w);
+    }
     /* A narrower pole. However the flyers are cut, a big council's tabs must still take a hand. */
     @container stack (width < 570px) {
       .stack > .hung {

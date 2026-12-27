@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import type { PoleView } from "../../convex/views";
 import { useMyState } from "../congress/data";
@@ -7,9 +8,10 @@ import type { Town } from "../data/towns";
 import { Search } from "../find/Search";
 import { useGoToAnchor } from "../find/useGoToAnchor";
 import { Flyer } from "../flyer/Flyer";
-import { leadFlyer } from "../flyer/next";
+import { exampleFlyer, leadFlyer } from "../flyer/next";
 import { weekdayAndDay } from "../lib/format";
 import { Note, NotesSwitch } from "../notes/Note";
+import { useTornIds } from "../pocket/torn";
 import { Checked } from "../scene/Checked";
 import { Notice } from "../scene/Notice";
 import { Scene } from "../scene/Scene";
@@ -144,8 +146,11 @@ function PickState({ towns }: { towns: Town[] }) {
 
 /** One real flyer off the newest meeting's pole, to tear a tab from before going anywhere. */
 function Example({ pole }: { pole: PoleView }) {
-  const lead = leadFlyer(pole);
-  if (!lead) return null;
+  // Chosen once, as the visitor arrives. It does not change under the hand that tears its last tab.
+  const torn = useTornIds();
+  const [chosen] = useState(() => exampleFlyer(pole, torn)?.id);
+  const flyer = pole.flyers.find(({ id }) => id === chosen) ?? leadFlyer(pole);
+  if (!flyer) return null;
   const { city, meeting } = pole;
   return (
     <>
@@ -155,7 +160,7 @@ function Example({ pole }: { pole: PoleView }) {
           {city.name}, {weekdayAndDay(meeting.date).split(", ")[1]}
         </Link>
       </p>
-      <Flyer pole={pole} flyer={lead} cue />
+      <Flyer pole={pole} flyer={flyer} cue />
     </>
   );
 }

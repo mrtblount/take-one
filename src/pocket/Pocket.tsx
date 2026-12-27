@@ -61,6 +61,15 @@ export function Pocket() {
             Close
           </button>
         </div>
+        {torn.length > 1 && (
+          <button
+            type="button"
+            className="tray-all"
+            onClick={() => putBack(torn.map((tab) => tab.id))}
+          >
+            Put them all back
+          </button>
+        )}
         {opened && torn.length > 0 && (
           <ul>
             {[...torn]
@@ -119,7 +128,7 @@ function TrayTab({ torn, onLeave }: { torn: Torn; onLeave: () => void }) {
           <Link to={`/tab/${torn.id}`} onClick={onLeave}>
             Open
           </Link>
-          <button type="button" onClick={() => putBack(torn.id)}>
+          <button type="button" onClick={() => putBack([torn.id])}>
             Put it back
           </button>
         </p>
@@ -149,7 +158,7 @@ function MemberTrayTab({ torn, onLeave }: { torn: Torn; onLeave: () => void }) {
             Open
           </Link>
           <CopyLink address={page} />
-          <button type="button" onClick={() => putBack(torn.id)}>
+          <button type="button" onClick={() => putBack([torn.id])}>
             Put it back
           </button>
         </p>
@@ -172,7 +181,7 @@ function GoneTab({ torn: { id, paper, name, headline } }: { torn: Torn }) {
         </p>
         <p>This tab&rsquo;s flyer is not on a pole any more.</p>
         <p className="tray-actions">
-          <button type="button" onClick={() => putBack(id)}>
+          <button type="button" onClick={() => putBack([id])}>
             Put it in the bin
           </button>
         </p>

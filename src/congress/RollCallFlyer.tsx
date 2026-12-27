@@ -63,6 +63,7 @@ export function RollCallFlyer({ place, rollCall, cue = false, at }: Props) {
       place={at}
       settled
       long={rows > 2}
+      tabs={ballots.map((ballot) => idOf({ place, rollCall, ballot }))}
       fringe={
         ballots.length > 0 && (
           <Tabs

@@ -2,6 +2,7 @@ import { useMemo, useRef, type ReactNode } from "react";
 import type { FlyerView, Paper } from "../../convex/views";
 import { Mark, ThisOne } from "../find/Mark";
 import { Note } from "../notes/Note";
+import { TornHere } from "../pocket/TornHere";
 import { Older } from "../scene/Older";
 import { Staple } from "../scene/Staple";
 import { WoodType } from "../type/WoodType";
@@ -35,6 +36,8 @@ type Props = {
   /** What is under the headline. */
   children: ReactNode;
   fringe: ReactNode;
+  /** The ids of its tabs, to say which of them this visitor has. */
+  tabs: string[];
 };
 
 /** One photocopied sheet, stapled up: how it hangs, its top line and headline, and the tabs along its foot. */
@@ -53,6 +56,7 @@ export function Hung({
   long = false,
   children,
   fringe,
+  tabs,
 }: Props) {
   const hang = useMemo(() => hangOf({ id, kind }, place), [id, kind, place]);
   const hung = useRef<HTMLDivElement>(null);
@@ -108,6 +112,7 @@ export function Hung({
             <Mark id={id} />
           </div>
           {children}
+          <TornHere tabs={tabs} />
         </div>
         {fringe}
         {hang.pins.map(({ x, y, turn }) => (
