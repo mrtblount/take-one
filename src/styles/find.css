@@ -3,7 +3,8 @@
 @layer components {
   .finder {
     position: relative;
-    margin: 16px -4px 0;
+    width: var(--flyer-w);
+    margin: 0 auto 30px;
     color: var(--color-toner);
     rotate: -0.9deg;
   }
@@ -85,9 +86,8 @@
     box-shadow: 0 0 0 6px var(--color-toner);
   }
 
-  .pole > .beside + .found {
-    margin-top: 6px;
-    margin-bottom: 22px;
+  .finder + .found {
+    margin-top: 0;
   }
   .found > .notice-sheet > p:first-child {
     margin-bottom: -0.25em;
@@ -176,18 +176,16 @@
     }
   }
 
-  /* With street beside the pole, the board is nailed to the pole's edge and sticks out over it. */
   @media (width >= 68rem) {
     .finder {
-      margin: 34px -64px 0 -10px;
+      width: min(var(--flyer-w), 500px);
+      margin-bottom: 44px;
       rotate: -1.6deg;
     }
     .finder-board {
-      flex-flow: column;
-      align-items: flex-start;
-      padding: 15px 54px 20px 18px;
+      padding: 16px 40px 16px 42px;
     }
-    /* Two nails, where it lies on the pole. */
+    /* A nail at each end. */
     .finder-board::after {
       --nail: radial-gradient(
         circle at 40% 36%,
@@ -197,32 +195,26 @@
       );
       content: "";
       position: absolute;
-      top: 13%;
-      right: 9px;
-      bottom: 13%;
-      width: 22px;
+      inset: 12px 9px auto;
+      height: 22px;
+      pointer-events: none;
       background:
         var(--nail) 0 0 / 22px 22px no-repeat,
-        var(--nail) 4px 100% / 22px 22px no-repeat;
+        var(--nail) 100% 4px / 22px 22px no-repeat;
     }
     .finder label {
-      font-size: clamp(46px, 3.7vw, 60px);
+      font-size: 46px;
       line-height: 0.86;
     }
-    .finder-board > p {
-      flex: none;
-      margin-top: 4px;
-    }
     .finder input {
-      flex: none;
       height: 48px;
-      margin-top: 4px;
-      font-size: clamp(16px, 1.2vw, 19px);
+      font-size: 18px;
     }
-    .pole > .beside + .found {
+    .finder-board > p {
+      font-size: 15px;
+    }
+    .finder + .found {
       width: min(var(--flyer-w), 560px);
-      margin-top: 24px;
-      margin-bottom: 44px;
     }
   }
 }

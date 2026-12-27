@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import type { PoleView } from "../../convex/views";
 import { SHORTEST_SEARCH, usePole, useTowns } from "../data/hooks";
@@ -48,21 +49,30 @@ export function Street() {
             {pole && pole.flyers.length > 1 && (
               <Decisions flyers={pole.flyers} on={`/pole/${near.key}`} />
             )}
-            <Finder text={text} onText={lookFor} />
           </>
         )
       }
     >
       <title>Take One</title>
-      {text.trim().length >= SHORTEST_SEARCH && (
-        <Found text={text.trim()} onClear={() => lookFor("")} />
+      {pole && (
+        <LeadFlyer pole={pole}>
+          <Finder text={text} onText={lookFor} />
+          {text.trim().length >= SHORTEST_SEARCH && (
+            <Found text={text.trim()} onClear={() => lookFor("")} />
+          )}
+        </LeadFlyer>
       )}
-      {pole && <LeadFlyer pole={pole} />}
     </Scene>
   );
 }
 
-function LeadFlyer({ pole }: { pole: PoleView }) {
+type LeadProps = {
+  pole: PoleView;
+  /** What is nailed up under the flyer. */
+  children: ReactNode;
+};
+
+function LeadFlyer({ pole, children }: LeadProps) {
   // Finished poles come first, so this is the only one there is, and somebody is still at it.
   if (pole.stage !== "posted")
     return (
@@ -79,11 +89,12 @@ function LeadFlyer({ pole }: { pole: PoleView }) {
   return (
     <>
       <Flyer pole={pole} flyer={lead} cue />
+      {children}
       <Notice name={`${key} more`}>
         {flyers.length > 1 && (
           <p>
             <Link to={`/pole/${key}`}>
-              See all {count(flyers.length, "decision")} at this meeting
+              See all {count(flyers.length, "decision")} from this meeting
             </Link>
           </p>
         )}

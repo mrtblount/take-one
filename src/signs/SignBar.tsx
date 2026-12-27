@@ -84,7 +84,7 @@ function Parts({
       )}
       {meeting && (
         <Plate
-          label={tab ? "Decision" : "They made"}
+          label={tab ? "Decision" : "On this pole"}
           long={!!tab}
           list={
             !!decisions?.length && (

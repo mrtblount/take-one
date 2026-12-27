@@ -136,7 +136,7 @@
   }
   /* A link to a month stops below the names, which stay up. */
   .ledger .tally-day h2 {
-    scroll-margin-top: 126px;
+    scroll-margin-top: calc(var(--heads) + 8px);
   }
   .tally-headline {
     text-wrap: pretty;
@@ -209,6 +209,7 @@
   }
 
   .ledger {
+    --heads: calc(var(--longest) * 9.2px + 26px);
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
@@ -229,7 +230,7 @@
     position: sticky;
     z-index: 3;
     top: var(--sign-kept);
-    height: 118px;
+    height: var(--heads);
     border-top: 1px solid rgb(20 17 15 / 0.55);
     border-bottom: 3px solid var(--color-toner);
     background: var(--paper);

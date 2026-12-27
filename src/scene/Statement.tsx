@@ -28,7 +28,7 @@ export function Statement({ meeting, city, flyers, held = 0, busy }: Props) {
           <>
             <b>
               {held
-                ? `${flyers} of their ${count(flyers + held, "decision")} are up.`
+                ? `${flyers} of their ${count(flyers + held, "decision")} are on this pole.`
                 : `They made ${count(flyers, "decision")}.`}
             </b>{" "}
             Each flyer is one. Each tab on it is one member&rsquo;s vote. Tear a

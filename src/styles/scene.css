@@ -107,7 +107,7 @@
   .hung[data-cued] + .hung .flyer-sheet {
     padding-top: calc(4.4cqi + 14px);
   }
-  .hung[data-cued] + .notice,
+  .hung[data-cued] + :is(.notice, .finder),
   .stack:has(> .hung[data-cued]:last-child) + .notice {
     margin-top: 124px;
   }
@@ -790,9 +790,7 @@
       position: static;
     }
     .beside-words > .decisions ol {
-      max-height: none;
-      padding-bottom: 0;
-      mask-image: none;
+      max-height: 620px;
     }
     .statement p {
       margin-top: 16px;

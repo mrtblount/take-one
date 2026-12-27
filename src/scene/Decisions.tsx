@@ -30,7 +30,7 @@ export function Decisions({ flyers, on }: Props) {
 
   return (
     <details className="decisions" open={roomy}>
-      <summary>{count(flyers.length, "decision")} at this meeting</summary>
+      <summary>{count(flyers.length, "decision")} from this meeting</summary>
       <ol ref={list}>
         {flyers.map((flyer) => (
           <li key={flyer.id} data-here={flyer.id === here || undefined}>

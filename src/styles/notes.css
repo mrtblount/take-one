@@ -64,9 +64,6 @@
   /* Beside "take one". Where there is more wood on the other side of the arrow, it goes there. */
   .note[data-of="tab"] {
     position: absolute;
-    top: 26px;
-    left: 158px;
-    width: 7.6em;
     font-size: 26px;
     rotate: -2deg;
   }
@@ -74,6 +71,7 @@
     .note[data-of="tab"] {
       top: 22px;
       left: 216px;
+      width: 7.6em;
     }
     .cue[data-wide="left"] .note[data-of="tab"] {
       right: 210px;
@@ -85,18 +83,24 @@
       left: 40px;
     }
   }
+  /* A phone has no wood to spare on either side, so it goes under, across the middle of the sheet. */
   @container flyer (width < 470px) {
-    .cue[data-narrow="left"] .note[data-of="tab"] {
-      right: 150px;
-      left: auto;
+    .note[data-of="tab"] {
+      top: 66px;
+      left: calc(var(--across) * -50cqw);
+      white-space: nowrap;
+      translate: -50% 0;
+    }
+    [data-cued] .fringe:has(.note) {
+      row-gap: 118px;
     }
   }
 
   .note[data-of="meeting"] {
     gap: 2px;
-    width: 98px;
-    margin: -8px -44px -8px -8px;
-    font-size: 22px;
+    width: 92px;
+    margin: -8px -40px -8px -8px;
+    font-size: 20.5px;
     line-height: 0.86;
     rotate: -3deg;
   }

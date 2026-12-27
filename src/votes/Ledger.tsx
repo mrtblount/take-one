@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import type { TabView } from "../../convex/views";
 import { differs } from "../flyer/caveats";
+import { partsOf } from "../lib/format";
 import { DayLine, DecisionLine, HeldLine, Outcome } from "./Lines";
 import type { Day, Sheet } from "./sheet";
 import { inFull, printed } from "./words";
@@ -9,8 +10,17 @@ type Props = { sheet: Sheet; city: string };
 
 /** The whole sheet at once: a line for every decision, and a column for every member. */
 export function Ledger({ sheet: { voters, days }, city }: Props) {
+  // The heads of the columns are tall enough for the longest name to stand up in.
+  const longest = Math.max(
+    ...voters.flatMap(({ lastName }) =>
+      partsOf(lastName).map((part) => part.length),
+    ),
+  );
   return (
-    <table className="ledger" style={{ "--voters": voters.length }}>
+    <table
+      className="ledger"
+      style={{ "--voters": voters.length, "--longest": longest }}
+    >
       <thead>
         <tr>
           <th scope="col">Decision</th>

@@ -1,4 +1,6 @@
 import { useId } from "react";
+import { SHORTEST_SEARCH } from "../data/hooks";
+import { prefersStillness } from "../lib/media";
 
 type Props = { text: string; onText: (text: string) => void };
 
@@ -31,7 +33,14 @@ export function Finder({ text, onText }: Props) {
           enterKeyHint="search"
           placeholder="a park, a street, a fee"
           aria-describedby={where}
-          onChange={(event) => onText(event.target.value)}
+          onChange={({ target }) => {
+            onText(target.value);
+            // What is found goes up under the board, so it makes room there as the search begins.
+            if (target.value.trim().length === SHORTEST_SEARCH)
+              target.form?.scrollIntoView({
+                behavior: prefersStillness() ? "instant" : "smooth",
+              });
+          }}
         />
         <p id={where}>Searches every decision, in every town</p>
       </div>
