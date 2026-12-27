@@ -7,12 +7,12 @@ import { api } from "../../convex/_generated/api";
 import { block } from "../../convex/mcp";
 import { NEWEST, VERSIONS, WITH_HANDSHAKE, wrongWith } from "../../convex/mcp/protocol";
 import { TOOLS } from "../../convex/mcp/tools";
-import { BLANK_WHY, GILMORE_SAID, HEARD_TWO_WAYS, PAVING, seeded, SITE } from "./seeded";
+import { BILL_6504, BLANK_WHY, GILMORE_SAID, HEARD_TWO_WAYS, HOUSE_383, inTheFiles, PAVING, seeded, SENATE_340, SITE } from "./seeded";
 
 type Street = Awaited<ReturnType<typeof seeded>>;
 type Sent = { status: number; headers: Headers; body: any };
 
-const NAMES = ["list_poles", "get_meeting", "find_decisions", "get_member_votes", "get_tab"];
+const NAMES = ["list_poles", "get_meeting", "find_decisions", "get_member_votes", "get_tab", "congress_votes", "congress_roll_call", "congress_member_votes", "congress_members"];
 const SERVER = { name: "take-one", title: "Take One", version: "1.0.0", websiteUrl: SITE };
 const META = {
   "io.modelcontextprotocol/protocolVersion": NEWEST,
@@ -152,7 +152,7 @@ describe("a client that opens with a handshake", () => {
     expect(answered.status).toBe(200);
     expect(answered.body.map((one: any) => one.id)).toEqual(["a", "b", "c"]);
     expect(answered.body[0].result).toEqual({});
-    expect(answered.body[1].result.tools).toHaveLength(5);
+    expect(answered.body[1].result.tools).toHaveLength(9);
     expect(answered.body[2].error.code).toBe(-32601);
     expect((await send([{ jsonrpc: "2.0", method: "notifications/initialized" }])).status).toBe(202);
 
@@ -825,6 +825,428 @@ describe("get_tab", () => {
       expect(result.isError).toBe(true);
       expect(result.content[0].text).toContain(why);
     }
+  });
+});
+
+// ---- Congress ----
+// House roll call 383 and Senate vote 340 of 2026 with every member's vote, the status file of the bill
+// the House voted on, and five people from the public list of sitting members: all from the real files.
+
+const THROUGH = { house: { key: "house-2026-383", date: "2026-12-21" }, senate: { key: "senate-2026-340", date: "2026-12-20" } };
+const THROUGH_WORDS = "Current through House roll call 383 of 2026-12-21 and Senate vote 340 of 2026-12-20.";
+const WHERE_FROM = "Copied from the House Clerk's and the Senate's published files. No model is involved, and there is no audio for Congress.";
+const HOUSE_SAID = "The House did not agree to the Senate's changes to the Haiti Economic Lift Program Extension Act. It needed two thirds: 182 to 150.";
+const SENATE_SAID =
+  "The Senate did not end debate on taking up S. 4784 (An original bill to authorize appropriations for fiscal year 2027 for military activities of the Department of Defense, for military…). It needed three fifths: 56 to 42.";
+const HOUSE_ROLL_CALL = {
+  key: "house-2026-383",
+  chamber: "house",
+  date: "2026-12-21",
+  at: "2026-12-21T21:41:00.000Z",
+  said: HOUSE_SAID,
+  question: "On Motion to Suspend the Rules and Concur in the Senate Amendments",
+  measure: "H.R. 6504",
+  needs: "two thirds",
+  result: "Failed",
+  passed: false,
+  yeas: 182,
+  nays: 150,
+  present: 0,
+  notVoting: 100,
+  addsUp: true,
+  sourceUrl: HOUSE_383,
+};
+const COLORADO_IN_THE_HOUSE = { yea: ["Boebert (R)", "Crank (R)", "Evans (R)", "Hurd (R)"], nay: ["Crow (D)", "Neguse (D)", "Pettersen (D)"], present: [], notVoting: ["DeGette (D)"], other: [] };
+const COLORADO_IN_THE_SENATE = { yea: [], nay: ["Bennet (D)", "Hickenlooper (D)"], present: [], notVoting: [], other: [] };
+
+describe("congress_votes", () => {
+  it("gives the newest roll calls of both chambers, each as a sentence with the printed count, and how a state's members voted", async () => {
+    const { content, structuredContent, isError } = await caller(street.t).call("congress_votes", { state: "CO" });
+    expect(isError).toBe(false);
+    expect(structuredContent).toEqual({
+      currentThrough: THROUGH,
+      state: "CO",
+      about: null,
+      everyWord: true,
+      rollCalls: [
+        { ...HOUSE_ROLL_CALL, delegation: COLORADO_IN_THE_HOUSE },
+        {
+          key: "senate-2026-340",
+          chamber: "senate",
+          date: "2026-12-20",
+          // 3:17 in the morning in Washington.
+          at: "2026-12-20T08:17:00.000Z",
+          said: SENATE_SAID,
+          question: "On Cloture on the Motion to Proceed",
+          measure: "S. 4784",
+          needs: "three fifths",
+          result: "Cloture on the Motion to Proceed Rejected",
+          passed: false,
+          yeas: 56,
+          nays: 42,
+          present: 0,
+          notVoting: 2,
+          addsUp: true,
+          sourceUrl: SENATE_340,
+          delegation: COLORADO_IN_THE_SENATE,
+        },
+      ],
+      // Two roll calls are stored and ten were asked for, so there is nothing further back.
+      older: null,
+    });
+    // The chambers' own addresses, as the readers build them.
+    expect([HOUSE_383, SENATE_340]).toEqual(["https://clerk.house.gov/evs/2026/roll383.xml", "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00340.xml"]);
+    const lines = content[0].text.split("\n");
+    for (const line of [
+      `The 2 newest roll calls of Congress, newest first. ${THROUGH_WORDS}`,
+      WHERE_FROM,
+      `1. 2026-12-21, House roll call 383. ${HOUSE_SAID}`,
+      "   As printed: “On Motion to Suspend the Rules and Concur in the Senate Amendments”, Failed. Yeas 182, nays 150, present 0, not voting 100.",
+      "   Colorado: yea Boebert (R), Crank (R), Evans (R), Hurd (R); nay Crow (D), Neguse (D), Pettersen (D); not voting DeGette (D).",
+      `   Key house-2026-383. The House Clerk's file: ${HOUSE_383}`,
+      `2. 2026-12-20, Senate vote 340. ${SENATE_SAID}`,
+      "   Colorado: nay Bennet (D), Hickenlooper (D).",
+      `   Key senate-2026-340. The Senate's file: ${SENATE_340}`,
+    ]) {
+      expect(lines).toContain(line);
+    }
+    expect(mismatches(structuredContent, schemaOf("congress_votes"))).toEqual([]);
+  });
+
+  it("takes a state by its two letters or its name, and never takes Alaska for Alabama", async () => {
+    const { call } = caller(street.t);
+    for (const state of ["co", "Colorado", " colorado "]) {
+      expect((await call("congress_votes", { state, limit: 1 })).structuredContent).toMatchObject({ state: "CO", rollCalls: [{ delegation: COLORADO_IN_THE_HOUSE }] });
+    }
+    // Who the House's own file has for each state, to compare with.
+    const inTheHouse = (state: string) => inTheFiles.house.cast.filter((line) => line.state === state).length;
+    for (const [state, code] of [["Alaska", "AK"], ["Alabama", "AL"], ["New York", "NY"], ["Washington", "WA"], ["Washington DC", "DC"], ["District of Columbia", "DC"]]) {
+      const { structuredContent } = await call("congress_votes", { state, limit: 1 });
+      expect(structuredContent.state).toBe(code);
+      const { yea, nay, present, notVoting, other } = structuredContent.rollCalls[0].delegation;
+      expect(yea.length + nay.length + present.length + notVoting.length + other.length).toBe(inTheHouse(code));
+    }
+    expect([inTheHouse("AK"), inTheHouse("AL")]).toEqual([1, 7]);
+    const nowhere = await call("congress_votes", { state: "Atlantis" });
+    expect(nowhere).toEqual({ content: [{ type: "text", text: '"Atlantis" is not a state or territory here. Give its two letters, such as CO, or its name, such as Colorado.' }], isError: true });
+  });
+
+  it("gives the roll calls alone when no state is asked for", async () => {
+    const { content, structuredContent } = await caller(street.t).call("congress_votes", {});
+    expect(structuredContent.state).toBeNull();
+    expect(structuredContent.rollCalls.map((one: any) => [one.key, one.delegation])).toEqual([["house-2026-383", null], ["senate-2026-340", null]]);
+    expect(content[0].text).not.toContain("Colorado");
+    expect(mismatches(structuredContent, schemaOf("congress_votes"))).toEqual([]);
+  });
+
+  it("goes further back from the moment an answer gives, or from a day in Washington", async () => {
+    const { call } = caller(street.t);
+    const first = await call("congress_votes", { limit: 1 });
+    expect(first.structuredContent.rollCalls.map((one: any) => one.key)).toEqual(["house-2026-383"]);
+    expect(first.structuredContent.older).toBe("2026-12-21T21:41:00.000Z");
+    expect(first.content[0].text).toContain('For the ones before these, call congress_votes again with before "2026-12-21T21:41:00.000Z".');
+    const second = await call("congress_votes", { limit: 1, before: first.structuredContent.older });
+    expect(second.structuredContent.rollCalls.map((one: any) => one.key)).toEqual(["senate-2026-340"]);
+
+    // A day is taken as its start in Washington. The House voted on the afternoon of the 21st and the Senate early on the 20th.
+    expect((await call("congress_votes", { before: "2026-12-21" })).structuredContent.rollCalls.map((one: any) => one.key)).toEqual(["senate-2026-340"]);
+    const none = await call("congress_votes", { before: "2026-12-20" });
+    expect(none.structuredContent.rollCalls).toEqual([]);
+    expect(none.content[0].text).toContain(`No roll call is stored before then. ${THROUGH_WORDS}`);
+    expect((await call("congress_votes", { before: "last week" })).content[0].text).toBe('"before" has to be a day such as 2026-12-01, or the "older" value from an earlier answer.');
+  });
+
+  it("finds the votes on a bill by the words in its names, subjects and official summary", async () => {
+    const { call } = caller(street.t);
+    // Only the House's bill is stored with its status file, so only its roll call can be found.
+    for (const about of ["Haiti", "tariffs apparel", "H.R. 6504"]) {
+      const { content, structuredContent, isError } = await call("congress_votes", { state: "CO", about });
+      expect(isError).toBe(false);
+      expect(structuredContent).toMatchObject({ about, everyWord: true, rollCalls: [{ key: "house-2026-383", delegation: COLORADO_IN_THE_HOUSE }], older: null });
+      expect(content[0].text).toContain(`1 roll call on bills that have the words “${about}”, newest first.`);
+      expect(mismatches(structuredContent, schemaOf("congress_votes"))).toEqual([]);
+    }
+    // No bill has both words, and it says so before showing the one that has the first.
+    const some = await call("congress_votes", { about: "Haiti zebra" });
+    expect(some.structuredContent).toMatchObject({ everyWord: false, rollCalls: [{ key: "house-2026-383" }] });
+    expect(some.content[0].text).toContain("No bill has all of the words “Haiti zebra”. On bills that have some of them: 1 roll call, newest first.");
+    const none = await call("congress_votes", { about: "zebra" });
+    expect(none.isError).toBe(false);
+    expect(none.structuredContent.rollCalls).toEqual([]);
+    expect(none.content[0].text).toContain("No bill with a roll call has the words “zebra”.");
+    // Looking back from before the vote finds nothing.
+    expect((await call("congress_votes", { about: "Haiti", before: "2026-12-01" })).structuredContent.rollCalls).toEqual([]);
+  });
+});
+
+describe("congress_roll_call", () => {
+  it("gives one roll call with what it needed, its bill and official summary, and one state's votes", async () => {
+    const { content, structuredContent, isError } = await caller(street.t).call("congress_roll_call", { key: "house-2026-383", state: "Colorado" });
+    expect(isError).toBe(false);
+    expect(structuredContent).toEqual({
+      currentThrough: THROUGH,
+      rollCall: {
+        ...HOUSE_ROLL_CALL,
+        congress: 119,
+        session: 2,
+        number: 383,
+        kind: "passage",
+        title: "Haiti Economic Lift Program Extension Act",
+        about: null,
+        amendment: null,
+        tieBreaker: null,
+      },
+      bill: {
+        key: "119-hr-6504",
+        title: expect.stringMatching(/^An act to treat amounts received/),
+        policyArea: "Foreign Trade and International Finance",
+        subjects: ["Caribbean area", "Haiti", "Tariffs"],
+        moreSubjects: 0,
+        summary: expect.stringMatching(/^Haiti Economic Lift Program Extension Act\nThis bill extends through December 31, 2028/),
+        summaryAsOf: "2025-12-30",
+        latestAction: { date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), text: expect.any(String) },
+        sourceUrl: BILL_6504,
+      },
+      state: "CO",
+      delegation: COLORADO_IN_THE_HOUSE,
+    });
+    expect(BILL_6504).toBe("https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr6504.xml");
+    const lines = content[0].text.split("\n");
+    for (const line of [
+      `House roll call 383, 2026-12-21. ${HOUSE_SAID}`,
+      "What it was on, as printed: H.R. 6504, Haiti Economic Lift Program Extension Act.",
+      "It needed two thirds to carry.",
+      "The members' votes in the file add up to the totals it prints.",
+      "Colorado: yea Boebert (R), Crank (R), Evans (R), Hurd (R); nay Crow (D), Neguse (D), Pettersen (D); not voting DeGette (D).",
+      `The House Clerk's file: ${HOUSE_383}`,
+      "Policy area: Foreign Trade and International Finance.",
+      "Subjects: Caribbean area; Haiti; Tariffs.",
+      "The Congressional Research Service's summary, of the bill as it stood on 2025-12-30:",
+      `The bill's file: ${BILL_6504}`,
+      `${THROUGH_WORDS} ${WHERE_FROM}`,
+    ]) {
+      expect(lines).toContain(line);
+    }
+    expect(mismatches(structuredContent, schemaOf("congress_roll_call"))).toEqual([]);
+  });
+
+  it("never gives every member's vote: only the state that was asked for, or nobody", async () => {
+    const { call } = caller(street.t);
+    // 432 members voted in the House's file. Eight of them are Colorado's.
+    expect(inTheFiles.house.cast).toHaveLength(432);
+    const elsewhere = inTheFiles.house.cast.filter((line) => line.state !== "CO").map((line) => line.lastName);
+    const withState = await call("congress_roll_call", { key: "house-2026-383", state: "CO" });
+    const without = await call("congress_roll_call", { key: "house-2026-383" });
+    expect(without.structuredContent).toMatchObject({ state: null, delegation: null });
+    for (const answer of [withState, without]) {
+      const whole = JSON.stringify(answer);
+      expect(whole.length).toBeLessThan(8000);
+      // Nobody from another state is named anywhere in it. (Short names are left out: "Lee" is in other words too.)
+      expect(elsewhere.filter((name) => name.length > 5 && whole.includes(`${name} (`))).toEqual([]);
+    }
+  });
+
+  it("gives the Senate's longer line, and says when the bill's file is not stored", async () => {
+    const { content, structuredContent } = await caller(street.t).call("congress_roll_call", { key: " SENATE-2026-340 ", state: "co" });
+    expect(structuredContent.rollCall).toMatchObject({
+      key: "senate-2026-340",
+      kind: "procedure",
+      needs: "three fifths",
+      title: "Upon Reconsideration, Motion to Invoke Cloture on the Motion to Proceed to S. 4784",
+      about: expect.stringMatching(/^An original bill to authorize appropriations for fiscal year 2027/),
+      sourceUrl: SENATE_340,
+    });
+    expect(structuredContent.bill).toBeNull();
+    expect(structuredContent.delegation).toEqual(COLORADO_IN_THE_SENATE);
+    const lines = content[0].text.split("\n");
+    expect(lines).toContain("The status file of the bill it names is not stored here.");
+    expect(lines).toContain("It needed three fifths to carry.");
+    expect(lines).toContain(`The Senate's file: ${SENATE_340}`);
+    expect(mismatches(structuredContent, schemaOf("congress_roll_call"))).toEqual([]);
+  });
+
+  it("says so when the file's votes do not add up to its totals, and when a roll call decided nothing", async () => {
+    // Written onto the stored roll call as a reader would store a file that does not add up, and a call of the roll.
+    const { t } = await seeded();
+    await t.run(async (ctx) => {
+      const house = await ctx.db.query("rollCalls").withIndex("by_key", (q) => q.eq("key", "house-2026-383")).unique();
+      await ctx.db.patch(house!._id, { addsUp: false });
+      const senate = await ctx.db.query("rollCalls").withIndex("by_key", (q) => q.eq("key", "senate-2026-340")).unique();
+      await ctx.db.patch(senate!._id, { kind: "quorum", needs: null, passed: null, tieBreaker: { by: "Vice President", vote: "Yea" } });
+    });
+    const { call } = caller(t);
+    const house = await call("congress_roll_call", { key: "house-2026-383" });
+    expect(house.structuredContent.rollCall.addsUp).toBe(false);
+    expect(house.content[0].text.split("\n")).toContain("The members' votes in this file do not add up to the totals it prints.");
+    expect((await call("congress_votes", { limit: 1 })).content[0].text.split("\n")).toContain("   The members' votes in this file do not add up to the totals it prints.");
+    const senate = await call("congress_roll_call", { key: "senate-2026-340" });
+    expect(senate.structuredContent.rollCall).toMatchObject({ needs: null, passed: null, tieBreaker: { by: "Vice President", vote: "Yea" } });
+    expect(senate.content[0].text.split("\n")).toEqual(expect.arrayContaining(["It decided nothing, so it needed nothing to carry.", "The Vice President voted Yea to break the tie."]));
+    expect(mismatches(senate.structuredContent, schemaOf("congress_roll_call"))).toEqual([]);
+  });
+
+  it("says what a key looks like when there is no such roll call", async () => {
+    const { call } = caller(street.t);
+    const none = await call("congress_roll_call", { key: "house-2026-999" });
+    expect(none).toEqual({
+      content: [{ type: "text", text: `No roll call has the key "house-2026-999". A key looks like house-2026-383 or senate-2026-340. ${THROUGH_WORDS} congress_votes gives keys.` }],
+      isError: true,
+    });
+    expect((await call("congress_roll_call", { key: "house-2026-383", state: "Narnia" })).isError).toBe(true);
+    expect((await call("congress_roll_call", {})).content[0].text).toContain('congress_roll_call needs "key".');
+  });
+});
+
+describe("congress_member_votes", () => {
+  it("gives one member's votes, newest first, with who they are and a tally of all that is stored", async () => {
+    const { content, structuredContent, isError } = await caller(street.t).call("congress_member_votes", { member: "DeGette" });
+    expect(isError).toBe(false);
+    expect(structuredContent).toEqual({
+      currentThrough: THROUGH,
+      member: {
+        id: "D000197",
+        name: "Diana DeGette",
+        party: "D",
+        chamber: "house",
+        state: "CO",
+        district: 1,
+        seated: true,
+        phone: "202-225-4431",
+        office: "2111 Rayburn House Office Building Washington DC 20515-0601",
+        site: "https://degette.house.gov",
+      },
+      stored: 1,
+      tally: { yea: 0, nay: 0, present: 0, notVoting: 1, other: 0 },
+      votes: [{ vote: "not-voting", key: "house-2026-383", chamber: "house", date: "2026-12-21", said: HOUSE_SAID, result: "Failed", passed: false, sourceUrl: HOUSE_383 }],
+      older: null,
+    });
+    expect(content[0].text.split("\n")).toEqual([
+      "Diana DeGette (D), representative for Colorado, district 1. Id D000197.",
+      "1 vote stored: 0 yea, 0 nay, 0 present, 1 not voting.",
+      `${THROUGH_WORDS} ${WHERE_FROM}`,
+      "",
+      `1. 2026-12-21, House roll call 383: did not vote. ${HOUSE_SAID}`,
+      `   Key house-2026-383. The House Clerk's file: ${HOUSE_383}`,
+    ]);
+    expect(mismatches(structuredContent, schemaOf("congress_member_votes"))).toEqual([]);
+  });
+
+  it("finds a member by id, by either chamber's id, by name with a title, or by name and state", async () => {
+    const { call } = caller(street.t);
+    for (const member of ["B001267", "b001267", "S330", "Bennet", "Michael Bennet", "Senator Michael F. Bennet", "bennet, michael"]) {
+      const { structuredContent, isError } = await call("congress_member_votes", { member });
+      expect(isError).toBe(false);
+      expect(structuredContent).toMatchObject({ member: { id: "B001267", name: "Michael F. Bennet", chamber: "senate", state: "CO", district: null }, stored: 1, tally: { nay: 1 }, votes: [{ vote: "nay", key: "senate-2026-340" }] });
+    }
+    // Somebody known only from a vote file is found by the name that file printed.
+    const hickenlooper = await call("congress_member_votes", { member: "Hickenlooper", state: "Colorado" });
+    expect(hickenlooper.structuredContent.member).toMatchObject({ id: "S408", name: "John Hickenlooper", seated: false, phone: null });
+    expect(hickenlooper.content[0].text.split("\n")[0]).toBe("John Hickenlooper (D), senator for Colorado. Not on the list of sitting members now. Id S408.");
+    expect(mismatches(hickenlooper.structuredContent, schemaOf("congress_member_votes"))).toEqual([]);
+  });
+
+  it("says who a name could be when it fits more than one member, and takes the state to tell them apart", async () => {
+    const { call } = caller(street.t);
+    const scotts = await call("congress_member_votes", { member: "Scott" });
+    expect(scotts.isError).toBe(true);
+    expect(scotts.structuredContent).toBeUndefined();
+    expect(scotts.content[0].text).toMatch(/^"Scott" fits \d members: /);
+    expect(scotts.content[0].text).toContain("Tim Scott (R-SC, Senate, id S365)");
+    expect(scotts.content[0].text).toContain("Give the id, the whole name, or the state as well.");
+    const tim = await call("congress_member_votes", { member: "Scott", state: "SC" });
+    expect(tim.structuredContent).toMatchObject({ member: { id: "S365", name: "Tim Scott", state: "SC" }, votes: [{ vote: "yea" }] });
+    expect((await call("congress_member_votes", { member: "Tim Scott" })).structuredContent.member.id).toBe("S365");
+
+    const nobody = await call("congress_member_votes", { member: "Zzyzx", state: "CO" });
+    expect(nobody).toEqual({ content: [{ type: "text", text: 'No member of Congress from CO is called "Zzyzx" here. Call congress_members with a state for who sits for it, with their ids.' }], isError: true });
+  });
+
+  it("goes further back, and says when there is nothing before a day", async () => {
+    const { call } = caller(street.t);
+    const all = await call("congress_member_votes", { member: "DeGette", limit: 1 });
+    expect(all.structuredContent.older).toBe("2026-12-21T21:41:00.000Z");
+    const before = await call("congress_member_votes", { member: "DeGette", before: all.structuredContent.older });
+    expect(before.structuredContent).toMatchObject({ stored: 1, votes: [], older: null });
+    expect(before.content[0].text.split("\n")).toContain("No vote of theirs is stored before then.");
+    expect((await call("congress_member_votes", { member: "DeGette", before: "soon" })).isError).toBe(true);
+  });
+});
+
+describe("congress_members", () => {
+  it("gives a state's senators and representatives with how to reach them, and who is no longer on the list apart", async () => {
+    const { content, structuredContent, isError } = await caller(street.t).call("congress_members", { state: "Colorado" });
+    expect(isError).toBe(false);
+    expect(structuredContent).toMatchObject({ state: "CO", name: "Colorado", sourceUrl: "https://unitedstates.github.io/congress-legislators/legislators-current.json" });
+    // The two on the list first, the senator before the representative. Then the eight known only from the vote files.
+    expect(structuredContent.members.slice(0, 2)).toEqual([
+      { id: "B001267", name: "Michael F. Bennet", party: "D", chamber: "senate", district: null, phone: "202-224-5852", office: "261 Russell Senate Office Building Washington DC 20510", site: "https://www.bennet.senate.gov", termEnds: "2029-01-03", seated: true },
+      { id: "D000197", name: "Diana DeGette", party: "D", chamber: "house", district: 1, phone: "202-225-4431", office: "2111 Rayburn House Office Building Washington DC 20515-0601", site: "https://degette.house.gov", termEnds: "2027-01-03", seated: true },
+    ]);
+    expect(structuredContent.members.slice(2).map((person: any) => [person.name, person.chamber, person.seated, person.phone])).toEqual([
+      ["John Hickenlooper", "senate", false, null],
+      ["Boebert", "house", false, null],
+      ["Crank", "house", false, null],
+      ["Crow", "house", false, null],
+      ["Evans (CO)", "house", false, null],
+      ["Hurd (CO)", "house", false, null],
+      ["Neguse", "house", false, null],
+      ["Pettersen", "house", false, null],
+    ]);
+    const lines = content[0].text.split("\n");
+    for (const line of [
+      "Colorado in Congress: 1 senator and 1 representative on the list of sitting members.",
+      "  Michael F. Bennet (D). Phone 202-224-5852. 261 Russell Senate Office Building Washington DC 20510. https://www.bennet.senate.gov. Term ends 2029-01-03. Id B001267.",
+      "  District 1: Diana DeGette (D). Phone 202-225-4431. 2111 Rayburn House Office Building Washington DC 20515-0601. https://degette.house.gov. Term ends 2027-01-03. Id D000197.",
+      "Not on the list of sitting members now, though votes of theirs are stored. Only what the vote files printed is known:",
+      "  John Hickenlooper (D), Senate. Id S408.",
+      "From the public list of sitting members kept by volunteers, read once a day: https://unitedstates.github.io/congress-legislators/legislators-current.json",
+    ]) {
+      expect(lines).toContain(line);
+    }
+    expect(mismatches(structuredContent, schemaOf("congress_members"))).toEqual([]);
+  });
+
+  it("knows a territory's member at large, and refuses a place that is not a state", async () => {
+    const { call } = caller(street.t);
+    const { content, structuredContent } = await call("congress_members", { state: "Puerto Rico" });
+    expect(structuredContent.members).toEqual([expect.objectContaining({ id: "H001103", name: "Pablo José Hernández", district: 0, seated: true })]);
+    expect(content[0].text).toContain("Puerto Rico in Congress: 0 senators and 1 representative on the list of sitting members.");
+    expect(content[0].text).toContain("  At large: Pablo José Hernández (D).");
+    expect((await call("congress_members", { state: "Mordor" })).isError).toBe(true);
+    expect((await call("congress_members", {})).content[0].text).toContain('congress_members needs "state".');
+  });
+});
+
+describe("what the server says about Congress", () => {
+  it("says in its instructions and its guide that Congress is copied from the chambers' files, with no model and no audio", async () => {
+    const { ask, get } = caller(street.t);
+    const { instructions } = (await ask("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test", version: "1" } })).body.result;
+    for (const said of [
+      "copied every hour from the House Clerk's and the Senate's own published files",
+      "No model is involved in the Congress record, and it has no audio: the House votes by card",
+      "Start with congress_votes",
+      "Start with list_poles",
+    ]) {
+      expect(instructions).toContain(said);
+    }
+    const page = await (await get()).text();
+    expect(page).toContain("read how city councils and Congress voted");
+    expect(page).toContain("copied every hour from the House Clerk's and");
+    expect(page).toContain("there is no audio: the House votes by card");
+    for (const name of NAMES) expect(page).toContain(`  ${name}: `);
+  });
+
+  it("says in every Congress tool's description where the record comes from", async () => {
+    const { ask } = caller(street.t);
+    const tools = (await ask("tools/list", undefined, { "MCP-Protocol-Version": "2025-11-25" })).body.result.tools.filter((tool: any) => tool.name.startsWith("congress_"));
+    expect(tools).toHaveLength(4);
+    for (const tool of tools.filter((one: any) => one.name !== "congress_members")) {
+      expect(tool.description).toMatch(/House Clerk's and the Senate's (own )?published files/);
+      expect(tool.description).toMatch(/[Nn]o model/);
+      expect(tool.description).toMatch(/no audio/);
+    }
+    // The members are not from a chamber's file, and the tool says where they are from.
+    expect(tools.find((tool: any) => tool.name === "congress_members").description).toContain("github.com/unitedstates/congress-legislators");
   });
 });
 

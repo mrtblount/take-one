@@ -1,11 +1,11 @@
 // MCP: the record, for an agent. One address, POST /mcp, that Claude, ChatGPT, Cursor or any other
-// agent can be pointed at to read what is on the poles without opening the site.
+// agent can be pointed at to read what is on the poles, and how Congress voted, without opening the site.
 //
 // It is open and it only reads. The record is public and nobody signs in here, so there is no consent
 // page and no key to hand out. (Convex's own MCP component is for apps where a person approves an agent
 // to act on their private data. This app has none.) Like everything else that is open, it has a limit.
 //
-// This file is the door. The protocol is in mcp/protocol.ts and the tools are in mcp/tools.ts.
+// This file is the door. The protocol is in mcp/protocol.ts and the tools are listed in mcp/tools.ts.
 import { env, httpAction, type ActionCtx } from "./_generated/server";
 import { limits, MCP_CALLS_A_MINUTE } from "./counts";
 import { answer, VERSIONS, type Server } from "./mcp/protocol";
@@ -15,13 +15,18 @@ const NAME = { name: "take-one", title: "Take One", version: "1.0.0" };
 
 /** What a model is told once, before it picks a tool. */
 const INSTRUCTIONS = [
-  "Take One is a public record of how city council members voted, read from the official recordings of council meetings.",
+  "Take One is a public record of votes, of two kinds.",
+  "City councils: how each member voted, read from the official recording of the meeting, with the member's own voice.",
   "A pole is one city council, a flyer is one decision of a meeting, and a tab is one member's vote on it.",
   "Start with list_poles, then get_meeting for a meeting's decisions, or find_decisions to search every meeting by words.",
   "get_tab gives one member's vote with their words and the audio, and get_member_votes gives one member's votes across meetings.",
-  "Votes were read from the roll call by code, never decided by a model, and checked against the clerk's own record where there is one.",
-  "Headlines and summaries are a model's words, kept only after code checked them against the agenda and the recording.",
-  "Say only what the tools return: a blank vote means the answer could not be made out, and where the recording and the clerk's record differ, give both.",
+  "Council votes were read from the roll call by code, never decided by a model, and checked against the clerk's own record where there is one.",
+  "Council headlines and summaries are a model's words, kept only after code checked them against the agenda and the recording.",
+  "Congress: the roll calls of the U.S. House and Senate, copied every hour from the House Clerk's and the Senate's own published files.",
+  "No model is involved in the Congress record, and it has no audio: the House votes by card, and these are files, not recordings.",
+  "Start with congress_votes for the newest votes, a state's members on each, or votes on a subject.",
+  "congress_roll_call gives one roll call with its bill, congress_member_votes one member's votes, and congress_members who sits for a state.",
+  "Say only what the tools return: a blank council vote means the answer could not be made out, and where a recording and a clerk's record differ, give both.",
   "Pass on the links in the answers so a person can check.",
 ].join(" ");
 
@@ -67,17 +72,22 @@ export const guide = httpAction(async (_ctx, request) => {
     "Take One, for agents",
     "",
     "This address is an MCP server (Model Context Protocol, over Streamable HTTP). Point Claude, ChatGPT,",
-    "Cursor or any other agent at it to read how city council members voted, without opening the site:",
+    "Cursor or any other agent at it to read how city councils and Congress voted, without opening the site:",
     "",
     `  ${address}`,
     "",
     "It only reads, and it needs no sign-in and no key.",
     "",
-    "What it holds. Take One reads the official recording of a city council meeting. A pole is one city",
+    "City councils. Take One reads the official recording of a council meeting. A pole is one city",
     "council. A flyer is one decision of a meeting. A tab is one member's vote on that decision, with the",
     "moment in the recording that shows it. Votes are read from the roll call by code, never decided by a",
     "model, and checked against the clerk's own record where there is one. An answer that could not be",
     "made out is left blank, with the reason.",
+    "",
+    "Congress. The roll calls of the U.S. House and Senate, copied every hour from the House Clerk's and",
+    "the Senate's own published files and counted against the totals in the same file. No model is",
+    "involved, and there is no audio: the House votes by card, and these are files, not recordings.",
+    "Every answer says how far the record goes, and carries the address of the chamber's file.",
     "",
     "The tools:",
     ...TOOLS.map((tool) => `  ${tool.name}: ${tool.title}`),

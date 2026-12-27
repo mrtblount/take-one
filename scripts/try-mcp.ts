@@ -1,9 +1,10 @@
 // Try the MCP endpoint from outside, the way an agent's client reaches it.
 //
-// Usage: npx tsx scripts/try-mcp.ts <address>      e.g. https://<deployment>.convex.site/mcp
+// Usage: npx tsx scripts/try-mcp.ts <address> [state]      e.g. https://<deployment>.convex.site/mcp CO
 //
 // It connects with the official MCP client, lists the tools, and calls each one once with arguments
-// taken from the answer before. The official client checks every answer against the tool's own output
+// taken from the answer before: the council tools first, then the Congress tools for one state
+// (Colorado unless another is given). The official client checks every answer against the tool's own output
 // schema. Then it asks the same address in the newest protocol version by hand, because the official
 // client (1.x) opens with a handshake and 2026-07-28 has none. It prints a line or two per step and
 // exits with an error if anything is not as it should be.
@@ -12,17 +13,19 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 const NEWEST = "2026-07-28";
-const TOOLS = ["list_poles", "get_meeting", "find_decisions", "get_member_votes", "get_tab"];
+const TOOLS = ["list_poles", "get_meeting", "find_decisions", "get_member_votes", "get_tab", "congress_votes", "congress_roll_call", "congress_member_votes", "congress_members"];
 
 type Options = {
   /** How requests are sent. The tests pass one that reaches the test backend with no network in between. */
   fetch?: typeof fetch;
   say?: (line: string) => void;
+  /** The state whose members the Congress tools are asked about. */
+  state?: string;
 };
 // The answers are read below as whatever the server sent (`any`), and checked by hand.
 
 /** Runs every step against one address. Returns what was wrong, in words: nothing when all is well. */
-export async function tryMcp(address: string, { fetch: send = fetch, say = console.log }: Options = {}): Promise<string[]> {
+export async function tryMcp(address: string, { fetch: send = fetch, say = console.log, state = "CO" }: Options = {}): Promise<string[]> {
   const wrong: string[] = [];
   const expect = (ok: boolean, what: string) => {
     if (!ok) {
@@ -94,6 +97,42 @@ export async function tryMcp(address: string, { fetch: send = fetch, say = conso
       say(`  Share page: ${tab.shareUrl}`);
     }
   }
+  // Congress, for one state: the newest votes, one of them in full, who sits for the state, and one member's votes.
+  const newest = await call("congress_votes", { state, limit: 3 });
+  const rollCall = newest.rollCalls?.[0];
+  if (!rollCall) {
+    expect(false, "no roll call of Congress is stored, so the other Congress tools could not be tried");
+  } else {
+    expect(newest.rollCalls.every((one: any) => /^https:\/\/(clerk\.house\.gov|www\.senate\.gov)\//.test(one.sourceUrl)), "a roll call does not carry its chamber's own file address");
+    expect(newest.rollCalls.every((one: any) => one.delegation !== null), `congress_votes did not say how ${state} voted`);
+    say(`  ${rollCall.date}: ${rollCall.said}`);
+    say(`  ${state}: ${JSON.stringify(rollCall.delegation)}`);
+    const one = await call("congress_roll_call", { key: rollCall.key, state });
+    expect(one.rollCall?.key === rollCall.key && one.rollCall?.sourceUrl === rollCall.sourceUrl, "congress_roll_call answered about another roll call");
+    expect(JSON.stringify(one).length < 12_000, "congress_roll_call gave more than one state's votes");
+    if (one.bill) say(`  The bill: ${one.bill.title} (${one.bill.sourceUrl})`);
+    // The votes on the same bill, found by its number: the search the hard way round.
+    const measured = newest.rollCalls.find((each: any) => each.measure && /^(H|S)\./.test(each.measure));
+    if (measured) {
+      const about = await call("congress_votes", { about: measured.measure, limit: 5 });
+      expect((about.rollCalls ?? []).some((each: any) => each.key === measured.key), `congress_votes about "${measured.measure}" did not find ${measured.key}`);
+    }
+    const seats = await call("congress_members", { state });
+    const sitting = (seats.members ?? []).filter((person: any) => person.seated);
+    say(`  ${sitting.map((person: any) => `${person.name} (${person.party})`).join(", ")}`);
+    const person = sitting[0] ?? seats.members?.[0];
+    if (!person) {
+      expect(false, `congress_members has nobody for ${state}`);
+    } else {
+      const record = await call("congress_member_votes", { member: person.id, limit: 3 });
+      expect(record.member?.id === person.id, "congress_member_votes answered about another member");
+      expect((record.votes ?? []).length > 0, `congress_member_votes has no vote for ${person.name}`);
+      say(`  ${person.name}: ${JSON.stringify(record.tally)} over ${record.stored} votes. Newest: ${record.votes?.[0]?.vote} on ${record.votes?.[0]?.key}.`);
+      const byName = await call("congress_member_votes", { member: person.name, state, limit: 1 });
+      expect(byName.member?.id === person.id, `congress_member_votes did not find ${person.name} by name`);
+    }
+  }
+
   // What a model gets wrong comes back as a tool's answer it can read, not as a protocol error.
   const refused: any = await client.callTool({ name: "get_meeting", arguments: {} }).catch((error: unknown) => ({ threw: String(error) }));
   expect(refused.isError === true, `a call without its argument should come back as a tool error, and came back as ${JSON.stringify(refused).slice(0, 200)}`);
@@ -136,12 +175,12 @@ export async function tryMcp(address: string, { fetch: send = fetch, say = conso
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [address] = process.argv.slice(2);
+  const [address, state] = process.argv.slice(2);
   if (!address) {
-    console.error("usage: npx tsx scripts/try-mcp.ts <address>      e.g. https://<deployment>.convex.site/mcp");
+    console.error("usage: npx tsx scripts/try-mcp.ts <address> [state]      e.g. https://<deployment>.convex.site/mcp CO");
     process.exit(2);
   }
-  tryMcp(address).then(
+  tryMcp(address, { state }).then(
     (wrong) => {
       console.log(wrong.length === 0 ? "\nAll of it worked." : `\n${wrong.length} thing${wrong.length === 1 ? "" : "s"} wrong:\n${wrong.map((what) => `  ${what}`).join("\n")}`);
       process.exit(wrong.length === 0 ? 0 : 1);

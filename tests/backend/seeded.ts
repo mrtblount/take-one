@@ -1,18 +1,29 @@
-// A small street for the MCP tests: two councils and three meetings, put up the way the app puts a
-// meeting up (the same internal functions, in the same order), so the tools are asked about real rows.
+// What the MCP tests ask about. A small street: two councils and three meetings, put up the way the
+// app puts a meeting up (the same internal functions, in the same order), so the tools are asked
+// about real rows. And Congress, kept from the chambers' own files the way the hourly look keeps it.
 //
 // Denver, 14 December: the vote on the raises as it was heard, with one answer left blank and one that
 // the clerk's record has differently, and three items passed on one roll call.
 // Denver, 7 December: a bill that failed, and one the clerk's record says was not adopted (taken down).
 // Pittsburgh, 9 December: still going up. One flyer is posted and the meeting is not finished.
+// Congress: House roll call 383 and Senate vote 340 of 2026 with every member's vote, the status file
+// of the bill the House voted on, and five people from the public list of sitting members.
 import aggregateTest from "@convex-dev/aggregate/test";
 import rateLimiterTest from "@convex-dev/rate-limiter/test";
 import { register as registerMachines } from "@convex-dev/state-machines/test";
 import { convexTest, type TestConvex } from "convex-test";
 import { internal } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
+import { billUrl, readBill } from "../../convex/rollcall/bill";
+import { houseUrl, readHouse } from "../../convex/rollcall/house";
+import { readPeople, rosterOf } from "../../convex/rollcall/people";
+import { readSenate, senateUrl } from "../../convex/rollcall/senate";
 import schema from "../../convex/schema";
 import cities from "../../data/cities.json";
+import bill6504 from "../fixtures/congress/BILLSTATUS-119hr6504.xml?raw";
+import house383 from "../fixtures/congress/house-2026-383.xml?raw";
+import listed from "../fixtures/congress/legislators-current-cut.json";
+import senate340 from "../fixtures/congress/senate-2026-340.xml?raw";
 import excerpt from "../fixtures/denver-13100-item-26-1762.json";
 
 const modules = import.meta.glob("../../convex/**/*.ts");
@@ -112,7 +123,23 @@ async function cutEveryClip(t: T, key: string) {
   return await t.mutation(internal.tabs.attachClips, { clips });
 }
 
-/** The street the tests ask about. */
+export const HOUSE_383 = houseUrl(2026, 383);
+export const SENATE_340 = senateUrl(2026, 340);
+export const BILL_6504 = billUrl("119-hr-6504")!;
+/** The two vote files as read, for a test that needs to know who is in them. */
+export const inTheFiles = { house: readHouse(house383, HOUSE_383)!, senate: readSenate(senate340, SENATE_340)! };
+
+/** Keeps the two roll calls, the listed members and the House bill, the way the hourly look does. */
+async function congress(t: T) {
+  const known = await t.mutation(internal.uscongress.seat, { people: readPeople(listed) });
+  for (const chamber of ["house", "senate"] as const) {
+    const { rollCall, cast } = inTheFiles[chamber];
+    await t.mutation(internal.uscongress.keep, { rollCall, ...rosterOf(known).place(chamber, cast) });
+  }
+  await t.mutation(internal.uscongress.keepBill, { bill: readBill(bill6504, "119-hr-6504", BILL_6504) });
+}
+
+/** The street and the Congress record the tests ask about. */
 export async function seeded() {
   const t = convexTest(schema, modules);
   registerMachines(t);
@@ -182,5 +209,6 @@ export async function seeded() {
   await t.mutation(internal.billposter.awaitAudio, { meetingId: december9 });
   await cutEveryClip(t, "pittsburgh-12187");
 
+  await congress(t);
   return { t, compared, raises, consent, zoning, fees, bridge, tabOf };
 }
