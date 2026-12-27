@@ -146,8 +146,9 @@ async function admit(ctx: ActionCtx, request: Request, calls: number): Promise<n
 }
 
 /**
- * Who is calling, as the key their calls are counted under: the address they call from, hashed so the
- * counter does not keep addresses. Callers with no address share one allowance.
+ * Who is calling, as the key their calls are counted under: the address they call from, hashed so that
+ * the counter holds no address in the clear. (A light cover, not anonymity: there is no secret in the
+ * hash.) Callers with no address share one allowance.
  */
 async function callerKey(ctx: ActionCtx, request: Request): Promise<string> {
   const ip = await ctx.meta.getRequestMetadata().then(
