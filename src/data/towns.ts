@@ -41,6 +41,24 @@ export const meetingsOf = ({ pole, earlier, goingUp }: Town) => [
   ...goingUp,
 ];
 
+/** Its meetings that are up, newest first. */
+export const heldBy = ({ pole, earlier }: Town) =>
+  [pole, ...earlier].filter(isUp);
+
+/** A list in order of date, cut wherever the month changes. */
+export function byMonth<T extends { date: string }>(
+  list: T[],
+): { month: string; of: T[] }[] {
+  const months: { month: string; of: T[] }[] = [];
+  for (const one of list) {
+    const month = one.date.slice(0, 7);
+    const last = months[months.length - 1];
+    if (last?.month === month) last.of.push(one);
+    else months.push({ month, of: [one] });
+  }
+  return months;
+}
+
 /**
  * As much of a list as there is room for, and the rest of it. Saying that there is more takes up a
  * place itself, so it is never said of only one.

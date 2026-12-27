@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router";
 import type { TabPage as TabPageView, TabView } from "../../convex/views";
-import { useAnnounced, useTab, useTornCounts } from "../data/hooks";
+import { useAnnounced, useFile, useTab, useTornCounts } from "../data/hooks";
 import { FlagButton } from "../flag/FlagButton";
 import { missing } from "../flyer/caveats";
 import { Result } from "../flyer/Result";
@@ -49,19 +49,33 @@ export function TabSheets({ page }: { page: TabPageView }) {
 }
 
 /** Most people arrive here from a link, with no idea what they are looking at. */
-function WhatThisIs({ page: { city, meeting } }: { page: TabPageView }) {
+function WhatThisIs({ page: { tab, city, meeting } }: { page: TabPageView }) {
   return (
-    <p>
-      Somebody tore this tab off a flyer. The flyer is one decision by the{" "}
-      {city.name} {city.body} on {shortDate(meeting.date)}. The tab is one
-      member&rsquo;s vote.
-    </p>
+    <div className="grid gap-3">
+      <p>
+        Somebody tore this tab off a flyer. The flyer is one decision by the{" "}
+        {city.name} {city.body} on {shortDate(meeting.date)}. The tab is one
+        member&rsquo;s vote.
+      </p>
+      <p>
+        <Link
+          to={{
+            pathname: `/votes/${city.slug}`,
+            search: `?member=${tab.memberId}`,
+          }}
+          className="font-bold underline"
+        >
+          See all of {tab.memberName}&rsquo;s votes
+        </Link>
+      </p>
+    </div>
   );
 }
 
 function LooseTab({ page }: { page: TabPageView }) {
   const { tab, flyer, meeting } = page;
   const torn = useTornCounts(meeting.key)?.tabs[tab.id] ?? 0;
+  const file = useFile(page);
   return (
     <article className="loose-tab" data-paper={flyer.paper}>
       <title>{`${tab.memberName} on ${flyer.headline} | Take One`}</title>
@@ -80,6 +94,13 @@ function LooseTab({ page }: { page: TabPageView }) {
           >
             {flyer.headline}
           </Link>
+        </p>
+        <p className="loose-file">
+          <a href={meeting.sourceUrl} target="_blank" rel="noreferrer">
+            {file
+              ? `File ${file}, in the clerk’s record`
+              : "The clerk’s record of this meeting"}
+          </a>
         </p>
         {hasVoice(page) ? (
           <>

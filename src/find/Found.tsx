@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { FoundFlyer } from "../../convex/views";
 import { useSearch } from "../data/hooks";
@@ -16,6 +16,15 @@ export function Found({ text, onClear }: Props) {
   const [found, setFound] = useState(answer);
   if (answer && answer !== found) setFound(answer);
 
+  // Somebody who opened an address with a search in it is still at the top of the page, a flyer away.
+  const isIn = found !== undefined;
+  useEffect(() => {
+    if (isIn && window.scrollY === 0)
+      document
+        .querySelector(".finder")
+        ?.scrollIntoView({ behavior: "instant" });
+  }, [isIn]);
+
   return (
     <Notice name="found" className="found">
       <p>Looking for</p>
@@ -24,10 +33,10 @@ export function Found({ text, onClear }: Props) {
       </WoodType>
       <p role="status">
         {!found
-          ? "Looking on every pole."
+          ? "Looking in every town."
           : found.length
-            ? `It is on ${count(found.length, "flyer")}.`
-            : "No flyer on any pole has these words."}
+            ? `It is in ${count(found.length, "decision")}.`
+            : "No decision in any town has these words."}
       </p>
       {found && found.length > 0 && (
         <>

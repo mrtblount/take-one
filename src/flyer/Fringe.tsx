@@ -62,6 +62,10 @@ export function Fringe({ pole, flyer, torn, cue }: Props) {
               <Cue
                 narrow={roomier(i % narrow, narrow)}
                 wide={roomier(i % wide, wide)}
+                apart={
+                  ((i % wide) + 0.5) / wide > 0.45 &&
+                  ((i % wide) + 0.5) / wide < 0.7
+                }
               >
                 {cue.words}
               </Cue>

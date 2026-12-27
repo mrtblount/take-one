@@ -1,0 +1,150 @@
+/* Notes in somebody's hand, naming the parts of the street for whoever has not been here before. */
+@layer components {
+  .note {
+    display: flex;
+    font-family: var(--font-marker);
+    font-size: 29px;
+    line-height: 0.95;
+    pointer-events: none;
+  }
+  .note svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* It fades where it was, and its place closes up when the page is turned. */
+  .note[data-gone] {
+    visibility: hidden;
+    opacity: 0;
+    transition: 260ms;
+    transition-property: opacity, visibility;
+  }
+  @media (width < 68rem) {
+    .note[data-on="wide"] {
+      display: none;
+    }
+  }
+  @media (width >= 68rem) {
+    .note[data-on="narrow"] {
+      display: none;
+    }
+  }
+  .notes-switch {
+    font-size: 0.9em;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    white-space: nowrap;
+  }
+
+  .note[data-of="flyer"] {
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    margin: 12px -14px 0 0;
+    rotate: -2deg;
+  }
+  .note[data-of="flyer"] svg {
+    width: 52px;
+  }
+  /* On a phone it is written on the wood over the flyer, in chalk. */
+  .note[data-of="flyer"][data-on="narrow"] {
+    justify-content: center;
+    margin: -10px 0 8px;
+    color: var(--color-chalk);
+  }
+  .note[data-of="flyer"][data-on="narrow"] svg {
+    width: 26px;
+    margin-bottom: -10px;
+  }
+
+  /* Beside "take one". Where there is more wood on the other side of the arrow, it goes there. */
+  .note[data-of="tab"] {
+    position: absolute;
+    font-size: 26px;
+    rotate: -2deg;
+  }
+  @container flyer (width >= 470px) {
+    .note[data-of="tab"] {
+      top: 22px;
+      left: 216px;
+      width: 7.6em;
+    }
+    .cue[data-wide="left"] .note[data-of="tab"] {
+      right: 210px;
+      left: auto;
+    }
+    .cue[data-apart] .note[data-of="tab"] {
+      top: -28px;
+      right: auto;
+      left: 52px;
+    }
+  }
+  /* A phone has no wood to spare on either side, so it goes under, across the middle of the sheet. */
+  @container flyer (width < 470px) {
+    .note[data-of="tab"] {
+      top: 66px;
+      left: calc(var(--across) * -50cqw);
+      white-space: nowrap;
+      translate: -50% 0;
+    }
+    [data-cued] .fringe:has(.note) {
+      row-gap: 118px;
+    }
+  }
+
+  .note[data-of="meeting"] {
+    gap: 2px;
+    width: 92px;
+    margin: -8px -40px -8px -8px;
+    font-size: 20.5px;
+    line-height: 0.86;
+    rotate: -3deg;
+  }
+  .note[data-of="meeting"] svg {
+    order: -1;
+    width: 26px;
+    height: 21px;
+    margin-top: 10px;
+  }
+
+  /* A narrower street has no room beside the plates, so it is written under the one it points at. */
+  @media (68rem <= width < 86rem) {
+    .note[data-of="meeting"] {
+      width: 150px;
+      margin: -4px -50px -4px 104px;
+    }
+    .note[data-of="meeting"] svg {
+      margin: 0 4px 0 0;
+      rotate: 84deg;
+    }
+  }
+
+  .note[data-of="town"] {
+    position: absolute;
+    z-index: 4;
+    top: 222px;
+    left: calc(10% + 46px);
+    width: 104px;
+    font-size: 28px;
+    rotate: -3deg;
+  }
+  .note[data-of="town"] svg {
+    width: 30px;
+    height: 45px;
+    margin-top: 14px;
+  }
+  /* It belongs with the other notes, and those are where the flyers are. */
+  .scene:not(:has(.statement)) .note[data-of="town"] {
+    display: none;
+  }
+  /* Where the second pole stands this close to the first, there is no sky between them to write on. */
+  @media (width < 80rem) {
+    .note[data-of="town"] {
+      display: none;
+    }
+  }
+}

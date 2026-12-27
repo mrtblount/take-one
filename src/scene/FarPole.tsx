@@ -32,7 +32,9 @@ export function FarPole({ town }: { town: Town }) {
             {duration(pole.durationMs).replace(/(\d) /g, "$1\u00a0")}
             <br />
             <u>
-              {pole.flyers ? count(pole.flyers, "flyer") : "No flyers up yet"}
+              {pole.flyers
+                ? `See its ${count(pole.flyers, "decision").replace(" ", "\u00a0")}`
+                : "No decisions up yet"}
             </u>
           </span>
         ) : (

@@ -97,4 +97,21 @@ One action fetches what is missing, keeps a roll call and its votes in one trans
 schedules itself again while more remains, so the first run filled the year in 13 runs and five
 and a half minutes (`convex/uscongress.ts`, `convex/crons.ts`). The readers are plain code tested
 on real files (`convex/rollcall/`, `tests/rollcall/`). It has no voices: the House votes by card,
-so there is no spoken answer to cut. It has run on the dev deployment only.
+so there is no spoken answer to cut. On production the first fill took about six minutes, and a
+recount there gives the same numbers.
+
+### 2026-12-27 - 2da05c7
+The owner loved the poles and could not tell what he was looking at or how to get around, and
+said a judge looking fast would not either. A newcomer could not tell four things: the home page
+showed one decision of eight; nothing said that a pole is a council, a flyer one decision and a
+tab one member's vote; nothing said where you were; and there was no view of everything a council
+voted on. Claude described three ways to fix it. He said the explanation did not make sense
+either, and to build the first so he could judge it by looking. He looked on the dev site and
+said to go with it. Now a sign across the top of every page gives the address in plain words
+(town, who votes, meeting, decisions), and each part opens a list (`src/signs/`). On a first visit
+a few handwritten notes name the parts and leave at the first tear (`src/notes/`). The home page
+lists the meeting's decisions. `/votes/<city>` is one sheet per council, every decision down the
+side and every member across the top, and a name narrows it to one member (`src/pages/Votes.tsx`,
+`src/votes/`). The sheet is put together by one pure function with tests (`src/votes/sheet.ts`,
+`tests/votes.test.ts`). A flyer reached by a link is pointed out. Front end only: the queries did
+not change.

@@ -37,6 +37,20 @@ export const dayAndYear = (date: string) => ({
   year: date.slice(0, 4),
 });
 
+const ON_SIGN = written({
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+const MONTH = written({ month: "long", year: "numeric" });
+
+/** "Mon Dec 21, 2026": a whole day in as few letters as a street sign would use. */
+export const signDate = (date: string) =>
+  ON_SIGN.format(day(date)).replace(",", "");
+/** "December 2026" */
+export const monthOf = (date: string) => MONTH.format(day(date));
+
 /** "1 tab", "13 tabs" */
 export const count = (n: number, one: string, many = `${one}s`) =>
   `${n} ${n === 1 ? one : many}`;

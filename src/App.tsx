@@ -11,9 +11,10 @@ import { Nothing } from "./pages/Nothing";
 import { PolePage } from "./pages/PolePage";
 import { Street } from "./pages/Street";
 import { TabPage } from "./pages/TabPage";
+import { Votes } from "./pages/Votes";
 import { Pocket } from "./pocket/Pocket";
 import { Ground } from "./scene/Ground";
-import { Masthead } from "./scene/Masthead";
+import { SignBar } from "./signs/SignBar";
 import { TearProvider } from "./tear/TearProvider";
 
 /** Where the router keeps how far down each page was left. */
@@ -36,7 +37,7 @@ if (opened?.type === "navigate") {
 function Frame() {
   return (
     <TearProvider>
-      <Masthead />
+      <SignBar />
       <main>
         <Outlet />
       </main>
@@ -54,6 +55,7 @@ const DEV_PAGES = import.meta.env.DEV
       { path: "/dev/tabs", lazy: () => import("./dev/Tabs") },
       { path: "/dev/going-up", lazy: () => import("./dev/GoingUp") },
       { path: "/dev/statements", lazy: () => import("./dev/Statements") },
+      { path: "/dev/votes", lazy: () => import("./dev/Votes") },
       { path: "/dev/street", lazy: () => import("./dev/Street") },
     ]
   : [];
@@ -71,6 +73,7 @@ const router = createBrowserRouter([
       { path: "/tab/:id", element: <TabPage /> },
       // The backend answers /t/<id> first when it can. This is for when it is not in front.
       { path: "/t/:id", loader: ({ params }) => redirect(`/tab/${params.id}`) },
+      { path: "/votes/:city", element: <Votes /> },
       { path: "/how", element: <How /> },
       { path: "/ask", element: <Ask /> },
       ...DEV_PAGES,

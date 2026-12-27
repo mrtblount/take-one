@@ -1,0 +1,397 @@
+/* A clerk's tally sheet, stapled to a board as wide as the street. Ruled like a form, typed like the
+   flyers, and a nay is reversed out of black here as it is everywhere else. */
+@layer components {
+  .board {
+    min-height: calc(100svh - var(--sign-h));
+    padding: 18px 8px 90px;
+    background:
+      linear-gradient(rgb(12 9 7 / 0.42), rgb(12 9 7 / 0.12) 220px),
+      var(--tx-litter, none) 50% 0 / max(100%, 640px) auto,
+      var(--tx-wood, none) 50% 0 / max(100%, 640px) auto,
+      var(--color-wood);
+  }
+  .tally-sheet {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    width: fit-content;
+    min-width: min(100%, 900px);
+    max-width: 1280px;
+    margin-inline: auto;
+    padding: 34px 16px 26px;
+    box-shadow: 5px 12px 22px rgb(8 5 3 / 0.6);
+    font-family: var(--font-typed);
+    font-size: 16.5px;
+    line-height: 1.32;
+  }
+  .tally-top {
+    display: grid;
+    gap: 14px 40px;
+  }
+  .tally-top > div {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+  }
+  .tally-whose {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    font-weight: 700;
+  }
+  .tally-whose select {
+    flex: 1;
+    min-width: 200px;
+    max-width: 320px;
+    height: 44px;
+    padding: 4px 8px 0;
+    border: 2px solid var(--color-toner);
+    background: rgb(255 255 255 / 0.4);
+    font-weight: 400;
+  }
+  .tally-marks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 28px;
+    font-size: 14.5px;
+  }
+  .tally-marks li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tally-marks .box {
+    width: 28px;
+    height: 22px;
+  }
+  .tally-months {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+  }
+
+  /* The two marks a box can carry. */
+  .tally-marks i,
+  .piles a::after {
+    font-family: var(--font-wood);
+    font-style: normal;
+  }
+  i[data-why]::after,
+  .piles [data-why]::after {
+    content: "”";
+    font-size: 24px;
+    line-height: 0;
+    vertical-align: -0.34em;
+  }
+  i[data-differs]::before {
+    content: "*";
+    font-size: 26px;
+    line-height: 0;
+    vertical-align: -0.34em;
+  }
+
+  .tally-record {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 30px;
+    padding-block: 14px 10px;
+    border-block: 4px solid;
+  }
+  .tally-record > div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 5px;
+  }
+  .tally-record dd {
+    font-family: var(--font-wood);
+    font-size: 58px;
+    line-height: 0.8;
+  }
+  .tally-record dt {
+    font-size: 15px;
+  }
+
+  /* The day of a meeting, on a black band across the sheet. */
+  .tally-day {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 22px;
+    padding: 10px 12px 6px;
+    background: var(--color-toner);
+    color: var(--paper);
+    font-size: 15px;
+    font-weight: 400;
+  }
+  .tally-day h2 {
+    font-family: var(--font-wood);
+    font-size: 27px;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .tally-day a {
+    margin-left: auto;
+  }
+  /* A link to a month stops below the names, which stay up. */
+  .ledger .tally-day h2 {
+    scroll-margin-top: calc(var(--heads) + 8px);
+  }
+  .tally-headline {
+    text-wrap: pretty;
+  }
+  .tally-why {
+    font-size: 14px;
+  }
+  .tally-outcome {
+    display: grid;
+    align-content: start;
+    font-family: var(--font-wood);
+    font-size: 19px;
+    font-weight: 400;
+    line-height: 0.98;
+    text-transform: uppercase;
+  }
+  .tally-outcome small {
+    font-size: 0.66em;
+  }
+  .tally-caveats summary,
+  .tally-flagged {
+    width: fit-content;
+    font-family: var(--font-marker);
+    font-size: 21px;
+    line-height: 1.1;
+    cursor: pointer;
+  }
+  .tally-caveats .flyer-reasons {
+    margin-block: 6px 4px;
+    font-size: 14px;
+  }
+  .tally-held {
+    font-size: 15px;
+  }
+  .tally-held s {
+    text-decoration-thickness: 0.1em;
+  }
+
+  /* A box: one member's vote. */
+  .box {
+    position: relative;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-wood);
+    font-weight: 400;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .sheet a.box {
+    text-decoration: none;
+  }
+  .box[data-vote="no"] > span {
+    background: var(--color-toner);
+    color: var(--paper);
+  }
+  .box > span {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding-top: 0.08em;
+  }
+  .box[data-vote="blank"]:empty,
+  .box[data-vote="blank"] > span {
+    border: 1.5px dashed rgb(20 17 15 / 0.7);
+  }
+  a.box:hover {
+    outline: 3px solid var(--color-toner);
+    outline-offset: -1px;
+  }
+
+  .ledger {
+    --heads: calc(var(--longest) * 9.2px + 26px);
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+  }
+  .ledger :is(th, td) {
+    border-right: 1px solid rgb(20 17 15 / 0.55);
+    border-bottom: 1px solid rgb(20 17 15 / 0.55);
+    font-weight: 400;
+    text-align: left;
+    vertical-align: top;
+  }
+  .ledger :is(th, td):first-child {
+    border-left: 1px solid rgb(20 17 15 / 0.55);
+  }
+  /* The names stay in sight on the way down. */
+  .ledger thead th {
+    position: sticky;
+    z-index: 3;
+    top: var(--sign-kept);
+    height: var(--heads);
+    border-top: 1px solid rgb(20 17 15 / 0.55);
+    border-bottom: 3px solid var(--color-toner);
+    background: var(--paper);
+    vertical-align: bottom;
+  }
+  .ledger thead th:first-child {
+    width: auto;
+  }
+  .ledger thead th:nth-child(-n + 2) {
+    padding: 0 10px 6px;
+  }
+  .ledger thead th:nth-child(2) {
+    width: 108px;
+  }
+  .ledger thead th:nth-child(n + 3) {
+    width: clamp(41px, calc(660px / var(--voters)), 62px);
+  }
+  .ledger thead th > a {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    padding: 7px 0 0;
+    font-size: 15px;
+    line-height: 1.05;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .ledger thead a:hover {
+    background: var(--color-toner);
+    color: var(--paper);
+  }
+  .ledger tbody > tr > .ledger-day {
+    border: 0;
+  }
+  .ledger tbody > tr > th[scope="row"] {
+    padding: 10px 12px 7px;
+  }
+  .ledger tbody td:nth-child(2) {
+    padding: 11px 8px 6px;
+  }
+  .ledger td:nth-child(n + 3) {
+    height: 1px;
+    padding: 0;
+  }
+  .ledger .tally-held {
+    padding: 10px 12px 7px;
+  }
+  .ledger .box {
+    width: 100%;
+    height: 100%;
+    min-height: 46px;
+    padding: 3px;
+    font-size: 21px;
+  }
+  .ledger .box > span {
+    max-height: 52px;
+  }
+  .ledger
+    .box:is(
+      [data-vote="absent"],
+      [data-vote="abstain"],
+      [data-vote="excused"],
+      [data-vote="recused"]
+    ) {
+    font-size: 13.5px;
+  }
+  .box > span {
+    position: relative;
+  }
+  .box[data-why] > span::after,
+  .box[data-differs] > span::before {
+    position: absolute;
+    right: 3px;
+    font-size: 19px;
+    line-height: 1;
+  }
+  .box[data-why] > span::after {
+    content: "”";
+    top: 2px;
+  }
+  .box[data-differs] > span::before {
+    content: "*";
+    bottom: -5px;
+  }
+
+  /* One decision after another. */
+  .slips > ul > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 16px;
+    padding: 13px 2px 10px;
+    border-bottom: 2px solid;
+  }
+  .slips .tally-outcome {
+    justify-items: end;
+    max-width: 6.4em;
+    font-size: 23px;
+    text-align: right;
+  }
+  .slips > ul > li[data-alone] {
+    grid-template-columns: 78px minmax(0, 1fr) auto;
+  }
+  .slips li > .box {
+    align-self: start;
+    height: 50px;
+    font-size: 36px;
+  }
+  .slips li > .box:not([data-vote="aye"], [data-vote="no"]) {
+    font-size: 23px;
+  }
+  .piles {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 4px;
+  }
+  .piles > div {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: 12px;
+    padding-top: 5px;
+    border-top: 1px solid rgb(20 17 15 / 0.4);
+  }
+  .piles .box {
+    height: 30px;
+    font-size: 23px;
+  }
+  .piles .box:not([data-vote="aye"], [data-vote="no"]) {
+    font-size: 17px;
+  }
+  .piles dd {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 16px;
+  }
+  .piles dd a {
+    padding-block: 6px 4px;
+  }
+  .piles dd [data-differs]::after {
+    content: "*";
+  }
+  .piles dd [data-why][data-differs]::after {
+    content: "” *";
+  }
+
+  @media (width >= 68rem) {
+    .board {
+      padding: 30px 34px 130px;
+    }
+    .tally-sheet {
+      width: 100%;
+      padding: 38px 34px 34px;
+    }
+    .tally-sheet:not(:has(.ledger)) {
+      max-width: 900px;
+    }
+    .tally-top {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+      align-items: end;
+    }
+  }
+}
