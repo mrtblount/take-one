@@ -391,16 +391,6 @@
   :is(.days, .far-earlier) small {
     line-height: 0;
   }
-  .days summary {
-    margin-block: -4px;
-    padding-block: 4px;
-    font-size: 0.88em;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .days details ul {
-    margin-top: 12px;
-  }
   .days .plate-going-up {
     margin-top: 0;
   }

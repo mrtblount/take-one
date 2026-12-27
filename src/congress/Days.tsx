@@ -1,9 +1,9 @@
 import { Link, useNavigate } from "react-router";
 import { useState } from "react";
-import { byMonth } from "../data/towns";
-import { count, monthOf, signDate } from "../lib/format";
+import { count, signDate } from "../lib/format";
 import { Note } from "../notes/Note";
 import { Day } from "../scene/Plates";
+import { monthsOf } from "../time/years";
 import { DaySays } from "../tip/says";
 import { TipLink } from "../tip/TipLink";
 import { useNewest, useStretches } from "./data";
@@ -89,9 +89,9 @@ export function DayList({ place, here }: { place: Place; here?: string }) {
   const last = [newest?.house?.date, newest?.senate?.date].sort().pop();
   return (
     <>
-      {byMonth(whole).map(({ month, of }) => (
+      {monthsOf(whole).map(({ month, name, of }) => (
         <section key={month}>
-          <h2>{monthOf(of[0].date)}</h2>
+          <h2>{name}</h2>
           <ul>
             {of.map(({ date, of: votes }) => (
               <li key={date}>

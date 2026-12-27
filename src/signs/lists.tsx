@@ -2,16 +2,10 @@ import { Link } from "react-router";
 import type { FlyerView, PoleSummary } from "../../convex/views";
 import { useMembers } from "../congress/data";
 import { PLACES, poleOf, sheetOfVotes, type Place } from "../congress/places";
-import {
-  byMonth,
-  heldBy,
-  meetingsOf,
-  newestFirst,
-  type Town,
-} from "../data/towns";
+import { heldBy, meetingsOf, newestFirst, type Town } from "../data/towns";
 import { cameOut } from "../flyer/caveats";
 import { voteWord } from "../flyer/votes";
-import { count, duration, monthOf, signDate } from "../lib/format";
+import { count, duration, signDate } from "../lib/format";
 import {
   COUNCIL,
   idOf,
@@ -20,9 +14,8 @@ import {
   whose,
   type Pole,
 } from "../street/street";
-
-/** From this many meetings on, the list is cut up by month. */
-const MANY = 7;
+import { MANY } from "../time/years";
+import { Tree } from "../time/Tree";
 
 const decisions = (n: number) => count(n, "decision");
 
@@ -145,7 +138,7 @@ export function PoleList({ place, poles, here, onSheet }: PolesProps) {
 
 type MeetingsProps = { town: Town; here: PoleSummary | undefined };
 
-/** One council's meetings, newest first, and a heading for each month once there are many. */
+/** One council's meetings, newest first, and under their years and months once there are many. */
 export function MeetingList({ town, here }: MeetingsProps) {
   const meetings = meetingsOf(town).sort(newestFirst);
   const line = (meeting: PoleSummary) => (
@@ -169,12 +162,10 @@ export function MeetingList({ town, here }: MeetingsProps) {
       {meetings.length < MANY ? (
         <ul>{meetings.map(line)}</ul>
       ) : (
-        byMonth(meetings).map(({ month, of }) => (
-          <section key={month}>
-            <h2>{monthOf(of[0].date)}</h2>
-            <ul>{of.map(line)}</ul>
-          </section>
-        ))
+        // Keyed, because what is open to begin with depends on the meeting being read.
+        <Tree key={here?.key} list={meetings} here={here?.date}>
+          {(of) => <ul>{of.map(line)}</ul>}
+        </Tree>
       )}
       <p className="sign-list-other">
         <Link to={`/votes/${town.city.slug}`}>
