@@ -1,13 +1,14 @@
 // What two Pittsburgh meetings opened on 2026-12-28 (12131 and 12124) taught the reader, tested on
 // made-up words: a roll call in which no name can be read, a bill number said without its leading
-// zeros, and a bill that follows the tail of the clerk's formula for a committee's report. The
-// council and its agenda here are invented. Each rule has the cases it must refuse.
+// zeros, a bill that follows the tail of the clerk's formula for a committee's report, calls the
+// spelling does not settle taking their places in the calling order, and a count stated for a list
+// of bills. The council and its agenda here are invented. Each rule has the cases it must refuse.
 
 import { describe, expect, it } from "vitest";
 import { findRollCalls, readMeeting } from "../../convex/reader/index";
 import type { AgendaLine, Member, Reading, Word } from "../../convex/reader/index";
 import { NO_NAMES } from "../../convex/reader/rollcalls";
-import { filesOf, votersOf } from "./helpers";
+import { answers, filesOf, votersOf } from "./helpers";
 
 const roster: Member[] = ["Adams", "Baker", "Clark", "Davis", "Evans"].map((name) => ({ id: name.toLowerCase(), name: `Pat ${name}`, lastName: name }));
 const everyone = roster.map((member) => member.id);
@@ -193,5 +194,87 @@ describe("a bill read straight after the report formula, where the speech model 
     const remark = "Councilwoman Pat Adams presents Bill 1201, Report of the Committee on Parks for May 5th, 2031, with an affirmative recommendation. With regard to Bill 975 we had a very productive meeting yesterday. Bill 1180, resolution accepting a grant for library roof repairs. And Bill 1181, ordinance vacating the alley behind Juniper Street.";
     const reading = read(`${opening} ${remark} ${ready} ${allAye} 5 ayes. ${passed}`);
     expect(files(reading)).toEqual([["2031-1180", "2031-1181"]]);
+  });
+});
+
+describe("calls the spelling does not settle, in a row, where the calling order has as many members due", () => {
+  const streets = `${streetsRead} ${ready}`;
+  const rest = "Ms. Clark? Aye. Mr. Davis? Aye. Ms. Evans? Aye.";
+  const firstVote = (reading: Reading) => votes(reading)[0];
+
+  it("two titled calls, each answered, are the two members due before the next name", () => {
+    // "Mr. Chairman?" is how a speech model may write a surname; an honorific and an office word with
+    // an answer straight after it is a call.
+    const reading = read(`${opening} ${streets} Mr. Chairman? Aye. Mr. Ronco? Aye. ${rest} ${passed}`);
+    expect(answers(firstVote(reading))).toEqual(["adams=aye", "baker=aye", "clark=aye", "davis=aye", "evans=aye"]);
+    expect(firstVote(reading).calls.slice(0, 2).map((call) => call.matchedBy)).toEqual(["position", "position"]);
+    expect(votersOf(reading.decisions[0], "aye")).toEqual(everyone);
+  });
+
+  it("an answer straight after the roll is asked for is the first call, whose name was not heard", () => {
+    const reading = read(`${opening} ${streets} Aye. Ronco? Aye. ${rest} ${passed}`);
+    expect(answers(firstVote(reading))).toEqual(["adams=aye", "baker=aye", "clark=aye", "davis=aye", "evans=aye"]);
+    expect(firstVote(reading).problems.some((problem) => problem.includes("had no name before it; by the calling order it is Adams's"))).toBe(true);
+    expect(votersOf(reading.decisions[0], "aye")).toEqual(everyone);
+  });
+
+  it("refuses: an answer with no name is given no place when the member due there has not been answering", () => {
+    // Adams did not answer the opening roll call, and this is the only vote: nothing shows he is there.
+    const withoutAdams = opening.replace("Mr. Adams? Here.", "Mr. Adams?").replace("5 members present", "4 members present");
+    const reading = read(`${withoutAdams} ${streets} Aye. Ronco? Aye. ${rest} ${passed}`);
+    expect(votersOf(reading.decisions[0], "aye")).toEqual(["clark", "davis", "evans"]);
+    expect(votersOf(reading.decisions[0], null)).toEqual(["adams", "baker"]);
+  });
+
+  it("refuses: one call for two places", () => {
+    const reading = read(`${opening} ${streets} Mr. Ronco? Aye. ${rest} ${passed}`);
+    expect(answers(firstVote(reading))[0]).toBe("?Ronco=aye");
+    expect(votersOf(reading.decisions[0], null)).toEqual(["adams", "baker"]);
+  });
+
+  it("refuses: three calls for two places", () => {
+    const reading = read(`${opening} ${streets} Mr. Chairman? Aye. Mr. Ronco? Aye. Mr. Tully? Aye. ${rest} ${passed}`);
+    expect(answers(firstVote(reading)).slice(0, 3)).toEqual(["?Chairman=aye", "?Ronco=aye", "?Tully=aye"]);
+    expect(votersOf(reading.decisions[0], null)).toEqual(["adams", "baker"]);
+  });
+
+  it("refuses: an answer before the first name that does not follow the request for the roll", () => {
+    const reading = read(`${opening} ${streets} Thank you. Aye. Ronco? Aye. ${rest} ${passed}`);
+    expect(answers(firstVote(reading))[0]).toBe("?Ronco=aye");
+    expect(votersOf(reading.decisions[0], null)).toEqual(["adams", "baker"]);
+  });
+
+  it("refuses: “Mr. Chairman?” with no answer after it is somebody speaking to the chair, not a call", () => {
+    const reading = read(`${opening} ${streets} ${allAye} Mr. Chairman? I have a question about the next committee. 5 ayes. ${passed}`);
+    expect(answers(firstVote(reading))).toEqual(["adams=aye", "baker=aye", "clark=aye", "davis=aye", "evans=aye"]);
+  });
+});
+
+describe("a count stated for a list of bills", () => {
+  const streets = `${opening} ${streetsRead} ${ready}`;
+  // Clark's name is not heard in this roll call.
+  const calls = "Mr. Adams? Aye. Mr. Baker? No on 847. Aye on all other bills. Mr. Davis? No on 847. Aye on all other bills. Ms. Evans? Aye.";
+
+  it("is the count of each bill listed: “And on bills 1190 and 1191, 5 ayes.”", () => {
+    const reading = read(`${streets} ${calls} So on Bill 847, 3 ayes, 2 nos. And on bills 1190 and 1191, 5 ayes. ${passed}`);
+    expect(files(reading)).toEqual([["2031-0847"], ["2031-1190", "2031-1191"]]);
+    expect(reading.decisions[1]).toMatchObject({ announcedAyes: 5, checks: { matchesAnnouncement: true } });
+    expect(votersOf(reading.decisions[1], "aye")).toEqual(everyone);
+    expect(reading.decisions[1].votes.filter((vote) => vote.settledBy === "count").map((vote) => vote.memberId)).toEqual(["clark"]);
+    // Bill 847 has its own count, as before.
+    expect(votersOf(reading.decisions[0], "aye")).toEqual(["adams", "clark", "evans"]);
+  });
+
+  it("refuses: the list leaves out one of the bills decided together", () => {
+    const reading = read(`${streets} ${calls} So on Bill 847, 3 ayes, 2 nos. And on bill 1190, 5 ayes. ${passed}`);
+    expect(files(reading)).toEqual([["2031-0847"], ["2031-1190", "2031-1191"]]);
+    expect(reading.decisions[1].announcedAyes).toBeNull();
+    expect(votersOf(reading.decisions[1], null)).toEqual(["clark"]);
+  });
+
+  it("refuses: the bills decided together were given different counts", () => {
+    const reading = read(`${streets} ${calls} So on Bill 847, 3 ayes, 2 nos. On Bill 1190, 5 ayes. On Bill 1191, 4 ayes. ${passed}`);
+    expect(reading.decisions[1].announcedAyes).toBeNull();
+    expect(votersOf(reading.decisions[1], null)).toEqual(["clark"]);
   });
 });
