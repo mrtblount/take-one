@@ -84,6 +84,17 @@ export function motionKind(leadText: string, announcementText: string): MotionKi
 /** Sounds a speaker makes while finding their place. They say nothing, so a list of numbers runs on through them. */
 const HESITATIONS = new Set(["uh", "um", "er", "ah", "erm", "hmm"]);
 
+/**
+ * Words that take the number after them out of a motion when they stand in its sentence: "0335,
+ * holding 0370", "skip 0370". Said in a sentence of their own they are an aside ("Hold on."), which is
+ * why they are not among SAYS_NO.
+ */
+const TAKES_OUT = new Set([
+  "skip", "skipping", "omit", "omitting", "less", "save", "barring", "pull", "pulling", "pulled", "hold", "holding", "held",
+  "remove", "removing", "removed", "drop", "dropping", "leaving", "exclude", "strike", "striking", "postpone", "postponing",
+  "postponed", "table", "tabling", "defer", "deferring", "withdraw", "withdrawing", "withdrawn",
+]);
+
 /** How many words may stand between two numbers of a list where the reader of the motion starts again or says something aside. */
 const LIST_GAP = 12;
 
@@ -155,11 +166,14 @@ function findBlockList(
   // When it does, the list is what follows those words, and nothing before them.
   let cue = -1;
   for (let i = from; i + 1 < to; i++) if (tok.plain[i] === "following" && (tok.plain[i + 1] === "items" || tok.plain[i + 1] === "item")) cue = i + 2;
-  // A whole file number at `i`, bare ("1830") or in full ("26-1830"): its digits, or null.
+  // A whole file number as it may be written: bare ("1830"), in full ("26-1830"), or with its dashes
+  // where the speech model put them ("2614-74", "26-14-74"). Three to six digits in all.
+  const isWhole = (number: string) => /^\d{3,6}$/.test(number) || (/^\d+([-–]\d+){1,2}$/.test(number) && /^\d{4,6}$/.test(number.replace(/\D/g, "")));
+  // A whole file number at `i`: its digits, or null.
   const whole = (i: number): string | null => {
     if (!isNumeric(tok.words[i].w)) return null;
     const number = cleanNumber(tok.words[i].w);
-    return /^\d{3,6}$/.test(number) || /^\d{2,4}[-–]\d{2,5}$/.test(number) ? number.replace(/\D/g, "") : null;
+    return isWhole(number) ? number.replace(/\D/g, "") : null;
   };
   // Inside a list the motion announced, at a word that is not a number: where the list picks up again,
   // or -1 when it ends here.
@@ -176,14 +190,16 @@ function findBlockList(
     // The list started over from a number already read: "26-1685, a series of 26-1685, 1686".
     if (run.some((token) => !token.piece && (token.digits.endsWith(next) || next.endsWith(token.digits)))) return j;
     // Something said aside, in a sentence of its own with no number in it: "1741. See back of page. 1728".
-    if (i > 0 && tok.end[i - 1] && tok.end[j - 1]) return j;
+    let before = i - 1;
+    while (before >= 0 && HESITATIONS.has(tok.plain[before])) before--;
+    if (before >= 0 && tok.end[before] && tok.end[j - 1]) return j;
     // One or two words, and a number straight after them with nothing said about it: the number ends
     // its sentence, or another number follows ("and hallelujah 1730.", "then 1497, 1531"). It is one
     // of the list when nothing else in the meeting names its item.
-    if (elsewhere !== null && j - i <= 2) {
+    if (elsewhere !== null && j - i <= 2 && !tok.plain.slice(i, j).some((word) => TAKES_OUT.has(word))) {
       let after = j + 1;
       while (after < to && !tok.end[after - 1] && (tok.plain[after] === "and" || tok.plain[after] === "or")) after++;
-      const nothingSaid = tok.end[j] || (after < to && !tok.end[after - 1] && whole(after) !== null);
+      const nothingSaid = tok.end[j] || (after < to && !tok.end[after - 1] && /^\d/.test(tok.words[after].w));
       const lines = onAgenda(next);
       if (nothingSaid && lines !== undefined && lines.length === 1 && !elsewhere.has(lines[0])) return j;
     }
@@ -211,8 +227,8 @@ function findBlockList(
     const raw = tok.words[i].w;
     if (isNumeric(raw)) {
       const number = cleanNumber(raw);
-      // A bare number ("1830") or a whole file number ("26-1830").
-      if (/^\d{3,6}$/.test(number) || /^\d{2,4}[-–]\d{2,5}$/.test(number)) {
+      // A bare number ("1830") or a whole file number ("26-1830", "26-18-30").
+      if (isWhole(number)) {
         if (run.length === 0 && i >= 2) {
           // "Series 26, 1830, ..." and "all 26 series: 1585, ...".
           const one = cleanNumber(tok.words[i - 1].w);
@@ -799,12 +815,14 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // A block motion says where its list begins ("...do pass in a block for the following items: Series
   // 26, 1403, ..."). Its numbers are read as that list, with the list's care for numbers written in
   // pieces, even when the list is short enough to stand inside the words that introduce the roll call.
+  // The list is then the whole reading: a number it leaves out (one that steps out of the agenda's
+  // order, one after words that say no) is not taken up again as a number named before the roll call.
   const blockFrom = Math.max(floorStart, lead.from - 260);
   let listCued = false;
   for (let i = blockFrom; i + 1 < lead.to; i++) if (tok.plain[i] === "following" && (tok.plain[i + 1] === "items" || tok.plain[i + 1] === "item")) listCued = true;
   if (listCued && !onConsent && leadRefs.length > 0) {
     const cued = findBlockList(tok, index, blockFrom, lead.to, state.opened ? traces.refs : null);
-    if (cued && cued.to >= lead.from - 60 && cued.items.length >= leadRefs.length) leadRefs.length = 0;
+    if (cued && cued.to >= lead.from - 60) leadRefs.length = 0;
   }
   // An item named in these words and then taken back in them ("Our next one is 26-1667 ... I'd like to
   // withdraw this amendment ... roll call.") is not what the roll call is on.
@@ -984,7 +1002,11 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       while (first > 0 && window[first].at - window[first - 1].at <= RUN_GAP && window[first - 1].lineIds.length > 0) first--;
       while (last + 1 < window.length && window[last + 1].at - window[last].at <= RUN_GAP && window[last + 1].lineIds.length > 0) last++;
       // Two headings close together may be two separate items; three or more are a list read as one batch.
-      let run = last - first + 1 >= 3 ? window.slice(first, last + 1) : [window[pick]];
+      // Three different items, that is: one item named twice and the next one ("Council Resolution
+      // 26-1708. ... Council Resolution 26-1708 has been postponed. ... Council Resolution 26-0502.")
+      // are two items, the first of them already dealt with.
+      const different = new Set(window.slice(first, last + 1).flatMap((heading) => heading.lineIds)).size;
+      let run = last - first + 1 >= 3 && different >= 3 ? window.slice(first, last + 1) : [window[pick]];
       // A committee's report read out inside the run starts the batch that is voted on. What was read
       // before it is other business: bills presented and referred, communications received and filed.
       for (let j = run.length - 1; j > 0; j--) {
@@ -1004,9 +1026,13 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       const picked = new Set(run.flatMap((heading) => heading.lineIds));
       const takenBack = withdrawnAt(tok, run[0].to, lead.to);
       const after = window.slice(window.indexOf(run[run.length - 1]) + 1).find((heading) => heading.opens && heading.lineIds.length > 0 && !heading.lineIds.some((lineId) => picked.has(lineId)));
+      // Or another was named after it by its whole number with what it is in front ("please read
+      // Proclamation 26-1764", "I move that Proclamation 26-1764 be adopted"), anywhere up to the roll
+      // call. The meeting has moved on from what was taken up, to an item these words do not tie.
+      const namedAfter = after ? undefined : refsBetween(run[run.length - 1].to, lead.to).find((ref) => ref.kind === "file" && ref.whole && ref.lineIds.length > 0 && docWordBefore(tok, ref.at) && !ref.lineIds.some((lineId) => picked.has(lineId)));
       if (takenBack !== null) {
         why.push(`The item taken up before this roll call seems to have been taken back (“${textOf(words, Math.max(run[0].to, takenBack - 4), Math.min(lead.to, takenBack + 5))}”).`);
-      } else if (after) {
+      } else if (after || namedAfter) {
         why.push("Another item was named after the one taken up before this roll call, and the words do not say which the roll call is on.");
       } else {
         for (const heading of run) if (!heading.dispensed) add(heading.lineIds, heading.how, spanOf(words, heading.at, heading.to));
