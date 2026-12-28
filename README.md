@@ -156,6 +156,21 @@ of every vote ([eval/results/locked.json](eval/results/locked.json), `npx tsx ev
   down beforehand on eighteen more unseen meetings before the locked twelve were run. It cleared it
   with 369 of 398 decisions found and one wrong vote. The locked twelve then came in at 236 of 393.
   Unseen meetings differ that much from one another, and two sets of nine were too few to say so.
+- **Why, found when the twelve were opened afterwards.** Three causes, none of them a vote misheard:
+  - *Oakland, 77 decisions.* In three meetings the reader found the consent calendar and then threw
+    the whole vote away, each time because one member's "no" on one item could not be read in full
+    (in two of them the speech model wrote her name as "5"). The rule that refuses a roll call it
+    cannot read whole was there to prevent a wrong vote. It was far too blunt.
+  - *Denver, 70 decisions.* In three meetings the member reading out the block of bills broke the
+    list with ordinary speech (a false start, a number begun again, "see back of page"), and the
+    reader stopped taking the list there. Every number is in the transcript.
+  - *Pittsburgh, 4 decisions.* One roll call was not seen because every "aye" was written "I", and
+    two bill numbers were lost where the clerk corrected herself.
+- **One thing the score does not show.** In two Pittsburgh meetings (12167 and 12183) the reader
+  listed 60 bills under a vote that the clerk has no vote for: bills that were only read and
+  referred that day. The score counts the clerk's rows, so these do not lower it, and a flyer would
+  have said they passed. In the 21 meetings the reader was built on it happens for 2 bills in 641.
+  The scorer is being changed to count it.
 - **What happens now:** the twelve are opened and studied, since they can no longer be a blind test.
   Whatever is fixed is measured on meetings that have not been heard, and that figure is reported
   beside this one, never in place of it.
@@ -201,7 +216,8 @@ work, HTTP, and the site itself.
 ## What it cannot do yet
 
 - It misses whole blocks of decisions too often. In the real test, five of twelve meetings each lost
-  twenty to forty decisions (see "How well it works").
+  twenty to forty decisions, and in two more it listed bills as passed that were only read and
+  referred (see "How well it works").
 - It works on recordings, not live meetings.
 - It needs a roll call. A voice vote has no individual voices to find.
 - A motion that adopts only some of the items put to it sounds the same as one that adopts them all.
