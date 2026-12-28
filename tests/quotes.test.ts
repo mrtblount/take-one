@@ -353,6 +353,10 @@ describe("a word of substance, which a tab marks", () => {
     expect(compare("regarding the department because it matters to us", "regarding the deb-debarment, b-because it matters to us").differences).toEqual([{ at: 2, words: 1, heard: "debarment", marked: true }]);
     // A beginning that is a word of its own stays as the model wrote it, in one place and not two.
     expect(compare("removing the department as an option for repeat actors", "removing the de-debarment as an option for repeat actors").differences).toEqual([{ at: 2, words: 1, heard: "de-debarment", marked: true }]);
+    // Without the second model's fillers and notes, and with a range of numbers whole.
+    expect(compare("I would back the staff plan for the east side", "I would back the, um, [coughs] draft plan for the east side").differences).toEqual([{ at: 4, words: 1, heard: "draft", marked: true }]);
+    expect(compare("we fund the old plan for the east side", "we fund the, uh, bold, um, new plan for the east side").differences).toEqual([{ at: 3, words: 1, heard: "bold, new", marked: true }]);
+    expect(compare("there were fifteen units on the east side today", "there were 5-50 units on the east side today").differences).toEqual([{ at: 2, words: 1, heard: "5-50", marked: true }]);
   });
 });
 
@@ -365,6 +369,9 @@ describe("a smaller difference, which is kept and not marked", () => {
     expect(marks("they need a place to stay in for the night", "they need a place to stay for the night")).toEqual([false]);
     expect(marks("you can pay and leave whenever you want to go", "you can pay or leave whenever you want to go")).toEqual([false]);
     expect(marks("thank you to the staff for all of the work", "thank you to staff for all the work")).toEqual([false, false]);
+    // A word that can turn what was said around is not a small one.
+    expect(marks("we moved the money to the general fund last year", "we moved the money from the general fund last year")).toEqual([true]);
+    expect(marks("the mayor asked the council to wait a week", "the mayor asked this council to wait a week")).toEqual([true]);
   });
 
   it("is a word or a phrase said twice", () => {
@@ -384,6 +391,17 @@ describe("a smaller difference, which is kept and not marked", () => {
     // One word more before the speaker is at the same word again.
     expect(marks("I want to really do it right this time", "I want to do, to really do it right this time")).toEqual([false]);
     expect(marks("I think we should not have voted on this last year", "I think we should have, we should not have voted on this last year")).toEqual([false]);
+  });
+
+  it("is a false start of two to four words, with at least half of them said again", () => {
+    const fund = "so we will fund roads next year and the year after that as well";
+    expect(marks(fund, "so we could fund roads, we will fund roads next year and the year after that as well")).toEqual([false]);
+    expect(marks("and I need to say this before we vote on it", "and I want to, I need to say this before we vote on it")).toEqual([false]);
+    // Only its last word comes round again: that is another thing said, and it is marked.
+    expect(asRead(fund, compare(fund, "so they might cut roads, we will fund roads next year and the year after that as well"))).toEqual([{ after: "so", heard: "they might cut roads", marked: true }]);
+    // Five words that only the second model wrote are not passed over as a false start.
+    const parks = "so we will fund parks and roads next year and the year after that as well";
+    expect(asRead(parks, compare(parks, "so we will also fund roads, we will fund parks and roads next year and the year after that as well"))).toEqual([{ after: "so", heard: "we will also fund roads", marked: true }]);
   });
 
   it("is a word begun before the whole word", () => {

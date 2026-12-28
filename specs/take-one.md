@@ -411,7 +411,7 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
       printed next to them (a word or phrase said twice, a false start that ends in the same word,
       a word begun before the whole word, with "you know" or "I mean" between or not); a
       difference of small words only (a, an, the, and, or, but, so, that, to, in, of, on, at, by,
-      for, as, with, from); and a quote's first word when it is only "And", "So" or "But". A
+      for, as); and a quote's first word when it is only "And", "So" or "But". A
       number always counts, and so does any word that turns a sentence round (no, not, never,
       none, nor, neither, nothing, nobody, nowhere, cannot, without, and every contraction of
       "not"): "can" for "can't" is marked. The nine are in

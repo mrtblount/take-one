@@ -29,9 +29,10 @@
 // tidied word would teach a reader to ignore the mark. Kept, and not marked:
 //   a. Words that only one model wrote and that only repeat or restart what is printed next to
 //      them: a word or a phrase said twice ("what these, what these institutions"), a false start
-//      that ends in the same word ("that their, what their powers"), a word begun before the whole
-//      word ("what, whatever", and as the second model joins them, "de-department"), with or
-//      without "you know" or "I mean" between (FILLER_PHRASES below).
+//      of two to four words that ends in the same word, with at least half of its words said
+//      again ("that their, what their powers"), a word begun before the whole word ("what,
+//      whatever", and as the second model joins them, "de-department"), with or without "you know"
+//      or "I mean" between (FILLER_PHRASES below).
 //   b. A difference made only of small words (SMALL below): "a" for "an", an "in" or a "to" that
 //      one model wrote and the other did not.
 //   c. A quote's first word, when it is only "And", "So" or "But" (OPENERS below).
@@ -83,11 +84,12 @@ const MOST_PLACES = 4;
 
 /**
  * Words too small to make a difference worth a mark by themselves: the articles, the commonest
- * conjunctions, and the short prepositions. A difference in which every word is one of these is kept
- * and not marked. The list is short on purpose. A pronoun is not here ("lie to us, the city"), nor a
- * word like "if", "up" or "out", which can change what was said.
+ * conjunctions, and the shortest prepositions. A difference in which every word is one of these is
+ * kept and not marked. The list is short on purpose. A pronoun is not here ("lie to us, the city"),
+ * nor a word that can turn what was said around: "from" (money to the city, money from the city),
+ * "with", "if", "up", "out".
  */
-const SMALL = new Set(["a", "an", "the", "and", "or", "but", "so", "that", "to", "in", "of", "on", "at", "by", "for", "as", "with", "from"]);
+const SMALL = new Set(["a", "an", "the", "and", "or", "but", "so", "that", "to", "in", "of", "on", "at", "by", "for", "as"]);
 /**
  * A quote often opens on one of these, and where a quote was cut is not what the member said. Such a
  * first word is not marked, whatever the second model wrote in its place, short of a number or a "not".
@@ -721,12 +723,17 @@ function begun(token: Token, next: Token | undefined, joined: boolean): boolean 
   return longer && (token.to > next.from ? joined : token.key.length >= 3);
 }
 
+/** A false start is short. More words than this that only one model wrote are not passed over as one. */
+const LONGEST_START = 4;
+
 /**
  * Whether a run of words that only one model wrote does no more than repeat or restart what is
  * printed next to it. `before` and `after` are the printed words either side of where the run falls.
  * True for a word or a phrase said twice, and for a false start that ends in the same word as the
- * words that follow, with "you know" or "I mean" between or not. A false start with a number in it,
- * or a "not", that the words after it do not have is never one of these.
+ * words that follow, with "you know" or "I mean" between or not. A false start is two to four
+ * words, and at least half of them are said again after it: "we need to, we have to" is one, and
+ * "they might cut roads, we will fund roads" is another thing said. One with a number in it, or a
+ * "not", that the words after it do not have is never a false start.
  */
 function echoes(run: Token[], before: Token[], after: Token[]): boolean {
   // Without the words said while thinking.
@@ -740,14 +747,15 @@ function echoes(run: Token[], before: Token[], after: Token[]): boolean {
   // Said twice: the same words come straight after, or came straight before.
   if (same(after.slice(0, count)) || same(before.slice(before.length - count))) return true;
   // A false start: as many words as it has, or one more, later, the speaker is at the same word again.
-  if (count < 2) return false;
+  if (count < 2 || count > LONGEST_START) return false;
   const again = after.slice(0, count + 1);
   const ends = [again[count - 1], again[count]].some((other) => (other as Token | undefined) !== undefined && meet(other, said[count - 1]));
-  return ends && !said.some((token) => (token.negation || token.number) && !again.some((other) => meet(other, token)));
+  const saidAgain = (token: Token) => again.some((other) => meet(other, token));
+  return ends && said.filter(saidAgain).length * 2 >= count && !said.some((token) => (token.negation || token.number) && !saidAgain(token));
 }
 
-/** The start of a written word up to a hyphen, when letters follow it: "deb-" in "deb-debarment". */
-const BEGUN = /^([^\p{L}\p{N}]*)([\p{L}\p{N}'’]+)[-‐‑]+(?=[\p{L}\p{N}])/u;
+/** The start of a written word up to a hyphen, when letters follow it: "deb-" in "deb-debarment". Not digits: "5-50" is shown whole. */
+const BEGUN = /^([^\p{L}\p{N}]*)([\p{L}'’]+)[-‐‑]+(?=\p{L})/u;
 
 /**
  * A written word as it is shown: without a beginning that was broken off and begun again
@@ -758,7 +766,7 @@ function shown(written: string): string {
   let rest = written;
   while (true) {
     const cut = BEGUN.exec(rest);
-    const next = cut && /^[\p{L}\p{N}'’]+/u.exec(rest.slice(cut[0].length));
+    const next = cut && /^[\p{L}'’]+/u.exec(rest.slice(cut[0].length));
     if (!cut || !begins(cut[2], next?.[0])) return rest;
     rest = cut[1] + rest.slice(cut[0].length);
   }
