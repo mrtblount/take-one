@@ -796,6 +796,10 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
   const calledSomewhere = new Set<string>();
   for (const draft of drafts) for (const call of draft.calls) if (call.memberId !== null) calledSomewhere.add(call.memberId);
   const rollCallsWithNames = drafts.filter((draft) => !draft.unnamed && draft.calls.some((call) => call.memberId !== null)).length;
+  // Roll calls with a call that matched nobody on the roster and was answered. In two or more of
+  // them, somebody is being called by a name the reader cannot match, and a member named in no roll
+  // call may be that person.
+  const calledOtherwise = drafts.filter((draft) => draft.calls.some((call) => call.memberId === null && !call.orphan && call.answer !== null)).length >= 2;
 
   // 4. One call per member; then check against the announced count.
   const rollCalls: RollCall[] = [];
@@ -902,7 +906,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     const evidence: Evidence[] = roster.map((member, m) => {
       const index = callOf[m];
       // Never called in the whole meeting: not somebody the count can be short of.
-      if (index === null && !calledSomewhere.has(member.id)) return { kind: "not-called", expected: false, unowned, never: true };
+      if (index === null && !calledSomewhere.has(member.id)) return { kind: "not-called", expected: false, unowned, never: true, calledOtherwise };
       // In a roll call with no names nobody was heard being called, so nobody's absence from it says
       // anything: every seated member may have answered. The count then settles a vote only when it
       // needs them all ("9 ayes" of nine seated), and nobody is printed absent for not being named.

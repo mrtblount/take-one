@@ -141,3 +141,39 @@ describe("a member the words have established as away is not one who could own a
     expect(of(reading.decisions[2], "baker")).toMatchObject({ vote: "absent", settledBy: "not-called" });
   });
 });
+
+describe("a member named in no roll call, when calls that match nobody are answered in two roll calls or more", () => {
+  // Denver 12691: the president is called "Madam President" or "President", which matches nobody on
+  // the roster, so she is named in no roll call. Here Evans presides.
+  const withThePresident = (called: string) => called.replace("Evans?", "Madam President?");
+  const start = roll(withThePresident("Adams? Here. Baker? Here. Clark? Here. Davis? Here. Evans? Here."), 5);
+  const first = on("2.1", withThePresident("Adams? Aye. Baker? Aye. Clark? Aye. Davis? Aye. Evans? Aye."), "5 ayes. 5 ayes.");
+  // Baker's name is not heard and the president's call is lost: four ayes announced, three heard.
+  const short = on("1.2", "Adams? Aye. Clark? Aye. Davis? Aye.", "4 ayes. 4 ayes.");
+  const plain = (text: string) => readMeeting(say(text), roster, agenda);
+
+  it("may be the one who owns a missing vote, so it goes to neither", () => {
+    // Until 2026-12-28 Baker was given the fourth aye and the president was printed absent.
+    const reading = plain(`${start} ${first} ${short}`);
+    expect(reading.decisions).toHaveLength(2);
+    expect(of(reading.decisions[1], "baker")).toMatchObject({ vote: null, settledBy: null });
+    expect(of(reading.decisions[1], "baker")?.blankReason).toContain("more than one member could be the missing aye");
+    expect(of(reading.decisions[1], "evans")).toMatchObject({ vote: null, settledBy: null });
+  });
+
+  it("is never stated a vote herself, even when every possible owner is needed", () => {
+    // Five ayes of five seats, three heard: Baker has one of the two missing. The member named in no
+    // roll call is still not stated.
+    const reading = plain(`${start} ${first} ${on("1.2", "Adams? Aye. Clark? Aye. Davis? Aye.", "5 ayes. 5 ayes.")}`);
+    expect(of(reading.decisions[1], "baker")).toMatchObject({ vote: "aye", settledBy: "count" });
+    expect(of(reading.decisions[1], "evans")).toMatchObject({ vote: null, settledBy: null });
+  });
+
+  it("refuses: a call that matches nobody is answered in one roll call only", () => {
+    // One such call may be another member's name badly written. The member named nowhere is then
+    // not a possible owner, as before, and the one member not heard has the vote.
+    const named = roll("Adams? Here. Baker? Here. Clark? Here. Davis? Here.", 4);
+    const reading = plain(`${named} ${first} ${short}`);
+    expect(of(reading.decisions[1], "baker")).toMatchObject({ vote: "aye", settledBy: "count" });
+  });
+});

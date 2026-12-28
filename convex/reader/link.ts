@@ -5,6 +5,7 @@
 // published"), a list of numbers read into the motion (a block vote), the consent calendar, and
 // last the item the meeting most recently took up. A roll call none of these reach is left unlinked.
 
+import { on } from "./switches";
 import type { AgendaLine, LinkHow, MotionKind, RollCall, Span } from "./types";
 import { committeeSection, findHeadings, findReadings, findRefs, presentsOthers, type AgendaIndex, type Heading, type Ref } from "./agenda";
 import { countAt, resultIn } from "./announcement";
@@ -58,6 +59,15 @@ const DOC_WORDS = new Set(["bill", "bills", "resolution", "resolutions", "ordina
 /** A document word earlier in the same sentence: "Proclamation 26— I'm going to say 1900 has been adopted." */
 function docWordBefore(tok: Tokens, at: number): boolean {
   for (let i = at - 1; i >= tok.sentStart[at]; i--) if (DOC_WORDS.has(tok.plain[i])) return true;
+  return false;
+}
+
+/** A document word straight before the number, as a number is said in talk: "Council Bill 0230", "Bill Number 0230". */
+function saidWithWhatItIs(tok: Tokens, at: number): boolean {
+  for (let i = at - 1; i >= Math.max(0, at - 3); i--) {
+    if (tok.end[i]) return false;
+    if (DOC_WORDS.has(tok.plain[i])) return true;
+  }
   return false;
 }
 
@@ -201,7 +211,19 @@ function findBlockList(
   // Every place the meeting names an agenda line by number, when the words hold the meeting from its
   // opening roll call; null otherwise. It is asked of a number that follows a word inside the list.
   refs: Ref[] | null = null,
-): { items: { lineId: string; at: number }[]; from: number; to: number; unknown: string[]; outOfOrder: string[]; cutShort: { words: string; numbers: number } | null; announced: boolean } | null {
+): {
+  items: { lineId: string; at: number }[];
+  from: number;
+  to: number;
+  unknown: string[];
+  outOfOrder: string[];
+  cutShort: { words: string; numbers: number; lineIds: string[] } | null;
+  announced: boolean;
+  /** Numbers left out because they follow words inside the list and the meeting names their items elsewhere too. */
+  doubted: string[];
+  /** The lines the list has a reason against: out of the agenda's order, doubted, or after a word that says no. */
+  refused: string[];
+} | null {
   // `piece`: one or two digits standing alone inside the list. A speech model sometimes writes a file
   // number as two of them ("14, 14," for 1414), and sometimes leaves a stray one behind ("1380, 13, and 1370").
   type Token = { at: number; digits: string; piece: boolean };
@@ -224,13 +246,23 @@ function findBlockList(
   const resumesAt = (i: number): number => {
     // A number broken off, with the number said again after it: "26-6— 26-1584".
     if (/^\d/.test(tok.words[i].w) && tok.dash[i] && i + 1 < to && whole(i + 1) !== null) return i + 1;
+    // A number broken off with words after it stands with those words: "0366, 18— oh, 25, 1861".
+    const brokenOff = (k: number) => readsOn && tok.dash[k] && /^\d/.test(tok.words[k].w);
     let j = i;
-    while (j < to && j - i <= LIST_GAP && !/\d/.test(tok.words[j].w)) j++;
+    while (j < to && j - i <= LIST_GAP && (!/\d/.test(tok.words[j].w) || brokenOff(j))) j++;
     if (j === i || j >= to || j - i > LIST_GAP) return -1;
-    const next = whole(j);
-    if (next === null) return -1;
     // Not past a word that says no: "0415, but not 0415 or 0395", "0415. Not those. 0395".
     for (let k = i; k < j; k++) if (SAYS_NO.has(tok.plain[k])) return -1;
+    const small = (k: number) => k < to && isNumeric(tok.words[k].w) && /^\d{1,2}$/.test(cleanNumber(tok.words[k].w));
+    // The series said again before bare numbers: "26-0263, the rest series of 26, 0264, 0265".
+    if (on("TAKE_ONE_SERIES_SAID_AGAIN") && small(j) && j + 1 < to && whole(j + 1) !== null && tok.plain.slice(i, j).includes("series")) {
+      prefix = cleanNumber(tok.words[j].w);
+      return j + 1;
+    }
+    // A series said with its number, after words: "18— oh, 25, 1861". The loop reads the two.
+    if (readsOn && seriesWithTheNumber && small(j) && j + 1 < to && whole(j + 1) !== null && index.fullDigits.has(cleanNumber(tok.words[j].w) + (whole(j + 1) ?? "")) && !tok.plain.slice(i, j).some((word) => TAKES_OUT.has(word))) return j;
+    const next = whole(j);
+    if (next === null) return -1;
     // The list started over from a number already read: "26-1685, a series of 26-1685, 1686".
     if (run.some((token) => !token.piece && (token.digits.endsWith(next) || next.endsWith(token.digits)))) return j;
     // Or started over by naming its series again, whatever was made of the number read before that:
@@ -243,12 +275,27 @@ function findBlockList(
     // One or two words, and a number straight after them with nothing said about it: the number ends
     // its sentence, or another number follows ("and hallelujah 1730.", "then 1497, 1531"). It is one
     // of the list when nothing else in the meeting names its item.
-    if (elsewhere !== null && j - i <= 2 && !tok.plain.slice(i, j).some((word) => TAKES_OUT.has(word))) {
+    if (elsewhere !== null && (readsOn || j - i <= 2) && !tok.plain.slice(i, j).some((word) => TAKES_OUT.has(word))) {
       let after = j + 1;
       while (after < to && !tok.end[after - 1] && (tok.plain[after] === "and" || tok.plain[after] === "or")) after++;
       const nothingSaid = tok.end[j] || (after < to && !tok.end[after - 1] && /^\d/.test(tok.words[after].w));
       const lines = onAgenda(next);
-      if (nothingSaid && lines !== undefined && lines.length === 1 && !elsewhere.has(lines[0])) return j;
+      if (!readsOn) {
+        if (nothingSaid && lines !== undefined && lines.length === 1 && !elsewhere.has(lines[0])) return j;
+        return -1;
+      }
+      // The number before the words ended its clause: a comma or a full stop after it, or "and".
+      let before = i - 1;
+      while (before >= 0 && (tok.plain[before] === "and" || tok.plain[before] === "or" || HESITATIONS.has(tok.plain[before]))) before--;
+      const clauseEnded = before < i - 1 || (before >= 0 && (tok.comma[before] || tok.end[before]));
+      if (!nothingSaid || !clauseEnded || lines === undefined || lines.length !== 1) return -1;
+      if (!elsewhere.has(lines[0])) return j;
+      // The meeting names this item elsewhere too, so these words may be what takes it out of the
+      // motion. It is left out and said so; what the list reads after it is judged by itself.
+      const file = index.byId.get(lines[0])?.fileNumber ?? lines[0];
+      if (!doubted.includes(file)) doubted.push(file);
+      refused.add(lines[0]);
+      return j + 1;
     }
     return -1;
   };
@@ -256,6 +303,10 @@ function findBlockList(
   let run: Token[] = [];
   let prefix: string | null = null;
   let stoppedAt = -1;
+  const readsOn = on("TAKE_ONE_LIST_READS_ON");
+  const seriesWithTheNumber = on("TAKE_ONE_SERIES_WITH_THE_NUMBER");
+  const doubted: string[] = [];
+  const refused = new Set<string>();
   // The agenda lines a number names, as far as the list has told how its numbers are written.
   const onAgenda = (digits: string): string[] | undefined => {
     const full = index.fullDigits.get(digits) ?? (prefix !== null ? index.fullDigits.get(prefix + digits) : undefined);
@@ -297,6 +348,16 @@ function findBlockList(
         const halves = [number.slice(0, number.length / 2), number.slice(number.length / 2)];
         if (halves.every((half) => onAgenda(half) !== undefined)) {
           for (const half of halves) run.push({ at: i, digits: half, piece: false });
+          continue;
+        }
+      }
+      // Or more than two: "0326047304740493049404950496". Cut into numbers of four digits, or of six,
+      // and read when every one of them is on the agenda.
+      if (on("TAKE_ONE_MANY_RUN_TOGETHER") && run.length > 0 && /^\d+$/.test(number) && number.length >= 12) {
+        const cut = (size: number) => (number.length % size === 0 ? (number.match(new RegExp(`\\d{${size}}`, "g")) ?? []) : []);
+        const parts = [cut(4), cut(6)].find((numbers) => numbers.length > 2 && numbers.every((one) => onAgenda(one) !== undefined));
+        if (parts) {
+          for (const one of parts) run.push({ at: i, digits: one, piece: false });
           continue;
         }
       }
@@ -350,6 +411,25 @@ function findBlockList(
         // number, in the agenda's order. A motion reads its items in that order. A piece that makes
         // nothing is left out and said so; the numbers around it are still the motion's.
         const next = n + 1 < numbers.length ? numbers[n + 1] : null;
+        // A series said with its number, in a list of another series: "25, 1861" for 25-1861. Only when
+        // the number is not on the agenda as the list's own series would make it.
+        const other = seriesWithTheNumber && next !== null && !next.piece && next.at - number.at === 1 && /^\d{3,4}$/.test(next.digits) && linesFor(next.digits) === undefined ? index.fullDigits.get(number.digits + next.digits) : undefined;
+        if (other && other.length === 1) {
+          wholeNumbers++;
+          if (items.some((item) => item.lineId === other[0])) saidAgain++;
+          items.push({ lineId: other[0], at: number.at });
+          lastPlace = placeOf(other[0]);
+          n++;
+          lastAt = numbers[n].at;
+          continue;
+        }
+        // The same, when the number is on the agenda by itself and its file number begins with what
+        // was said before it: the series, and nothing to report as a piece that made no number.
+        const own = seriesWithTheNumber && next !== null && !next.piece && next.at - number.at === 1 ? linesFor(next.digits) : undefined;
+        if (own && own.length === 1 && next !== null && (index.byId.get(own[0])?.fileNumber ?? "").replace(/\D/g, "") === number.digits + next.digits) {
+          lastAt = number.at;
+          continue;
+        }
         const joined = next !== null && next.piece && next.at - number.at <= 2 ? linesFor(number.digits + next.digits) : undefined;
         const following = numbers.slice(n + 2).find((token) => !token.piece);
         const followingLines = following ? linesFor(following.digits) : undefined;
@@ -388,7 +468,10 @@ function findBlockList(
     for (let i = items.length - 1; i >= 0; i--) {
       if (kept.has(i)) continue;
       const file = index.byId.get(items[i].lineId)?.fileNumber ?? items[i].lineId;
-      if (!listed.has(items[i].lineId) && !outOfOrder.includes(file)) outOfOrder.unshift(file);
+      if (!listed.has(items[i].lineId) && !outOfOrder.includes(file)) {
+        outOfOrder.unshift(file);
+        refused.add(items[i].lineId);
+      }
       items.splice(i, 1);
     }
   }
@@ -397,23 +480,35 @@ function findBlockList(
   // Numbers that go down the agenda from where the list stopped, after words this code does not read
   // past ("and hallelujah 1730", "but not 0395"). They are not listed: the words may take them out.
   // That they are there is said, so that a list cut short does not pass in silence.
-  let cutShort: { words: string; numbers: number } | null = null;
+  let cutShort: { words: string; numbers: number; lineIds: string[] } | null = null;
   if (cue >= 0 && stoppedAt >= 0) {
     let numbers = 0;
     let place = lastPlace;
+    const after: string[] = [];
     for (let i = stoppedAt; i < to; i++) {
       const digits = whole(i);
       const lines = digits === null ? undefined : linesFor(digits);
       if (!lines || placeOf(lines[0]) <= place || items.some((item) => item.lineId === lines[0])) continue;
       numbers++;
+      after.push(lines[0]);
       place = placeOf(lines[0]);
     }
     // The words it stopped at, as far as the next number.
     let until = stoppedAt;
     while (until < to && until - stoppedAt < 4 && !/\d/.test(tok.words[until].w)) until++;
-    if (numbers > 0) cutShort = { words: textOf(tok.words, stoppedAt, Math.max(until, stoppedAt + 1)), numbers };
+    if (numbers > 0) cutShort = { words: textOf(tok.words, stoppedAt, Math.max(until, stoppedAt + 1)), numbers, lineIds: after };
+    // From a word that says no, or takes a number out, the numbers that follow are refused for a reason.
+    let saidNo = false;
+    for (let i = stoppedAt; i < to; i++) {
+      if (SAYS_NO.has(tok.plain[i]) || TAKES_OUT.has(tok.plain[i])) saidNo = true;
+      const digits = saidNo ? whole(i) : null;
+      const lines = digits === null ? undefined : linesFor(digits);
+      if (lines) for (const lineId of lines) if (!items.some((item) => item.lineId === lineId)) refused.add(lineId);
+    }
   }
-  return { items, from: runs[chosenAt].numbers[0].at, to: lastAt + 1, unknown, outOfOrder, cutShort, announced: cue >= 0 };
+  // A number in doubt is not listed, wherever else the list may have read it.
+  for (let i = items.length - 1; i >= 0; i--) if (doubted.length > 0 && refused.has(items[i].lineId)) items.splice(i, 1);
+  return { items, from: runs[chosenAt].numbers[0].at, to: lastAt + 1, unknown, outOfOrder, cutShort, announced: cue >= 0, doubted, refused: [...refused] };
 }
 
 /**
@@ -960,9 +1055,21 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   const blockFrom = Math.max(floorStart, lead.from - 260);
   let listCued = false;
   for (let i = blockFrom; i + 1 < lead.to; i++) if (tok.plain[i] === "following" && (tok.plain[i + 1] === "items" || tok.plain[i + 1] === "item")) listCued = true;
+  // With the list, when it stands next to the roll call: the numbers named one by one that the list
+  // did not take, unless the list has a reason against them (they step out of the agenda's order, or
+  // follow a word that says no) or they are said with what they are ("Council Bill 0230"), as a
+  // number is in talk and not in a list. A list cut short by words of the reader's own ("0402, getting
+  // stuck here, 0403, ...") then costs the numbers nobody reads, and not the ones named after them.
+  let listAndNamed = false;
   if (listCued && !onConsent && leadRefs.length > 0) {
     const cued = findBlockList(tok, index, blockFrom, lead.to, state.opened ? traces.refs : null);
-    if (cued && cued.to >= lead.from - 60 && cued.items.length >= leadRefs.length) leadRefs.length = 0;
+    if (cued && cued.to >= lead.from - 60 && on("TAKE_ONE_LIST_AND_NAMED")) {
+      listAndNamed = true;
+      const against = new Set([...cued.items.map((entry) => entry.lineId), ...cued.refused]);
+      const kept = leadRefs.filter((ref) => ref.kind === "file" && ref.at >= cued.from && !saidWithWhatItIs(tok, ref.at) && !ref.lineIds.some((lineId) => against.has(lineId)));
+      leadRefs.length = 0;
+      leadRefs.push(...kept);
+    } else if (cued && cued.to >= lead.from - 60 && cued.items.length >= leadRefs.length) leadRefs.length = 0;
   }
   // An item named in these words and then taken back in them ("Our next one is 26-1667 ... I'd like to
   // withdraw this amendment ... roll call.") is not what the roll call is on.
@@ -1051,15 +1158,19 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
 
   // 2. A list of numbers read into the motion just before the roll call. Not the numbers of a note
   //    whose members could not be read: they say what somebody voted differently on, not what the motion is.
-  if (items.length === 0) {
+  if (items.length === 0 || listAndNamed) {
     const block = findBlockList(tok, index, Math.max(floorStart, lead.from - 260), lead.to, state.opened ? traces.refs : null);
     if (block && block.to >= lead.from - 60 && !partialSpans.some((span) => block.from < span.to && block.to > span.from)) {
       for (const entry of block.items) add([entry.lineId], "block-list", spanOf(words, entry.at, entry.at + 1));
       for (const number of block.unknown) notes.push(number.length <= 2 ? `“${number}” was read in the list of items and could not be made out as a file number; the item it stood for, if any, is not listed.` : `${number} was read in the list of items but is not on the agenda.`);
       for (const file of block.outOfOrder) notes.push(`${file} was read in the list of items out of the agenda's order, which the rest of the list follows; it is not listed.`);
-      if (block.cutShort) {
+      for (const file of block.doubted) notes.push(`${file} was read in the list of items after words that are not numbers, and the meeting names it somewhere else as well, where it may have been taken out of this motion; it is not listed.`);
+      // The numbers after the place where the list stopped that are tied to nothing after all: some
+      // may have been named one by one before the roll call, and tied that way.
+      const left = block.cutShort ? block.cutShort.lineIds.filter((lineId) => !items.some((existing) => existing.lineId === lineId)).length : 0;
+      if (block.cutShort && left > 0) {
         notes.push(
-          `The list of items was read as far as “${block.cutShort.words}…”. ${block.cutShort.numbers === 1 ? "One more number that is on the agenda follows those words and is" : `${block.cutShort.numbers} more numbers that are on the agenda follow those words and are`} not listed: the words may take ${block.cutShort.numbers === 1 ? "it" : "them"} out of the motion.`,
+          `The list of items was read as far as “${block.cutShort.words}…”. ${left === 1 ? "One more number that is on the agenda follows those words and is" : `${left} more numbers that are on the agenda follow those words and are`} not listed: the words may take ${left === 1 ? "it" : "them"} out of the motion.`,
         );
       }
       // Items of the part of the agenda the list covers that the list does not name and nothing else in

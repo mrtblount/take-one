@@ -82,17 +82,17 @@ describe("a list read into a block motion, past what the reader of it says besid
     // What "but not" and "separately" say about the numbers after them is not for the reader to guess.
     expect(filesOf(block("0412, 0413, 0414, 0415, but not 0395, 0396, 0335 or 0370.").decisions[0])).toEqual(["31-0412", "31-0413", "31-0414", "31-0415"]);
     expect(filesOf(block("0412, 0413, 0414, 0415, and then we will take 0395 separately.").decisions[0])).toEqual(["31-0412", "31-0413", "31-0414", "31-0415"]);
-    // One word that does not say no ends it too, when the meeting takes the item up by itself. (When
-    // nothing else in the meeting names the item and nothing is said about the number, the list goes
-    // on: tests/reader/lists-and-leads-under-damage.test.ts.)
+    // After a word that does not say no, a number the meeting takes up by itself is left out. (When
+    // nothing else in the meeting names the item and nothing is said about the number, it is read:
+    // tests/reader/lists-and-leads-under-damage.test.ts.)
     const cut = block(
       "0412, 0413, 0414, 0415, 0395, 0396, 0335 and hallelujah 0370.",
       "",
       "Madam Secretary, please put the next item on our screens. Council Bill 31-0370. Council Member Greer, will you please put Council Bill 31-0370 on the floor for final passage?",
     );
     expect(filesOf(cut.decisions[0])).toEqual(["31-0412", "31-0413", "31-0414", "31-0415", "31-0395", "31-0396", "31-0335"]);
-    // The number left out is said, so a list cut short does not pass in silence.
-    expect(notes(cut).some((note) => note.includes("The list of items was read as far as “hallelujah…”. One more number that is on the agenda follows those words and is not listed"))).toBe(true);
+    // The number left out is said, so it does not pass in silence.
+    expect(notes(cut)).toContain("31-0370 was read in the list of items after words that are not numbers, and the meeting names it somewhere else as well, where it may have been taken out of this motion; it is not listed.");
     expect(notes(block("0412, 0413, 0414, 0415, but not 0395, 0396, 0335 or 0370.")).some((note) => note.includes("4 more numbers that are on the agenda follow those words and are not listed"))).toBe(true);
   });
 
