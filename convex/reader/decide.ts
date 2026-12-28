@@ -388,6 +388,7 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
       rollCall: rc,
       kind: group.items.length > 1 ? "together" : "decision",
       motion: link.motion,
+      ...(link.putOff ? { putOff: link.putOff } : {}),
       motionText: link.motionText,
       items: group.items.map((item) => ({ lineId: item.lineId, fileNumber: item.fileNumber, how: item.how, evidence: item.evidence })),
       votes,

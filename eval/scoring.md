@@ -15,7 +15,9 @@ file number (sometimes none), a place in the minutes, a pass or fail flag, and o
 
 **Take One's decisions.** Each decision lists the file numbers it covers, the time of its roll call,
 the kind of motion (the item itself, an amendment, or a procedural step), a result, and one vote per
-member. A vote can be blank.
+member. A vote can be blank. A procedural step that puts the item off to another day also says what
+it does to the item, in one of five words: continued, scheduled, rescheduled, postponed, referred
+(`putOff`).
 
 ## Cleaning the clerk's record
 
@@ -31,28 +33,48 @@ member. A vote can be blank.
   run, after a development meeting showed it: see the note of that date in `eval/README.md`.)
 - A person in the clerk's roll who is not on the roster, or a vote value that is none of the above,
   cannot be scored as right. It is counted as a blank.
+- One value is left out of that list on purpose: "NO VOTE". Oakland's clerk wrote it once in the
+  meetings studied, for Council Member Unger on the vote to remove item 5.5 (file 26-0059) on 21
+  October 2025, where the recording has him answer "Nay". It may be the clerk's way of writing a
+  no, or it may say that he cast no vote. The record does not say which, so it is read as neither:
+  that one vote is counted as a blank whatever Take One states, never right and never wrong.
 
 ## Pairing rows with decisions
 
 1. A row with a file number is paired with a decision that lists that file number. A decision for
    items passed together covers every file number it lists, so one such decision can be paired with
    many rows.
-2. Sometimes several rows share a file number: a bill that was amended twice and then passed has a
-   row for each vote. Put those rows in the order of the clerk's minutes
-   (`EventItemMinutesSequence`), and put the decisions that list that file number in the order of
-   their roll calls.
+2. Put the rows for one file number in the order of the clerk's minutes
+   (`EventItemMinutesSequence`), and the decisions that list that file number in the order of their
+   roll calls.
+3. A vote that puts the item off to another day is paired first, and only with its own kind of row.
+   The decisions are those that say so (`putOff`). The rows are those whose action in the clerk's
+   record begins with one of the same five words: "Continued", "Scheduled", "Rescheduled",
+   "postponed to a date certain", "Referred". ("Approved On Introduction and Scheduled for Final
+   Passage" does not begin with one: it is a passage.) Pair them in order if there are as many of
+   the one as of the other, and from the end if not. A decision of this kind is never paired with
+   any other row, so a vote to continue an item cannot stand for the item's passage. A row of this
+   kind that is left over is paired like any other row, below.
+4. The rows that are left are paired with the other decisions. Sometimes several rows share a file
+   number: a bill that was amended twice and then passed has a row for each vote.
    - If there are as many decisions as rows, pair them in order: first with first, and so on.
    - If not, set aside the decisions on procedural motions. If there are now as many as rows, pair
      them in order.
    - If the counts still differ, pair from the end, using the decisions that are left after setting
      the procedural ones aside: the last row with the last decision, the row before it with the
      decision before that, and so on. Rows left over are not found.
-3. A row with votes but no file number ("Block Vote", "Approval of the Consent Agenda") is listed
+5. A row with votes but no file number ("Block Vote", "Approval of the Consent Agenda") is listed
    in the report and is not part of any number below. The items it stands for have their own rows.
-4. Decisions that are paired with no row are counted and reported. They do not change any
+6. Decisions that are paired with no row are counted and reported. They do not change any
    percentage. A decision that lists thirty bills is paired as soon as one of them has a row, so this
    count does not see a bill listed under the wrong roll call; the count of bills stated with no vote
    in the record, below, does.
+
+Step 3 was added on 2026-12-28, after the locked run. Until then a vote to continue an item was one
+of two things to the pairing, and both were wrong. Read as the item's own motion, it was stated as
+the item passing. Read as a procedural step, it was set aside whenever the counts differed, and the
+clerk's row for it ("Continued", with every member's vote) was not found. A decision that carries
+no `putOff` is paired exactly as before, so results written before that day are unchanged by it.
 
 File numbers are compared without regard to spaces or capitals.
 

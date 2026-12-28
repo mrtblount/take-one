@@ -165,6 +165,16 @@ export function normaliseClerkRecord(items: ClerkItem[], votesByEventItemId: Rec
   return rows;
 }
 
+/**
+ * Whether a clerk's action says that this vote put the item off to another day: "Continued",
+ * "Scheduled", "Rescheduled", "postponed to a date certain", "Referred". These are the five words a
+ * decision's `putOff` can be, and the action has to begin with one of them: "Approved On Introduction
+ * and Scheduled for Final Passage" is a passage.
+ */
+export function putsOff(action: string | null | undefined): boolean {
+  return /^\W*(continued|scheduled|rescheduled|postponed|referred)\b/i.test(action ?? "");
+}
+
 export type ClerkMatch = {
   /** For each row, in the order given: the position of its decision in `decisions`, or null when none was found. */
   rows: (number | null)[];
@@ -175,12 +185,20 @@ export type ClerkMatch = {
 /**
  * Pair the clerk's rows with decisions.
  *
- * A row with a file number is paired with a decision that lists that file number. When several rows
- * share a file number (a bill amended twice and then passed has a row for each vote), the rows are put
- * in minutes order and the decisions for that file number in time order. Equal counts pair in order.
- * Otherwise decisions on procedural motions are dropped, and if the counts are then equal they pair in
- * order; if they still differ, the last row pairs with the last remaining decision, the one before
- * with the one before, and rows left over are not found. Rows without a file number are never paired.
+ * A row with a file number is paired with a decision that lists that file number. The rows for one
+ * file number are put in minutes order and its decisions in time order.
+ *
+ * A decision on a motion that puts the item off to another day (`putOff`) is paired first, and only
+ * with a row whose action is of that kind (`putsOff`): in order when there are as many of the one as
+ * of the other, from the end when not. Such a decision is never paired with any other row, so a vote
+ * to continue an item cannot stand for the item's passage.
+ *
+ * The rows that are left, of either kind, are paired with the other decisions. When several rows
+ * share a file number (a bill amended twice and then passed has a row for each vote), equal counts
+ * pair in order. Otherwise decisions on procedural motions are dropped, and if the counts are then
+ * equal they pair in order; if they still differ, the last row pairs with the last remaining decision,
+ * the one before with the one before, and rows left over are not found. Rows without a file number
+ * are never paired.
  */
 export function matchClerkRows(rows: ClerkRow[], decisions: DecisionsExport["decisions"]): ClerkMatch {
   const matched: (number | null)[] = rows.map(() => null);
@@ -204,19 +222,30 @@ export function matchClerkRows(rows: ClerkRow[], decisions: DecisionsExport["dec
   for (const [file, rowIndexes] of rowsByFile) {
     const inMinutesOrder = [...rowIndexes].sort((a, b) => rows[a].sequence - rows[b].sequence || a - b);
     const inTimeOrder = [...(decisionsByFile.get(file) ?? [])].sort((a, b) => decisions[a].atMs - decisions[b].atMs || a - b);
-    let candidates = inTimeOrder;
+    /** First with first, or last with last; what is left over on either side stays unpaired. */
+    const pair = (theRows: number[], theDecisions: number[], fromEnd: boolean) => {
+      const pairs = Math.min(theRows.length, theDecisions.length);
+      for (let k = 0; k < pairs; k++) {
+        const row = fromEnd ? theRows[theRows.length - 1 - k] : theRows[k];
+        const decision = fromEnd ? theDecisions[theDecisions.length - 1 - k] : theDecisions[k];
+        matched[row] = decision;
+        used.add(decision);
+      }
+    };
+    // Votes that put the item off, with the rows the clerk gave an action of that kind.
+    const putOffRows = inMinutesOrder.filter((index) => putsOff(rows[index].action));
+    const putOffDecisions = inTimeOrder.filter((index) => decisions[index].putOff !== undefined);
+    pair(putOffRows, putOffDecisions, putOffRows.length !== putOffDecisions.length);
+    // Every other decision, with the rows that are left.
+    const rowsLeft = inMinutesOrder.filter((index) => matched[index] === null);
+    const others = inTimeOrder.filter((index) => decisions[index].putOff === undefined);
+    let candidates = others;
     let fromEnd = false;
-    if (candidates.length !== inMinutesOrder.length) {
-      candidates = inTimeOrder.filter((index) => decisions[index].motion !== "procedural");
-      fromEnd = candidates.length !== inMinutesOrder.length;
+    if (candidates.length !== rowsLeft.length) {
+      candidates = others.filter((index) => decisions[index].motion !== "procedural");
+      fromEnd = candidates.length !== rowsLeft.length;
     }
-    const pairs = Math.min(inMinutesOrder.length, candidates.length);
-    for (let k = 0; k < pairs; k++) {
-      const row = fromEnd ? inMinutesOrder[inMinutesOrder.length - 1 - k] : inMinutesOrder[k];
-      const decision = fromEnd ? candidates[candidates.length - 1 - k] : candidates[k];
-      matched[row] = decision;
-      used.add(decision);
-    }
+    pair(rowsLeft, candidates, fromEnd);
   }
   const unmatchedDecisions: number[] = [];
   decisions.forEach((_, index) => {

@@ -5,7 +5,7 @@
 // published"), a list of numbers read into the motion (a block vote), the consent calendar, and
 // last the item the meeting most recently took up. A roll call none of these reach is left unlinked.
 
-import type { AgendaLine, LinkHow, MotionKind, RollCall, Span } from "./types";
+import type { AgendaLine, LinkHow, MotionKind, PutOff, RollCall, Span } from "./types";
 import { committeeSection, findHeadings, findReadings, findRefs, presentsOthers, undotted, type AgendaIndex, type Heading, type Ref } from "./agenda";
 import { countAt, resultIn } from "./announcement";
 import { isTitle, similarity, STRONG } from "./names";
@@ -17,6 +17,8 @@ export type LinkedItem = { lineId: string; fileNumber: string | null; how: LinkH
 
 export type Link = {
   motion: MotionKind;
+  /** Set when the motion's own words put the item off to another day ("to continue this item to …"). */
+  putOff?: PutOff;
   motionText: string;
   items: LinkedItem[];
   /** Where this item reached the floor: the start of the debate that ends at the roll call. */
@@ -88,6 +90,28 @@ const STATES_AN_ACTION = /\b(to|for) (approve|adopt|pass|accept|receive|file|ope
 /** A roll call that says it is the vote on removing the item: "a roll call vote to remove this item", "a motion to withdraw this item". */
 const VOTE_TO_REMOVE = /\b(vote|motion|roll call) (vote )?to (remove|withdraw|pull) (this|that|the) (item|matter|one)\b/i;
 
+/** "…to schedule this item to the 12/16 agenda on non-consent", "to continue this item to the January 5th meeting": the item is put off, not passed. */
+const PUTS_THE_ITEM_OFF = /\bto (schedule|reschedule|continue|postpone|refer) (this|that|the) (item|matter)\b/;
+/** "Roll call on the postponement of Council Bill 26-1540". */
+const ON_THE_POSTPONEMENT = /\b(roll call|vote|voting) on (the |a |this )?(postponement|motion to postpone)\b/;
+
+/**
+ * What a motion that puts the item off does to it, from the motion's own words or the words that
+ * announce its result: "continued", "scheduled", "postponed". Null for every other motion.
+ *
+ * The item has to be what the verb acts on. "A motion to continue", with nothing after it, is a step
+ * on the way and no more is known about it: it could be the discussion that is continued.
+ */
+export function putOffBy(leadText: string, announcementText: string): PutOff | null {
+  const word = (verb: string): PutOff => (verb === "schedule" ? "scheduled" : verb === "reschedule" ? "rescheduled" : verb === "continue" ? "continued" : verb === "refer" ? "referred" : "postponed");
+  const lead = leadText.toLowerCase();
+  const moved = PUTS_THE_ITEM_OFF.exec(lead);
+  if (moved) return word(moved[1]);
+  if (ON_THE_POSTPONEMENT.test(lead)) return "postponed";
+  const announced = PUTS_THE_ITEM_OFF.exec(announcementText.toLowerCase());
+  return announced ? word(announced[1]) : null;
+}
+
 export function motionKind(leadText: string, announcementText: string): MotionKind {
   const lead = leadText.toLowerCase();
   const announced = announcementText.toLowerCase();
@@ -108,22 +132,21 @@ export function motionKind(leadText: string, announcementText: string): MotionKi
     /\bscheduling (motion|request)\b/,
     /\b(motion|move|moves|moved|moving) (to|for) ([a-z]+ ){0,4}(adjourn|recess|postpone|reconsider|table|continue|refer|extend)\b/,
     // "roll call on the postponement to Council Bill 26-1435"
-    /\b(roll call|vote|voting) on (the |a |this )?(postponement|motion to postpone)\b/,
+    ON_THE_POSTPONEMENT,
     /\bcall(ing)? (for )?the (previous )?question\b/,
     /\bprevious question\b/,
     // "For item 5.21 to be withdrawn from the consent calendar", "a motion to remove item 7 from the agenda":
     // the motion takes an item off; it does not adopt it.
     /\bto (be )?(withdraw|withdrawn|remove|removed|pull|pulled|take|taken) ([a-z0-9.]+ ){0,4}(from|off) (the |this |our |tonight's |today's )?(consent )?(calendar|agenda)\b/,
     /\b(approve|adopt|amend|modify|reorder) the agenda\b/,
-    // "…to schedule this item to the 12/16 agenda on non-consent": the item is put off, not passed.
-    /\bto (schedule|reschedule|continue|postpone|refer) (this|that|the) (item|matter)\b/,
+    PUTS_THE_ITEM_OFF,
     /\bmodifications? to the agenda\b/,
     /\b(enter|go|move|adjourn) into (closed|executive) session\b/,
     /\bexcus(e|ing) (the )?(absence|absences)\b/,
   ];
   if (procedural.some((pattern) => pattern.test(lead))) return "procedural";
   // The same said when the result is announced: "5 ayes … to schedule this item to the 12/16 agenda".
-  if (/\bto (schedule|reschedule|continue|postpone|refer) (this|that|the) (item|matter)\b/.test(announced)) return "procedural";
+  if (PUTS_THE_ITEM_OFF.test(announced)) return "procedural";
   if (isUrgencyFinding(leadText, announcementText)) return "procedural";
   // Opening a hearing is a step on the way; closing it together with adopting the item is the decision.
   if (/\bopen(ing)? (the|a|this) (public )?hearing\b/.test(lead) && !/\b(close|adopt|approve|pass)\b/.test(lead.slice(lead.search(/\bopen(ing)? (the|a|this) (public )?hearing\b/)))) {
@@ -821,6 +844,9 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // A vote to remove or withdraw the item on the floor ("So we will do a roll call vote to remove this item").
   const voteToRemove = !onConsent && VOTE_TO_REMOVE.test(rollCall.leadText);
   const motion = onConsent && announcedAsCalendar ? "passage" : meetingBusiness || urgencyByPlace || voteToRemove ? "procedural" : motionKind(rollCall.leadText, announcement ? announcement.text : "");
+  // A vote to continue, schedule, postpone or refer the item is a vote on the item, stated as what it
+  // does: the item is continued, and nothing says it passed.
+  const putOff = motion === "procedural" && !onConsent && !meetingBusiness && !urgency && !voteToRemove ? putOffBy(rollCall.leadText, announcement ? announcement.text : "") : null;
 
   let items: LinkedItem[] = [];
   let motionText = rollCall.leadText;
@@ -1339,7 +1365,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   const stated = new Set(items.map((existing) => existing.lineId));
   const takenOutByTheMotion = new Set([...out.lineIds, ...(consentMotion ? consentMotion.takenOut : [])]);
   const setAside = section.filter((lineId) => !stated.has(lineId) && !state.decided.has(lineId) && !takenOutByTheMotion.has(lineId));
-  return setAside.length > 0 ? { motion, motionText, items, floorFrom, notes, setAside } : { motion, motionText, items, floorFrom, notes };
+  return { motion, ...(putOff ? { putOff } : {}), motionText, items, floorFrom, notes, ...(setAside.length > 0 ? { setAside } : {}) };
 }
 
 /** Record a link so later roll calls know what has been decided and what was on the floor. */

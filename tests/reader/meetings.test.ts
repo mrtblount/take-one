@@ -7,7 +7,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { findTurns, readMeeting, rosterOn, toExport } from "../../convex/reader/index";
+import { findTurns, outcomeWord, readMeeting, rosterOn, toExport } from "../../convex/reader/index";
 import { NAMED_IN_NO_ROLL_CALL } from "../../convex/reader/rollcalls";
 import type { AgendaLine, Member, Reading, Word } from "../../convex/reader/index";
 import { addScores, scoreMeeting, type City, type MeetingScore, type OfficialSnapshot } from "../../eval/score";
@@ -161,6 +161,11 @@ describe.skipIf(!haveAllRehearsal)("the other meetings first read in the rehears
     const { reading, score } = load("oakland-9636");
     expect(counts(score)).toEqual({ rows: 6, found: 6, resultCorrect: 6, resultWrong: 0, resultNone: 0, votes: 48, correct: 48, wrong: 0, blank: 0, votesNotFound: 0 });
     const continued = reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === "27-0315"));
+    // "…to continue this item to The January 5th council meeting on non-consent." It used to be stated
+    // as item 6 passing 6 to 1. The vote is on the item, and what it did is continue it; the clerk's
+    // row for it says "Continued".
+    expect(continued).toMatchObject({ motion: "procedural", putOff: "continued", result: "passed" });
+    expect(outcomeWord(continued!)).toBe("continued");
     expect(continued?.votes.find((vote) => vote.memberId === "fife")).toMatchObject({ vote: "excused", settledBy: "heard" });
     expect(continued?.votes.find((vote) => vote.memberId === "gallo")).toMatchObject({ vote: "no", settledBy: "heard" });
     expect(counts(load("oakland-9634").score)).toEqual({ rows: 1, found: 1, resultCorrect: 1, resultWrong: 0, resultNone: 0, votes: 8, correct: 8, wrong: 0, blank: 0, votesNotFound: 0 });
@@ -215,7 +220,8 @@ describe.skipIf(!haveDenverOpened)("Denver's meetings opened after they did not 
     const { reading, score } = load("denver-13014");
     expect(counts(score)).toEqual({ rows: 31, found: 31, resultCorrect: 31, resultWrong: 0, resultNone: 0, votes: 372, correct: 367, wrong: 0, blank: 5, votesNotFound: 0 });
     const postponed = reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === "26-1435"));
-    expect(postponed).toMatchObject({ motion: "procedural", result: "passed", resultWords: "has been postponed" });
+    expect(postponed).toMatchObject({ motion: "procedural", putOff: "postponed", result: "passed", resultWords: "has been postponed" });
+    expect(outcomeWord(postponed!)).toBe("postponed");
   });
 });
 
@@ -435,12 +441,17 @@ describe.skipIf(!haveLockedOakland)("Oakland's four meetings of the locked test,
     expect(calendar?.votes.find((vote) => vote.memberId === "fife")).toMatchObject({ vote: "aye", settledBy: "heard" });
   });
 
-  it("oakland-9609: nothing changes; the one row not found is an item the consent motion reschedules", () => {
+  it("oakland-9609: nothing changes; the one row not found is an item whose withdrawal the consent motion notes", () => {
     const { reading, score } = load("oakland-9609");
     expect(reading.rollCalls).toHaveLength(6);
     expect(reading.unlinked).toEqual([]);
     expect(counts(score)).toEqual({ rows: 38, found: 37, resultCorrect: 37, resultWrong: 0, resultNone: 0, votes: 304, correct: 296, wrong: 0, blank: 0, votesNotFound: 8 });
+    // "…noting the withdrawal, no new date of item 6.26". The clerk's row says "Rescheduled" and carries
+    // the calendar's votes. The words say the item was withdrawn, and for an item a consent motion
+    // says is withdrawn the same clerk records no vote at all (oakland-9433, item S5.25). Nothing is
+    // stated about it.
     expect(notFound(score)).toEqual(["27-0199"]);
+    expect(reading.decisions.filter((decision) => decision.putOff !== undefined)).toEqual([]);
   });
 });
 
@@ -565,8 +576,12 @@ describe.skipIf(!haveLateOpened)("three Oakland meetings of late 2025, opened fo
     const calendar = reading.decisions.find((decision) => decision.items.length > 10);
     expect(calendar?.items).toHaveLength(26);
     expect(calendar?.items.map((item) => item.fileNumber)).not.toContain("26-0168");
-    // "…to schedule this item to the 12/16 agenda on non-consent": a step on the way, not item 9's passage.
-    expect(reading.decisions.filter((decision) => decision.items.some((item) => item.fileNumber === "26-0028")).map((decision) => [decision.rollCall, decision.motion])).toEqual([[13, "procedural"]]);
+    // "…to schedule this item to the 12/16 agenda on non-consent": a vote on item 9 that scheduled it
+    // for another day. It is not item 9's passage. The clerk's row for it says "Continued".
+    expect(reading.decisions.filter((decision) => decision.items.some((item) => item.fileNumber === "26-0028")).map((decision) => [decision.rollCall, decision.motion, decision.putOff, decision.result])).toEqual([[13, "procedural", "scheduled", "passed"]]);
+    // "…as well as item 525, which will be withdrawn and rescheduled": said of the item, not done by
+    // this motion, and the clerk records no vote on it. Nothing is stated about it.
+    expect(reading.decisions.some((decision) => decision.items.some((item) => item.fileNumber === "26-0168"))).toBe(false);
   });
 });
 

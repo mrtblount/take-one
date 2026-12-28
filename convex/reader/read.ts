@@ -136,6 +136,17 @@ export function readMeeting(words: Word[], roster: Member[], agenda: AgendaLine[
   return workOn(words, roster, agenda).reading;
 }
 
+/**
+ * What a decision did, in one word, for anything that shows it. A motion that put the item off and
+ * carried says what it did to the item ("continued"), never "passed": the item did not pass. One that
+ * lost says "not continued". Null when no result was read.
+ */
+export function outcomeWord(decision: Pick<Decision, "result" | "putOff">): string | null {
+  if (decision.result === null) return null;
+  if (!decision.putOff) return decision.result;
+  return decision.result === "passed" ? decision.putOff : `not ${decision.putOff}`;
+}
+
 /** The reading in the shape the scorer and the app's comparison with the clerk's record take. */
 export function toExport(meetingKey: string, reading: Reading): DecisionsExport {
   return {
@@ -148,6 +159,7 @@ export function toExport(meetingKey: string, reading: Reading): DecisionsExport 
         atMs: rollCall ? rollCall.span.startMs : 0,
         kind: decision.kind,
         motion: decision.motion,
+        ...(decision.putOff ? { putOff: decision.putOff } : {}),
         fileNumbers,
         lineIds: decision.items.map((item) => item.lineId),
         result: decision.result,
