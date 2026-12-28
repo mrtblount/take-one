@@ -246,15 +246,17 @@
     }
   }
 
-  @container flyer (width < 470px) {
-    .hung:not([data-tucked]) .stamp {
-      width: 31cqi;
-    }
-    .hung:not([data-tucked]) .flyer-count:not(.flyer-count-long) {
-      font-size: 19cqi;
-    }
-    .hung:not([data-tucked]) .flyer-count-long {
-      font-size: 13cqi;
+  @media (width < 900px) {
+    @container flyer (width < 470px) {
+      .hung:not([data-tucked]) .stamp {
+        width: 31cqi;
+      }
+      .hung:not([data-tucked]) .flyer-count:not(.flyer-count-long) {
+        font-size: 19cqi;
+      }
+      .hung:not([data-tucked]) .flyer-count-long {
+        font-size: 13cqi;
+      }
     }
   }
 }
