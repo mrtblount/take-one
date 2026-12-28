@@ -1821,8 +1821,8 @@ are stated as passed where the clerk's action says the item was not adopted at t
 ("Continued", "Not Adopted", "No Action Taken", "Withdrawn with No New Date", "postponed to a date
 certain"). A decision says its item passed when it is the item's own motion or an amendment, no
 word says what else became of the item, and the motion carried; with no result read, a flyer goes
-by the count of ayes. On the 46 studied meetings the reader on main has nine such rows. The four
-that had been found by reading were among them; the count found the other five.
+by the count of ayes. On the 46 studied meetings the reader on main has nine such rows. The five
+that had been found by reading were among them; the count found the other four.
 
 | | the words | what was stated | what happened |
 |---|---|---|---|
@@ -1888,7 +1888,8 @@ straight before "B)" is taken for the A. Three rows are no longer found for this
 | all 46 before | 1,499 of 1,516 | 1,492 | 15,191 of 15,850 | 9 | 6 of 1,482 | 9 |
 | all 46 after | 1,496 of 1,516 | 1,492 | 15,167 of 15,850 | 9 | 6 of 1,479 | 0 |
 
-No vote changes anywhere. Thirty-nine of the 46 are read byte for byte as on main.
+No vote changes anywhere. Thirty-nine of the 46 are read byte for byte as on main; the seven that
+differ are the seven in the first table.
 
 *On meetings nobody has opened*, the owner's session measured `62690c1` with all six off, all six
 on, and each off by itself:
