@@ -33,31 +33,55 @@ describe("waiting until the browser is drawing again", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("lets go in the first frame that follows close on the one before", () => {
+  it("lets go once two frames in a row have come close on the one before", () => {
     const then = vi.fn();
     whenDrawing(then);
+    // The frame that first has it: the browser has still to draw it.
+    browser.draw(16);
+    expect(then).not.toHaveBeenCalled();
+    browser.draw(16);
+    expect(then).not.toHaveBeenCalled();
     browser.draw(16);
     expect(then).toHaveBeenCalledTimes(1);
     // And it has done: nothing is looking any more.
     expect(browser.draw(16)).toBe(false);
   });
 
-  it("holds through a long frame, and lets go when two come close together", () => {
+  it("does not let go in the frame that first has it, however soon that frame came", () => {
     const then = vi.fn();
     whenDrawing(then);
-    // The first frame of a pole takes this long to draw.
-    browser.draw(240);
+    browser.draw(4);
     expect(then).not.toHaveBeenCalled();
+    // The first frame of a pole takes this long to draw.
     browser.draw(110);
+    expect(then).not.toHaveBeenCalled();
+    browser.draw(17);
+    browser.draw(16);
+    expect(then).toHaveBeenCalledTimes(1);
+  });
+
+  it("is not taken in by one short frame between two long ones", () => {
+    const then = vi.fn();
+    whenDrawing(then);
+    browser.draw(260);
+    browser.draw(112);
+    // The browser catching up.
+    browser.draw(12);
+    expect(then).not.toHaveBeenCalled();
+    browser.draw(67);
+    expect(then).not.toHaveBeenCalled();
+    browser.draw(17);
     expect(then).not.toHaveBeenCalled();
     browser.draw(17);
     expect(then).toHaveBeenCalledTimes(1);
   });
 
-  it("takes a frame at 30 a second for drawing at its own pace", () => {
+  it("takes a frame at 30 a second for the browser's own pace", () => {
     const then = vi.fn();
     whenDrawing(then);
     browser.draw(200);
+    browser.draw(34);
+    expect(then).not.toHaveBeenCalled();
     browser.draw(34);
     expect(then).toHaveBeenCalledTimes(1);
   });
@@ -65,7 +89,9 @@ describe("waiting until the browser is drawing again", () => {
   it("lets go after the longest hold, however far apart the frames still are", () => {
     const then = vi.fn();
     whenDrawing(then);
-    for (let held = 0; held + 120 <= HELD_AT_MOST; held += 120) {
+    // The frame that first has it, and then frames that never come close together.
+    browser.draw(120);
+    for (let held = 120; held <= HELD_AT_MOST; held += 120) {
       browser.draw(120);
       expect(then).not.toHaveBeenCalled();
     }
@@ -73,25 +99,18 @@ describe("waiting until the browser is drawing again", () => {
     expect(then).toHaveBeenCalledTimes(1);
   });
 
-  it("does not let go of what is not on the page yet, and goes on looking for it", () => {
+  it("counts neither frames nor time from before the thing was on the page", () => {
     const then = vi.fn();
     let isThere = false;
     whenDrawing(then, () => isThere);
-    for (let frame = 0; frame < 20; frame++) expect(browser.draw(16)).toBe(true);
+    // Longer than the longest hold, and every frame close on the one before: none of it counts.
+    for (let frame = 0; frame < 60; frame++)
+      expect(browser.draw(16)).toBe(true);
     expect(then).not.toHaveBeenCalled();
     isThere = true;
     browser.draw(16);
-    expect(then).toHaveBeenCalledTimes(1);
-  });
-
-  it("holds what has just come onto the page through its own long first frame", () => {
-    const then = vi.fn();
-    let isThere = false;
-    whenDrawing(then, () => isThere);
+    expect(then).not.toHaveBeenCalled();
     browser.draw(16);
-    isThere = true;
-    // The frame that first has it follows a long one: the browser was making the picture.
-    browser.draw(180);
     expect(then).not.toHaveBeenCalled();
     browser.draw(16);
     expect(then).toHaveBeenCalledTimes(1);
@@ -100,6 +119,7 @@ describe("waiting until the browser is drawing again", () => {
   it("never calls once it is stopped", () => {
     const then = vi.fn();
     const stop = whenDrawing(then);
+    browser.draw(16);
     stop();
     expect(browser.draw(16)).toBe(false);
     expect(then).not.toHaveBeenCalled();

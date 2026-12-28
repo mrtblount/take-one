@@ -15,30 +15,45 @@ import { useLayoutEffect, type RefObject } from "react";
 export const startsEarly = () => navigator.vendor === "Apple Computer, Inc.";
 
 /**
- * Two frames no further apart than this, in milliseconds, and the browser is drawing at its own pace again.
- * It is more than a frame at 30 a second, which is all a phone saving its battery draws.
+ * A frame that comes no later than this after the one before, in milliseconds, came at the browser's own
+ * pace. It is more than a frame at 30 a second, which is all a phone saving its battery draws.
  */
 const FLOWING = 50;
+/**
+ * How many frames in a row have to come at that pace before the browser is taken to be drawing again. The
+ * first frames of a pole are long, and between two long ones there is often a short one that is only the
+ * browser catching up: letting go on that one lost the next 70 to 110 ms of the move.
+ */
+const IN_A_ROW = 2;
 /** The longest anything is held at its first frame, in milliseconds. */
 export const HELD_AT_MOST = 600;
 
 /**
- * Calls `then` once the browser is drawing frames one after the other again, or after `HELD_AT_MOST`, and
- * not before `isThere` says that what is waited for is on the page. It goes on looking until it has called
- * or is stopped. Returns the way to stop it.
+ * Calls `then` once the browser is drawing what is held at its own pace, or once it has held it for
+ * `HELD_AT_MOST`. Only frames that have it in them count: `isThere` says whether it is on the page yet, and
+ * the frame that first has it is the one the browser has still to draw. It goes on looking until it has
+ * called or is stopped. Returns the way to stop it.
  */
 export function whenDrawing(
   then: () => void,
   isThere: () => boolean = () => true,
 ) {
-  const began = performance.now();
-  let before = began;
+  /** When it was first in a frame, and when it was last. */
+  let first: number | undefined;
+  let last: number | undefined;
+  let atPace = 0;
   let next = requestAnimationFrame(function look() {
-    const now = performance.now();
-    const isFlowing = now - before <= FLOWING;
-    before = now;
-    if (isThere() && (isFlowing || now - began > HELD_AT_MOST)) then();
-    else next = requestAnimationFrame(look);
+    if (isThere()) {
+      const now = performance.now();
+      first ??= now;
+      atPace = last !== undefined && now - last <= FLOWING ? atPace + 1 : 0;
+      last = now;
+      if (atPace >= IN_A_ROW || now - first > HELD_AT_MOST) {
+        then();
+        return;
+      }
+    }
+    next = requestAnimationFrame(look);
   });
   return () => cancelAnimationFrame(next);
 }
