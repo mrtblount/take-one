@@ -669,10 +669,11 @@ headings. When the list read out before a roll call ends in a committee's bills 
 was not heard, the batch now begins where that committee's group begins. The committee is the one
 whose bill was read last with its title; walking back from the roll call, the batch ends where two
 bills in a row belong to another part of the agenda, and one stray bill inside the committee's own
-reading is left as it was. Nothing in it depends on the word "Bill" or on how the report is announced.
-Support: 2 roll calls in 2 meetings (12167 and 12183), sixty bills no longer stated and no scored row
-changed. On all ten Pittsburgh meetings the count of bills stated with no vote in the record is now
-nought.
+reading is left as it was. Another committee's report heard earlier in the same list does not keep
+that committee's bills in: its own roll call was not found, and its bills are not put under this one.
+Nothing in it depends on the word "Bill" or on how the report is announced. Support: 2 roll calls in 2
+meetings (12167 and 12183), sixty bills no longer stated and no scored row changed. On all ten
+Pittsburgh meetings the count of bills stated with no vote in the record is now nought.
 
 *A reading that breaks off and starts again.* "Ordinances amending the— or Bill 1199, …" and "Bill
 1183, resolution authorizing the mayor and the director— I'm sorry, Bill 1187, …". A bill number that

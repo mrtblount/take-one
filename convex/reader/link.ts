@@ -472,15 +472,10 @@ function linesThrough(tok: Tokens, index: AgendaIndex, first: Ref, second: Ref):
  * three bills have to agree. Walking back from the roll call, the batch ends where two bills in a row
  * belong elsewhere; one stray bill inside the committee's own reading is left as it is. Returns the
  * run from the committee's first bill on, or the run unchanged when the agenda has no such group for
- * these bills or the report itself was heard and already starts the run.
+ * these bills or the committee's own report was heard and already starts the run.
  */
 function fromItsCommittee(index: AgendaIndex, run: Heading[]): Heading[] {
   if (run.length < 2) return run;
-  const reportHeard = run[0].lineIds.some((lineId) => {
-    const agendaLine = index.byId.get(lineId);
-    return agendaLine !== undefined && presentsOthers(agendaLine);
-  });
-  if (reportHeard) return run;
   const within = (heading: Heading, section: Set<string>) => heading.lineIds.length > 0 && heading.lineIds.every((lineId) => section.has(lineId));
   const sectionOf = (heading: Heading) => (heading.lineIds.length > 0 ? committeeSection(index, heading.lineIds[0]) : null);
   const last = run[run.length - 1];
@@ -496,6 +491,14 @@ function fromItsCommittee(index: AgendaIndex, run: Heading[]): Heading[] {
     }
   }
   if (section === null) return run;
+  // The report that was heard is this committee's own: the run already starts where it should. A
+  // report of another committee at the head of the run is that committee's, whose own roll call was
+  // not found; its bills are not put under this one.
+  const reportHeard = run[0].lineIds.some((lineId) => {
+    const agendaLine = index.byId.get(lineId);
+    return agendaLine !== undefined && presentsOthers(agendaLine);
+  });
+  if (reportHeard && within(run[0], section)) return run;
   let earliest = -1;
   let elsewhere = 0;
   for (let j = run.length - 1; j >= 0; j--) {

@@ -81,6 +81,14 @@ describe("the bills a committee presents are the group the agenda lists with its
     expect(files(reading)).toEqual([PARKS]);
   });
 
+  it("does not put another committee's bills under this roll call when that committee's own roll call was not found", () => {
+    // Parks is read, report and all, and no roll call on it is in the transcript. Streets follows, its
+    // report said with no "Bill". The one roll call found is on the Streets bills alone.
+    const streetsUnheard = streetsRead.replace("presents Bill 1202,", "presents the 1202,");
+    const reading = read(`${opening} ${papers} ${parksReport} ${parksBills} That moves us to Councilman Pat Baker presenting the Committee on Streets. ${streetsUnheard} ${ready} ${allAye} 5 ayes. ${passed}`);
+    expect(files(reading)).toEqual([["2031-0847", "2031-1190", "2031-1191"]]);
+  });
+
   it("leaves one stray bill inside the committee's own reading as it is", () => {
     // A bill of another part of the agenda named once among the committee's bills: the words do not
     // say it was a slip, so it is neither dropped nor does it cut the list.
