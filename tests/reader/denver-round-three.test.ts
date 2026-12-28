@@ -34,7 +34,8 @@ const agenda: AgendaLine[] = [
 ];
 const everything = ["31-0412", "31-0413", "31-0414", "31-0415", "31-0395", "31-0396", "31-0335", "31-0370"];
 
-const opening = "Good evening and welcome to this meeting of the council. We have a full agenda tonight and I thank everyone for their patience.";
+const welcome = "Good evening and welcome to this meeting of the council. We have a full agenda tonight and I thank everyone for their patience.";
+const opening = `${welcome} Madam Secretary, roll call. ${names.map((name, index) => `${index === 0 ? "Council members " : ""}${name}? Here.`).join(" ")} 7 members present. There are 7 members present. Thank you. We have no communications this evening.`;
 const calls = (called: string[] = names, said: Record<string, string> = {}) => called.map((name, index) => `${index === 0 ? "Council members " : ""}${name}? ${said[name] ?? "Aye."}`).join(" ");
 // What the chair says between the motion and the roll call. In the real meetings the list itself is
 // long enough to stand clear of the roll call; here it is short, so these words do that.
@@ -148,6 +149,13 @@ describe("an item of the block's part of the agenda that the list, as it could b
   it("refuses: a motion that does not say where its list begins", () => {
     const text = `${opening} I move that the resolutions be adopted in a block: Series 31, 0412, 0413, 0415, 0395, 0396, 0335 and 0370. ${reminder} It has been moved and seconded. Madam Secretary, roll call. ${calls()} 7 ayes. 7 ayes. The resolutions have been adopted.`;
     expect(filesOf(readMeeting(say(text), roster, agenda).decisions[0])).not.toContain("31-0414");
+  });
+
+  it("refuses: words that do not hold the meeting from its opening roll call", () => {
+    // The item may have been postponed before these words begin.
+    const text = `${welcome} I move that the resolutions be adopted and the bills on final consideration do pass in a block for the following items: Series 31, 0412, 0413, 0415, 0395, 0396, 0335 and 0370. ${reminder} It has been moved and seconded. Madam Secretary, roll call. ${calls()} 7 ayes. 7 ayes. The resolutions have been adopted and the bills do pass.`;
+    const reading = readMeeting(say(text), roster, agenda);
+    expect(filesOf(reading.decisions[0])).toEqual(["31-0412", "31-0413", "31-0415", "31-0395", "31-0396", "31-0335", "31-0370"]);
   });
 });
 

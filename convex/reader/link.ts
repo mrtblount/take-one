@@ -319,7 +319,9 @@ function findBlockList(
  * A part of the agenda is what stands under one of its main headings: the headings written in
  * capitals where the agenda has such, otherwise every heading.
  *
- * Refused, and nothing is added: the motion has a word that says no after its list ("but not 0395");
+ * Refused, and nothing is added: words that do not hold the meeting from its opening roll call, since
+ * an item may have been taken out before they begin; the motion has a word that says no after its
+ * list ("but not 0395");
  * the list holds fewer than three of a part's items, or less than three quarters of what the part has
  * left once the items named elsewhere are set aside; an item named by number anywhere else in the
  * meeting, whatever is said of it there.
@@ -625,10 +627,15 @@ type State = {
   decided: Set<string>;
   /** The link of the roll call just before, when that was a vote. */
   previous: Link | null;
+  /**
+   * The opening roll call has gone by: the words hold the meeting from its start. What nothing in the
+   * meeting names (restOfTheBlock) can only be said of a meeting that was heard from the start.
+   */
+  opened: boolean;
 };
 
 export function newLinkState(): State {
-  return { decided: new Set(), previous: null };
+  return { decided: new Set(), previous: null, opened: false };
 }
 
 /**
@@ -781,8 +788,9 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
         );
       }
       // The rest of the part of the agenda the list covers, when nothing in the meeting names it apart.
-      const rest = block.announced
-        ? restOfTheBlock(
+      const rest =
+        block.announced && state.opened
+          ? restOfTheBlock(
             tok,
             index,
             traces.refs,

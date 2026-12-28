@@ -635,3 +635,68 @@ cut at the committee report, written in the first round, did not recognise the c
 development meetings it is 2 of 641. So Pittsburgh's 82 of 86 is true of the clerk's rows and hides
 sixty bills that a flyer would have called passed. The scorer is being changed to count these in
 every table.
+
+**2026-12-28, 03:38 Eastern. Denver's block of bills: the list is read past what a person says
+besides the numbers, and the agenda checks it.** Prompted by the three Denver meetings of the locked
+test that lost rows (13049, 13060, 13094). They were opened after the locked run, so they are
+development meetings and nothing below is a blind figure. The meetings set aside since are still not
+in the repository and were not read.
+
+Three rules, each tested on made-up words with the cases it refuses
+(`tests/reader/denver-round-three.test.ts`), and the four meetings pinned in
+`tests/reader/meetings.test.ts`:
+
+1. *A list the motion announces does not end at the first word that is not a number.* After "for
+   the following items" the list goes on past a number broken off and said again ("26-6— 26-1584"),
+   past the list started over from a number already read ("26-1685, a series of 26-1685, 1686"), and
+   past something said aside in a sentence of its own with no number in it ("1741. See back of page.
+   1728"). The agenda then checks the list: a motion reads its items in the agenda's order, so a
+   number that steps out of that order is left out and said so. Refused: words that carry on the
+   sentence the numbers are in ("0415, but not 0395", "and then we will take 0431 separately", "and
+   hallelujah 1730"); any restart or aside with a word in it that says no; an aside of more than
+   twelve words; a motion that does not say where its list begins, which is read as an unbroken run
+   as before. When a list stops at such words and numbers go on after them, a note on the roll call
+   says so. Support: the 33 meetings have eleven such lists, all Denver's. Three change: 13049 from
+   10 items to 35, 13060 from none to 40, 13094 from 20 to 23. The order check leaves out no number
+   in any of the eleven.
+2. *A block also holds the rest of its part of the agenda, when nothing in the meeting names it
+   apart.* A part is what stands under one main heading of the agenda. An item of a part is added to
+   the block when the list holds at least three of that part's items and at least three quarters of
+   what the part has left, and no words anywhere in the meeting name the item by number outside the
+   motion. Refused: an item named anywhere else, before the block or after it; a motion with a word
+   that says no after its list; a part the list holds too little of; a motion that does not announce
+   its list; words that do not hold the meeting from its opening roll call, where an item may have
+   been taken out before they begin. The reason this is not simply "the section less what had its own roll call": in five of
+   the eleven Denver meetings a resolution is postponed under Rule 3.6 with no roll call (six items
+   in all), and the list rightly leaves it out. Each of those six is named by number four to six
+   times before the block, so the rule refuses all six. Support: two items in one meeting,
+   26-1771 and 26-1730 in 13094, both in the clerk's block.
+3. *A member the clerk stops calling is absent.* A member who is not called in two or more roll
+   calls running to the end of the meeting, each with a count that is complete without them, is
+   absent in each. Refused: a single roll call at the end, a member called again later, a count that
+   is not complete without them or was not announced, a roll call with an answer that belongs to
+   nobody, a member named in no roll call at all. Support: one member in one meeting, Gilmore in the
+   last six roll calls of 13049, where the clerk records her absent.
+
+Read from files (`npx tsx eval/local.ts`, 33 meetings), before and after:
+
+| meeting | rows found | votes right | wrong | blank | rows found | votes right | wrong | blank |
+|---|---|---|---|---|---|---|---|---|
+| denver-13049 | 19 of 45 | 195 of 540 | 0 | 33 | 44 of 45 | 476 of 540 | 0 | 52 |
+| denver-13060 | 5 of 45 | 56 of 540 | 0 | 4 | 45 of 45 | 536 of 540 | 0 | 4 |
+| denver-13077 | 49 of 49 | 632 of 637 | 0 | 5 | 49 of 49 | 632 of 637 | 0 | 5 |
+| denver-13094 | 27 of 32 | 350 of 416 | 0 | 1 | 32 of 32 | 415 of 416 | 0 | 1 |
+| all 33 | 885 of 1,048 | 8,568 of 10,481 | 12 | 304 | 955 of 1,048 | 9,394 of 10,481 | 12 | 323 |
+
+No other meeting changes, and wrong votes rise in none. Bills the reader states with no vote in the
+clerk's record of that meeting: 63 before and 63 after, none of them Denver's.
+
+Not fixed. In 13049, 26-1769 is voted "on the reduction of the assessment for the St. Luke's
+Pedestrian Mall", named by what it does and never by number; a title inside a longer phrase is
+refused on purpose, because "Amendment 4 to the mayor's proposed budget" has the same shape. The 52
+blanks left in 13049: 44 are the council president, absent all night and named in no roll call. The
+reader cannot tell her from a member who is on the roster and not yet seated, so it states nothing;
+a roster that says from when each member is seated would let it say "absent". Five are one roll call
+written as "Flynn, Hines, Cashman, aye." with one answer for three names, and three are one roll
+call where nine ayes were announced, eight heard, one member's answer is missing and two nays were
+heard: the words do not settle either.
