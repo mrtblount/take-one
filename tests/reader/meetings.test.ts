@@ -203,6 +203,61 @@ describe.skipIf(!haveDenverOpened)("Denver's meetings opened after they did not 
   });
 });
 
+// Four Oakland meetings that were set aside, scored, and opened on 2026-12-28 when the fixes made on
+// the rehearsal carried to none of them.
+const opened = ["oakland-9560", "oakland-9559", "oakland-9540", "oakland-9538"];
+const haveOpened = existsSync(citiesPath) && opened.every((key) => pathsFor(key).every((path) => existsSync(path)));
+
+describe.skipIf(!haveOpened)("four Oakland meetings opened after they were scored, against the clerk's records", () => {
+  const notFound = (score: MeetingScore) => score.rowScores.filter((row) => row.decision === null).map((row) => row.row.fileNumber);
+
+  it("oakland-9560: the consent calendar is the agenda's section, and a member never called is counted excused by the clerk", () => {
+    const { reading, score } = load("oakland-9560");
+    expect(reading.rollCalls).toHaveLength(7);
+    // An urgency finding "as stated on the record", made after the whole calendar was read out.
+    expect(reading.unlinked).toEqual([4]);
+    // The calendar was read out an hour before its vote, with two urgency findings in between. Jenkins
+    // is called in no roll call; the clerk announces "6 ayes and 2 excused" and one other is excused.
+    expect(counts(score)).toEqual({ rows: 59, found: 58, resultCorrect: 56, resultWrong: 0, resultNone: 2, votes: 472, correct: 462, wrong: 0, blank: 2, votesNotFound: 8 });
+    // A member of the public asked the council "to pull and continue the item as 6.25". It was not
+    // pulled; the reader cannot tell who is speaking, so the item is left out of the calendar.
+    expect(notFound(score)).toEqual(["26-0905"]);
+    const calendar = reading.decisions.find((decision) => decision.items.length > 20);
+    expect(calendar).toMatchObject({ kind: "together", motion: "passage", result: "passed", announcedAyes: 6 });
+    expect(calendar?.votes.find((vote) => vote.memberId === "jenkins")).toMatchObject({ vote: "excused", settledBy: "count" });
+  });
+
+  it("oakland-9559: the calendar is known by “Item 6 was approved”, and an urgency finding is not a vote on items that were on the agenda from the start", () => {
+    const { reading, score } = load("oakland-9559");
+    expect(reading.rollCalls).toHaveLength(31);
+    // The urgency finding for six items named before it, two hearings of the joint meeting, and a
+    // roll call on "5.5" that broke off and was taken again.
+    expect(reading.unlinked).toEqual([1, 6, 7, 21, 22]);
+    expect(counts(score)).toEqual({ rows: 51, found: 48, resultCorrect: 46, resultWrong: 0, resultNone: 2, votes: 408, correct: 382, wrong: 0, blank: 2, votesNotFound: 24 });
+    expect(notFound(score).sort()).toEqual(["26-0753", "26-0754", "26-0869"]);
+    const calendar = reading.decisions.find((decision) => decision.items.length > 20);
+    expect(calendar).toMatchObject({ kind: "together", motion: "passage", result: "passed", announcedAyes: 8 });
+  });
+
+  it("oakland-9540: “dispensed with item 5.2” is said of 5.2, and the announcement stops before the next item is taken up", () => {
+    const { reading, score } = load("oakland-9540");
+    expect(reading.rollCalls).toHaveLength(15);
+    // An urgency vote taken while the consent calendar was being read out. It is tied to nothing; it is
+    // a step on the way, and no row of the clerk's stands for it.
+    expect(reading.unlinked).toEqual([13]);
+    expect(counts(score)).toEqual({ rows: 39, found: 39, resultCorrect: 39, resultWrong: 0, resultNone: 0, votes: 312, correct: 312, wrong: 0, blank: 0, votesNotFound: 0 });
+  });
+
+  it("oakland-9538: an item the consent motion continues is left out, and the rest of the calendar is decided", () => {
+    const { reading, score } = load("oakland-9538");
+    expect(reading.rollCalls).toHaveLength(5);
+    expect(reading.unlinked).toEqual([]);
+    expect(counts(score)).toEqual({ rows: 36, found: 35, resultCorrect: 35, resultWrong: 0, resultNone: 0, votes: 288, correct: 280, wrong: 0, blank: 0, votesNotFound: 8 });
+    // "…to approve the consent calendar, which also includes continuing item 6. 5 to the next council meeting".
+    expect(notFound(score)).toEqual(["26-0535"]);
+  });
+});
+
 describe.skipIf(!haveData)("whole development meetings against the clerks' records", () => {
   it("denver-13100: every row found, no wrong vote, 19 blanks", () => {
     const { reading, score } = load("denver-13100");

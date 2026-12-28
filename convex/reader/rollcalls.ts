@@ -603,10 +603,16 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     }
 
     // A member whose name is in no roll call of the meeting gets no vote, whatever the count would
-    // make of them: not "absent" either, which would say they were expected.
-    roster.forEach((member, m) => {
-      if (!calledSomewhere.has(member.id)) settled[m] = { vote: null, settledBy: null, blank: NEVER_CALLED };
-    });
+    // make of them: not "absent" either, which would say they were expected. Unless the clerk counts
+    // them: "6 ayes and 2 excused", with one member heard to be excused and one seated member never
+    // called, says that member is the other one excused.
+    const never = roster.map((member, m) => (calledSomewhere.has(member.id) ? -1 : m)).filter((m) => m >= 0);
+    if (never.length > 0) {
+      const told = counts !== null && (counts.excused !== null || counts.absent !== null) ? (counts.excused ?? 0) + (counts.absent ?? 0) : null;
+      const others = settled.filter((outcome, m) => !never.includes(m) && (outcome.vote === "excused" || outcome.vote === "absent")).length;
+      const counted = kind === "vote" && alternatives.length <= 1 && told !== null && told - others === never.length;
+      for (const m of never) settled[m] = counted ? { vote: counts !== null && counts.excused !== null ? "excused" : "absent", settledBy: "count", blank: null } : { vote: null, settledBy: null, blank: NEVER_CALLED };
+    }
 
     const problems: string[] = [];
     const calls: Call[] = draft.calls.map((call) => {
