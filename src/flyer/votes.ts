@@ -106,7 +106,7 @@ export function announcedOn(
  * without them, so the reader has them absent in that roll call, and this is the reason it gives.
  */
 export const notCalledAgain = (lastName: string) =>
-  `The clerk called ${lastName} and no answer came. The count the clerk announced is complete without them, and the clerk did not call them again that night.`;
+  `The clerk called ${lastName} and no answer came. The count the clerk announced is complete without them, and the clerk did not call them again in that meeting.`;
 
 /** How a vote was settled when the answer itself was not clear. */
 export const settledByCount = (

@@ -8,7 +8,7 @@ type Settling = Pick<TabView, "settledBy" | "vote" | "note" | "lastName">;
 const tab = (more: Partial<Settling>): Settling => ({ lastName: "Gilmore", vote: "absent", settledBy: "heard", note: null, ...more });
 
 describe("a member the clerk called once and not again", () => {
-  const SENTENCE = "The clerk called Gilmore and no answer came. The count the clerk announced is complete without them, and the clerk did not call them again that night.";
+  const SENTENCE = "The clerk called Gilmore and no answer came. The count the clerk announced is complete without them, and the clerk did not call them again in that meeting.";
 
   it("has its reason in one plain sentence, with the member's name", () => {
     expect(notCalledAgain("Gilmore")).toBe(SENTENCE);
