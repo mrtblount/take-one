@@ -120,9 +120,9 @@ members' votes on it, and the percentages are the same as if it were not there.
   the clerk's record, out of the M bills a decision is stated on. File numbers are compared without
   regard to spaces or capitals and without the century ("2026-1183" and "26-1183" are one bill).
 
-It is the fifth line of the report for each meeting and for each total ("not recorded"), the last
-column of the table `eval/local.ts` prints, `stated` and `statedNotRecorded` in `eval/results`, and
-the report lists the file numbers. It changes none of the four numbers. It is not always Take One's
+It is the fifth line of the report for each meeting and for each total ("not recorded"), the column
+"bills stated, no vote in the record" of the table `eval/local.ts` prints, `stated` and
+`statedNotRecorded` in `eval/results`, and the report lists the file numbers. It changes none of the four numbers. It is not always Take One's
 error: a clerk may leave a vote out of the record, and the count cannot tell that from a bill listed
 under the wrong roll call, so each one has to be looked up. It was added on 2026-12-28, after the
 locked run, when two of Pittsburgh's four locked meetings turned out to list sixty bills that were
@@ -150,14 +150,37 @@ flyer says the item passed when it did not.
     words of pairing step 3, or with "No Action Taken", "Withdrawn", "Tabled" or "Held"
     (`notAdoptedThere` in `convex/reader/match.ts`).
 
-It is the sixth line of the report for each meeting and each total ("passed, not"), the last column
-of the table `eval/local.ts` prints, and `passedNotSo` in `eval/results`, with the file numbers and
-the clerk's action in the report. It changes none of the other numbers. It was added on 2026-12-28,
+It is the sixth line of the report for each meeting and each total ("passed, not"), the column
+"stated as passed, not so in the record" of the table `eval/local.ts` prints, and `passedNotSo` in
+`eval/results`, with the file numbers and the clerk's action in the report. It changes none of the other numbers. It was added on 2026-12-28,
 after the locked run, when nine such rows were found in the meetings studied: a continuance voted
 after the roll call was started over, two motions to reject a slate, two withdrawals, a postponement
 whose motion was misheard, and three options that a motion did not choose. It sees only what a clerk
 recorded with votes. An item stated as passed that the record lists with no vote at all is in the
 fifth number, and one in a city with no published record is in none.
+
+## What the sixth number cannot see: a file stated twice, once as passed
+
+The sixth number counts paired rows. A file can be stated more than once in a meeting: the council
+votes to continue an item, and hours later the clerk reads the consent calendar out and names it
+again. When Take One reads both, the clerk's one row ("Continued") is paired with the statement that
+agrees with it, and the other, which says the item passed with the calendar, is paired with nothing.
+Every number above is then as good as it can be, the sixth included, and a flyer says the item passed.
+
+- **Stated as passed beside such a row.** For each file that has rows in the clerk's record, take the
+  decisions that state it and are paired with none of its rows. Count the file when one of them says
+  the item passed (as for the sixth number) and every row the record has for the file says it was
+  not adopted at that vote. One count for each file, however many decisions say it. A file that some
+  row of the record does adopt is not counted: the item did pass at this meeting.
+
+It is the seventh line of the report for each meeting and each total ("passed beside"), the last
+column of the table `eval/local.ts` prints, and `passedBeside` in `eval/results`, with the file
+numbers and the clerk's actions in the report. It changes none of the other numbers. It was added on
+2026-12-28, when one Oakland meeting showed how it happens: the reader stated a continued item as
+passed with the calendar, and once the continuance vote was read as well, the sixth number would have
+gone to nought with the false statement still made. That meeting does not show it any more, because a
+line an earlier roll call of the meeting decided is left out of the calendar, and none of the
+meetings studied does. It is there for the meetings nobody has opened.
 
 ## What a difference can mean
 
