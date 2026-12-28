@@ -525,3 +525,17 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
       by a record that says the item was adopted.
     - **When a motion names the option it adopts, the flyer carries that option alone.** Nothing is
       said of the item's other options: no member voted on them.
+27. **A phone shows something to tear before it is scrolled, and takes a finger** (CVX-35, built by
+    Claude on 2026-12-28). A test sweep found no tab in the first screen on most phones, and most
+    of what can be pressed under 40 by 40 pixels. All of it is in `src/styles/phone.css`, and none
+    of it applies at 900 px or wider. Emulated phones only: no real one has been held. Tony has not
+    looked yet. To undo: revert the pull request. The decisions in it:
+    - **The list of meetings and the list of decisions are left out over the first flyer.** The sign
+      that stays at the top has both, under "Meeting" (or "Day") and "On pole". The first page
+      leaves out "Where do you live?" for the same reason: the sign says "Pick your state".
+    - **The first flyer is set closer than the ones under it**: its headline in fewer lines, its
+      result smaller. The others keep their size.
+    - **A phone on its side**, from 740 px wide, has the sign on one line and the words beside the
+      paper. The votes are then about 50 px below the screen, where they were 550 to 680.
+    - **What grows is the area that takes the press**, where there is room for that. Lists of names and
+      states, and the flyers on the poles further along, are set further apart instead.
