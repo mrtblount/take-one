@@ -643,8 +643,9 @@ describe.skipIf(!haveLateOpened)("three Oakland meetings of late 2025, opened fo
   });
 });
 
-// A meeting that has been on disk since the rehearsal and is in no list of the scorer's. Its two
-// continued rows were studied on 2026-12-28 for the rules in the-smaller-ones.test.ts.
+// A meeting that had been on disk since the rehearsal, in no list of the scorer's. Its two continued
+// rows were studied on 2026-12-28 for the rules in the-smaller-ones.test.ts, and it is in
+// eval/local.ts from then on.
 const haveContinuedTwo = existsSync(citiesPath) && pathsFor("oakland-9548").every((path) => existsSync(path));
 
 describe.skipIf(!haveContinuedTwo)("a meeting that continued two consent items by a roll call of their own", () => {
@@ -667,7 +668,19 @@ describe.skipIf(!haveContinuedTwo)("a meeting that continued two consent items b
     expect(calendar).not.toContain("26-0753");
     expect(calendar).not.toContain("26-0754");
     expect(score.passedNotSo).toBe(0);
-    expect(counts(score)).toMatchObject({ rows: 30, found: 27, wrong: 0 });
+    expect(score.passedBeside).toBe(0);
+    expect(counts(score)).toEqual({ rows: 30, found: 27, resultCorrect: 26, resultWrong: 1, resultNone: 0, votes: 240, correct: 202, wrong: 0, blank: 14, votesNotFound: 24 });
+  });
+
+  it("oakland-9548, known and not fixed: a tie the mayor broke is stated as the motion failing", () => {
+    // Item 5.2, a ballot measure. "Motion Fails with a vote of 1, 2, 3 ayes. 1, 2, 3, 4. I'm sorry,
+    // it's a tie. 4 and 4. Is the mayor available to break a tie? … I vote yes. Thank you. Motion passes
+    // with the tie-breaking vote by Mayor Lee." The reader stops at the first result. The clerk's
+    // record says adopted as amended. This is the one wrong result in the meetings studied.
+    const { reading, score } = load("oakland-9548");
+    const measure = reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === "26-0692"));
+    expect(measure).toMatchObject({ rollCall: 2, motion: "passage", result: "failed", resultWords: "Motion Fails" });
+    expect(score.rowScores.filter((row) => row.result === "wrong").map((row) => row.row.fileNumber)).toEqual(["26-0692"]);
   });
 });
 
