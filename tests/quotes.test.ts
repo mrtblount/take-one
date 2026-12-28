@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cameBack, compareHearings, differs, secondHearing, withinQuote, type Compared } from "../convex/quotes";
+import { cameBack, compareHearings, differs, matters, secondHearing, withinQuote, type Compared } from "../convex/quotes";
 
 /** The printed words of a quote against what a second model wrote for the same seconds. */
 const compare = (printed: string, heard: string) => compareHearings(printed.split(" "), heard);
@@ -139,7 +139,7 @@ describe("every passage of a whole real meeting", () => {
 
 describe("a word the second model heard differently", () => {
   it("is one difference, at that word, with what the second model wrote", () => {
-    expect(compare(GILMORE, GILMORE.replace("gross", "growth"))).toEqual({ differences: [{ at: 14, words: 1, heard: "growth" }], apart: false });
+    expect(compare(GILMORE, GILMORE.replace("gross", "growth"))).toEqual({ differences: [{ at: 14, words: 1, heard: "growth", marked: true }], apart: false });
   });
 
   it("finds both places on the tab that prints “department” where the member says “debarment”", () => {
@@ -147,8 +147,8 @@ describe("a word the second model heard differently", () => {
     const { differences, apart } = compare(LEWIS, heard);
     expect(apart).toBe(false);
     expect(differences).toEqual([
-      { at: 8, words: 1, heard: "debarment" },
-      { at: 16, words: 1, heard: "debarment" },
+      { at: 8, words: 1, heard: "debarment", marked: true },
+      { at: 16, words: 1, heard: "debarment", marked: true },
     ]);
     expect(differences.map(({ at }) => LEWIS.split(" ")[at])).toEqual(["department", "department"]);
   });
@@ -158,48 +158,305 @@ describe("a word the second model heard differently", () => {
     const heard = "So I had one question regarding the department because I really don't really love removing the department as an option for repeat or bad face actors";
     expect(compare(LEWIS, heard)).toEqual({
       differences: [
-        { at: 2, words: 1, heard: "" },
-        { at: 11, words: 0, heard: "really" },
-        { at: 24, words: 1, heard: "face" },
+        { at: 2, words: 1, heard: "", marked: true },
+        { at: 11, words: 0, heard: "really", marked: true },
+        { at: 24, words: 1, heard: "face", marked: true },
       ],
       apart: false,
     });
   });
 
   it("counts two words that sound alike, and a name spelled another way", () => {
-    expect(compare("I think that the council's budget is fine", "I think that the counsel's budget is fine.").differences).toEqual([{ at: 4, words: 1, heard: "counsel's" }]);
-    expect(compare("thank you, Councilmember Alvidrez, for that", "Thank you, Council Member Alvarez, for that.").differences).toEqual([{ at: 3, words: 1, heard: "Alvarez" }]);
-    expect(compare("We'll see what happens", "Well, see what happens.").differences).toEqual([{ at: 0, words: 1, heard: "Well" }]);
-    expect(compare("to pay down PERS obligations", "to pay down purse obligations").differences).toEqual([{ at: 3, words: 1, heard: "purse" }]);
+    expect(compare("I think that the council's budget is fine", "I think that the counsel's budget is fine.").differences).toEqual([{ at: 4, words: 1, heard: "counsel's", marked: true }]);
+    expect(compare("thank you, Councilmember Alvidrez, for that", "Thank you, Council Member Alvarez, for that.").differences).toEqual([{ at: 3, words: 1, heard: "Alvarez", marked: true }]);
+    expect(compare("We'll see what happens", "Well, see what happens.").differences).toEqual([{ at: 0, words: 1, heard: "Well", marked: true }]);
+    expect(compare("to pay down PERS obligations", "to pay down purse obligations").differences).toEqual([{ at: 3, words: 1, heard: "purse", marked: true }]);
   });
 
   it("counts a number that is another number", () => {
     expect(compare("there were 15 people and 50 cars", "There were fifty people and fifteen cars.").differences).toEqual([
-      { at: 2, words: 1, heard: "fifty" },
-      { at: 5, words: 1, heard: "fifteen" },
+      { at: 2, words: 1, heard: "fifty", marked: true },
+      { at: 5, words: 1, heard: "fifteen", marked: true },
     ]);
     // The whole written number is the place, with everything the second model wrote for it.
-    expect(compare("get that $50 million to start", "get that 15 million dollars to start").differences).toEqual([{ at: 2, words: 2, heard: "15 million dollars" }]);
-    expect(compare("$1.5 million over 3 years", "15 million dollars over three years").differences).toEqual([{ at: 0, words: 2, heard: "15 million dollars" }]);
+    expect(compare("get that $50 million to start", "get that 15 million dollars to start").differences).toEqual([{ at: 2, words: 2, heard: "15 million dollars", marked: true }]);
+    expect(compare("$1.5 million over 3 years", "15 million dollars over three years").differences).toEqual([{ at: 0, words: 2, heard: "15 million dollars", marked: true }]);
     // A changed number and a word added beside it are one place.
-    expect(compare("bankrupt the city by $250 million. That was not council", "bankrupt the city by $250 zebra That was not council").differences).toEqual([{ at: 4, words: 2, heard: "$250 zebra" }]);
-    expect(compare("it rose 1.5 points in a year", "It rose 15 points in a year.").differences).toEqual([{ at: 2, words: 1, heard: "15" }]);
-    expect(compare("the items 20, 5 and 7 all failed", "The items 205 and 7 all failed.").differences).toEqual([{ at: 2, words: 2, heard: "205" }]);
-    expect(compare("there were twenty five people in the room", "There were 205 people in the room.").differences).toEqual([{ at: 2, words: 2, heard: "205" }]);
-    expect(compare("that was back in 2023 I think", "That was back in twenty thirty-two, I think.").differences).toEqual([{ at: 4, words: 1, heard: "twenty thirty-two" }]);
+    expect(compare("bankrupt the city by $250 million. That was not council", "bankrupt the city by $250 zebra That was not council").differences).toEqual([{ at: 4, words: 2, heard: "$250 zebra", marked: true }]);
+    expect(compare("it rose 1.5 points in a year", "It rose 15 points in a year.").differences).toEqual([{ at: 2, words: 1, heard: "15", marked: true }]);
+    expect(compare("the items 20, 5 and 7 all failed", "The items 205 and 7 all failed.").differences).toEqual([{ at: 2, words: 2, heard: "205", marked: true }]);
+    expect(compare("there were twenty five people in the room", "There were 205 people in the room.").differences).toEqual([{ at: 2, words: 2, heard: "205", marked: true }]);
+    expect(compare("that was back in 2023 I think", "That was back in twenty thirty-two, I think.").differences).toEqual([{ at: 4, words: 1, heard: "twenty thirty-two", marked: true }]);
   });
 
   it("says when the second model wrote nothing for a printed word", () => {
-    expect(compare("I do not support this bill", "I do support this bill.").differences).toEqual([{ at: 2, words: 1, heard: "" }]);
+    expect(compare("I do not support this bill", "I do support this bill.").differences).toEqual([{ at: 2, words: 1, heard: "", marked: true }]);
   });
 
   it("says when the second model heard a word between two printed words", () => {
-    expect(compare("I support this bill tonight", "I support this gross bill tonight.").differences).toEqual([{ at: 3, words: 0, heard: "gross" }]);
+    expect(compare("I support this bill tonight", "I support this gross bill tonight.").differences).toEqual([{ at: 3, words: 0, heard: "gross", marked: true }]);
   });
 
   it("covers the whole written word when part of it differs", () => {
-    expect(compare("I move to re-refer this item", "I move to refer this item.").differences).toEqual([{ at: 3, words: 1, heard: "refer" }]);
-    expect(compare("Vice President Romero-Campbell? Nay.", "Vice President Rosemary Campbell? Nay.").differences).toEqual([{ at: 2, words: 1, heard: "Rosemary Campbell" }]);
+    expect(compare("I move to re-refer this item", "I move to refer this item.").differences).toEqual([{ at: 3, words: 1, heard: "refer", marked: true }]);
+    expect(compare("Vice President Romero-Campbell? Nay.", "Vice President Rosemary Campbell? Nay.").differences).toEqual([{ at: 2, words: 1, heard: "Rosemary Campbell", marked: true }]);
+  });
+});
+
+/** Each difference as it reads: the printed words there, or the word it comes after, what the second model wrote, and whether a tab marks it. */
+function asRead(printed: string, { differences }: Compared) {
+  const words = printed.split(" ");
+  return differences.map(({ at, words: count, heard, marked }) => {
+    const where = count > 0 ? { printed: words.slice(at, at + count).join(" ") } : { after: words[at - 1] };
+    return { ...where, heard, marked };
+  });
+}
+/** Whether each difference is marked, in order. */
+const marks = (printed: string, heard: string) => compare(printed, heard).differences.map(({ marked }) => marked);
+
+// Nine quotes on four meetings that ElevenLabs Scribe really heard differently from the printed words,
+// with what it wrote each of the two times it listened. Two have a different word of substance. The
+// other seven are the first model tidying speech.
+const LIVE = JSON.parse(readFileSync(new URL("./fixtures/second-hearings-live.json", import.meta.url), "utf8")) as { meeting: string; member: string; printed: string; wrote: string[] }[];
+const live = (meeting: string, member: string, opens: string) => {
+  const found = LIVE.filter((one) => one.meeting === meeting && one.member === member && one.printed.startsWith(opens));
+  if (found.length !== 1) throw new Error(`${found.length} quotes for ${member} at ${meeting} that open “${opens}”`);
+  return { printed: found[0].printed, heard: secondHearing(found[0].printed.split(" "), found[0].wrote) };
+};
+
+describe("the differences a tab marks, on nine quotes really heard twice", () => {
+  it("marks both places where the tab prints “department” and the member says “debarment”", () => {
+    const { printed, heard } = live("denver-13100", "Lewis", "So I just had one question");
+    // The first time the model wrote "removing deb-debarment" and the second "removing the de-debarment":
+    // the "the" it left out once did not come back, and a word begun is not shown.
+    expect(asRead(printed, heard)).toEqual([
+      { printed: "department", heard: "debarment", marked: true },
+      { printed: "department", heard: "debarment", marked: true },
+    ]);
+    expect(heard.differences.map(({ at }) => at)).toEqual([8, 16]);
+  });
+
+  it("marks “us” where the second model heard “lie to us, the city”, and not the words begun again", () => {
+    const { printed, heard } = live("denver-13100", "Hinds", "and so basically");
+    expect(asRead(printed, heard)).toEqual([
+      { after: "to", heard: "us", marked: true },
+      // "to pay for, um, for whatever they're, um, what-whatever they're working on"
+      { after: "for", heard: "whatever they're, what-whatever", marked: false },
+    ]);
+  });
+
+  it("does not mark a false start that ends in the same word", () => {
+    // "understands that their, what their, um, powers are"
+    const { printed, heard } = live("denver-13112", "Gonzales-Gutierrez", "We landed on");
+    expect(asRead(printed, heard)).toEqual([{ after: "understands", heard: "that their", marked: false }]);
+  });
+
+  it("does not mark a phrase said twice", () => {
+    // "and, and what these, what these, uh, institutions do"
+    const { printed, heard } = live("denver-13100", "Gonzales-Gutierrez", "They come together");
+    expect(asRead(printed, heard)).toEqual([{ after: "and", heard: "what these", marked: false }]);
+  });
+
+  it("does not mark a word said twice with “you know” between", () => {
+    // "work in, you know, in the new year", and the second time "work, you know, in the new year".
+    const { printed, heard } = live("pittsburgh-12187", "Mosley", "And, you know,");
+    expect(asRead(printed, heard)).toEqual([{ after: "work", heard: "in, you know", marked: false }]);
+  });
+
+  it("does not mark “a” for “an”", () => {
+    // "such a, um, amazing project"
+    const { printed, heard } = live("denver-13112", "Kashmann", "So such an amazing");
+    expect(asRead(printed, heard)).toEqual([{ printed: "an", heard: "a", marked: false }]);
+  });
+
+  it("does not mark a quote's first word when it is only “And”", () => {
+    const { printed, heard } = live("denver-13100", "Lewis", "And so I don't think");
+    expect(asRead(printed, heard)).toEqual([{ printed: "And", heard: "", marked: false }]);
+  });
+
+  it("does not mark a “to” that only the second model wrote", () => {
+    // "so many of you do to how you bring families together"
+    const { printed, heard } = live("denver-13100", "Watson", "Every time I come");
+    expect(asRead(printed, heard)).toEqual([{ after: "do,", heard: "to", marked: false }]);
+  });
+
+  it("does not mark an “in” that the second model did not write", () => {
+    // "We're seeing San Francisco already"
+    const { printed, heard } = live("oakland-9622", "Wang", "One thing that concerns me");
+    expect(asRead(printed, heard)).toEqual([{ printed: "in", heard: "", marked: false }]);
+  });
+
+  it("comes to two quotes with a mark out of the nine", () => {
+    const all = LIVE.map((one) => secondHearing(one.printed.split(" "), one.wrote));
+    expect(all).toHaveLength(9);
+    expect(all.every(differs)).toBe(true);
+    expect(all.filter(matters).map((_, i) => i)).toHaveLength(2);
+    expect(LIVE.filter((_, i) => matters(all[i])).map((one) => one.member)).toEqual(["Hinds", "Lewis"]);
+    // Every one of them is kept, marked or not, and none is far apart.
+    expect(all.some((one) => one.apart)).toBe(false);
+    expect(all.map((one) => one.differences.length)).toEqual([1, 1, 1, 2, 2, 1, 1, 1, 1]);
+  });
+});
+
+describe("a word of substance, which a tab marks", () => {
+  it("is a word that sounds like another", () => {
+    expect(compare("I think we should fund the department next year", "I think we should fund the debarment next year").differences).toEqual([{ at: 6, words: 1, heard: "debarment", marked: true }]);
+  });
+
+  it("is any number", () => {
+    expect(compare("there were fifteen people in the room that night", "there were fifty people in the room that night").differences).toEqual([{ at: 2, words: 1, heard: "fifty", marked: true }]);
+    expect(marks("it went up by 1.5 percent over the last year", "it went up by 15 percent over the last year")).toEqual([true]);
+    // "a" is a small word. "a hundred" is a number.
+    expect(marks("we set aside a hundred units for the east side", "we set aside eight hundred units for the east side")).toEqual([true]);
+  });
+
+  it("is any word that turns a sentence round", () => {
+    expect(compare("I can support this bill on the floor tonight", "I can't support this bill on the floor tonight").differences).toEqual([{ at: 1, words: 1, heard: "can't", marked: true }]);
+    expect(compare("I can't support this bill on the floor tonight", "I can support this bill on the floor tonight").differences).toEqual([{ at: 1, words: 1, heard: "can", marked: true }]);
+    expect(compare("I do not support this bill on the floor", "I do support this bill on the floor").differences).toEqual([{ at: 2, words: 1, heard: "", marked: true }]);
+    expect(compare("we will fund this program in the new year", "we will not fund this program in the new year").differences).toEqual([{ at: 2, words: 0, heard: "not", marked: true }]);
+    expect(marks("the item passed with nine votes on the floor", "the item passed with no votes on the floor")).toEqual([true]);
+    expect(marks("we could do this with a second reading", "we could do this without a second reading")).toEqual([true]);
+    expect(marks("I have never voted for a rate increase", "I have ever voted for a rate increase")).toEqual([true]);
+  });
+
+  it("is a pronoun, and a word like “if” or “all”", () => {
+    expect(marks("and then went to the site on the east side", "and then we went to the site on the east side")).toEqual([true]);
+    expect(marks("I will vote for it if we fix the fees", "I will vote for it we fix the fees")).toEqual([true]);
+    expect(marks("we want to thank the staff for the long hours", "we want to thank the staff for their long hours")).toEqual([true]);
+    expect(marks("I am for it and I will say why", "I am against it and I will say why")).toEqual([true]);
+  });
+
+  it("is a word the tab prints begun again, where the second model wrote it once", () => {
+    // The printed words are not taken for a stumble: "re-refer" and "refer" are two motions.
+    expect(compare("I move to re-refer this item to the committee now", "I move to refer this item to the committee now").differences).toEqual([{ at: 3, words: 1, heard: "refer", marked: true }]);
+    expect(marks("our co-counsel will speak to the item tonight", "our counsel will speak to the item tonight")).toEqual([true]);
+  });
+
+  it("is marked without the small words beside it, which are kept", () => {
+    expect(asRead("I don't really love removing the department as an option", compare("I don't really love removing the department as an option", "I don't really love removing deb-debarment as an option"))).toEqual([
+      { printed: "the", heard: "", marked: false },
+      { printed: "department", heard: "debarment", marked: true },
+    ]);
+    const said = "he said it to me and to the whole council";
+    expect(asRead(said, compare(said, "he said it to the whole council"))).toEqual([
+      { printed: "to", heard: "", marked: false },
+      { printed: "me", heard: "", marked: true },
+      { printed: "and", heard: "", marked: false },
+    ]);
+    // Small words between two words of substance stay inside the one place.
+    const both = "he gave it to the mayor and the clerk last night before the meeting was over";
+    expect(asRead(both, compare(both, "he gave it to the manager or a clock last night before the meeting was over"))).toEqual([{ printed: "mayor and the clerk", heard: "manager or a clock", marked: true }]);
+  });
+
+  it("is shown without a beginning that was broken off", () => {
+    expect(compare("regarding the department because it matters to us", "regarding the deb-debarment, b-because it matters to us").differences).toEqual([{ at: 2, words: 1, heard: "debarment", marked: true }]);
+    // A beginning that is a word of its own stays as the model wrote it, in one place and not two.
+    expect(compare("removing the department as an option for repeat actors", "removing the de-debarment as an option for repeat actors").differences).toEqual([{ at: 2, words: 1, heard: "de-debarment", marked: true }]);
+    // Without the second model's fillers and notes, and with a range of numbers whole.
+    expect(compare("I would back the staff plan for the east side", "I would back the, um, [coughs] draft plan for the east side").differences).toEqual([{ at: 4, words: 1, heard: "draft", marked: true }]);
+    expect(compare("we fund the old plan for the east side", "we fund the, uh, bold, um, new plan for the east side").differences).toEqual([{ at: 3, words: 1, heard: "bold, new", marked: true }]);
+    expect(compare("there were fifteen units on the east side today", "there were 5-50 units on the east side today").differences).toEqual([{ at: 2, words: 1, heard: "5-50", marked: true }]);
+  });
+});
+
+describe("a smaller difference, which is kept and not marked", () => {
+  it("is a difference of small words only", () => {
+    expect(compare("we gave a grant to the school last year", "we gave the grant to the school last year").differences).toEqual([{ at: 2, words: 1, heard: "the", marked: false }]);
+    expect(marks("So such an amazing project that is being proposed", "So such a amazing project that is being proposed")).toEqual([false]);
+    expect(marks("I think that we owe it to the people here", "I think we owe it to the people here")).toEqual([false]);
+    expect(marks("the vote was on budget for the coming year again", "the vote was on the budget for the coming year again")).toEqual([false]);
+    expect(marks("they need a place to stay in for the night", "they need a place to stay for the night")).toEqual([false]);
+    expect(marks("you can pay and leave whenever you want to go", "you can pay or leave whenever you want to go")).toEqual([false]);
+    expect(marks("thank you to the staff for all of the work", "thank you to staff for all the work")).toEqual([false, false]);
+    // A word that can turn what was said around is not a small one.
+    expect(marks("we moved the money to the general fund last year", "we moved the money from the general fund last year")).toEqual([true]);
+    expect(marks("the mayor asked the council to wait a week", "the mayor asked this council to wait a week")).toEqual([true]);
+  });
+
+  it("is a word or a phrase said twice", () => {
+    const twice = "they are interested in how policy gets made and what these institutions do";
+    expect(compare(twice, "they are interested in how policy gets made and what these, what these, uh, institutions do").differences).toEqual([{ at: 9, words: 0, heard: "what these", marked: false }]);
+    expect(marks("we need to fund the whole program again next year", "we need to fund the whole, the whole program again next year")).toEqual([false]);
+    // With "you know" or "I mean" between, or alone.
+    expect(marks("we are going to work in the new year as well", "we are going to work in, you know, in the new year as well")).toEqual([false]);
+    expect(marks("we are going to work in the new year as well", "we are going to work, you know, in the new year as well")).toEqual([false]);
+    expect(marks("they are interested in how policy gets made in this city", "they are interested in, I mean, in how policy gets made in this city")).toEqual([false]);
+    // The words that were said twice may hold a "not": nothing is turned round.
+    expect(marks("and I will never vote for a rate increase like this", "and I will never, I will never vote for a rate increase like this")).toEqual([false]);
+  });
+
+  it("is a false start that ends in the same word", () => {
+    expect(compare("the court understands what their powers are in this case", "the court understands that their, what their, um, powers are in this case").differences).toEqual([{ at: 3, words: 0, heard: "that their", marked: false }]);
+    // One word more before the speaker is at the same word again.
+    expect(marks("I want to really do it right this time", "I want to do, to really do it right this time")).toEqual([false]);
+    expect(marks("I think we should not have voted on this last year", "I think we should have, we should not have voted on this last year")).toEqual([false]);
+  });
+
+  it("is a false start of two to four words, with at least half of them said again", () => {
+    const fund = "so we will fund roads next year and the year after that as well";
+    expect(marks(fund, "so we could fund roads, we will fund roads next year and the year after that as well")).toEqual([false]);
+    expect(marks("and I need to say this before we vote on it", "and I want to, I need to say this before we vote on it")).toEqual([false]);
+    // Only its last word comes round again: that is another thing said, and it is marked.
+    expect(asRead(fund, compare(fund, "so they might cut roads, we will fund roads next year and the year after that as well"))).toEqual([{ after: "so", heard: "they might cut roads", marked: true }]);
+    // Five words that only the second model wrote are not passed over as a false start.
+    const parks = "so we will fund parks and roads next year and the year after that as well";
+    expect(asRead(parks, compare(parks, "so we will also fund roads, we will fund parks and roads next year and the year after that as well"))).toEqual([{ after: "so", heard: "we will also fund roads", marked: true }]);
+  });
+
+  it("is a word begun before the whole word", () => {
+    // As the second model joins them, whatever the length of the beginning.
+    expect(compare("the work of the department is done for now", "the work of the de-department is done for now").differences).toEqual([{ at: 4, words: 0, heard: "de-department", marked: false }]);
+    expect(marks("I think the council should decide this matter tonight", "I think the co-council should decide this matter tonight")).toEqual([false]);
+    expect(marks("to pay for whatever they're working on this year", "to pay for what-whatever they're working on this year")).toEqual([false]);
+    // Written by itself, when it has three letters or more.
+    expect(marks("to pay for whatever they're working on this year", "to pay for what, whatever they're working on this year")).toEqual([false]);
+    expect(marks("to pay for what whatever they're working on this year", "to pay for whatever they're working on this year")).toEqual([false]);
+    // A word of one or two letters written by itself is a word.
+    expect(marks("and then went to the site on the east side", "and then we went to the site on the east side")).toEqual([true]);
+    // And nothing is the beginning of a word that turns a sentence round.
+    expect(marks("so they cannot support this item on the floor tonight", "so they can, cannot support this item on the floor tonight")).toEqual([true]);
+  });
+
+  it("is a quote's first word when it is only “And”, “So” or “But”", () => {
+    expect(compare("And so I don't think we can ask them", "so, uh, I don't think we can ask them").differences).toEqual([{ at: 0, words: 1, heard: "", marked: false }]);
+    expect(marks("So I just had one question about the item", "Well, I just had one question about the item")).toEqual([false]);
+    expect(marks("But I just had one question about the item", "I just had one question about the item")).toEqual([false]);
+    // Not when the second model wrote a word there that turns the sentence round.
+    expect(marks("So I just had one question about the item", "No, I just had one question about the item")).toEqual([true]);
+    // And only the first word: further in, "so" for "no" is a different word.
+    expect(marks("I just had one question, so I asked it", "I just had one question, no I asked it")).toEqual([true]);
+    // Any other first word is a word.
+    expect(marks("Well I think we should hear from the staff", "I think we should hear from the staff")).toEqual([true]);
+  });
+
+  it("is never a restart with a “not” or a number that the words after it do not have", () => {
+    expect(compare("I think we should have voted on this last year", "I think we shouldn't have, we should have voted on this last year").differences).toEqual([{ at: 2, words: 0, heard: "we shouldn't have", marked: true }]);
+    expect(marks("so I can't support this item on the floor tonight", "so I can, I can't support this item on the floor tonight")).toEqual([true]);
+    const units = "this is about the fifty units on the east side";
+    expect(asRead(units, compare(units, "this is about the fifteen units, the fifty units on the east side"))).toEqual([
+      { after: "about", heard: "the", marked: false },
+      { after: "about", heard: "fifteen units", marked: true },
+    ]);
+  });
+
+  it("keeps its place when a quote opens on words that are said twice further on", () => {
+    // The second model's "and" opens the quote: it is not given up to the phrase said twice.
+    expect(compare("and what these institutions do for the city matters", "and what these, what these, uh, institutions do for the city matters").differences).toEqual([{ at: 1, words: 0, heard: "what these", marked: false }]);
+    // Nor are a quote's first words given up to the same words said again later.
+    const moment = "Give me one moment here while I give instructions in Spanish.";
+    expect(asRead(moment, compare(moment, "Give me one moment here while, moment here while I give instructions in Spanish."))).toEqual([{ after: "one", heard: "moment here while", marked: false }]);
+  });
+
+  it("takes a word added just after a quote's first word as added, not as the first word changed", () => {
+    const segue = "the perfect segue to tell me that you should head to Broadway";
+    expect(asRead(segue, compare(segue, "the budget perfect segue to tell me that you should head to Broadway"))).toEqual([{ after: "the", heard: "budget", marked: true }]);
+    expect(asRead(segue, compare(segue, "the by perfect segue to tell me that you should head to Broadway"))).toEqual([{ after: "the", heard: "by", marked: false }]);
+    // With a word before the quote in the second model's piece of the recording, as there often is.
+    expect(asRead(segue, compare(segue, "and the budget perfect segue to tell me that you should head to Broadway"))).toEqual([{ after: "the", heard: "budget", marked: true }]);
+    // A first word that really was heard as another is still that.
+    expect(asRead(segue, compare(segue, "and a perfect segue to tell me that you should head to Broadway"))).toEqual([{ printed: "the", heard: "a", marked: false }]);
+    expect(asRead(segue, compare(segue, "so this perfect segue to tell me that you should head to Broadway"))).toEqual([{ printed: "the", heard: "this", marked: true }]);
   });
 });
 
@@ -216,7 +473,7 @@ describe("a passage the second model heard differently", () => {
     // Five of fifteen words.
     const third = compare(FIFTEEN, "alpha bravo charlie delta echo foxtrot golf hotel india juliet red blue green black white");
     expect(third.apart).toBe(false);
-    expect(third.differences).toEqual([{ at: 10, words: 5, heard: "red blue green black white" }]);
+    expect(third.differences).toEqual([{ at: 10, words: 5, heard: "red blue green black white", marked: true }]);
   });
 
   it("is said once when the words differ in more than four places, however long the passage", () => {
@@ -233,6 +490,21 @@ describe("a passage the second model heard differently", () => {
     expect(compare(GILMORE, "")).toEqual({ differences: [], apart: true });
     expect(compare(GILMORE, "[silence]")).toEqual({ differences: [], apart: true });
   });
+
+  it("counts only the differences a tab marks", () => {
+    // Eight small words added to fifteen: more than four places and more than a third, and none of substance.
+    const small = compare(FIFTEEN, "alpha a bravo the charlie in delta of echo to foxtrot for golf at hotel on india juliet kilo lima mike november oscar");
+    expect(small.apart).toBe(false);
+    expect(small.differences).toHaveLength(8);
+    expect(small.differences.every(({ marked }) => !marked)).toBe(true);
+    // Four words of substance and four small ones: still four places to mark.
+    const four = compare(FIFTEEN, "alpha a bravo the charlie in delta of echo foxtrot golf hotel red juliet blue lima green november black");
+    expect(four.apart).toBe(false);
+    expect(four.differences.filter(({ marked }) => marked).map(({ heard }) => heard)).toEqual(["red", "blue", "green", "black"]);
+    expect(four.differences.filter(({ marked }) => !marked)).toHaveLength(4);
+    // A fifth word of substance is one too many.
+    expect(compare(FIFTEEN, "alpha bravo white delta echo foxtrot golf hotel red juliet blue lima green november black")).toEqual({ differences: [], apart: true });
+  });
 });
 
 describe("a difference has to come back", () => {
@@ -242,18 +514,18 @@ describe("a difference has to come back", () => {
 
   it("keeps a difference the second model wrote both times", () => {
     expect(secondHearing(printed, [both, both]).differences).toEqual([
-      { at: 8, words: 1, heard: "debarment" },
-      { at: 16, words: 1, heard: "debarment" },
+      { at: 8, words: 1, heard: "debarment", marked: true },
+      { at: 16, words: 1, heard: "debarment", marked: true },
     ]);
   });
 
   it("drops a difference the second model did not write again", () => {
-    expect(secondHearing(printed, [both, once]).differences).toEqual([{ at: 8, words: 1, heard: "debarment" }]);
+    expect(secondHearing(printed, [both, once]).differences).toEqual([{ at: 8, words: 1, heard: "debarment", marked: true }]);
     expect(secondHearing(printed, [both, LEWIS])).toEqual(SAME);
   });
 
   it("keeps the first listen's words where the second listen differed in another way", () => {
-    expect(secondHearing(printed, [once, LEWIS.replace("department", "apartment")]).differences).toEqual([{ at: 8, words: 1, heard: "debarment" }]);
+    expect(secondHearing(printed, [once, LEWIS.replace("department", "apartment")]).differences).toEqual([{ at: 8, words: 1, heard: "debarment", marked: true }]);
   });
 
   it("takes one listen as it is", () => {
@@ -266,14 +538,35 @@ describe("a difference has to come back", () => {
     const far: Compared = { differences: [], apart: true };
     expect(secondHearing(printed, [other, other])).toEqual(far);
     expect(secondHearing(printed, [other, LEWIS])).toEqual(SAME);
-    expect(secondHearing(printed, [other, once]).differences).toEqual([{ at: 8, words: 1, heard: "debarment" }]);
-    expect(cameBack({ differences: [{ at: 8, words: 1, heard: "debarment" }], apart: false }, far)).toEqual({ differences: [{ at: 8, words: 1, heard: "debarment" }], apart: false });
+    expect(secondHearing(printed, [other, once]).differences).toEqual([{ at: 8, words: 1, heard: "debarment", marked: true }]);
+    expect(cameBack({ differences: [{ at: 8, words: 1, heard: "debarment", marked: true }], apart: false }, far)).toEqual({ differences: [{ at: 8, words: 1, heard: "debarment", marked: true }], apart: false });
   });
 
-  it("knows whether a second hearing found anything", () => {
+  it("takes a word of substance to bring a word of substance back", () => {
+    const unit = "I just had one question regarding the department because I care";
+    const mark = [{ at: 7, words: 1, heard: "debarment", marked: true }];
+    // "debarment" both times.
+    expect(secondHearing(unit.split(" "), [unit.replace("department", "debarment"), unit.replace("department", "de-debarment")]).differences).toEqual(mark);
+    // The second time the printed word, with a word said twice right beside it: that is no second "debarment".
+    expect(secondHearing(unit.split(" "), [unit.replace("department", "debarment"), unit.replace("the department", "the, the department because, because")])).toEqual(SAME);
+    // A smaller difference comes back with any difference at the same place.
+    expect(secondHearing(unit.split(" "), [unit.replace("the department", "a department"), unit.replace("the department", "this department")]).differences).toEqual([{ at: 6, words: 1, heard: "a", marked: false }]);
+    expect(cameBack({ differences: mark, apart: false }, { differences: [{ at: 7, words: 0, heard: "the", marked: false }], apart: false })).toEqual(SAME);
+    expect(cameBack({ differences: mark, apart: false }, { differences: [{ at: 7, words: 1, heard: "apartment", marked: true }], apart: false }).differences).toEqual(mark);
+  });
+
+  it("knows whether a second hearing found anything, and whether a tab has anything to show", () => {
+    const one = (marked: boolean): Compared => ({ differences: [{ at: 8, words: 1, heard: "debarment", marked }], apart: false });
     expect(differs(SAME)).toBe(false);
     expect(differs({ differences: [], apart: true })).toBe(true);
-    expect(differs({ differences: [{ at: 8, words: 1, heard: "debarment" }], apart: false })).toBe(true);
+    expect(differs(one(true))).toBe(true);
+    expect(differs(one(false))).toBe(true);
+    expect(matters(SAME)).toBe(false);
+    expect(matters({ differences: [], apart: true })).toBe(true);
+    expect(matters(one(true))).toBe(true);
+    expect(matters(one(false))).toBe(false);
+    // A hearing kept before marks were weighed says nothing about its mark: it counts as marked.
+    expect(matters({ differences: [{}], apart: false })).toBe(true);
   });
 });
 
