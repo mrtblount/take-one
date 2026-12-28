@@ -1031,3 +1031,132 @@ on 4.1 has two blanks and no result, because its announcement says "6 ayes to ex
 Fife". The tests on made-up words are in `tests/reader/one-item-in-doubt.test.ts` and
 `tests/reader/the-calendar-is-adopted-once.test.ts`; the five meetings are pinned in
 `tests/reader/meetings.test.ts`.
+
+**2026-12-28, 04:50 Eastern. The damage study: accidents made to the lists and to the words that tie
+a roll call to its item, and nine changes they led to.** The rules of the nights before each answer
+one meeting. The meetings nobody has seen fail on other accidents of the same kind, so the accidents
+are made: `tests/reader/damage.ts` holds 32 small functions that damage clean words the way the
+speech model was seen to (a number in pieces, two numbers run together, a digit lost or misheard, a
+word between two numbers of a list, a result not written, a sentence ended early, and so on; each
+names the meeting and time where it was seen), and `npx tsx eval/damage.ts` applies one accident at
+a time, with fixed seeds, to the development meetings and reports what the reading lost: rows,
+votes blanked, votes made wrong, items put on a roll call that did not have them, and bills stated
+that the clerk's record has no vote on. `npx tsx eval/damage.ts --list` names the kinds.
+
+This round kept to what Denver's unseen meetings said mattered: rows. 17 kinds that touch a list or
+the number in the words around a roll call, 25 trials for each kind and meeting, 34 meetings: 7,550
+accidents on main and 7,575 after the changes (where a list is read further there are more places
+to damage).
+
+| what one accident did, summed | main | after |
+| --- | ---: | ---: |
+| rows lost | 6,817 | 1,029 |
+| votes blanked | 82,996 | 11,656 |
+| votes made wrong | 9 | 6 |
+| items put on a roll call that did not have them | 120 | 42 |
+| bills stated that the clerk has no vote on | 65 | 0 |
+
+| by city | accidents | rows lost | votes wrong | items misplaced | stated, no vote |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Denver | 3,750 | 6,245 → 452 | 0 → 0 | 73 → 0 | 65 → 0 |
+| Pittsburgh | 1,650 | 145 → 149 | 0 → 0 | 12 → 12 | 0 → 0 |
+| Oakland | 2,150 | 427 → 428 | 9 → 6 | 35 → 30 | 0 → 0 |
+
+| kind of accident | rows lost | items misplaced |
+| --- | ---: | ---: |
+| two numbers joined | 2,544 → 0 | 0 → 0 |
+| word between two numbers of a list | 2,752 → 137 | 60 → 0 |
+| filler in a list | 462 → 60 | 0 → 0 |
+| file number written another way | 107 → 0 | 0 → 0 |
+| number loses a digit | 333 → 249 | 4 → 1 |
+| number with a digit heard wrong | 280 → 235 | 21 → 17 |
+| result not written | 106 → 108 | 15 → 9 |
+| sentence ended early | 73 → 75 | 12 → 7 |
+| the other nine kinds | 160 → 165 | 8 → 8 |
+
+*What the accidents showed, and the change for each.* All in `convex/reader/link.ts`.
+
+1. *A motion that announces a list which cannot be read is tied to nothing.* When one word broke
+   Denver 13025's list ("1576, 1577, also 1497, …"), the block vote was stated on fifteen bills that
+   had been read out for introduction seven minutes earlier: the reader fell back to "the items most
+   recently taken up". A motion that says "for the following items" is on that list. If the list
+   cannot be read, the roll call says so and is tied to nothing.
+2. *An announced list that stands next to its roll call is the whole reading.* A short list sits
+   inside the words that introduce the roll call, and there its numbers were also read one by one as
+   numbers named before the roll call, which won whenever that gave more items. So what the list
+   leaves out came back in: on main, "0412, 0413, 0414, 0415, but not 0395, 0396, 0335 or 0370"
+   states all eight when the list is short, and a number misheard as an item postponed earlier is
+   stated with the block (13025, "1515" written "1512"). This one is wrong on clean words, not only
+   under damage.
+3. *Numbers as the speech model writes them.* Two run together ("14041407") are read as the two when
+   each is on the agenda; a file number is read with its dashes wherever they were put ("26-14-74",
+   "2614-74"). On main either one ended the list and lost the block: 2,544 and 107 rows.
+4. *A list started over by naming its series again*, whatever was made of the number before it
+   ("26-685, a series of 26-1685, 1686": Denver 13060 lost all 40 rows when its first number lost a
+   digit). A number said again is listed once, where it goes down the agenda, so a first number
+   misheard as a later one costs nothing.
+5. *Something said aside with a hesitation before it* ("1741. Uh see back of page. 1728") is still
+   an aside.
+6. *One or two words between two numbers of an announced list* ("1729, and hallelujah 1730.", "1576,
+   then 1497, 1531") no longer end it, when nothing is said about the number after them (it ends its
+   sentence, or the next number follows), none of the words says no or takes a number out ("skip",
+   "holding", "less" and the like), the words hold the meeting from its opening roll call, and
+   nothing else in the meeting names that item. An item taken out of a block is named where it is
+   taken out: when it is called out, postponed, or voted by itself. This reverses a refusal of
+   03:38 ("one word is enough: 'and hallelujah 0370' may as well be 'and not 0370'"), and it is the
+   first thing to review. Without it the table above reads 4,698 rows lost in place of 1,029, with
+   the same wrong votes and misplaced items: change 2 alone costs rows on short lists, which this
+   gives back.
+7. *Three headings close together are a batch only when they name three different items.* "Council
+   Resolution 26-1708. … Council Resolution 26-1708 has been postponed. … Council Resolution
+   26-0502." is two items, the first dealt with. When the number in "roll call on Council Resolution
+   260502" lost a digit (Denver 13112), twelve noes were stated on 26-1708 as well.
+8. *An item named by its whole number after the one taken up.* When the result of a proclamation's
+   vote was not written (Denver 13049, 13041), the vote was stated on a letter read out under
+   communications a quarter of an hour before, the last thing "taken up", although "please read
+   Proclamation 26-1764" and "I move that Proclamation 26-1764 be adopted" stood between. Now the
+   roll call is tied to nothing and says another item was named after the one taken up.
+9. *A roll call whose own words name items in more than one place, with no result that names one.*
+   "Roll call on the motion to take Council Bill 1843 out of order to after the public hearing and
+   vote on Council Bills 1844 and 1845" (Denver 13100) is on 1843; the result says so. Without the
+   result all three were stated. Now it is tied to nothing. Items named together ("Council Bills
+   1844 and 1845") are still read.
+
+*On the 34 meetings as they are.* One row moves:
+
+| | decisions found | votes right | wrong | blank |
+| --- | --- | --- | ---: | ---: |
+| denver-13094 before | 30 of 32 | 389 of 416 | 0 | 1 |
+| denver-13094 after | 31 of 32 | 402 of 416 | 0 | 1 |
+| all 34 before | 1,039 of 1,098 | 10,112 of 10,881 | 7 | 276 |
+| all 34 after | 1,040 of 1,098 | 10,125 of 10,881 | 7 | 276 |
+
+The row is 26-1730, read after "and hallelujah" (change 6). 26-1771, which nobody was heard to
+read, is still only noted. The other 33 meetings score the same; bills stated with no vote in the
+record stay at 4.
+
+*Kept as tests.* `tests/reader/damage.test.ts` runs a part of the study with the study's own seeds:
+the 15 list and lead kinds on Denver 13025 and 13112 (no accident may state a vote wrongly, put an
+item on a roll call that did not have it, or state a bill the clerk has no vote on), and six single
+accidents that did one of those on main, each named by its seed. It also holds the study's list of
+meetings to `eval/local.ts`. `tests/reader/lists-and-leads-under-damage.test.ts` has each change on
+made-up words with the cases it refuses.
+
+*Not fixed.* A digit heard wrong that makes another item's number is what the words then say: 17 of
+the 42 items still misplaced, in Pittsburgh's batches and Oakland's item numbers, and 5 of the 6
+wrong votes (Oakland 9578, 9559 and 9636: "4.1" written "5.1"). The agenda's order catches it only
+inside a list the motion announces. Oakland's item numbers written in two parts ("5. 2") and its results not
+written account for most of the rest; they were not worked on here. Change 6 refuses when the item
+after the word is named anywhere else in the meeting, whatever is said of it there. Denver's items
+called out for comments or questions are named before the block and then voted in it, so a stray
+word before one of those still costs the rest of the list: all 137 rows still lost to this kind, in
+8 accidents. Refusing only for items the meeting decided or postponed elsewhere would give those
+back; it was not done, because it trusts the reader to have seen every way an item is taken out. A list the motion does not announce is still read only as an unbroken run. A
+short announced list of which fewer than three numbers can be read is not a list to the list
+reader, and its numbers are then still read one by one, a word that says no among them or not.
+Change 7 costs a row or two when damage leaves a Pittsburgh batch of three with two readable
+numbers (three accidents in 12124). The roll-call rules of the first, parked half of this study
+(a count gives a vote nobody heard only when said twice or when its numbers add up to every seat; a
+name out of the clerk's calling order; and five more) were written before Pittsburgh's third round
+and rosters by date changed the same lines; they are not in this change and stay in commit
+`2ee6dab`.
