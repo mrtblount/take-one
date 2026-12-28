@@ -129,7 +129,8 @@
     /* It opens at the top, so the tabs under the thumb stay free. */
     top: var(--over);
     right: max(8px, env(safe-area-inset-right));
-    left: max(8px, env(safe-area-inset-left));
+    /* Held at a slant, the top of a long card leans out this way. */
+    left: max(10px, env(safe-area-inset-left));
     max-width: 420px;
     max-height: calc(100% - var(--over) - var(--beneath));
     margin-left: auto;
