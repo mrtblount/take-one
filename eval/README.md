@@ -1191,3 +1191,116 @@ gives the twelfth to the one other member not heard, who was absent, and prints 
 absent. Those two wrong votes were there before this change and are there after it. The tests on
 made-up words are in `tests/reader/every-owner.test.ts`; the three meetings are pinned in
 `tests/reader/meetings.test.ts`.
+
+**2026-12-28, 05:55 Eastern. Ten of the changes found by damaging the words are back, each measured
+by itself on meetings nobody has opened; the one that cost thirty decisions is not.** The change
+taken back out at 05:12 was eleven changes in one: nine as it was described, two of them at two
+places in the code. They were put behind switches, one each, and each was switched off alone on the
+seven unseen Denver meetings of April to July:
+
+| seven unseen Denver meetings | decisions found | votes right | wrong | bills stated, no vote in the record |
+| --- | --- | ---: | ---: | ---: |
+| all off (main) | 314 of 329 | 3,957 | 2 | 0 |
+| all on (the change as it was merged at 04:59) | 284 | 3,603 | 2 | 0 |
+| "the list is the whole reading" off, the other ten on | 316 | 3,983 | 2 | 0 |
+| "dashes anywhere" off, the other ten on | 282 | 3,577 | 2 | 0 |
+| any other one off, the other ten on | 284 | 3,603 | 2 | 0 |
+
+One change is the thirty. With it off and the other ten on, against main, on every unseen set: the
+first nine go from 213 to 216 decisions found, the second nine state one bill fewer that the clerk
+has no vote on (3 to 2), the nine fetched after the locked run and Oakland's four are unchanged, and
+the Denver seven go from 314 to 316. Nothing is lost anywhere, five decisions are gained, and one
+false statement is gone. Those ten are fixed in code here and the switches are out again.
+
+*The tool.* `tests/reader/damage.ts` holds 32 small functions that damage clean words the way the
+speech model was seen to (a number in pieces, two numbers run together, a digit lost or misheard, a
+word between two numbers of a list, a result not written, a sentence ended early; each names the
+meeting and time where it was seen). `npx tsx eval/damage.ts` applies one accident at a time, with
+fixed seeds, to the development meetings and reports what the reading lost: rows, votes blanked,
+votes made wrong, items newly tied to a roll call, and bills stated that the clerk's record has no
+vote on. `npx tsx eval/damage.ts --list` names the kinds. It finds accidents. What merges is
+decided by the totals on unseen meetings, change by change.
+
+*The ten changes,* all in `convex/reader/link.ts`:
+
+1. *A motion that announces a list which cannot be read is tied to nothing.* One stray word in
+   Denver 13025's list ("1576, 1577, also 1497, …") and the block vote was stated on fifteen bills
+   read out for introduction seven minutes earlier: the reader fell back to "the items most recently
+   taken up". A motion that says "for the following items" is on that list.
+2. *Two numbers of a list run together* ("14041407") are read as the two when each is on the agenda.
+   This is real in Denver 12780, where it finds two decisions.
+3. *A file number is read with its dashes wherever they were put* ("26-14-74", "2614-74"). On the
+   unseen seven this one alone is worth two decisions.
+4. *A list is started over where its series is named again* ("26-685, a series of 26-1685, 1686").
+5. *A number said again is listed once, where it goes down the agenda,* so a first number misheard
+   as a later one costs nothing.
+6. *Something said aside with a hesitation before it* ("1741. Uh see back of page. 1728") is still
+   an aside.
+7. *One or two words between two numbers of an announced list* ("1729, and hallelujah 1730.") do not
+   end it, when nothing is said about the number after them, none of the words says no or takes a
+   number out, the words hold the meeting from its opening roll call, and nothing else in the
+   meeting names that item. This is Denver 13094's thirty-first decision.
+8. *Three headings close together are a batch only when they name three different items.* With the
+   number in "roll call on Council Resolution 260502" damaged (Denver 13112), twelve noes were
+   stated on a resolution postponed a minute before.
+9. *An item named by its whole number after the one taken up* means the roll call is tied to
+   neither. With its result lost, a proclamation's vote was stated on a letter read out under
+   communications (Denver 13049, 13041).
+10. *A roll call whose own words name items in more than one place, with no result that names one,*
+    is tied to nothing ("roll call on the motion to take Council Bill 1843 out of order to after the
+    public hearing and vote on Council Bills 1844 and 1845", Denver 13100).
+
+*The one left out: an announced list that stands next to its roll call is the whole reading.* A
+short list sits inside the words that introduce the roll call, where its numbers are also read one
+by one as numbers named before it, and that reading is taken whenever it gives more items than the
+list. So a number the list leaves out comes back: on made-up words, "0412, 0413, 0414, 0415, but
+not 0395, 0396, 0335 or 0370" states all eight, and a number misheard as an item postponed earlier
+is stated with the block (Denver 13025 with "1515" written "1512"). Making the list the whole
+reading closes that. It also takes away every number the one-by-one reading had been getting right
+after words the list reader does not read past. Denver 12639 at 0:56:16 shows it: "0382, 0383, 0393,
+scrolling, 0385, …, 0402, getting stuck here, 0403, …, 0430. 0388, …, 0366, 18— oh, 25, 1861, 25,
+2086. 260336." The list reader stops at "getting stuck here" with nine numbers; the one-by-one
+reading had the last thirteen, and lost them. On the studied meetings that is four decisions in
+that one meeting; on the unseen seven the change as it was merged lost thirty against main, and
+this part of it thirty-two against the other ten. What it guards against has no instance in any
+meeting read so far. It comes back when it costs only the numbers the list has a reason to leave
+out. Until then three tests state the gap (`known, not fixed` in
+`tests/reader/lists-and-leads-under-damage.test.ts` and `tests/reader/damage.test.ts`).
+
+*On the 43 meetings that are studied,* main at `980edfe` against the ten:
+
+| | decisions found | votes right | wrong | blank |
+| --- | --- | --- | ---: | ---: |
+| denver-13094 before | 30 of 32 | 389 of 416 | 0 | 1 |
+| denver-13094 after | 31 of 32 | 402 of 416 | 0 | 1 |
+| denver-12780 before | 27 of 29 | 338 of 377 | 1 | 12 |
+| denver-12780 after | 29 of 29 | 364 of 377 | 1 | 12 |
+| all 43 before | 1,289 of 1,423 | 13,188 of 15,106 | 11 | 446 |
+| all 43 after | 1,292 of 1,423 | 13,227 of 15,106 | 11 | 446 |
+
+The other 41 meetings read the same.
+
+*Under damage,* 17 kinds that touch a list or the number in the words around a roll call, 25 trials
+for each kind and meeting, the same 43 meetings, about 10,950 accidents:
+
+| what one accident did, summed | main | the ten |
+| --- | ---: | ---: |
+| rows lost | 10,634 | 1,671 |
+| votes blanked | 130,587 | 19,329 |
+| votes made wrong | 9 | 6 |
+| bills stated that the clerk has no vote on | 71 | 7 |
+
+Denver's share is 10,062 rows lost to 1,094 and 71 bills to 7; Pittsburgh and Oakland barely move
+(145 to 149 and 427 to 428 rows; Oakland's wrong votes 9 to 6). The study's fifth figure, items
+newly tied to a roll call, is left out here: in the two meetings whose block is only partly read
+(12639, 12667) an accident often ties items the clean reading had missed, rightly, and the figure
+counts them with the wrong ones.
+
+*Not fixed.* A digit heard wrong that makes another item's number is what the words then say: the 7
+bills still stated and 5 of the 6 wrong votes. The gap above. A list the motion does not announce
+is still read only as an unbroken run. Change 7 refuses when the item after the word is named
+anywhere else in the meeting, and Denver's items called out for comments are named before the
+block and then voted in it, so a stray word before one of those still costs the rest of the list.
+And the two fresh meetings with most of their block unread (12639: 29 of 49 decisions not found;
+12667: 36 of 58) need more than any of this: "the rest series of 26, 0264, …", seven numbers run
+together, three words of the reader's own between two numbers.
