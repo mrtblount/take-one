@@ -254,6 +254,12 @@ export function findRefs(tok: Tokens, index: AgendaIndex, from: number, to: numb
         found = { at: i, to: i + 1, kind: "file", lineIds: lines, key: (index.byId.get(lines[0])?.fileNumber ?? "").replace(/\D/g, ""), whole: false, cued: true };
       }
     }
+    if (!found && /^\d{2,4}$/.test(single) && i > 0 && (tok.plain[i - 1] === "item" || (i > 1 && tok.plain[i - 1] === "number" && tok.plain[i - 2] === "item"))) {
+      // "Item 615" for item 6.15: the speech model left the dot out. Only where the digits can be cut
+      // into an agenda number in exactly one way, and are nothing else on the agenda.
+      const number = undotted(index, single);
+      if (number !== null) found = { at: i, to: i + 1, kind: "agenda", lineIds: index.numbered.get(number) ?? [], key: number, whole: true, cued: true };
+    }
     if (found) {
       refs.push(found);
       i = found.to;
@@ -262,6 +268,21 @@ export function findRefs(tok: Tokens, index: AgendaIndex, from: number, to: numb
     }
   }
   return refs;
+}
+
+/**
+ * The agenda number that digits said after "item" stand for when its dot was left out: "615" for
+ * 6.15, "65" for 6.5. Null unless exactly one cut of the digits is a number on the agenda.
+ */
+function undotted(index: AgendaIndex, digits: string): string | null {
+  let only: string | null = null;
+  for (let cut = 1; cut < digits.length; cut++) {
+    const number = `${digits.slice(0, cut)}.${digits.slice(cut)}`;
+    if (!index.numbers.has(number)) continue;
+    if (only !== null) return null;
+    only = number;
+  }
+  return only;
 }
 
 /** A place where an agenda line's title is read aloud. */
