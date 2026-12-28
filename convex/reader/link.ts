@@ -284,6 +284,8 @@ function findBlockList(
   announced: boolean;
   /** Numbers left out because they follow words inside the list and the meeting names their items elsewhere too. */
   doubted: string[];
+  /** Numbers left out because words straight after them carry on their own clause, and so say something about them. */
+  saidAbout: string[];
   /** The lines the list has a reason against: out of the agenda's order, doubted, or after a word that says no. */
   refused: string[];
 } | null {
@@ -352,10 +354,26 @@ function findBlockList(
       if (!elsewhere.has(lines[0])) return j;
       // The meeting names this item elsewhere too, so these words may be what takes it out of the
       // motion. It is left out and said so; what the list reads after it is judged by itself.
-      const file = index.byId.get(lines[0])?.fileNumber ?? lines[0];
-      if (!doubted.includes(file)) doubted.push(file);
-      refused.add(lines[0]);
-      return j + 1;
+      const doubt = (lineId: string) => {
+        const file = index.byId.get(lineId)?.fileNumber ?? lineId;
+        if (!doubted.includes(file)) doubted.push(file);
+        refused.add(lineId);
+      };
+      doubt(lines[0]);
+      // The words may cover more than one number: "setting aside 0395 and 0396, 0335". The numbers
+      // said straight after the one in doubt are in doubt with it for as long as the meeting names
+      // their items elsewhere too. The first that nothing else names is the list again.
+      let resume = j + 1;
+      for (;;) {
+        let n = resume;
+        while (n < to && (tok.plain[n] === "and" || tok.plain[n] === "or")) n++;
+        const digits = n < to ? whole(n) : null;
+        const more = digits === null ? undefined : onAgenda(digits);
+        if (!more || more.length !== 1 || !elsewhere.has(more[0])) break;
+        doubt(more[0]);
+        resume = n + 1;
+      }
+      return resume;
     }
     return -1;
   };
@@ -364,6 +382,7 @@ function findBlockList(
   let prefix: string | null = null;
   let stoppedAt = -1;
   const doubted: string[] = [];
+  const saidAbout: string[] = [];
   const refused = new Set<string>();
   // The agenda lines a number names, as far as the list has told how its numbers are written.
   const onAgenda = (digits: string): string[] | undefined => {
@@ -432,6 +451,22 @@ function findBlockList(
     if (run.length > 0 && (tok.plain[i] === "and" || tok.plain[i] === "or")) continue;
     // A hesitation in the middle of the list does not end it: "...1606, 1575, uh, 1583, 1334...".
     if (run.length > 0 && HESITATIONS.has(tok.plain[i])) continue;
+    // In a list the motion announced, a number with words straight after it that carry on its own
+    // clause, with no comma and no full stop between ("0335 is held for now", "0396. 0335 has a
+    // hearing next week."): something is said about it, and what is not for this code to read. It is
+    // in doubt, and is not listed.
+    if (cue >= 0 && run.length > 0) {
+      const last = run[run.length - 1];
+      if (!last.piece && last.at === i - 1 && !tok.comma[i - 1] && !tok.end[i - 1] && !tok.dash[i - 1]) {
+        const lines = onAgenda(last.digits);
+        run.pop();
+        if (lines && lines.length === 1) {
+          const file = index.byId.get(lines[0])?.fileNumber ?? lines[0];
+          if (!saidAbout.includes(file)) saidAbout.push(file);
+          refused.add(lines[0]);
+        }
+      }
+    }
     // In a list the motion announced: a number broken off, the list started over, or something said aside.
     if (cue >= 0 && run.length > 0) {
       const next = resumesAt(i);
@@ -584,8 +619,8 @@ function findBlockList(
     }
   }
   // A number in doubt is not listed, wherever else the list may have read it.
-  for (let i = items.length - 1; i >= 0; i--) if (doubted.length > 0 && refused.has(items[i].lineId)) items.splice(i, 1);
-  return { items, from: runs[chosenAt].numbers[0].at, to: lastAt + 1, unknown, outOfOrder, cutShort, announced: cue >= 0, doubted, refused: [...refused] };
+  for (let i = items.length - 1; i >= 0; i--) if ((doubted.length > 0 || saidAbout.length > 0) && refused.has(items[i].lineId)) items.splice(i, 1);
+  return { items, from: runs[chosenAt].numbers[0].at, to: lastAt + 1, unknown, outOfOrder, cutShort, announced: cue >= 0, doubted, saidAbout, refused: [...refused] };
 }
 
 /**
@@ -1192,6 +1227,10 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     if (cued && cued.to >= lead.from - 60) {
       listAndNamed = true;
       const against = new Set([...cued.items.map((entry) => entry.lineId), ...cued.refused]);
+      // (The agenda's order is not asked of these numbers. A guard that kept only those standing later
+      // on the agenda than everything the list reads was measured and left out: it refused six
+      // decisions on unseen meetings that are found and right without it. eval/README.md, 2026-12-28
+      // 06:45, and a test under "known, not fixed".)
       const kept = leadRefs.filter((ref) => ref.kind === "file" && ref.at >= cued.from && !saidWithWhatItIs(tok, ref.at) && !ref.lineIds.some((lineId) => against.has(lineId)));
       leadRefs.length = 0;
       leadRefs.push(...kept);
@@ -1293,6 +1332,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       for (const number of block.unknown) notes.push(number.length <= 2 ? `“${number}” was read in the list of items and could not be made out as a file number; the item it stood for, if any, is not listed.` : `${number} was read in the list of items but is not on the agenda.`);
       for (const file of block.outOfOrder) notes.push(`${file} was read in the list of items out of the agenda's order, which the rest of the list follows; it is not listed.`);
       for (const file of block.doubted) notes.push(`${file} was read in the list of items after words that are not numbers, and the meeting names it somewhere else as well, where it may have been taken out of this motion; it is not listed.`);
+      for (const file of block.saidAbout) notes.push(`${file} was read in the list of items with words straight after it that say something about it; it is not listed.`);
       // The numbers after the place where the list stopped that are tied to nothing after all: some
       // may have been named one by one before the roll call, and tied that way.
       const left = block.cutShort ? block.cutShort.lineIds.filter((lineId) => !items.some((existing) => existing.lineId === lineId)).length : 0;
@@ -1303,7 +1343,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       }
       // Items of the part of the agenda the list covers that the list does not name and nothing else in
       // the meeting names. Said in a note; no decision is stated on them.
-      const rest =
+      const unnamed =
         block.announced && state.opened
           ? unnamedInThePart(
             tok,
@@ -1315,6 +1355,10 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
             lead.to,
           )
         : [];
+      // Not the numbers that were heard and left out for a reason, or heard after the place where the
+      // list stopped: those have their own notes, and somebody did read them.
+      const heard = new Set([...block.refused, ...(block.cutShort ? block.cutShort.lineIds : [])]);
+      const rest = unnamed.filter((lineId) => !heard.has(lineId));
       if (rest.length > 0) {
         const files = rest.map((lineId) => line(lineId)?.fileNumber ?? lineId).join(", ");
         const one = rest.length === 1;
@@ -1582,7 +1626,13 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     // "Council President Pro-Tem" also says "Council President": the longer office is the one meant.
     const longest = Math.max(0, ...said.map((one) => one.words));
     const named = [...new Set(said.filter((one) => one.words === longest).map((one) => one.id))];
-    if (named.length === 1) {
+    // Not when something else is moved after the sentence that nominates: the roll call may be on that.
+    const lastSaid = Math.max(lead.from, ...said.filter((one) => named.includes(one.id)).map((one) => one.to));
+    let movedAfter = false;
+    for (let i = lastSaid; i + 1 < lead.to; i++) {
+      if ((tok.plain[i] === "i" && tok.plain[i + 1] === "move") || (tok.plain[i] === "motion" && tok.plain[i + 1] === "to") || (tok.plain[i] === "move" && tok.plain[i + 1] === "that")) movedAfter = true;
+    }
+    if (named.length === 1 && !movedAfter) {
       const where = said.find((one) => one.id === named[0]);
       add(named, "title", spanOf(words, where ? where.at : lead.from, where ? where.to : lead.to));
       notes.push("No number is said for this roll call. It is taken to be on the nomination or election on the agenda whose office was named on the floor before it.");

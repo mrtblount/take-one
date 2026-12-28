@@ -127,6 +127,12 @@ describe("a nomination or an election with no number said", () => {
     expect(reading.decisions).toEqual([]);
   });
 
+  it("refuses: something else is moved after the sentence that nominates", () => {
+    // The roll call may be on that motion, which names no item.
+    const reading = read(nominated("I nominate Council Member Baker to serve as acting president pro tem. Before that, I move that we excuse Council Member Evans from the rest of the meeting. Second."));
+    expect(reading.decisions).toEqual([]);
+  });
+
   it("refuses: an item has been named by number since the roll call before", () => {
     const reading = read(nominated("Council Resolution 31-0412 will come later. I nominate Council Member Baker to serve as acting president pro tem."));
     expect(tied(reading)).not.toContain("31-0400");
