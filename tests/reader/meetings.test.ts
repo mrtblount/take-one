@@ -776,7 +776,13 @@ describe.skipIf(!haveShortCounts)("Denver meetings in which a count was short an
     // heard. Torres had been "present by count", so every later count was "complete without this
     // member" and left blank, and in the block a vote the count needed could have been Torres's.
     const { reading, score } = load("denver-12761");
-    expect(counts(score)).toEqual({ rows: 29, found: 28, resultCorrect: 28, resultWrong: 0, resultNone: 0, votes: 377, correct: 361, wrong: 0, blank: 3, votesNotFound: 13 });
+    expect(counts(score)).toEqual({ rows: 29, found: 29, resultCorrect: 28, resultWrong: 0, resultNone: 1, votes: 377, correct: 370, wrong: 0, blank: 7, votesNotFound: 0 });
+    // The twenty-ninth is the nomination of an acting president pro tem at 0:04:53, voted with no
+    // number said: "I nominate Councilmember Gonzalez Gutierrez to serve as acting president pro tem."
+    // "10 ayes" and no word of a result, so the decision has none.
+    const nomination = reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === "26-0894"));
+    expect(nomination?.items[0].how).toBe("title");
+    expect(nomination?.result).toBeNull();
     const block = reading.decisions.find((decision) => decision.items.length > 10);
     expect(block?.votes.find((vote) => vote.memberId === "torres")).toMatchObject({ vote: "absent", settledBy: "not-called" });
     expect(block?.votes.find((vote) => vote.memberId === "kashmann")).toMatchObject({ vote: "aye", settledBy: "count" });
@@ -787,7 +793,10 @@ describe.skipIf(!haveShortCounts)("Denver meetings in which a count was short an
     // name in the words before the roll call. Kashmann had been "present by count" and was then given
     // an aye at 2:55:48 that was Parady's.
     const { reading, score } = load("denver-12639");
-    expect(counts(score)).toEqual({ rows: 49, found: 48, resultCorrect: 48, resultWrong: 0, resultNone: 0, votes: 637, correct: 614, wrong: 1, blank: 9, votesNotFound: 13 });
+    expect(counts(score)).toEqual({ rows: 49, found: 49, resultCorrect: 49, resultWrong: 0, resultNone: 0, votes: 637, correct: 627, wrong: 1, blank: 9, votesNotFound: 0 });
+    // The forty-ninth is the proclamation at 0:20:23. A member says in the debate "sorry that I'm going
+    // to have to abstain", naming nobody; then "Sawyer, abstain." and "11 ayes" with eleven heard.
+    expect(voteOf(reading, "26-0511", "sawyer")).toMatchObject({ vote: "abstain", settledBy: "heard" });
     expect(voteOf(reading, "26-0207", "kashmann")).toMatchObject({ vote: "absent", settledBy: "not-called" });
     for (const member of ["alvidrez", "lewis", "parady"]) expect(voteOf(reading, "26-0207", member)).toMatchObject({ vote: null, settledBy: null });
     // The one wrong vote left is an answer written "Aye" where the clerk has a no (26-0206, Flynn).
@@ -801,6 +810,7 @@ const haveLongLists = existsSync(citiesPath) && longLists.every((key) => pathsFo
 
 describe.skipIf(!haveLongLists)("Denver meetings of April to June 2026 read after the first eight were opened, against the clerk's records", () => {
   const blockOf = (reading: Reading) => reading.decisions.find((decision) => decision.items.filter((item) => item.how === "block-list").length > 10);
+  const blockOfShort = (reading: Reading) => reading.decisions.find((decision) => decision.items.filter((item) => item.how === "block-list").length > 3);
   const notFound = (score: MeetingScore) => score.rowScores.filter((row) => row.decision === null).map((row) => row.row.fileNumber);
 
   it("denver-12667: the series said again in the middle of the list, and seven numbers written as one word", () => {
@@ -839,7 +849,12 @@ describe.skipIf(!haveLongLists)("Denver meetings of April to June 2026 read afte
     // Gilmore, absent all evening, is not heard either. Until 2026-12-28 Gilmore was given the twelfth
     // aye and the president was printed absent.
     const { reading, score } = load("denver-12691");
-    expect(counts(score)).toEqual({ rows: 18, found: 17, resultCorrect: 16, resultWrong: 0, resultNone: 1, votes: 234, correct: 176, wrong: 0, blank: 45, votesNotFound: 13 });
+    expect(counts(score)).toEqual({ rows: 18, found: 18, resultCorrect: 17, resultWrong: 0, resultNone: 1, votes: 234, correct: 186, wrong: 0, blank: 48, votesNotFound: 0 });
+    // The eighteenth is the proclamation read into the block after the resolutions, out of the agenda's
+    // order and with its kind: "0563, 0564. And the proclamation, 0643. 0643."
+    const blockFiles = blockOfShort(reading)?.items.map((item) => item.fileNumber) ?? [];
+    expect(blockFiles).toContain("26-0643");
+    expect(blockFiles).toContain("26-0552");
     const postponement = reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === "26-0392"));
     for (const member of ["gilmore", "sandoval"]) expect(postponement?.votes.find((vote) => vote.memberId === member)).toMatchObject({ vote: null, settledBy: null });
   });
