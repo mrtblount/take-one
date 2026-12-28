@@ -21,11 +21,12 @@ const SETS = {
     records: "data/official",
     keys: ["denver-13100", "denver-13112", "pittsburgh-12187", "oakland-9622"],
   },
-  // Four more development meetings that the reader was never shaped on: their recordings were first brought on
-  // 2026-12-27, after the reader was finished. A dress rehearsal for the locked set, and not part of its score.
+  // Eight more development meetings, first read on the night of 2026-12-27, after the reader was finished: a
+  // dress rehearsal for the locked set, and not part of its score. What the rehearsal showed was fixed in the
+  // reader before the locked set was run, so these are development figures too (eval/README.md has the notes).
   fresh: {
     records: "data/official",
-    keys: ["pittsburgh-12200", "pittsburgh-12150", "oakland-9632", "oakland-9636"],
+    keys: ["pittsburgh-12200", "pittsburgh-12150", "pittsburgh-12138", "oakland-9632", "oakland-9636", "oakland-9634", "denver-13041", "denver-13025"],
   },
   // Chosen and committed before the reader was written (eval/README.md).
   locked: {

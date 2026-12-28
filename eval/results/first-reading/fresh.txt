@@ -1,0 +1,242 @@
+pittsburgh-12200 (Pittsburgh)
+  found         23 of 23 rows (100.0%)
+  result        23 of 23 correct (100.0%); 0 wrong, 0 with no result read, 0 in rows not found
+  member votes  207 of 207 correct (100.0%); 0 wrong (0.0%); 0 in rows not found
+  blanks        0 of 207 (0.0%), never counted as correct
+  rows with votes and no file number (reported, not scored): 0
+  decisions that match no row (do not affect the percentages): 0
+  rows not found: 0
+  results wrong or missing: 0
+  wrong votes: 0
+  rows with blanks: 0
+
+pittsburgh-12150 (Pittsburgh)
+  found         21 of 21 rows (100.0%)
+  result        21 of 21 correct (100.0%); 0 wrong, 0 with no result read, 0 in rows not found
+  member votes  189 of 189 correct (100.0%); 0 wrong (0.0%); 0 in rows not found
+  blanks        0 of 189 (0.0%), never counted as correct
+  rows with votes and no file number (reported, not scored): 0
+  decisions that match no row (do not affect the percentages): 0
+  rows not found: 0
+  results wrong or missing: 0
+  wrong votes: 0
+  rows with blanks: 0
+
+pittsburgh-12138 (Pittsburgh)
+  found         10 of 10 rows (100.0%)
+  result        10 of 10 correct (100.0%); 0 wrong, 0 with no result read, 0 in rows not found
+  member votes  70 of 90 correct (77.8%); 5 wrong (5.6%); 0 in rows not found
+  blanks        15 of 90 (16.7%), never counted as correct
+  rows with votes and no file number (reported, not scored): 0
+  decisions that match no row (do not affect the percentages): 0
+  rows not found: 0
+  results wrong or missing: 0
+  wrong votes: 5
+    2026-1035 · minutes 70 · Passed Finally · Pass · Barbara Warwick: clerk aye, ours absent · roll call at 2:47:56
+    2026-1036 · minutes 71 · Passed Finally · Pass · Barbara Warwick: clerk aye, ours absent · roll call at 2:47:56
+    2026-1055 · minutes 74 · Passed Finally · Pass · Barbara Warwick: clerk aye, ours absent · roll call at 2:51:18
+    2026-1047 · minutes 77 · Passed Finally · Pass · Barbara Warwick: clerk aye, ours absent · roll call at 2:51:18
+    2026-1067 · minutes 78 · Passed Finally · Pass · Barbara Warwick: clerk aye, ours absent · roll call at 2:51:18
+  rows with blanks: 10
+    2026-1037 · minutes 63 · Passed Finally · Pass · roll call at 2:45:41 · Barbara Warwick (clerk aye), 1 not on the roster
+    2026-1044 · minutes 64 · Passed Finally · Pass · roll call at 2:45:41 · Barbara Warwick (clerk aye), 1 not on the roster
+    2026-1045 · minutes 65 · Passed Finally · Pass · roll call at 2:45:41 · Barbara Warwick (clerk aye), 1 not on the roster
+    2026-1046 · minutes 66 · Passed Finally · Pass · roll call at 2:45:41 · Barbara Warwick (clerk aye), 1 not on the roster
+    2026-1050 · minutes 67 · Passed Finally · Pass · roll call at 2:45:41 · Barbara Warwick (clerk aye), 1 not on the roster
+    2026-1035 · minutes 70 · Passed Finally · Pass · roll call at 2:47:56 · 1 not on the roster
+    2026-1036 · minutes 71 · Passed Finally · Pass · roll call at 2:47:56 · 1 not on the roster
+    2026-1055 · minutes 74 · Passed Finally · Pass · roll call at 2:51:18 · 1 not on the roster
+    2026-1047 · minutes 77 · Passed Finally · Pass · roll call at 2:51:18 · 1 not on the roster
+    2026-1067 · minutes 78 · Passed Finally · Pass · roll call at 2:51:18 · 1 not on the roster
+
+oakland-9632 (Oakland)
+  found         3 of 40 rows (7.5%)
+  result        3 of 40 correct (7.5%); 0 wrong, 0 with no result read, 37 in rows not found
+  member votes  24 of 320 correct (7.5%); 0 wrong (0.0%); 296 in rows not found
+  blanks        0 of 320 (0.0%), never counted as correct
+  rows with votes and no file number (reported, not scored): 1
+    Approval of the Consent Agenda · minutes 13 · Approved · 7 aye, 1 excused
+  decisions that match no row (do not affect the percentages): 0
+  rows not found: 37
+    27-0168 · minutes 18 · Received and Filed · Pass · 7 aye, 1 excused · Subject: Informational Report On Vegetation Management Along Evacuation Routes From: Oakland Fire Department Recommendation: Receive An Informatio
+    27-0190 · minutes 29 · Approved for Final Passage · Pass · 7 aye, 1 excused · 2) An Ordinance Authorizing The City Administrator To Negotiate And Execute A License Agreement With The Nonprofit Oakland United Club, In
+    27-0289 · minutes 14 · Approved · Pass · 7 aye, 1 excused · Approval Of The Draft Minutes From The Meeting Of December 1, 2026
+    27-0290 · minutes 15 · Adopted · Pass · 7 aye, 1 excused · Subject: Declaration Of A Local Emergency Due To AIDS Epidemic From: Office Of The Council President Recommendation: Adopt A Resolution Renewing And Continui
+    27-0291 · minutes 16 · Adopted · Pass · 7 aye, 1 excused · Subject: Declaration Of Medical Cannabis Health Emergency From: Office Of The Council President Recommendation: Adopt A Resolution Renewing The City Council'
+    27-0292 · minutes 17 · Adopted · Pass · 7 aye, 1 excused · Subject: Declaration Of A Local Emergency On Homelessness From: Office Of The Council President Recommendation: Adopt A Resolution Renewing And Continuing Th
+    27-0270 · minutes 27 · Approved for Final Passage · Pass · 7 aye, 1 excused · Subject: MOU Between The City And The IAFF, CMEA, IBEW, IFPTE, And SEIU, Resolution For Unrepresented Employees Wage Increases And Other T
+    27-0189 · minutes 28 · Approved for Final Passage · Pass · 7 aye, 1 excused · Subject: Open Space Zoning Designation And Oakport License Agreement From: Oakland Parks, Recreation And Youth Development Department Reco
+    27-0287 · minutes 20 · Adopted · Pass · 7 aye, 1 excused · Subject: Declaring Results Of The November 3, 2026 Election From: Office Of The City Clerk Recommendation: Adopt A Resolution Declaring The Results Of The Ci
+    27-0294 · minutes 21 · Adopted · Pass · 7 aye, 1 excused · Subject: Appointments To The Cultural Affairs Commission From: Office Of The Mayor Recommendation: Adopt A Resolution Confirming The Mayor's Appointment Of D
+    27-0296 · minutes 22 · Adopted as Amended · Pass · 7 aye, 1 excused · Subject: Appointments To The Bicyclist Pedestrian Advisory Commission From: Office Of The Mayor Recommendation: Adopt A Resolution Confirming The 
+    27-0295 · minutes 23 · Adopted · Pass · 7 aye, 1 excused · Subject: Appointment To The Library Commission From: Office Of The Mayor Recommendation: Adopt A Resolution Confirming The Mayor's Appointment Of Lo Hudson T
+    27-0304 · minutes 24 · Adopted · Pass · 7 aye, 1 excused · Subject: Honoring The Life And Legacy Of Nino Valdez Parker From: Councilmember Fife Recommendation: Adopt A Resolution Honoring The Life And Legacy Of Nino 
+    27-0303 · minutes 25 · Adopted · Pass · 7 aye, 1 excused · Subject: Flex Streets Program Public Street Closures From: Councilmember Fife Recommendation: Adopt An Emergency Ordinance Pursuant To City Charter Section 2
+    27-0307 · minutes 26 · Adopted · Pass · 7 aye, 1 excused · Subject: Sloan Sakai Labor Negotiations Agreement Amendment From: Human Resources Management Department Recommendation: Adopt A Resolution Authorizing The Ci
+    27-0309 · minutes 30 · Adopted · Pass · 7 aye, 1 excused · Subject: In Re: National Prescription Opiate Litigation From: Office Of The City Attorney Recommendation: Adopt A Resolution Authorizing The City Attorney To
+    27-0310 · minutes 31 · Adopted · Pass · 7 aye, 1 excused · Subject: Derek Kennedy And Nona Lim V. City Of Oakland, Et Al. From: Office Of The City Attorney Recommendation: Adopt A Resolution Authorizing And Directing
+    27-0311 · minutes 32 · Adopted · Pass · 7 aye, 1 excused · Subject: Robert Sims v. City of Oakland (Department of Transportation - Dangerous Condition) From: Office of the City Attorney Recommendation: Adopt A Resolu
+    27-0283 · minutes 33 · Accepted · Pass · 7 aye, 1 excused · Subject: 2027 State And Federal Legislative Platform And 2026 Accomplishments From: Office Of The City Administrator Recommendation: Receive A Report And Re
+    27-0312 · minutes 34 · Adopted · Pass · 7 aye, 1 excused · Subject: FY26 State Appropriation From Senator Arreguin’s Office From: Department Of Violence Prevention Recommendation: Adopt A Resolution: 1. Accepting And
+    27-0234 · minutes 35 · Approved On Introduction and Scheduled for Final Passage · Pass · 7 aye, 1 excused · Subject: Salary Ordinance Amendment For Various Classifications From: Human Resources Management Department 
+    27-0254 · minutes 36 · Adopted · Pass · 7 aye, 1 excused · Subject: FY 2026-27 Appropriations Limit From: Finance Department Recommendation: Adopt A Resolution Establishing The Appropriations Limit For Fiscal Year 20
+    27-0226 · minutes 37 · Adopted · Pass · 7 aye, 1 excused · Subject: Acceptance Of Funding And Technical Assistance For BayREN Decarbonization Showcase Program From: Office Of The City Administrator Recommendation: Ad
+    27-0237 · minutes 38 · Adopted · Pass · 7 aye, 1 excused · Subject: Embarcadero West Construction Management Support Service From: Department Of Transportation Recommendation: Adopt A Resolution 1) Authorizing The Ci
+    27-0247 · minutes 39 · Adopted · Pass · 7 aye, 1 excused · Subject: Allocation Request For Regional Measure 3 Funds For The West Grand Avenue Corridor Improvements Project From: Department Of Transportation Recommend
+    27-0248 · minutes 40 · Adopted · Pass · 7 aye, 1 excused · 2) A Resolution Authorizing The City Administrator To Accept And Appropriate Six Million Five Hundred Dollars ($6,500,000) From The Metropolitan Transportati
+    27-0262 · minutes 41 · Adopted · Pass · 7 aye, 1 excused · Subject: Adoption Of Wastewater Collection System Master Plan From: Oakland Public Works Department Recommendation: Adopt A Resolution (1) Adopting The Waste
+    27-0263 · minutes 42 · Adopted · Pass · 7 aye, 1 excused · Subject: Award Construction Contract For AAMLO From: Oakland Public Works Department Recommendation: Adopt A Resolution Authorizing The City Administrator To
+    27-0231 · minutes 43 · Adopted · Pass · 7 aye, 1 excused · Subject: EPA Brownfield Grant Subaward From: Housing And Community Development Department Recommendation: Adopt A Resolution Authorizing The City Administrat
+    27-0256 · minutes 44 · Received and Filed · Pass · 7 aye, 1 excused · Subject: Informational Report On Civic Assembly From: Office Of The Mayor, Office Of The City Administrator, Councilmembers Brown And Unger Recomm
+    27-0214 · minutes 45 · Adopted · Pass · 7 aye, 1 excused · Subject: CHS Funding Updates From: Human Services Department Recommendation: Adopt A Resolution: (1) Amending The Following Resolutions: A. Resolution No. 90
+    27-0258 · minutes 46 · Adopted · Pass · 7 aye, 1 excused · Subject: HSD/ECFS Division Multi-State Contracts (CDSS/CCTR; CDE/CSPP/CPKS; And CDSS/CACFP) For FY 27-28 From: Human Services Department Recommendation: Adop
+    27-0259 · minutes 47 · Adopted · Pass · 7 aye, 1 excused · 2) A Resolution Authorizing The City Administrator To: 1) Accept And Appropriate The California State Preschool Program (CSPP) Contract In An Amount Of Three
+    27-0260 · minutes 48 · Adopted · Pass · 7 aye, 1 excused · 3) A Resolution Authorizing The City Administrator To: 1) Accept And Appropriate The U.S. Department Of Agriculture Child And Adult Care Food Program (CACFP)
+    27-0257 · minutes 49 · Adopted · Pass · 7 aye, 1 excused · Subject: Michael Palmertree Contract Amendment From: Oakland Police Department Recommendation: Adopt A Resolution Amending Resolution No. 90755 C.M.S. To: (1
+    27-0201 · minutes 50 · Adopted · Pass · 5 aye, 2 no, 1 excused · Subject: OPD APT Towing Contract From: Oakland Police Department Recommendation: Adopt A Resolution Authorizing The City Administrator To: (1) Negotiat
+    27-0235 · minutes 51 · Adopted · Pass · 5 aye, 2 no, 1 excused · Subject: Axon Enterprise, Inc. Contract From: Oakland Police Department Recommendation: Adopt A Resolution: (1) Authorizing The City Administrator To E
+  results wrong or missing: 0
+  wrong votes: 0
+  rows with blanks: 0
+
+oakland-9636 (Oakland)
+  found         6 of 6 rows (100.0%)
+  result        6 of 6 correct (100.0%); 0 wrong, 0 with no result read, 0 in rows not found
+  member votes  45 of 48 correct (93.8%); 0 wrong (0.0%); 0 in rows not found
+  blanks        3 of 48 (6.3%), never counted as correct
+  rows with votes and no file number (reported, not scored): 0
+  decisions that match no row (do not affect the percentages): 0
+  rows not found: 0
+  results wrong or missing: 0
+  wrong votes: 0
+  rows with blanks: 2
+    27-0305 · minutes 7 · Adopted · Pass · roll call at 0:23:17 · Rowena Brown (clerk aye)
+    27-0315 · minutes 10 · Continued · Pass · roll call at 1:34:14 · Noel Gallo (clerk no), Carroll Fife (clerk excused)
+
+oakland-9634 (Oakland)
+  found         1 of 1 rows (100.0%)
+  result        1 of 1 correct (100.0%); 0 wrong, 0 with no result read, 0 in rows not found
+  member votes  8 of 8 correct (100.0%); 0 wrong (0.0%); 0 in rows not found
+  blanks        0 of 8 (0.0%), never counted as correct
+  rows with votes and no file number (reported, not scored): 0
+  decisions that match no row (do not affect the percentages): 0
+  rows not found: 0
+  results wrong or missing: 0
+  wrong votes: 0
+  rows with blanks: 0
+
+denver-13041 (Denver)
+  found         21 of 53 rows (39.6%)
+  result        21 of 53 correct (39.6%); 0 wrong, 0 with no result read, 32 in rows not found
+  member votes  250 of 636 correct (39.3%); 0 wrong (0.0%); 384 in rows not found
+  blanks        2 of 636 (0.3%), never counted as correct
+  rows with votes and no file number (reported, not scored): 1
+    Block Vote · minutes 28 · approved the Consent Agenda · 11 aye, 1 absent
+  decisions that match no row (do not affect the percentages): 0
+  rows not found: 32
+    26-1547 · minutes 5 · adopted · Pass · 3 no, 8 aye, 1 absent · Mayor’s Proposed 2027 Budget
+    26-1585 · minutes 31 · adopted · Pass · 11 aye, 1 absent · A resolution approving a proposed Agreement between the City and County of Denver and Eckerd Youth Alternatives, Inc. to provide comprehensive workforce deve
+    26-1610 · minutes 32 · adopted · Pass · 11 aye, 1 absent · A resolution approving a proposed Revocable License Agreement between the City and County of Denver and The Gathering Place to operate a micro-community shel
+    26-1550 · minutes 34 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC).
+    26-1551 · minutes 35 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC).
+    26-1552 · minutes 36 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC).
+    26-1553 · minutes 37 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC).
+    26-1554 · minutes 38 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC).
+    26-1555 · minutes 39 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC).
+    26-1556 · minutes 40 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC).
+    26-1557 · minutes 41 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC).
+    26-1558 · minutes 42 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s reappointment to the Denver Latino Commission (DLC). Approves the Mayor’s reappointment to the Denver Latino Commission (D
+    26-1559 · minutes 43 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC).
+    26-1560 · minutes 44 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC).
+    26-1561 · minutes 45 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC).
+    26-1562 · minutes 46 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s reappointment to the Denver Latino Commission (DLC). Approves the Mayor’s reappointment to the Denver Latino Commission (D
+    26-1563 · minutes 47 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC).
+    26-1564 · minutes 48 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC).
+    26-1565 · minutes 49 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC).
+    26-1566 · minutes 50 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC).
+    26-1567 · minutes 51 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC).
+    26-1568 · minutes 52 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC).
+    26-1569 · minutes 53 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC).
+    26-1570 · minutes 54 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC).
+    26-1571 · minutes 55 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC).
+    26-1572 · minutes 56 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC).
+    26-1573 · minutes 57 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC).
+    26-1574 · minutes 58 · adopted · Pass · 11 aye, 1 absent · A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC).
+    26-1579 · minutes 61 · adopted · Pass · 11 aye, 1 absent · A resolution approving a proposed Agreement between the City and County of Denver and Peak Environmental, Inc. to support asbestos removal and regulated buil
+    26-1580 · minutes 64 · adopted · Pass · 11 aye, 1 absent · A resolution approving a proposed Fourth Amendatory Agreement between the City and County of Denver and New Cingular Wireless PCS, LLC for continuing to prov
+    26-1606 · minutes 65 · adopted · Pass · 11 aye, 1 absent · A resolution approving a proposed Amendatory Agreement between the City and County of Denver and Rocky Mountain Officials LLC to provide sport official and r
+    26-1575 · minutes 67 · adopted · Pass · 11 aye, 1 absent · A resolution approving a proposed Contract between the City and County of Denver and FCI CONSTRUCTORS, INC. for integrated construction services for the Denv
+  results wrong or missing: 0
+  wrong votes: 0
+  rows with blanks: 1
+    26-1589 · minutes 23 · ordered published · Pass · roll call at 1:35:39 · Paul Kashmann (clerk aye), Shontel Lewis (clerk no)
+
+denver-13025 (Denver)
+  found         26 of 34 rows (76.5%)
+  result        25 of 34 correct (73.5%); 0 wrong, 1 with no result read, 8 in rows not found
+  member votes  281 of 408 correct (68.9%); 2 wrong (0.5%); 96 in rows not found
+  blanks        29 of 408 (7.1%), never counted as correct
+  rows with votes and no file number (reported, not scored): 1
+    Block Vote · minutes 34 · approved the Consent Agenda · 1 absent, 11 aye
+  decisions that match no row (do not affect the percentages): 1
+  rows not found: 8
+    26-1657 · minutes 5 · offered · Pass · 9 aye, 3 no · Gonzales-Gutierrez Amendment #3 to the Mayor’s Proposed 2027 Budget
+    26-1658 · minutes 6 · offered · Fail · 8 no, 4 aye · Kashmann Amendment #1 to the Mayor’s Proposed 2027 Budget
+    26-1659 · minutes 7 · offered · Fail · 8 no, 4 aye · Lewis Amendment #4 to the Mayor’s Proposed 2027 Budget
+    26-1661 · minutes 13 · offered · Fail · 8 no, 4 aye · Lewis Amendment #2 to the Mayor’s Proposed 2027 Budget
+    26-1662 · minutes 14 · offered · Pass · 11 aye, 1 no · Lewis Amendment #3 to the Mayor’s Proposed 2027 Budget
+    26-1663 · minutes 19 · offered · Pass · 7 aye, 5 no · Watson Amendment #1 to the Mayor’s Proposed 2027 Budget
+    26-1664 · minutes 20 · offered · Fail · 5 aye, 7 no · Watson and Alvidrez Amendment #1 to the Mayor’s Proposed 2027 Budget
+    26-1665 · minutes 15 · offered · Fail · 6 no, 6 aye · Lewis Amendment #6 to the Mayor’s Proposed 2027 Budget
+  results wrong or missing: 1
+    26-1673 · minutes 21 · offered · Pass · ours none at 5:23:55
+  wrong votes: 2
+    26-1671 · minutes 18 · offered · Pass · Flor Alvidrez: clerk no, ours aye · roll call at 4:23:01
+    26-1671 · minutes 18 · offered · Pass · Jamie Torres: clerk aye, ours no · roll call at 4:23:01
+  rows with blanks: 23
+    26-1576 · minutes 37 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1577 · minutes 38 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1497 · minutes 40 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1531 · minutes 41 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1532 · minutes 42 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1533 · minutes 43 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1534 · minutes 44 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1535 · minutes 45 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1507 · minutes 48 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1510 · minutes 50 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1513 · minutes 51 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1480 · minutes 54 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1514 · minutes 55 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1515 · minutes 56 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1509 · minutes 58 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1516 · minutes 59 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1517 · minutes 60 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1518 · minutes 61 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1519 · minutes 62 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1522 · minutes 63 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1485 · minutes 89 · placed upon final consideration and do pass · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1655 · minutes 52 · adopted · Pass · roll call at 5:42:24 · Flor Alvidrez (clerk absent)
+    26-1669 · minutes 17 · offered · Fail · roll call at 3:12:13 · Stacie Gilmore (clerk aye), Serena Gonzales-Gutierrez (clerk aye), Chris Hinds (clerk aye), Paul Kashmann (clerk aye), Shontel Lewis (clerk aye), Jamie Torres (clerk no), Diana Romero Campbell (clerk no)
+
+Denver
+  found         47 of 87 rows (54.0%)
+  result        46 of 87 correct (52.9%); 0 wrong, 1 with no result read, 40 in rows not found
+  member votes  531 of 1044 correct (50.9%); 2 wrong (0.2%); 480 in rows not found
+  blanks        31 of 1044 (3.0%), never counted as correct
+Pittsburgh
+  found         54 of 54 rows (100.0%)
+  result        54 of 54 correct (100.0%); 0 wrong, 0 with no result read, 0 in rows not found
+  member votes  466 of 486 correct (95.9%); 5 wrong (1.0%); 0 in rows not found
+  blanks        15 of 486 (3.1%), never counted as correct
+Oakland
+  found         10 of 47 rows (21.3%)
+  result        10 of 47 correct (21.3%); 0 wrong, 0 with no result read, 37 in rows not found
+  member votes  77 of 376 correct (20.5%); 0 wrong (0.0%); 296 in rows not found
+  blanks        3 of 376 (0.8%), never counted as correct
+All
+  found         111 of 188 rows (59.0%)
+  result        110 of 188 correct (58.5%); 0 wrong, 1 with no result read, 77 in rows not found
+  member votes  1074 of 1906 correct (56.3%); 7 wrong (0.4%); 776 in rows not found
+  blanks        49 of 1906 (2.6%), never counted as correct
+
+Written to eval/results/fresh.json
