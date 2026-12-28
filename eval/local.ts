@@ -79,6 +79,18 @@ const DEVELOPMENT = [
   "oakland-9433",
   "oakland-9412",
   "oakland-9391",
+  // Denver, April to August 2026, usable once rosters went by date: eight fetched on 2026-12-28 to be studied,
+  // interleaved by date with eight kept unseen. And 12714, which was one of the unseen eight until its total
+  // alone showed 56 wrong votes (two members exchanged on a block of 28 bills).
+  "denver-12842",
+  "denver-12817",
+  "denver-12780",
+  "denver-12761",
+  "denver-12718",
+  "denver-12691",
+  "denver-12667",
+  "denver-12639",
+  "denver-12714",
 ];
 
 function json<T>(...parts: string[]): T {

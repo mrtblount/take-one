@@ -740,6 +740,58 @@ describe.skipIf(!havePittsburghLocked)("Pittsburgh's four meetings of the locked
   });
 });
 
+// Three Denver meetings of April and May 2026, read once rosters went by date. In each, the count of
+// members present at the start, or of ayes in a vote, was short of the answers heard with more members
+// who could own what was missing than there was missing, and the reader gave it to some of them.
+const shortCounts = ["denver-12714", "denver-12761", "denver-12639"];
+const haveShortCounts = existsSync(citiesPath) && shortCounts.every((key) => pathsFor(key).every((path) => existsSync(path)));
+
+describe.skipIf(!haveShortCounts)("Denver meetings in which a count was short and more than one member could own the rest, against the clerk's records", () => {
+  const votesOf = (reading: Reading, file: string) => reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === file))?.votes ?? [];
+  const voteOf = (reading: Reading, file: string, member: string) => votesOf(reading, file).find((vote) => vote.memberId === member);
+
+  it("denver-12714: twelve ayes, eleven heard, two names not heard: neither member is given the twelfth", () => {
+    // 0:56:56, the block of 28 bills: "Sawyer? Aye. I'll be the next. Flynn? Aye." and nobody called
+    // between Hinds and Parady. The clerk has Alvidrez aye and Lewis absent. Until 2026-12-28 the
+    // reader had them exchanged on all 28: 56 wrong votes. Now 56 blanks.
+    const { reading, score } = load("denver-12714");
+    expect(counts(score)).toEqual({ rows: 33, found: 33, resultCorrect: 33, resultWrong: 0, resultNone: 0, votes: 429, correct: 361, wrong: 0, blank: 68, votesNotFound: 0 });
+    const block = reading.decisions.find((decision) => decision.items.length === 28);
+    expect(block).toBeDefined();
+    for (const member of ["alvidrez", "lewis"]) {
+      const vote = block?.votes.find((candidate) => candidate.memberId === member);
+      expect(vote).toMatchObject({ vote: null, settledBy: null });
+      expect(vote?.blankReason).toContain("The name was not heard in this roll call. The clerk announced 12 ayes and 11 were heard; more than one member could be the missing aye.");
+    }
+    // The roll call at the start: "12 members present", ten heard, Gilmore and Lewis called with no
+    // answer written, and Parady's name written "Herdy". Three could be the two missing: none is stated.
+    expect(reading.rollCalls[0].kind).toBe("attendance");
+    expect(reading.rollCalls[0].calls.filter((call) => call.answer === "present" && call.settledBy === "count")).toEqual([]);
+  });
+
+  it("denver-12761: a member called at the start with no answer is not taken as present, and is absent from the first complete count on", () => {
+    // "10 members present", eight heard, Torres called with nothing coming back and two names not
+    // heard. Torres had been "present by count", so every later count was "complete without this
+    // member" and left blank, and in the block a vote the count needed could have been Torres's.
+    const { reading, score } = load("denver-12761");
+    expect(counts(score)).toEqual({ rows: 29, found: 28, resultCorrect: 28, resultWrong: 0, resultNone: 0, votes: 377, correct: 361, wrong: 0, blank: 3, votesNotFound: 13 });
+    const block = reading.decisions.find((decision) => decision.items.length > 10);
+    expect(block?.votes.find((vote) => vote.memberId === "torres")).toMatchObject({ vote: "absent", settledBy: "not-called" });
+    expect(block?.votes.find((vote) => vote.memberId === "kashmann")).toMatchObject({ vote: "aye", settledBy: "count" });
+  });
+
+  it("denver-12639: four names not heard for two ayes are all left blank, and the member away all evening is absent", () => {
+    // At the start "12 members present" with eleven heard: Kashmann called with no answer, Alvidrez's
+    // name in the words before the roll call. Kashmann had been "present by count" and was then given
+    // an aye at 2:55:48 that was Parady's.
+    const { reading, score } = load("denver-12639");
+    expect(counts(score)).toEqual({ rows: 49, found: 20, resultCorrect: 20, resultWrong: 0, resultNone: 0, votes: 637, correct: 250, wrong: 1, blank: 9, votesNotFound: 377 });
+    expect(voteOf(reading, "26-0207", "kashmann")).toMatchObject({ vote: "absent", settledBy: "not-called" });
+    for (const member of ["alvidrez", "lewis", "parady"]) expect(voteOf(reading, "26-0207", member)).toMatchObject({ vote: null, settledBy: null });
+    // The one wrong vote left is an answer written "Aye" where the clerk has a no (26-0206, Flynn).
+  });
+});
+
 describe.skipIf(!haveData)("whole development meetings against the clerks' records", () => {
   it("denver-13100: every row found, no wrong vote, 19 blanks", () => {
     const { reading, score } = load("denver-13100");

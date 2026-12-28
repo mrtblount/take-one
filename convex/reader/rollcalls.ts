@@ -836,6 +836,8 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
   const evidenceAll: Evidence[][] = [];
   const settledAll: Settled[][] = [];
   const callOfAll: (number | null)[][] = [];
+  // Per roll call: whether the count the clerk announced is met by the answers heard, with nothing missing.
+  const completeAll: boolean[] = [];
   for (let d = 0; d < drafts.length; d++) {
     const draft = drafts[d];
     for (const call of draft.calls) {
@@ -887,6 +889,24 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       }
       return true;
     };
+    // Whether the words have established that the member was away, as far as the roll calls before
+    // this one go. The last of them that says anything about the member decides: they said so
+    // ("excused"), or the clerk counted them away, or their name was not heard, or was called with
+    // nothing coming back, while the count was complete without them. A roll call in which they were
+    // left blank while votes were missing says nothing either way, and neither does the lack of any
+    // roll call before this one. An answer of theirs, clear or not, says they were there.
+    const gone = (m: number): boolean => {
+      for (let k = d - 1; k >= 0; k--) {
+        const before = evidenceAll[k][m];
+        if (before.kind === "unclear") return false;
+        if (before.kind === "heard") return before.answer === "absent" || before.answer === "excused";
+        const outcome = settledAll[k][m];
+        if (outcome.vote !== null && participated(outcome.vote)) return false;
+        if (outcome.vote !== null && outcome.settledBy === "count") return true;
+        if (completeAll[k] && (outcome.vote !== null || before.kind === "silent")) return true;
+      }
+      return false;
+    };
     // Where the words said after this roll call end: the end of the announcement, or of its sentence
     // when that runs on ("…6 ayes, noting Council Member Fife's no on item 6.33"), and never past the
     // words that introduce the next roll call.
@@ -937,7 +957,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       // anything: every seated member may have answered. The count then settles a vote only when it
       // needs them all ("9 ayes" of nine seated), and nobody is printed absent for not being named.
       if (index === null && draft.unnamed) return { kind: "not-called", expected: true, unowned };
-      if (index === null) return { kind: "not-called", expected: tookPart(m), unowned };
+      if (index === null) return { kind: "not-called", expected: tookPart(m), unowned, gone: gone(m) };
       const call = draft.calls[index];
       if (call.answer !== null && contested.has(member.id)) return { kind: "unclear", word: (call.heard ?? "").replace(/[.,;:?!]+$/, ""), lean: null };
       if (call.answer !== null) return { kind: "heard", answer: call.answer, word: call.heard, source: "call" };
@@ -1100,6 +1120,14 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     evidenceAll.push(evidence);
     settledAll.push(settled);
     callOfAll.push(callOf);
+    const oneWay = alternatives.length <= 1 && !draft.unnamed && counts !== null;
+    const heardOf = (answer: Answer) => evidence.filter((entry) => entry.kind === "heard" && entry.answer === answer).length;
+    completeAll.push(
+      oneWay &&
+        (kind === "attendance"
+          ? counts.present !== null && counts.present === heardOf("present")
+          : (counts.ayes !== null || counts.noes !== null) && (counts.ayes === null || counts.ayes === heardOf("aye")) && (counts.noes === null || counts.noes === heardOf("no"))),
+    );
   }
 
   absentWhenNotCalledAgain(words, roster, rollCalls, evidenceAll, settledAll, callOfAll);
