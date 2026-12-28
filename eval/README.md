@@ -1810,3 +1810,118 @@ comma out after a list number would do the same; on the unseen meetings none has
 The tests on made-up words are in `tests/reader/lists-and-leads-under-damage.test.ts` and
 `tests/reader/denver-single-roll-calls.test.ts`. The note about a block's part no longer names a
 number that was heard and left out for a reason, or heard after the place where the list stopped.
+
+**2026-12-28, 07:10 Eastern. What a flyer says: nine decisions stated as passed that were not, a
+sixth number that counts them, and flyers stamped CONTINUED and REJECTED.** This round was not about
+rows. Every one of these rows was found, with the motion carried and every vote right, and the flyer
+said the item passed when the motion had done something else to it.
+
+*A number for what no number showed.* The scorer has a sixth count (`eval/scoring.md`): rows that
+are stated as passed where the clerk's action says the item was not adopted at that vote
+("Continued", "Not Adopted", "No Action Taken", "Withdrawn with No New Date", "postponed to a date
+certain"). A decision says its item passed when it is the item's own motion or an amendment, no
+word says what else became of the item, and the motion carried; with no result read, a flyer goes
+by the count of ayes. On the 46 studied meetings the reader on main has nine such rows. The four
+that had been found by reading were among them; the count found the other five.
+
+| | the words | what was stated | what happened |
+|---|---|---|---|
+| oakland-9540, item 5.2 | "…to continue this meet— this item to the next City Council meeting", the roll call begins, a member breaks in, "we will start the vote over", "Going to the vote." | a ballot measure passed 5 to 3 | continued 5 to 3 |
+| oakland-9412, item S8 | "…moved by …, seconded by …, to reject the slate" | the resolution accepting the slate passed 7 to 0 | rejected, by seven ayes for rejecting it |
+| oakland-9597, item 5.2 | "…a motion to reject the slate. Second. On the motion to adopt item two" | the resolution accepting the slate passed with the one rejecting it | the second passed, the first was rejected |
+| oakland-9578, item 5.1 | "…to approve Item 5.1, Option Number 1" | both options passed | option 1 passed |
+| oakland-9622, item 5.2, two rows | "…and to adopt Option B, a resolution submitting the … initiative … to the voters" | options A and C passed with it, A being the ordinance that enacts the initiative | the certification and option B passed |
+| oakland-9560, item 5.1, two rows | "…a motion by …, seconded by …, to remove, withdraw item 5.1. … Item number 5.1 was withdrawn with 5 ayes" | both resolutions passed, by the count of ayes: no result was read | withdrawn |
+| denver-12691, 26-0562 | "I move to postpone … roll call on approval only of Council Resolution 0562 … 11 ayes. Council Resolution 0562 has been postponed to May 18th" | passed, by the count of ayes | postponed |
+
+*Six rules*, each built behind a switch and measured before it was fixed in code. With every switch
+off the reader read all 46 studied meetings byte for byte as main, and with the switches gone it
+reads them byte for byte as the measured commit (`62690c1`) did with all six on.
+
+| rule | studied rows it puts right |
+|---|---|
+| A roll call that is taken again from the top ("we will start the vote over", after a member called and answering) and whose own words state no motion takes the motion stated before the one that was broken off | 9540 |
+| A word broken off inside a motion to put an item off is read past: "to continue this meet— this item" | needed with the one above for 9540 |
+| A motion to reject or deny turns the item down, by the item's own title (below) | 9412, 9597 |
+| A motion that names the option it adopts ("Option Number 1", "Option B", "to adopt item two") adopts that piece, and nothing is stated about the item's other alternatives | 9578, 9622 (two rows), 9597 |
+| "A motion by …, seconded by …, to remove, withdraw item 5.1" is a step that takes the item off, and "Item 5.1 was withdrawn with 5 ayes" is its result | 9560 (two rows) |
+| "Council Resolution 0562 has been postponed", said straight after the count of the item the roll call's own words name, says what the roll call was on | denver-12691 |
+
+Each fires in one or two meetings of those studied, and is a patch until an unseen meeting shows
+otherwise.
+
+*A motion to reject is not always the item rejected.* "To reject the slate" rejects the slate. In
+9412 the item is a resolution accepting the slate, so the item is rejected. In 9597 the item has
+two resolutions, one accepting the slate and one rejecting it, and the same motion adopts the
+second. So each line of the agenda is decided by its own title: when the title says the item would
+accept, approve, confirm or grant the thing, the item is turned down; when it says the item rejects
+or denies that same thing, the motion is the item's passage (a motion "to deny the appeal" on a
+resolution denying the appeal still passes it); when the motion names the item itself ("to reject
+this item"), it is turned down; and when the title says neither, the vote is stated as a step with
+no word, and nothing is said of what became of the item. The decision carries `turnedDown`
+("rejected", "denied"). Its result says whether the motion carried, as the clerk's flag does: her
+row is "Not Adopted" with "Pass". The pairing gives such a decision only a row whose action says
+so, as a continuance has only its own.
+
+*One option chosen over another.* The agenda marks alternatives itself: a title ends "; Or", or the
+next piece carries a letter ("B) A Resolution …"). What can be stated without a guess is the option
+the motion names, with the votes. About the others nothing is stated. No member voted on them, and
+the clerk's "Not Adopted" row for each carries the votes of the motion that chose something else:
+on a flyer, a member's no to option 1 would stand under "option 2, not adopted" and say the
+opposite of what she did. In 9622 the first alternative has no letter on the agenda; the piece
+straight before "B)" is taken for the A. Three rows are no longer found for this, by choice.
+
+*Read from files* (`npx tsx eval/local.ts`), the meetings whose figures change, against main at
+`a0e80d8`:
+
+| | rows found | results right | votes right | wrong | stated, no vote in the record | stated as passed, not so |
+|---|---|---|---|---|---|---|
+| oakland-9622 before | 48 of 49 | 48 | 382 of 392 | 2 | 0 of 48 | 2 |
+| oakland-9622 after | 46 of 49 | 46 | 366 of 392 | 2 | 0 of 46 | 0 |
+| oakland-9578 before | 24 of 24 | 24 | 192 of 192 | 0 | 0 of 24 | 1 |
+| oakland-9578 after | 23 of 24 | 23 | 184 of 192 | 0 | 0 of 23 | 0 |
+| oakland-9560 before | 58 of 59 | 56 | 462 of 472 | 0 | 1 of 59 | 2 |
+| oakland-9560 after | 58 of 59 | 58 | 462 of 472 | 0 | 1 of 59 | 0 |
+| denver-12691 before | 18 of 18 | 17 | 186 of 234 | 0 | 0 of 16 | 1 |
+| denver-12691 after | 18 of 18 | 18 | 186 of 234 | 0 | 0 of 16 | 0 |
+| oakland-9540, 9412, 9597 | the same before and after | | | | | 1 each before, 0 after |
+| all 46 before | 1,499 of 1,516 | 1,492 | 15,191 of 15,850 | 9 | 6 of 1,482 | 9 |
+| all 46 after | 1,496 of 1,516 | 1,492 | 15,167 of 15,850 | 9 | 6 of 1,479 | 0 |
+
+No vote changes anywhere. Thirty-nine of the 46 are read byte for byte as on main.
+
+*On meetings nobody has opened*, the owner's session measured `62690c1` with all six off, all six
+on, and each off by itself:
+
+| unseen set | all six off | all six on |
+|---|---|---|
+| the four Oakland meetings of late 2025 that stay unseen | 127 of 161 rows, 1,009 votes right, 1 wrong | 128 of 161, 1,017 right, 1 wrong |
+| second unseen nine | 168 of 176, 1 row stated as passed and not so | the same |
+| first unseen nine, nine fetched after the test, seven unseen Denver | | each the same |
+| eight Pittsburgh meetings of February to June 2026 | 95 of 114, 19 bills stated with no vote, 1 row stated as passed and not so | the same |
+
+One row is gained, by the rule about a motion to withdraw; nothing is lost and no vote changes. The
+two rows stated as passed and not so that the unseen sets hold are not ones these six rules reach,
+so the unseen sets cannot speak for the other five. Those went in because each only changes what a
+decision is called, and on the studied meetings they take nine false statements to none.
+
+*On the pole.* A vote that turned an item down is stamped REJECTED or DENIED, on pink. A roll call
+that was itself the vote to put its item off is stamped CONTINUED, SCHEDULED or POSTPONED, on plain
+white; an item a consent motion continues in passing has no flyer, and every other vote on
+procedure stays off the pole. When such a motion lost, the stamp is NOT REJECTED or NOT CONTINUED.
+Under the gist the flyer says what the vote was ("A vote to reject it"), and a tab's own page, its
+share page and the agent's tools say the same ("AYE on the vote to reject …"). In the 46 studied
+meetings that is twelve flyers: REJECTED twice (9412, 9597), CONTINUED twice (9540 at 5 to 3, 9636
+at 6 to 1), SCHEDULED once (9433), and POSTPONED seven times in Denver. The comparison with the
+clerk's record goes by the stamp: REJECTED agrees with "Not Adopted", which used to take a flyer
+down. This part was checked by the backend's tests only; the pages were not opened by its author.
+
+*Not fixed.* The two rows in unseen sets. A motion "not to adopt" is not read as a motion to
+reject; no studied meeting has one. In 9609, item 6.26 ("noting the withdrawal, no new date") is
+still not found. Where a motion to reject names something no title speaks of, the vote is stated
+with no word for what became of the item, which is true and says less than could be known. The
+tests on made-up words are in `tests/reader/what-a-flyer-says.test.ts` (14 of its 18 failed on the
+reader with every switch off; the other four assert that a rule does not fire), the scorer's in
+`tests/reader/passed-not-so.test.ts` and `tests/reader/match.test.ts`, the pole's in
+`tests/backend/flyer.test.ts`, and seven meetings are pinned anew in
+`tests/reader/meetings.test.ts`.
