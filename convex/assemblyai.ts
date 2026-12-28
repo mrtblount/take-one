@@ -4,9 +4,12 @@
 // answers in order, a quote is checked word for word, and each tab's audio is cut at the exact word.
 //
 // Two routes to AssemblyAI's models:
-// - With ASSEMBLYAI_API_KEY set, the whole recording goes to AssemblyAI's own API in one job, with
-//   speaker labels and the members' names as key terms. A roll call then labels the voices for free:
-//   whoever answers right after "Flynn?" is Flynn, for the rest of the meeting.
+// - With ASSEMBLYAI_API_KEY set, the whole recording can go to AssemblyAI's own API in one job, with
+//   speaker labels and the members' names as key terms. The hope was that a roll call would then
+//   label the voices for free (whoever answers right after "Flynn?" is Flynn for the rest of the
+//   meeting). Measured on three meetings on 2026-12-28, it does not: a one-word answer mostly gets
+//   the clerk's label, and with the roster given the service named 27 of 36 Denver turns (25 rightly)
+//   and four of nine Pittsburgh members. So a label is a proposal and nothing is printed from it.
 // - Without the key, each ten minutes goes to AssemblyAI's Universal model through the Convex AI
 //   Gateway. That gives words and timings, which is enough to find every roll call.
 //

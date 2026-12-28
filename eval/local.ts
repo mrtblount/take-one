@@ -101,6 +101,9 @@ const DEVELOPMENT = [
   "pittsburgh-11931",
   "pittsburgh-11915",
   "pittsburgh-11893",
+  // On disk since the rehearsal and in no list until 2026-12-28, when its two continued rows were studied:
+  // one of them was stated as passed with the consent calendar, hours after the council continued it.
+  "oakland-9548",
 ];
 
 function json<T>(...parts: string[]): T {
@@ -133,11 +136,12 @@ function score(key: string, cities: City[]): Scored {
 // The last column is in none of the others: bills the reader states a decision on that the clerk's
 // record of the meeting has no vote for (eval/scoring.md). The rest are out of the clerk's rows.
 // The one after it is in none of them either: rows stated as passed where the clerk's record says the
-// item was continued, withdrawn or not adopted at that vote.
-const COLUMNS = ["meeting", "rows found", "results right", "results wrong", "member votes right", "wrong", "blank", "votes in rows not found", "bills stated, no vote in the record", "stated as passed, not so in the record"];
+// item was continued, withdrawn or not adopted at that vote. And the last: files stated as passed by
+// a decision paired with none of their rows, where every row of theirs says so.
+const COLUMNS = ["meeting", "rows found", "results right", "results wrong", "member votes right", "wrong", "blank", "votes in rows not found", "bills stated, no vote in the record", "stated as passed, not so in the record", "stated as passed beside such a row"];
 
 function row(name: string, of: MeetingScore): string[] {
-  return [name, `${of.found} of ${of.rows}`, `${of.resultCorrect} of ${of.resultRows}`, String(of.resultWrong), `${of.correct} of ${of.votes}`, String(of.wrong), String(of.blank), String(of.votesNotFound), `${of.statedNotRecorded} of ${of.stated}`, String(of.passedNotSo)];
+  return [name, `${of.found} of ${of.rows}`, `${of.resultCorrect} of ${of.resultRows}`, String(of.resultWrong), `${of.correct} of ${of.votes}`, String(of.wrong), String(of.blank), String(of.votesNotFound), `${of.statedNotRecorded} of ${of.stated}`, String(of.passedNotSo), String(of.passedBeside)];
 }
 
 function table(rows: string[][]): string {

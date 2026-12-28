@@ -63,7 +63,7 @@ describe("bills stated with no vote in the clerk's record", () => {
     const total = addScores([one, two]);
     expect(total).toMatchObject({ stated: 3, statedNotRecorded: 1, statedNotRecordedFiles: [] });
     const lines = summaryLines(total);
-    expect(lines).toHaveLength(6);
+    expect(lines).toHaveLength(7);
     expect(lines[4]).toBe("not recorded  1 of the 3 bills the reader states a decision on have no vote in the clerk's record (33.3%); in none of the figures above");
     // The four lines before it are what they would be without that bill.
     expect(lines[0]).toBe("found         2 of 2 rows (100.0%)");
