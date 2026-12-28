@@ -406,6 +406,29 @@ function saysWhatItIsOn(tok: Tokens, from: number, to: number): boolean {
   return false;
 }
 
+/**
+ * The lines whose whole title is said between `from` and `to` with its words close together, in any
+ * order: every word of the title inside a stretch two words longer than the title. Only titles of
+ * three to eight words. "The mayor's proposed budget for 2027" says "Mayor's Proposed 2027 Budget".
+ */
+function titlesSaidIn(tok: Tokens, index: AgendaIndex, from: number, to: number): string[] {
+  const found: string[] = [];
+  for (const candidate of index.lines) {
+    if (!candidate.fileNumber) continue;
+    const title = spokenTitle(index, candidate.id);
+    if (title.length < 3 || title.length > 8) continue;
+    const span = title.length + 2;
+    for (let at = from; at + title.length <= to; at++) {
+      const stretch = tok.plain.slice(at, Math.min(to, at + span));
+      if (title.every((word) => stretch.includes(word))) {
+        found.push(candidate.id);
+        break;
+      }
+    }
+  }
+  return found;
+}
+
 /** The digit groups of a file number: "26-1348" -> ["26", "1348"]. */
 function numberGroups(fileNumber: string | null | undefined): string[] {
   return (fileNumber ?? "").match(/\d+/g) ?? [];
@@ -667,6 +690,21 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
         for (const heading of run) if (!heading.dispensed) add(heading.lineIds, heading.how, spanOf(words, heading.at, heading.to));
         floorFrom = Math.max(floorStart, run[0].at);
       }
+    }
+  }
+
+  // 4b. No number anywhere, and the roll call's own words name nothing ("It has been moved and seconded.
+  //     Madam Secretary, roll call."). The motion made on the floor since the last roll call ("I move
+  //     that ...") says the whole title of exactly one agenda line, its words close together in any
+  //     order ("the mayor's proposed budget for 2027" for "Mayor's Proposed 2027 Budget"), and no item
+  //     has been named by number since that roll call.
+  const namedByNumber = (ref: Ref) => ref.lineIds.length > 0 && (ref.kind === "file" ? ref.whole || ref.cued : ref.cued);
+  if (items.length === 0 && !onConsent && window.length === 0 && !saysWhatItIsOn(tok, lead.from, lead.to) && !refsBetween(floorStart, lead.to).some(namedByNumber)) {
+    let moved = -1;
+    for (let i = Math.max(floorStart, lead.to - 400); i + 1 < lead.to; i++) if (tok.plain[i] === "i" && tok.plain[i + 1] === "move") moved = i;
+    if (moved >= 0) {
+      const named = titlesSaidIn(tok, index, moved, lead.to);
+      if (named.length === 1) add(named, "title", spanOf(words, moved, Math.min(sentenceEnd(tok, moved), lead.to)));
     }
   }
 

@@ -186,12 +186,13 @@ describe.skipIf(!haveDenverOpened)("Denver's meetings opened after they did not 
 
   it("denver-13009: the first member's “Aye, here.” is read, so the member who did not answer is the one away", () => {
     const { reading, score } = load("denver-13009");
-    expect(counts(score)).toEqual({ rows: 36, found: 35, resultCorrect: 35, resultWrong: 0, resultNone: 0, votes: 432, correct: 420, wrong: 0, blank: 0, votesNotFound: 12 });
+    expect(counts(score)).toEqual({ rows: 36, found: 36, resultCorrect: 36, resultWrong: 0, resultNone: 0, votes: 432, correct: 432, wrong: 0, blank: 0, votesNotFound: 0 });
     expect(reading.rollCalls[0].calls.find((call) => call.memberId === "sawyer")).toMatchObject({ answer: "present", settledBy: "heard" });
     expect(reading.decisions.every((decision) => decision.votes.find((vote) => vote.memberId === "gilmore")?.vote === "absent")).toBe(true);
-    // The vote to publish notice of the budget names no number, and its motion says the title in other words.
-    expect(score.rowScores.filter((row) => row.decision === null).map((row) => row.row.fileNumber)).toEqual(["26-1547"]);
-    expect(reading.unlinked).toEqual([1]);
+    // The vote to publish notice of the budget names no number. Its motion says the item's title in its
+    // own words: "...publish notice that, one, the mayor's proposed budget for 2027 is open for inspection...".
+    expect(reading.unlinked).toEqual([]);
+    expect(filesAt(reading, "0:05:20")).toEqual(["26-1547"]);
   });
 
   it("denver-13014: a roll call on a postponement has its result", () => {

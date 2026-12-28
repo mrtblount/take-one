@@ -541,6 +541,19 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     const voting = answers.filter((answer) => isAyeOrNo(answer) || answer === "abstain" || answer === "recused").length;
     const attending = answers.filter((answer) => answer === "present").length;
     const kind: "attendance" | "vote" = attending > voting ? "attendance" : "vote";
+    // "Aye, here." answers the opening roll call. In a vote it settles nothing: the words stay as what
+    // was heard, and only the announced count can say how the member voted.
+    if (kind === "vote") {
+      for (const call of draft.calls) {
+        if (!call.putRight || call.answer === null) continue;
+        call.unclear = (call.heard ?? "").replace(/[.,;:?!]+$/, "");
+        call.unclearAt = call.answerFrom;
+        call.answer = null;
+        call.heard = null;
+        call.answerFrom = null;
+        call.answerTo = null;
+      }
+    }
 
     const callOf: (number | null)[] = roster.map((member) => {
       const index = draft.calls.findIndex((call) => call.memberId === member.id);

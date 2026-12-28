@@ -59,6 +59,11 @@ export type ParsedCall = {
   falseStart: boolean;
   /** An answer with no name in front of it. */
   orphan: boolean;
+  /**
+   * The answer is "present" said after another answer word ("Aye, here."). That is how a member puts
+   * herself right at the opening roll call. In a vote it is not an answer: nobody votes "here".
+   */
+  putRight?: boolean;
   exceptions: SpokenException[];
 };
 
@@ -345,7 +350,7 @@ const AROUND_AN_ANSWER = new Set(["or", "i", "mean", "sorry", "excuse", "me", "u
  * who is here, and a member who says "aye" first has put it right). Null for anything else, and when
  * the words end on a vote after something different: "Here, aye." and "Aye, no." are left unread.
  */
-export function answerRemark(tok: Tokens, at: number, limit: number): { answer: Answer; at: number; to: number } | null {
+export function answerRemark(tok: Tokens, at: number, limit: number): { answer: Answer; at: number; to: number; putRight: boolean } | null {
   if (!startsSentence(tok, at)) return null;
   const to = sentenceEnd(tok, at);
   if (to > limit || to - at < 2 || to - at > 6) return null;
@@ -357,7 +362,8 @@ export function answerRemark(tok: Tokens, at: number, limit: number): { answer: 
   }
   if (found.length < 2 || found.some((entry) => tok.words[entry.at].unsure)) return null;
   const last = found[found.length - 1];
-  if (found.every((entry) => entry.answer === last.answer) || last.answer === "present") return { answer: last.answer, at: last.at, to };
+  if (found.every((entry) => entry.answer === last.answer)) return { answer: last.answer, at: last.at, to, putRight: false };
+  if (last.answer === "present") return { answer: "present", at: last.at, to, putRight: true };
   return null;
 }
 
@@ -517,6 +523,13 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
         const remark = answerRemark(tok, i, to);
         if (remark) {
           giveAnswer(waiting, remark.answer, remark.at, remark.at + 1);
+          if (remark.putRight && waiting.answer !== null) {
+            waiting.putRight = true;
+            waiting.heard = tok.words
+              .slice(i, remark.to)
+              .map((w) => w.w)
+              .join(" ");
+          }
           waiting = null;
           gap = 0;
           gapIsFiller = true;

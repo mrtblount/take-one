@@ -22,6 +22,8 @@ const calls = (said: string[] = []) => names.map((name, index) => `${index === 0
 
 // Resolutions and bills in the order of the agenda, which is the order a block motion reads them in.
 const agenda: AgendaLine[] = [
+  { id: "h0", order: -1, agendaNumber: null, fileNumber: null, title: "MAYOR'S PROPOSED 2032 BUDGET", matterType: null },
+  { id: "budget", order: 0, agendaNumber: null, fileNumber: "31-0400", title: "Mayor’s Proposed 2032 Budget", matterType: "Resolution" },
   { id: "h1", order: 1, agendaNumber: null, fileNumber: null, title: "RESOLUTIONS", matterType: null },
   { id: "r1", order: 2, agendaNumber: null, fileNumber: "31-0412", title: "A resolution approving a proposed agreement with Harbor Paving for street repairs", matterType: "Resolution" },
   { id: "r2", order: 3, agendaNumber: null, fileNumber: "31-0413", title: "A resolution approving the appointment of Dana Whitlock to the Library Board", matterType: "Resolution" },
@@ -111,6 +113,12 @@ describe("an answer said twice, or put right, after the member's name", () => {
     }
   });
 
+  it("settles nothing in a vote: nobody votes “here”", () => {
+    const [vote] = findRollCalls(say(`${opening} Madam Secretary, roll call on Council Bill 31-0335. Council members Abbott? Aye, here. Brennan? Aye. Castillo? Aye. Dunmore? Aye. Ellison? Aye. Fairbanks? Aye. Greer? Aye. Council Bill 31-0335 has passed.`), roster);
+    expect(vote.kind).toBe("vote");
+    expect(vote.calls[0]).toMatchObject({ memberId: "abbott", answer: null, heard: "Aye, here", settledBy: null });
+  });
+
   it("is not read when it ends on a vote after something else, or says aye and no", () => {
     const [attendance] = findRollCalls(say(`${opening} Madam Secretary, roll call. Council members Abbott? Here, aye. ${rest}`), roster);
     expect(attendance.calls.find((call) => call.memberId === "abbott" && call.settledBy === "heard")).toBeUndefined();
@@ -138,5 +146,32 @@ describe("a roll call on a postponement", () => {
     // The roll call is on the bill. What is said after the count is about another item, postponed with no vote.
     const reading = vote("roll call on Council Bill 31-0335.", "Council Resolution 310412 has been postponed to March 9th.");
     expect(reading.decisions.every((decision) => decision.result === null)).toBe(true);
+  });
+});
+
+describe("a roll call that names nothing, after a motion that says an item's title in its own words", () => {
+  const motion = "Council Member Castillo, we need a motion regarding the proposed budget and the public hearing notice. Thank you, Madam President. I move that the clerk is instructed to publish notice that the mayor's proposed budget for 2032 is open for inspection in the council office, and that any resident may register an objection to it. Thank you.";
+  const bare = `It has been moved and seconded. Madam Secretary, roll call. ${calls()} 7 ayes. 7 ayes. The motion passes.`;
+
+  it("is on that item when the motion says the whole title, in any order, and names no other", () => {
+    const reading = readMeeting(say(`${opening} ${motion} ${bare}`), roster, agenda);
+    expect(reading.decisions).toHaveLength(1);
+    expect(filesOf(reading.decisions[0])).toEqual(["31-0400"]);
+    expect(reading.decisions[0].items[0].how).toBe("title");
+    expect(reading.decisions[0]).toMatchObject({ result: "passed", announcedAyes: 7 });
+  });
+
+  it("is left untied when only some of the title is said, or the words are far apart", () => {
+    const some = motion.replace("the mayor's proposed budget for 2032", "the proposed budget for 2032");
+    expect(readMeeting(say(`${opening} ${some} ${bare}`), roster, agenda).unlinked).toEqual([0]);
+    const apart = motion.replace("the mayor's proposed budget for 2032", "the budget, which the mayor's office sent us as proposed back in the fall for the year 2032,");
+    expect(readMeeting(say(`${opening} ${apart} ${bare}`), roster, agenda).unlinked).toEqual([0]);
+  });
+
+  it("is left untied when an item has been named by number since the last roll call, or the roll call says what it is on", () => {
+    const numbered = motion.replace("Thank you, Madam President.", "Thank you, Madam President. This goes with Council Bill 31-0335 from last week, as you know, and with nothing else on tonight's list that I am aware of, so I will be brief about it and simply read what the charter asks me to read into the record here.");
+    expect(readMeeting(say(`${opening} ${numbered} ${bare}`), roster, agenda).unlinked).toEqual([0]);
+    const said = bare.replace("Madam Secretary, roll call.", "Madam Secretary, roll call on the notice.");
+    expect(readMeeting(say(`${opening} ${motion} ${said}`), roster, agenda).unlinked).toEqual([0]);
   });
 });
