@@ -24,6 +24,10 @@
 // Everything else is a difference. That includes two words that sound alike ("department" and
 // "debarment", "council" and "counsel") and a name spelled another way.
 //
+// When more than a third of the words differ, or they differ in more than four separate places, the
+// two hearings are not set side by side word for word. The tab then says once that a second model
+// heard the passage differently, and points at no word.
+//
 // A difference also has to come back. Speech models do not always write the same words for the same
 // seconds, so a quote with a difference is heard once more, and a difference stands only where the
 // second model differed both times (cameBack).
@@ -45,14 +49,17 @@ export type Difference = {
 export type Compared = {
   differences: Difference[];
   /**
-   * True when more than a third of the words differ. The two hearings are then too far apart to be
-   * the same passage word for word, so no single word is pointed at and `differences` is empty.
+   * True when more than a third of the words differ, or they differ in more than four separate
+   * places. The two hearings are then too far apart to set side by side word for word, so no single
+   * word is pointed at and `differences` is empty.
    */
   apart: boolean;
 };
 
 /** More than this share of the words differing is not the same passage. */
 const APART = 1 / 3;
+/** More separate places than this are not pointed at one by one either: a tab would be all marks. */
+const MOST_PLACES = 4;
 
 // ---- Words ----
 
@@ -394,7 +401,7 @@ function tokensOf(written: string[]): Token[] {
     close();
     run = begin(piece);
     // "a hundred" and "a million" are one hundred and one million.
-    const article = tokens.at(-1);
+    const article = tokens[tokens.length - 1] as Token | undefined;
     const counts = piece.word?.kind === "hundred" || piece.word?.kind === "scale";
     if (counts && article && !article.number && (article.key === "a" || article.key === "an") && article.to === piece.at && !article.stop) {
       tokens.pop();
@@ -560,7 +567,7 @@ export function compareHearings(printed: string[], heard: string): Compared {
       to = within ? next.to : from;
     }
     const heardThere = [...place.theirs, ...ours.flatMap((token, ourToken) => (token.from < to && token.to > from ? paired[ourToken] : []))];
-    const before = found.at(-1);
+    const before = found[found.length - 1] as Found | undefined;
     if (before && from < before.to) {
       before.to = Math.max(before.to, to);
       before.heard.push(...heardThere);
@@ -568,7 +575,7 @@ export function compareHearings(printed: string[], heard: string): Compared {
       found.push({ from, to, heard: heardThere });
     }
   }
-  if (differing > n * APART) return { differences: [], apart: true };
+  if (differing > n * APART || found.length > MOST_PLACES) return { differences: [], apart: true };
 
   const differences = found.map(({ from, to, heard: tokens }) => {
     const first = Math.min(...tokens.map((theirToken) => theirs[theirToken].from));

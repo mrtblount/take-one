@@ -30,6 +30,10 @@ const STEPS = [
     "A model writes the headline in plain words. It is not allowed to say how anyone voted.",
   ],
   ["Check everything.", "Then cut the audio and post."],
+  [
+    "Hear each quote again.",
+    "A second speech model listens to the same seconds. Where it heard another word, the tab says so.",
+  ],
 ];
 
 const FAST =
@@ -39,6 +43,10 @@ const CHECKS = [
   [
     "The words are there.",
     "Every quote is found word for word in the transcript, inside that member's turn.",
+  ],
+  [
+    "A second speech model hears every quote.",
+    "Code compares the two hearings word by word. A word heard two ways stays as printed, with a mark and what the second model heard. Take One does not pick one.",
   ],
   ["The name is on the roster."],
   [
@@ -63,7 +71,7 @@ const LIMITS = [
   "It works only on recordings, not live meetings.",
   "It needs a roll call. A voice vote has no individual voices to find.",
   "Three cities so far: Denver, Pittsburgh and Oakland.",
-  "The printed words of a quote are one speech model's hearing, and a word can be wrong. The voice is the record.",
+  "A second speech model hearing a quote shows a doubt. It does not settle it. The printed words stay the first model's, the tab marks a word the second heard differently, and Take One never says which is right. A word both mishear the same way is not marked. The voice is the record.",
   "Outside Denver most tabs play only the roll call. A member's reasons are quoted only when code can tell whose turn it was.",
   "A motion that adopts only some of the items put to it sounds the same as one that adopts them all. Where a clerk publishes a record, that flyer comes down.",
   "Someone has to bring each recording. Take One does not fetch them by itself.",

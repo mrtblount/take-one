@@ -184,6 +184,16 @@ describe("a passage the second model heard differently", () => {
     expect(third.differences).toEqual([{ at: 10, words: 5, heard: "red blue green black white" }]);
   });
 
+  it("is said once when the words differ in more than four places, however long the passage", () => {
+    const long = `${LEWIS} ${GILMORE} ${LEWIS}`;
+    const change = (text: string, ...swaps: [string, string][]) => swaps.reduce((changed, [from, to]) => changed.replace(from, to), text);
+    const four = compare(long, change(long, ["question", "quest"], ["love", "live"], ["vote", "boat"], ["salary", "celery"]));
+    expect(four.apart).toBe(false);
+    expect(four.differences.map(({ heard }) => heard)).toEqual(["quest", "live", "boat", "celery"]);
+    // Five of seventy words.
+    expect(compare(long, change(long, ["question", "quest"], ["love", "live"], ["vote", "boat"], ["salary", "celery"], ["role", "roll"]))).toEqual({ differences: [], apart: true });
+  });
+
   it("is far apart when the second model wrote nothing at all", () => {
     expect(compare(GILMORE, "")).toEqual({ differences: [], apart: true });
     expect(compare(GILMORE, "[silence]")).toEqual({ differences: [], apart: true });
