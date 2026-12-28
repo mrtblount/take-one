@@ -41,12 +41,19 @@ const commas = "Abel, aye. Boone, aye. Castro, aye. Dunn, aye. Ellis, aye. Frost
 const takenUp = "Going to item 7.1, an ordinance adopting a tree protection plan. Are there any speakers on this item? Seeing none.";
 
 describe("a roll call written with commas", () => {
-  it("is read: the first call may end the motion's own sentence", () => {
-    const reading = read(`${readOut} ${moved.replace(/\.$/, "")}, on roll, council members: ${commas} The consent calendar passes with a vote of 6 ayes.`);
-    expect(reading.unlinked).toEqual([]);
-    expect(reading.rollCalls[0].calls.map((call) => call.memberId)).toEqual(everyone);
-    expect(files(reading)).toEqual([calendar]);
-    expect(votersOf(reading.decisions[0], "aye")).toEqual(everyone);
+  it("is read from its first name, and a name the spelling does not settle is a call like the one before it", () => {
+    // "Abel, aye. Pfoon, aye. Castro, aye.": the second name is nobody's by its spelling. Written the
+    // same way straight after a member's call, it is a call, and the calling order says whose. Before,
+    // the roll call was taken to begin at Castro, and the first two members were blank.
+    for (const start of [`${moved} On roll, council members:`, `${moved.replace(/\.$/, "")}, on roll, council members:`]) {
+      const reading = read(`${readOut} ${start} ${commas.replace("Boone, aye.", "Pfoon, aye.")} The consent calendar passes with a vote of 6 ayes.`);
+      expect(reading.unlinked, start).toEqual([]);
+      expect(reading.rollCalls[0].calls.map((call) => call.memberId), start).toEqual(everyone);
+      expect(reading.rollCalls[0].calls[1], start).toMatchObject({ memberId: "boone", calledAs: "Pfoon", answer: "aye" });
+      expect(files(reading), start).toEqual([calendar]);
+      expect(votersOf(reading.decisions[0], "aye"), start).toEqual(everyone);
+      expect(reading.decisions[0].checks.matchesAnnouncement, start).toBe(true);
+    }
   });
 
   it("reads a member's answer followed by her own vote on one item: “Dunn, aye, but no on 4.12.”", () => {

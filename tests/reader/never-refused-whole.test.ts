@@ -79,8 +79,10 @@ describe("a doubt that names an item costs that item for everyone", () => {
 
 describe("a number in the announcement of a calendar vote", () => {
   it("qualifies the motion and is not what the motion is on", () => {
-    const { reading } = consent("as read.", allAye, "The consent calendar including item 4.3 has been approved. 6 ayes.");
+    // Before, the roll call was tied to item 4.3 alone, and the rest of the calendar was lost.
+    const { reading } = consent("as read.", allAye, "Item 4.3 and the rest of the consent calendar are approved with 6 ayes.");
     expect(files(reading)).toEqual([calendar]);
+    expect(reading.decisions[0]).toMatchObject({ kind: "together", motion: "passage", result: "passed", announcedAyes: 6 });
     expect(votersOf(reading.decisions[0], "aye")).toEqual(everyone);
   });
 });
