@@ -1,4 +1,4 @@
-// Score what the reader makes of the development meetings (twenty-one of them), read from files on this machine.
+// Score what the reader makes of the development meetings (thirty-three of them), read from files on this machine.
 //
 //   npx tsx eval/local.ts [--details] [meetingKey ...]
 //
@@ -12,8 +12,9 @@
 // eval/run.ts prints for the same meeting. This script is for comparing the reader before and after a
 // change to it: the same files go in both times, so any difference in the table is the change.
 //
-// Only development meetings are read. The locked meetings (eval/README.md) are not listed here, and
-// their records are in a folder this script never opens. Nor are the nine meetings kept aside (the
+// Only development meetings are read. Since 2026-12-28 that includes the twelve that were the locked
+// test: they were scored once, blind, and then opened (eval/README.md). The meetings set aside now
+// (`held` and `cross` in eval/run.ts) are not listed here, and their records are not in the repository. Nor are the nine meetings kept aside (the
 // `held` set in eval/run.ts): they are scored and never studied, so they are not for comparing changes.
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -50,6 +51,20 @@ const DEVELOPMENT = [
   "oakland-9559",
   "oakland-9540",
   "oakland-9538",
+  // The twelve that were the locked test. They were read blind and scored once on 2026-12-28 (236 of 393
+  // decisions found) and opened afterwards, so from then on they are development meetings like the rest.
+  "denver-13049",
+  "denver-13060",
+  "denver-13077",
+  "denver-13094",
+  "pittsburgh-12160",
+  "pittsburgh-12167",
+  "pittsburgh-12183",
+  "pittsburgh-12192",
+  "oakland-9578",
+  "oakland-9589",
+  "oakland-9597",
+  "oakland-9609",
 ];
 
 function json<T>(...parts: string[]): T {
