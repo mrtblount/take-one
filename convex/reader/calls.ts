@@ -9,6 +9,7 @@ import type { NotesRead } from "./noted";
 import { answerOf, spokenAnswerOf } from "./answers";
 import { isTitle, matchName, soundOfDigits, type NameIndex, type NameMatch } from "./names";
 import { bare, isNumeric, sentenceEnd, startsSentence, type Tokens } from "./text";
+import { on } from "./switches";
 
 /** A name the clerk called, as far as the words alone show it. */
 export type CallShape = {
@@ -31,6 +32,8 @@ export type CallShape = {
   answer: Answer | null;
   /** The member's answer on named items follows in the same sentence: "Miss Warwick, no on 1117, …". */
   clauseFollows?: boolean;
+  /** Another call follows in the same sentence after "and": "Mr. Wilson and Mr. Lavelle, President." */
+  joined?: boolean;
   /**
    * The "name" is an office word after an honorific: "Mr. Chairman?", "Madam President?". Either the
    * clerk calls the presiding member by office, or the speech model wrote a surname as a word it knows
@@ -264,6 +267,9 @@ export function tryCall(tok: Tokens, names: NameIndex, at: number, limit: number
     // sentence of the call. The call is the name; the answer is read after it, as when it stands alone.
     if (tok.comma[next - 1] && match && match.strong && answerOf(tok.words[next].w) !== null && next + 1 < count && tok.plain[next + 1] === "on") return { ...shape, clauseFollows: true };
     if (tok.comma[next - 1] && match) return { ...shape, shape: "address" };
+    // "Mr. Wilson and Mr. Lavelle, President. Aye.": two calls the speech model joined with "and". The
+    // first is a call with nothing after it; the second is read from the "and" on.
+    if (match && match.strong && tok.plain[next] === "and" && !tok.end[next] && next + 2 < count && HONORIFICS.has(tok.plain[next + 1]) && on("TAKE_ONE_TWO_CALLS_JOINED")) return { ...shape, joined: true };
     return null;
   };
 

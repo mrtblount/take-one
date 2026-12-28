@@ -18,6 +18,7 @@ import type { Link, LinkedItem } from "./link";
 import { sameKind } from "./noted";
 import { namedInNoRollCall, type Analysis } from "./rollcalls";
 import { clock, spanOf, textOf } from "./text";
+import { on } from "./switches";
 
 type Unit = { key: string; items: LinkedItem[] };
 
@@ -158,6 +159,21 @@ export function tallyOf(votes: MemberVote[]): Decision["tally"] {
 
 function anyCount(counts: Counts | null): boolean {
   return counts !== null && (counts.ayes !== null || counts.noes !== null);
+}
+
+/**
+ * The result of a decision: what was announced. When nobody says a result and the clerk counted both
+ * sides aloud with no noes ("Ayes 8, noes 0. Thank you. And finally, Councilman…"), the count is the
+ * result: a motion with no vote against it and at least three quarters of the seated members for it
+ * carried, whatever number of votes it needed. Fewer ayes than that, or no count of the noes, and
+ * nothing is stated.
+ */
+function resultOf(announcement: RollCall["announcement"], counts: Counts | null, seated: number): { result: "passed" | "failed" | null; resultWords: string | null } {
+  if (announcement && announcement.result !== null) return { result: announcement.result, resultWords: announcement.resultWords };
+  if (on("TAKE_ONE_RESULT_FROM_THE_COUNT") && counts !== null && counts.ayes !== null && counts.noes === 0 && seated > 0 && counts.ayes * 4 >= seated * 3) {
+    return { result: "passed", resultWords: `${counts.ayes} ayes, 0 noes` };
+  }
+  return { result: announcement ? announcement.result : null, resultWords: announcement ? announcement.resultWords : null };
 }
 
 /** Build the decisions one linked vote roll call makes. */
@@ -401,8 +417,7 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
       tally,
       announcedAyes: counts ? counts.ayes : null,
       announcedNoes: counts ? counts.noes : null,
-      result: announcement ? announcement.result : null,
-      resultWords: announcement ? announcement.resultWords : null,
+      ...resultOf(announcement, counts, roster.length),
       checks: {
         everyoneAccountedFor: votes.every((vote) => vote.vote !== null || vote.blankReason !== null),
         matchesAnnouncement: matches,

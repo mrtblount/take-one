@@ -5,6 +5,7 @@ import { countLabel } from "./answers";
 import { tryCall } from "./calls";
 import type { NameIndex } from "./names";
 import type { Counts } from "./count";
+import { on } from "./switches";
 import { isNumeric, sentenceEnd, smallNumber, spanOf, textOf, type Tokens } from "./text";
 
 type CountLabel = "ayes" | "noes" | "abstain" | "excused" | "absent" | "present";
@@ -165,6 +166,10 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
     let s = start;
     let skipped = 0;
     let lastCount: { label: CountLabel; value: number; at: number; to: number } | null = null;
+    // Whether a count of ayes has been said label first ("Ayes, 8"), and whether the rule that reads
+    // "No, 0" after it is on.
+    let labelFirstAyes = false;
+    const noAfterAyes = on("TAKE_ONE_NO_AFTER_AYES");
     while (s < windowEnd) {
       const e = Math.min(sentenceEnd(tok, s), windowEnd);
       const found: { label: CountLabel; value: number; at: number; to: number }[] = [];
@@ -177,7 +182,14 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
       let hasNumber = false;
       let lastMark = s;
       for (let i = s; i < e; i++) {
-        const count = countAt(tok, i, e);
+        let count = countAt(tok, i, e);
+        // "Ayes, 8. No, 0." and "Aye seven no zero.": the clerk says the label first. "No" is too
+        // common a word to be read so by itself; after a count of ayes said that way it is the noes.
+        if (!count && labelFirstAyes && noAfterAyes && (tok.plain[i] === "no" || tok.plain[i] === "nos") && !tok.end[i] && i + 1 < e) {
+          const told = /^\d{1,3}[.,;:?!]?$/.test(tok.words[i + 1].w) || /^[A-Za-z]+[.,;:?!]?$/.test(tok.words[i + 1].w) ? smallNumber(tok.plain[i + 1]) : null;
+          if (told !== null && told <= 99) count = { label: "noes", value: told, length: 2 };
+        }
+        if (count && count.label === "ayes" && LABEL_FIRST.has(tok.plain[i])) labelFirstAyes = true;
         if (count) {
           found.push({ label: count.label, value: count.value, at: i, to: i + count.length });
           lastMark = i + count.length;
