@@ -559,3 +559,20 @@ been read, and the locked set has still not been run. Read from files (`npx tsx 
 meetings) it costs one right vote and nothing else: 6,216 to 6,215 of 6,486 right, 215 to 216
 blank, 7 wrong as before (Denver 13100: "Flynn? May." is no longer taken as one of two missing
 nays). It can only turn a stated vote into a blank.
+
+**2026-12-28, 02:45 Eastern. The mark is met on meetings nobody studied. The locked set is run now,
+once.** With the second round in (the notes above), eighteen meetings that nobody has opened were
+read by the deployed app, with the reader as it stands at commit `174b467`, and scored in total
+only. The nine that took the place of the opened set: 213 of 222 decisions found, 2,026 of 2,246
+member votes right, 0 wrong, 123 blank. Nine more as a cross-check: 156 of 176 found, 1,541 of
+1,826 right, 1 wrong, 96 blank. Read from files the figures are the same. The mark written down at
+01:22, before any of this was looked at, was 85 in 100 decisions found and at most one wrong vote
+in two hundred stated. Both sets clear it. The first set's totals were looked at seven times as the
+second round's changes arrived (at 01:53, before any of them, it stood at 182 of 222 found); the
+second set's three times, the first of them after every change of the second round but the last.
+Neither set has been opened: their transcripts and records are not in the repository, and no
+failure in them has been read. They are `held` and `cross` in `eval/run.ts`.
+
+So the twelve locked meetings go through the same deployed pipeline now, each once, and are scored
+once with `npx tsx eval/run.ts locked --publish`. The result is published whichever way it falls.
+This note is committed before the run starts.
