@@ -24,6 +24,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readMeeting, rosterOn, toExport } from "../convex/reader/index";
+import { NOTHING_NARROWER_MISHEARD, NOTHING_NARROWER_UNREAD } from "../convex/reader/read";
+import { clock } from "../convex/reader/text";
 import type { AgendaLine, Word } from "../convex/reader/types";
 import { addScores, formatScore, scoreMeeting, type City, type MeetingScore, type OfficialSnapshot } from "./score";
 
@@ -83,7 +85,15 @@ function json<T>(...parts: string[]): T {
   return JSON.parse(readFileSync(resolve(root, ...parts), "utf8")) as T;
 }
 
-function score(key: string, cities: City[]): MeetingScore {
+/**
+ * A meeting's score, and its roll calls that were tied to their lines and then refused whole. That
+ * happens only when a noted vote names neither a member nor an item of the roll call, so that no
+ * narrower blank is safe, and the roll call then says so (read.ts). They are counted under the table
+ * every time, so that a new one is seen the day it appears.
+ */
+type Scored = { score: MeetingScore; refusedWhole: string[] };
+
+function score(key: string, cities: City[]): Scored {
   const city = cities.find((candidate) => key.startsWith(`${candidate.slug}-`));
   if (!city) throw new Error(`No city in data/cities.json matches ${key}.`);
   const { words } = json<{ words: Word[] }>("data/transcripts", `${key}.words.json`);
@@ -91,7 +101,11 @@ function score(key: string, cities: City[]): MeetingScore {
   const official = json<OfficialSnapshot>("data/official", `${key}.json`);
   // The reader is handed the members seated on the meeting's day, as the pipeline hands them to it.
   const roster = rosterOn(city, date ?? official.event?.EventDate);
-  return scoreMeeting(toExport(key, readMeeting(words, roster, lines)), official, cities);
+  const reading = readMeeting(words, roster, lines);
+  const refusedWhole = reading.rollCalls
+    .filter((rollCall) => rollCall.problems.includes(NOTHING_NARROWER_UNREAD) || rollCall.problems.includes(NOTHING_NARROWER_MISHEARD))
+    .map((rollCall) => `${key} at ${clock(rollCall.span.startMs)}`);
+  return { score: scoreMeeting(toExport(key, reading), official, cities), refusedWhole };
 }
 
 // The last column is in none of the others: bills the reader states a decision on that the clerk's
@@ -118,10 +132,14 @@ function main(argv: string[]): number {
   }
   const keys = asked.length > 0 ? DEVELOPMENT.filter((key) => asked.includes(key)) : DEVELOPMENT;
   const cities = json<City[]>("data/cities.json");
-  const scores = keys.map((key) => score(key, cities));
+  const scored = keys.map((key) => score(key, cities));
+  const scores = scored.map((one) => one.score);
   if (details) for (const one of scores) console.log(`${formatScore(one)}\n`);
   console.log("Read from files, without the second and third speech models: not the published figures.\n");
   console.log(table([...scores.map((one) => row(one.meetingKey, one)), row("total", addScores(scores))]));
+  const refusedWhole = scored.flatMap((one) => one.refusedWhole);
+  console.log(`\nRoll calls tied to their lines and refused whole (a noted vote that names neither a member nor an item of the roll call): ${refusedWhole.length}`);
+  for (const one of refusedWhole) console.log(`  ${one}`);
   if (argv.includes("--write")) {
     if (asked.length > 0) {
       console.error("--write records all the development meetings; name none.");
