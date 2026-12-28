@@ -165,6 +165,56 @@ function decisionInWords(one: Decision): string[] {
 const FLAGGED = "Flagged: a reader says something on this flyer is wrong. It stays up, marked, while someone looks.";
 
 /** The roll-call moment in a sentence or two. Either part can be missing: a name nobody called, an answer with no word in it. */
+type Remark = NonNullable<TabView["remark"]>;
+
+/** The words of a quote from one position, as they are printed. */
+const printedAt = (remark: Remark, at: number, words: number) =>
+  remark.words
+    .slice(at, at + words)
+    .map((word) => word.w)
+    .join(" ");
+
+/**
+ * What a second speech model made of a quote: every place it differs, as the quote's own words there
+ * and what it wrote instead, with whether the site marks the place.
+ */
+function heardAgainOf(remark: Remark | null) {
+  if (!remark?.heardAgain) return null;
+  const { differences, apart } = remark.heardAgain;
+  return {
+    same: !apart && differences.length === 0,
+    apart,
+    differences: differences.map(({ at, words, heard, marked }) => ({ at, printed: printedAt(remark, at, words), heard, marked })),
+  };
+}
+
+/**
+ * The same in sentences. Neither hearing is called the right one. A difference the site marks gets a
+ * sentence of its own. The smaller ones, which it keeps and does not mark, are given together.
+ */
+function heardAgainInWords(remark: Remark | null): string[] {
+  const second = heardAgainOf(remark);
+  if (!remark || !second) return ["No second speech model has heard these words yet."];
+  if (second.apart) return ["A second speech model wrote this passage differently, in too many places to set side by side. Neither is picked: the audio is the record."];
+  if (second.same) return ["A second speech model wrote the same words."];
+  const marked = second.differences.filter((one) => one.marked);
+  const smaller = second.differences.filter((one) => !one.marked);
+  return [
+    ...marked.map(({ at, printed, heard }) => {
+      if (printed === "") return `After “${printedAt(remark, at - 1, 1)}”, a second speech model also wrote “${heard}”.`;
+      return heard === "" ? `A second speech model wrote nothing for “${printed}”.` : `Where these words have “${printed}”, a second speech model wrote “${heard}”.`;
+    }),
+    ...when(marked.length === 0, "A second speech model wrote no different word of substance."),
+    ...when(
+      smaller.length > 0,
+      `Smaller differences are kept and not marked on the site (a word said twice, a false start, a small word such as “a” for “an”): ${smaller
+        .map(({ at, printed, heard }) => (printed === "" ? `“${heard}” also written after “${printedAt(remark, at - 1, 1)}”` : heard === "" ? `nothing written for “${printed}”` : `“${heard}” written for “${printed}”`))
+        .join("; ")}.`,
+    ),
+    ...when(marked.length > 0, "The words given are the first model's. Neither is picked: the audio is the record."),
+  ];
+}
+
 function momentInWords({ heard, calledAs, saidBy }: { heard: string; calledAs: string; saidBy: string }): string {
   const called = calledAs ? `In the roll call the clerk called “${calledAs}”. ` : "";
   const answered = heard ? `${calledAs ? "The answer" : "What was said"}, as a speech model wrote it: “${heard}”` : "No word of an answer was made out.";
@@ -177,6 +227,7 @@ const SETTLED: Record<NonNullable<TabView["settledBy"]>, string> = {
   count: "Count: the answer was not clear, and only this vote makes the count the clerk announced.",
   exception: "Exception: the member, or the clerk for them, said they vote differently on this item.",
   "not-called": "Not called: the clerk did not call this member in the roll call, so they were away.",
+  "not-called-again": "Not called again: the clerk called this member and no answer came. The count the clerk announced is complete without them, and the clerk did not call them in any later roll call of the meeting, so they were away.",
 };
 
 // ---- The tools ----
@@ -478,7 +529,8 @@ export const COUNCIL: Tool[] = [
     description:
       "One tab: one member's vote on one decision, with everything behind it. The vote, how it was settled (heard in the roll call, by the clerk's announced count, and so on), " +
       "what the member said about the item word for word, the audio clip cut from the official recording, the same moment in the full recording, and a share page for a person to open. " +
-      "Give either a tab id, or a decision id and the member's name or id. The printed words are a speech model's hearing and a word can be wrong: the audio is the record.",
+      "Give either a tab id, or a decision id and the member's name or id. The printed words are one speech model's hearing and a word can be wrong. " +
+      "A second model hears each quote, and `quoteHeardAgain` gives every place where it wrote something else, each saying whether it is a word of substance, which the site marks. Neither is picked: the audio is the record.",
     inputSchema: takes({
       tab: text("A tab's id, from get_member_votes or the end of a share link.", { minLength: 1, maxLength: 80 }),
       decision: text("A decision's id, from get_meeting or find_decisions. Give it together with `member`.", { minLength: 1, maxLength: 80 }),
@@ -505,7 +557,7 @@ export const COUNCIL: Tool[] = [
       }),
       vote: voteOrNull("The member's vote. Null: the tab is blank and no vote is claimed."),
       blank: textOrNull("Why the tab is blank, when it is."),
-      settledBy: { type: ["string", "null"], enum: ["heard", "count", "exception", "not-called", null], description: "How the vote was settled. `settled` says it in a sentence." },
+      settledBy: { type: ["string", "null"], enum: ["heard", "count", "exception", "not-called", "not-called-again", null], description: "How the vote was settled. `settled` says it in a sentence." },
       settled: textOrNull("How the vote was settled, in a sentence."),
       answer: orNull(
         shape(
@@ -514,6 +566,28 @@ export const COUNCIL: Tool[] = [
         ),
       ),
       quote: textOrNull("What the member said about the item, word for word as a speech model heard it. Null when no words are on the tab."),
+      quoteHeardAgain: orNull(
+        shape(
+          {
+            same: yesNo("True when the second model wrote the same words, with no difference of any size."),
+            apart: yesNo("True when more than a third of the words differ in a way the site marks, or more than four places do. No single word is then pointed at, and `differences` is empty."),
+            differences: list(
+              shape({
+                at: whole("Which word of the quote it starts at, counting the first word as 0."),
+                printed: text("The word or words of the quote there. Empty when the second model wrote something between two words of the quote, just before this one."),
+                heard: text("What the second model wrote there, without its fillers and stumbles. Empty when it wrote nothing for those words."),
+                marked: yesNo(
+                  "True when a word of substance differs, which is when the site marks the place on the tab. False for a smaller difference, kept and not marked: " +
+                    "a word or phrase said twice, a false start, or small words only, such as “a” for “an”.",
+                ),
+              }),
+              "Every place where the second model wrote something other than the quote, in order, marked on the site or not.",
+            ),
+          },
+          "What a second speech model made of the same seconds as the quote, compared with it by code. The quote stays the first model's words and nothing in it is replaced. " +
+            "Null when there is no quote, or no second model has heard it yet.",
+        ),
+      ),
       audio: orNull(shape({ url: text("The clip's address, an MP3."), seconds: { type: "number", description: "How long it runs." } }, "The clip cut from the official recording: their words when there are any, then their answer in the roll call. Null when there is nothing to play.")),
       listenUrl: text("The same moment in the full official recording."),
       shareUrl: text("The tab's own page, for a person to open, hear and pass on."),
@@ -556,6 +630,7 @@ export const COUNCIL: Tool[] = [
         // A blank tab claims nothing, so what a speech model wrote down for the answer is not passed on.
         answer: one.answer && one.vote !== null ? { heard: one.answer.heard, calledAs: one.answer.calledAs, saidBy: one.answer.saidBy } : null,
         quote: one.remark?.text ?? null,
+        quoteHeardAgain: heardAgainOf(one.remark),
         audio: one.clipUrl ? { url: one.clipUrl, seconds: Math.round(one.clipMs / 100) / 10 } : null,
         listenUrl: one.listenUrl,
         shareUrl: `${site}/t/${one.id}`,
@@ -574,6 +649,7 @@ export const COUNCIL: Tool[] = [
         ...(answer ? [momentInWords(answer)] : []),
         ...when(one.note !== null, `${one.note}`),
         ...when(quote !== null, `Their words, as a speech model heard them: “${quote}”`),
+        ...when(quote !== null, ...heardAgainInWords(one.remark)),
         audio ? `Audio clip, ${audio.seconds} seconds, cut from the official recording: ${audio.url}` : "There is no audio clip for this tab.",
         `The same moment in the full recording: ${one.listenUrl}`,
         data.clerk.vote === null

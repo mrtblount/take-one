@@ -24,6 +24,22 @@ export const paper = v.union(
 /** A word and when it is spoken, in milliseconds from the start of the clip. */
 export const timedWord = v.object({ w: v.string(), s: v.number(), e: v.number() });
 
+/**
+ * Where a second speech model wrote something other than the printed words of a quote (quotes.ts).
+ * `at` is the first printed word it covers, counted from 0, and `words` how many. With no words, the
+ * second model heard something between two printed words, just before word `at`. `heard` is what it
+ * wrote there, without its fillers and stumbles, and is empty when it wrote nothing for those words.
+ */
+const place = { at: v.number(), words: v.number(), heard: v.string() };
+/**
+ * One such place, as a page is given it. `marked` is true when a word of substance differs, which is
+ * when a tab marks the place. A smaller difference (a word said twice, a false start, "a" for "an")
+ * is kept and not marked.
+ */
+export const difference = v.object({ ...place, marked: v.boolean() });
+/** One such place, as a tab keeps it. One kept before marks were weighed says nothing about its mark, and a page takes it as marked. */
+export const keptDifference = v.object({ ...place, marked: v.optional(v.boolean()) });
+
 /** One member's tab on one flyer. */
 export const tabView = v.object({
   id: v.string(),
@@ -39,13 +55,27 @@ export const tabView = v.object({
   // How the vote was settled. "heard": the member's answer right after their name. "count": the answer was
   // unclear and only this vote makes the clerk's announced count. "exception": the member (or the clerk for
   // them) said they vote differently on this item. "not-called": the clerk did not call them, so they were away.
-  settledBy: v.union(v.literal("heard"), v.literal("count"), v.literal("exception"), v.literal("not-called"), v.null()),
+  // "not-called-again": the clerk called them, no answer came, the announced count is complete without them,
+  // and the clerk did not call them in any later roll call, so they were away for this one.
+  settledBy: v.union(v.literal("heard"), v.literal("count"), v.literal("exception"), v.literal("not-called"), v.literal("not-called-again"), v.null()),
+  // For "not-called-again": the reader's reason in its own words. The page says it with the member's name.
+  settledWhy: v.optional(v.string()),
   // The audio for this tab: the member's remark (when there is one), a short gap, then their roll-call answer.
   clipUrl: v.union(v.string(), v.null()),
   clipMs: v.number(),
   // What the member said about this item, in their own words, with timings for word-by-word captions.
   remark: v.union(
-    v.object({ startMs: v.number(), endMs: v.number(), text: v.string(), words: v.array(timedWord) }),
+    v.object({
+      startMs: v.number(),
+      endMs: v.number(),
+      text: v.string(),
+      words: v.array(timedWord),
+      // What a second speech model made of the same seconds: every place where it wrote something else,
+      // each saying whether a tab marks it. No differences and not apart: it wrote the same words.
+      // `apart`: more than a third of the words differ in a way that is marked, or more than four places
+      // do, so no single word is pointed at. null: no second model has heard these words yet.
+      heardAgain: v.union(v.object({ differences: v.array(difference), apart: v.boolean() }), v.null()),
+    }),
     v.null(),
   ),
   // The roll-call moment: what was said, how the clerk called them, who said it, and where it falls in the clip.
@@ -237,6 +267,7 @@ export type FoundFlyer = Infer<typeof foundFlyer>;
 export type Score = Infer<typeof score>;
 export type Paper = Infer<typeof paper>;
 export type TimedWord = Infer<typeof timedWord>;
+export type Difference = Infer<typeof difference>;
 export type TabView = Infer<typeof tabView>;
 export type FlyerView = Infer<typeof flyerView>;
 export type PoleView = Infer<typeof poleView>;

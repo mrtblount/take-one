@@ -52,7 +52,9 @@ export const post = workflow
     } else if (toCut > 0) {
       await step.awaitEvent(clipsCut);
     }
-    // 6. Post.
+    // 6. Post. Posting also sets a second speech model to hear each quote on the flyers that went up
+    //    (assemblyai.ts: listenAgainToQuotes). That is scheduled, not a step here: a listener that
+    //    cannot be reached must never fail a run whose flyers are already up.
     return await step.runMutation(steps.staple, { meetingId });
   });
 
@@ -361,6 +363,8 @@ function tabOf(heard: MemberVote | undefined, reading: Reading, decision: Decisi
     vote,
     blankReason: vote === null ? (heard.blankReason ?? "The answer could not be made out.") : null,
     settledBy: vote === null ? null : heard.settledBy,
+    // The reader's own words for a vote it settled by what the clerk did afterwards.
+    ...(vote !== null && heard.settledWhy ? { settledWhy: heard.settledWhy } : {}),
     answer,
   };
 }
@@ -588,6 +592,10 @@ export const staple = internalMutation({
       tabs: up.length * (city?.seats ?? 0),
       lead: lead ? { headline: lead.headline, outcomeWord: lead.outcome.word, ayes: lead.outcome.ayes, noes: lead.outcome.noes } : undefined,
     });
+    // The flyers are up. Now a second speech model hears each quote on them, and the tabs say where it
+    // heard another word (assemblyai.ts, quotes.ts). It runs apart from this run on purpose: nothing
+    // about posting waits for a second listener, and a listener that cannot be reached holds nothing up.
+    if (meeting && up.length > 0) await ctx.scheduler.runAfter(0, internal.assemblyai.listenAgainToQuotes, { meetingKeys: [meeting.key] });
     return { posted: up.length, held };
   },
 });

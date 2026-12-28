@@ -42,7 +42,10 @@ and whose vote (one member). A state legislature would use the same line.
    a fringe of tabs, one per member, printed with the name and AYE, NAY or ABSENT. Items passed
    together on a consent agenda share one flyer. A flyer reached by a link is pointed out ("this
    one"). At the foot of the pole there is a search. The other poles in sight are the ones on the
-   same street, and a signpost points to the whole street and to other states.
+   same street, and a signpost points to the whole street and to other states. On a wide screen it
+   always ends above the pocket. In a low window it moves up, and signs there is still no room for
+   are folded into one ("And 3 more") that opens the list of every state. A pole with no room under
+   it for the signpost has a sign on it instead.
 5. **Washington's pole** (`/congress/<state>`, and `/congress/<state>/<day>`). One day in Congress.
    Each flyer is one roll call, and each tab is one of that state's own senators or representatives,
    printed YEA, NAY, NOT VOTING or PRESENT. Votes on procedure wait behind a button. A torn tab has no
@@ -66,7 +69,10 @@ and whose vote (one member). A state legislature would use the same line.
    vote. A state's members of Congress have a sheet of their own (`/congress/<state>/votes`).
 9. **A tab** (`/tab/<id>`). The shareable page for one torn tab: the member, the vote, the words,
    the clip, a link to that moment in the official recording, the clerk's record, all of that
-   member's votes, and what was checked.
+   member's votes, and what was checked. A word of substance a second speech model heard
+   differently has a dotted line under it and a note that says what was heard. Pressing the word
+   plays the voice from just before it. A smaller difference is not marked, and what was checked
+   says how many of those are kept.
 10. **The pocket.** The tabs this visitor has torn, kept in the browser. They can be put back one at a
     time or all at once, and a flyer with tabs missing says "You tore 3 of these. Put them back."
 11. **How it works** (`/how`). The checks, the measured result against the clerks' records, what it
@@ -81,10 +87,12 @@ and whose vote (one member). A state legislature would use the same line.
 The recording is public and so, in some cities, is the clerk's record of every vote. Take One reads
 the recording; the clerk's record is the answer key.
 
-0. **Someone brings the recording.** The video host these cities use asks robots to stay out
-   (`robots.txt` disallows every automated client but a few search engines), so Take One does not
-   fetch recordings from it. A person downloads the file from the city's public player and hands it
-   over. Take One fetches by itself only where the host's `robots.txt` allows it.
+0. **Fetch the recording.** A script takes the meeting's sound from the city's public player
+   (`scripts/fetch-recording.mjs`). The video host these cities use asks robots to stay out
+   (`robots.txt` disallows every automated client but a few search engines) and its media server
+   turns away anything that does not say it is a browser. Since 2026-12-27, by the owner's decision,
+   Take One fetches these public recordings all the same: saying it is a browser, one file at a
+   time, one copy of each. Before that a person downloaded each file.
 1. **Listen.** The official recording's audio is transcribed with the millisecond each word starts
    and ends (AssemblyAI). With AssemblyAI's own API the transcript also carries speaker labels and
    is primed with the members' names.
@@ -109,6 +117,13 @@ the recording; the clerk's record is the answer key.
    time to listen at.
 7. **Cut the clips and post.** Each tab's audio is cut from the official recording, inside Convex,
    by copying whole MP3 frames out of the stored audio. Each flyer goes up as its last clip arrives.
+8. **Hear each quote again.** Once a meeting is posted, a second speech model hears the seconds of
+   every quote: the start of the tab's own clip, up to where the words end. Code compares the two
+   hearings word by word. Where the second model heard a different word of substance, the tab
+   keeps the printed word, marks it, and says what the second model heard. Smaller differences (a
+   repeated word, a filler, "a" for "an") are kept in the record and not marked. A difference has
+   to come back when the quote is heard once more. Nothing is replaced and no flyer comes down: the
+   clip is the record.
 
 ### The checks (code, not a model)
 
@@ -121,6 +136,9 @@ the recording; the clerk's record is the answer key.
   or the transcript of that item.
 - **The speech models agree.** Three models hear every roll call. An answer they hear two ways is
   not taken as heard.
+- **Two models hear each quote.** A second model hears every quote, and a word of substance the
+  two hear differently is marked on the tab with both hearings. Every difference is kept, marked
+  or not. This one is not a guard: it is made after the flyer is up, and it only adds a mark.
 - **The clerk agrees.** Where the clerk publishes votes, each tab is compared with the record. A
   difference is shown, not hidden. Where the record says something else was decided (a motion that
   passed without adopting every item put to it), the flyer comes down, with what the record says.
@@ -145,7 +163,7 @@ React 19 and Vite, served from Convex static hosting. Everything else is Convex.
 | `meetings` | One meeting: date, links to the clerk's page and the official recording, length, where it is in its life. |
 | `transcriptChunks` | Ten minutes of words with their timings. |
 | `flyers` | One decision: file number, headline, what it does, result and counts, when the roll call happened, the checks, its state. |
-| `tabs` | One member's vote on one flyer: the vote, the roll-call moment, the remark and its word timings, the clip, the checks. |
+| `tabs` | One member's vote on one flyer: the vote, the roll-call moment, the remark and its word timings, what a second speech model heard of it, the clip, the checks. |
 | `tears` | One visitor tearing one tab (for the pocket and the live counts). |
 | `corrections` | A visitor saying a tab or flyer is wrong. |
 | `asks` | A request for a town. |
@@ -265,8 +283,11 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
    cities' video host (Granicus). Its `robots.txt` asks automated clients to stay out, which Claude
    read only afterwards. Claude stopped, removed the script, and changed the design so a person
    brings each recording. Tony decided on 2026-12-25 that the four recordings are used for the
-   public poles as they are. Still open: who downloads the twelve recordings the locked evaluation
-   needs.
+   public poles as they are. On 2026-12-27 he decided the rest: asked how the twelve recordings of
+   the locked evaluation should be brought, knowing that fetching them goes against the host's
+   `robots.txt` and means saying the program is a browser, he answered "just grab them... it's on me".
+   The script came back as `scripts/fetch-recording.mjs`, and every public sentence that said Take
+   One does not fetch recordings was changed to say that it does.
 10. **Three speech models on every roll call.** Found on the Denver meeting of 2026-12-14: the first
     model wrote "Torres? Aye." on two amendments the clerk announced as failing with seven nays;
     two other models hear "Nay." The second listen costs a few cents a meeting through the Convex AI
@@ -375,7 +396,70 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
     - **The first page's example** is a flyer that still has a voice for this visitor to tear, for as
       long as there is one on that pole.
     - **"Take another" points at any voice still left on the flyer.**
-23. **When a tip comes up, and what a move waits for.** On 2026-12-27, while the film of the new
+23. **A second hearing of every quote** (CVX-11, 2026-12-28). Tony's word on the list of what the
+    app cannot do: "Not working is not acceptable." The design was given; these are the calls made
+    inside it. To undo: revert the pull request for CVX-11 and run `npm run deploy`. The field on
+    old tabs is optional and can stay.
+    - **Which model.** ElevenLabs Scribe, the first of the two other listeners. On a roll call
+      already heard by all three, the third model wrote one sentence dozens of times over
+      (`tests/fixtures/denver-13100-late-second-listens.json`). It can still be asked for by name.
+    - **Which audio.** The start of the tab's own clip, up to the end of the words. The clip goes on
+      to the roll call, so it is cut short before it is sent. The same works for the tabs already up.
+    - **When.** Right after a meeting is posted, scheduled by the posting itself and not as a step
+      of the run. A listener that cannot be reached then holds nothing up and fails nothing, and the
+      run's steps do not change under a run that is in flight. A flyer can be up for a few seconds
+      before its marks arrive.
+    - **A difference has to come back.** A quote heard differently is heard once more, and only a
+      difference at the same place both times is kept, as with a roll call.
+    - **What is the same.** Listed at the top of `convex/quotes.ts` and tested one by one. Two
+      words that sound alike are a difference. So is a name spelled two ways.
+    - **Which differences are marked** (CVX-38, 2026-12-28). On the first 31 quotes heard twice,
+      nine differed and only two had a different word: the other seven were the first model
+      tidying speech. Nine marks in 31 quotes would teach a reader to ignore the mark. So every
+      difference is still kept, and each says whether a tab marks it: only one with a word of
+      substance on either side. Kept and not marked:
+      - words only one model wrote that repeat or restart what is printed next to them: a word or
+        phrase said twice, a false start of two to four words that ends in the same word with at
+        least half of its words said again, a word begun before the whole word, with "you know"
+        or "I mean" between or not;
+      - a difference of small words only: a, an, the, and, or, but, so, that, to, in, of, on, at,
+        by, for, as;
+      - a quote's first word when it is only "And", "So" or "But".
+
+      A number is never a small word, and neither is a word that turns a sentence round (no, not,
+      never, none, nor, neither, nothing, nobody, nowhere, cannot, without, and every contraction
+      of "not"): "can" for "can't" is marked, and a restart is marked when it has a number or a
+      "not" that the words after it do not. Where a place has a word of substance, the mark is on
+      that word and a small word beside it is kept as a difference of its own. The nine are in
+      `tests/fixtures/second-hearings-live.json` and come out as Lewis's two "department" marked,
+      Hinds's "us" marked and his restart not, and the other six unmarked. Far apart counts marked
+      differences only, and a word of substance has to come back as one. What the second model
+      wrote at a place is kept without its fillers and stumbles ("debarment" for "deb-debarment"),
+      and everything it wrote is kept as it was. A hearing kept before this takes its marks from
+      `tabs:compareAgain`. `get_tab` gives every difference with `marked`, and the record's version
+      goes to 1.3.0. To undo: revert the pull request; the extra field on a kept difference is
+      optional and can stay.
+    - **More than a third of the words, or more than four places,** and no word is marked: the tab
+      says once that the passage was heard differently.
+    - **"A second speech model"**, not "a second listener", on the tab. A listener could be read as
+      a person, and nobody has checked the voices by ear yet.
+    - **The marked word is a button** that plays the voice from a second and a half before it. The
+      note is always printed, not shown on hover.
+    - **The record for agents** gives the same in `get_tab` (`quoteHeardAgain`), and its version
+      went to 1.2.0.
+24. **The card of a torn tab always fits in the window** (CVX-33). A long remark used to push the
+    card's name or its buttons off the screen. Now it has the room between the sign and the pocket.
+    When that is not enough, the member's words move under a torn edge, with any notes about them,
+    and the name, the vote and the buttons stay where they are. The words keep up with the voice
+    until somebody moves them by hand, and again from the next play. To undo: revert the pull
+    request for CVX-33 and run `npm run deploy`. The smaller decisions in it:
+    - **On a phone or a tablet the card opens below the sign.** It used to cover it.
+    - **In a window under 560 px high** (a phone on its side, a page at 200%) the name, the vote and
+      its stamp are set smaller, and from 480 px of width the card stands beside the pocket, not
+      above it.
+    - **If the words would be left with less than about two lines**, as with a long note under the
+      vote in a very low window, everything between the name and the buttons moves together.
+25. **When a tip comes up, and what a move waits for.** On 2026-12-27, while the film of the new
     streets was being shot, Tony saw four things go wrong and said that not working is not acceptable:
     a tip opened for whatever a changing page put under a pointer that nobody had moved, tips flashed
     as the pointer crossed the signs, between two meetings the new paper appeared instead of sliding,
@@ -404,8 +488,9 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
       before it has drawn the first frame of the new page, and a pole takes a while to draw: in about
       half of the moves measured there, the move was well along or all but over before anything was
       seen. In Safari, and in every browser on an iPhone or an iPad, which are Safari underneath, a
-      move is held at its first frame until the browser is drawing again, for 0.6 of a second at most
-      (`src/street/held.ts`). Those browsers are told by the vendor they give, `Apple Computer, Inc.`.
+      move is held at its first frame until the browser is drawing again (two frames in a row, each
+      within 50 ms of the one before), for 0.6 of a second at most (`src/street/held.ts`). Those
+      browsers are told by the vendor they give, `Apple Computer, Inc.`.
       Chrome starts the clock with the frame, and is left alone. Paper that comes after the move is
       over, because the meeting took longer than the 600 ms, is held at its start in the same way, in
       every browser.

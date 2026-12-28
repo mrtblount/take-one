@@ -12,6 +12,11 @@ export type AgendaIndex = {
   fullDigits: Map<string, string[]>;
   /** The last run of digits in a file number ("1762", "0502") -> lines. */
   suffix: Map<string, string[]>;
+  /**
+   * That last run as it is said aloud when it begins with zeros ("847" for 2026-0847) -> lines. Only
+   * numbers of three digits or more once the zeros are gone: "47" is too easily something else.
+   */
+  spokenSuffix: Map<string, string[]>;
   /** Agenda number ("5.2") -> the lines of that item that have a file number: the numbered line and the parts listed under it. */
   numbered: Map<string, string[]>;
   /** Every agenda number on the agenda, with or without a file. */
@@ -40,6 +45,11 @@ function wordsOf(text: string): string[] {
     .filter((word) => word.length > 0);
 }
 
+/** "0847" -> "847": a number as it is said aloud. */
+export function withoutLeadingZeros(digits: string): string {
+  return digits.replace(/^0+(?=\d)/, "");
+}
+
 function push(map: Map<string, string[]>, key: string, value: string): void {
   const list = map.get(key);
   if (!list) map.set(key, [value]);
@@ -53,6 +63,7 @@ export function indexAgenda(agenda: AgendaLine[]): AgendaIndex {
     byId: new Map(lines.map((line) => [line.id, line])),
     fullDigits: new Map(),
     suffix: new Map(),
+    spokenSuffix: new Map(),
     numbered: new Map(),
     numbers: new Set(),
     numberOf: new Map(),
@@ -75,7 +86,12 @@ export function indexAgenda(agenda: AgendaLine[]): AgendaIndex {
       const digits = line.fileNumber.replace(/\D/g, "");
       if (digits.length > 0) push(index.fullDigits, digits, line.id);
       const groups = line.fileNumber.match(/\d+/g);
-      if (groups && groups.length > 1) push(index.suffix, groups[groups.length - 1], line.id);
+      if (groups && groups.length > 1) {
+        const last = groups[groups.length - 1];
+        push(index.suffix, last, line.id);
+        const spoken = withoutLeadingZeros(last);
+        if (spoken !== last && spoken.length >= 3) push(index.spokenSuffix, spoken, line.id);
+      }
       if (current !== null) {
         push(index.numbered, current, line.id);
         index.numberOf.set(line.id, current);
@@ -151,12 +167,43 @@ function cuedAt(tok: Tokens, at: number, previous: Ref | null): boolean {
   return false;
 }
 
+/**
+ * Whether the number at `at` is introduced as a bill: "Bill 975", "bills 982, 983 and 994", "Bill
+ * Number 975". The word has to be "bill" itself. "Resolution 834 of 2025" is how a clerk reads the
+ * number of a resolution already enacted, which is another numbering altogether.
+ */
+function billCuedAt(tok: Tokens, at: number, previous: Ref | null): boolean {
+  if (previous && previous.kind === "file" && (at - previous.to <= 0 || (at - previous.to === 1 && (tok.plain[at - 1] === "and" || tok.plain[at - 1] === "or")))) return previous.cued;
+  if (at < 1 || tok.end[at - 1]) return false;
+  if (tok.plain[at - 1] === "bill" || tok.plain[at - 1] === "bills") return true;
+  return at >= 2 && !tok.end[at - 2] && tok.plain[at - 1] === "number" && tok.plain[at - 2] === "bill";
+}
+
+/**
+ * The line a short number names when a file number's last part is said without its leading zeros:
+ * "Bill 975" for file 2026-0975. Only on an agenda that does not number its items (where "item 618"
+ * could be item 6.18 as the speech model wrote it), only when exactly one line has that number, and
+ * only when no file number on the agenda ends in those very digits.
+ */
+export function spokenSuffixLines(index: AgendaIndex, digits: string): string[] | null {
+  if (index.numbers.size > 0 || index.suffix.has(digits)) return null;
+  const lines = index.spokenSuffix.get(digits);
+  return lines && lines.length === 1 ? lines : null;
+}
+
 /** Find every spoken reference to an agenda line between `from` and `to`. */
 export function findRefs(tok: Tokens, index: AgendaIndex, from: number, to: number): Ref[] {
   const refs: Ref[] = [];
   let i = from;
   while (i < to) {
     if (!isNumeric(tok.words[i].w)) {
+      // A supplemental item said with its letter: "item S5.6", "S.6.30". The agenda prints it so.
+      const lettered = /^[A-Za-z]\.?(\d{1,3}\.\d{1,3})[.,;:?!)]*$/.exec(tok.words[i].w);
+      if (lettered && index.numbers.has(lettered[1])) {
+        const previous = refs.length > 0 ? refs[refs.length - 1] : null;
+        const cued = (i > 0 && (tok.plain[i - 1] === "item" || tok.plain[i - 1] === "items")) || cuedAt(tok, i, previous);
+        refs.push({ at: i, to: i + 1, kind: "agenda", lineIds: index.numbered.get(lettered[1]) ?? [], key: lettered[1], whole: true, cued });
+      }
       i++;
       continue;
     }
@@ -198,6 +245,13 @@ export function findRefs(tok: Tokens, index: AgendaIndex, from: number, to: numb
       const lines = index.suffix.get(single);
       if (lines && lines.length === 1) {
         found = { at: i, to: i + 1, kind: "file", lineIds: lines, key: (index.byId.get(lines[0])?.fileNumber ?? "").replace(/\D/g, ""), whole: false, cued: cuedAt(tok, i, previous) };
+      }
+    }
+    if (!found && /^\d{3,5}$/.test(single)) {
+      // "Bill 975" for 2026-0975: the number as it is said, without its leading zeros.
+      const lines = spokenSuffixLines(index, single);
+      if (lines && billCuedAt(tok, i, previous)) {
+        found = { at: i, to: i + 1, kind: "file", lineIds: lines, key: (index.byId.get(lines[0])?.fileNumber ?? "").replace(/\D/g, ""), whole: false, cued: true };
       }
     }
     if (found) {
@@ -286,12 +340,24 @@ export type Heading = {
   strength: 0 | 1 | 2;
   /** The clerk says this item is not up for a vote now: "Item 6.6 has already been dispensed with." */
   dispensed: boolean;
+  /** The number opens its sentence, with nothing before it but words like "and" or "Council Bill". */
+  opens: boolean;
 };
 
 const HEADING_FILLERS = new Set(["and", "then", "next", "now", "okay", "ok", "so", "also", "um", "uh", "on", "for", "agenda", "council", "the", "our", "your"]);
 const MOVING_WORDS = new Set(["going", "moving", "back", "onto", "reading", "calling", "presents", "presenting", "turning"]);
 const NOT_NOW_WORDS = new Set(["will", "would", "should", "could", "well", "ill", "like", "want", "wanted", "pull", "hear", "take", "after", "before", "if", "when", "vote", "voting", "no", "abstain", "abstention"]);
 const DISPENSED_WORDS = new Set(["dispensed", "withdrawn", "removed", "pulled", "continued", "postponed", "tabled"]);
+
+/** Whether the word at `at` ("dispensed") is said of a number that follows it: "dispensed with item 5.2". */
+function saidOfTheNext(tok: Tokens, at: number, limit: number): boolean {
+  if (at + 1 >= limit || (tok.plain[at + 1] !== "with" && tok.plain[at + 1] !== "of")) return false;
+  for (let i = at + 2; i < Math.min(limit, at + 5); i++) {
+    if (isNumeric(tok.words[i].w) || /^[A-Za-z]\.?\d{1,3}\.\d{1,3}[.,;:?!)]*$/.test(tok.words[i].w)) return true;
+    if (!["item", "items", "number", "the"].includes(tok.plain[i])) return false;
+  }
+  return false;
+}
 
 /** Whether the words straight after a reference repeat the line's title: "Bill 1121, resolution authorizing the City..." */
 function titleFollows(tok: Tokens, index: AgendaIndex, lineIds: string[], after: number): boolean {
@@ -315,6 +381,39 @@ function titleFollows(tok: Tokens, index: AgendaIndex, lineIds: string[], after:
   return best > 0;
 }
 
+/** Small words of a title that say nothing about which item it is. */
+const TITLE_SMALL_WORDS = new Set(["to", "the", "a", "an", "of", "and", "for", "s", "in", "on", "by", "with", "at", "is", "or"]);
+/** How "the next one" is said when an item is taken up: "Our next one is 26-1658", "Next one up is 26-1665". */
+const WHICH_ONE = new Set(["next", "first", "last", "final"]);
+const AFTER_ONE = new Set(["is", "up"]);
+
+/**
+ * Whether the words straight after a whole file number are that line's own title, said in short:
+ * "26-1659, Lewis Amendment Number 4." for "Lewis Amendment #4 to the Mayor's Proposed 2027 Budget".
+ * Two different words of the title within eight words. `titleFollows` asks for words that are rare on
+ * the agenda, which a list of sixteen amendments does not have.
+ */
+function ownTitleFollows(tok: Tokens, index: AgendaIndex, lineId: string, after: number): boolean {
+  const title = new Set((index.titleWords.get(lineId) ?? []).filter((word) => !TITLE_SMALL_WORDS.has(word)));
+  const seen = new Set<string>();
+  const until = Math.min(tok.words.length, after + 8);
+  for (let i = after; i < until; i++) if (title.has(tok.plain[i])) seen.add(tok.plain[i]);
+  return seen.size >= 2;
+}
+
+const RECOMMENDED = new Set(["affirmative", "negative", "positive", "favorable", "unfavorable"]);
+
+/**
+ * Where a sentence's own words begin when it opens with the tail of the clerk's formula for a
+ * committee's report: "...Report of the Committee on Innovation for October 21st, 2026. With an
+ * affirmative recommendation, Bill 975, Resolution authorizing..." The speech model put the full stop
+ * early; the bill still opens what is read next. Returns `start` when the sentence does not open so.
+ */
+function afterRecommendation(tok: Tokens, start: number, at: number): number {
+  if (at - start < 4 || tok.plain[start] !== "with" || (tok.plain[start + 1] !== "an" && tok.plain[start + 1] !== "a")) return start;
+  return RECOMMENDED.has(tok.plain[start + 2]) && tok.plain[start + 3] === "recommendation" ? start + 4 : start;
+}
+
 /** Find every place where an agenda item is taken up, in transcript order. */
 export function findHeadings(tok: Tokens, index: AgendaIndex, refs: Ref[], readings: TitleReading[]): Heading[] {
   const headings: Heading[] = [];
@@ -324,7 +423,7 @@ export function findHeadings(tok: Tokens, index: AgendaIndex, refs: Ref[], readi
     let opens = true;
     let moving = false;
     let notNow = false;
-    for (let i = start; i < ref.at; i++) {
+    for (let i = afterRecommendation(tok, start, ref.at); i < ref.at; i++) {
       const word = tok.plain[i];
       if (MOVING_WORDS.has(word) && ref.at - i <= 6) moving = true;
       if (NOT_NOW_WORDS.has(word) && ref.at - i <= 8) notNow = true;
@@ -335,6 +434,16 @@ export function findHeadings(tok: Tokens, index: AgendaIndex, refs: Ref[], readi
     for (let i = Math.max(0, ref.at - 12); i + 1 < ref.at; i++) {
       if (tok.plain[i] === "next" && tok.plain[i + 1] === "item") nextItem = true;
     }
+    // "Our next one is 26-1663, Watson Amendment Number 1." / "Okay, our next one, 26-1669, ...":
+    // "the next one" in the same sentence, with at most "is" or "up is" between it and the number.
+    for (let i = start; i + 1 < ref.at; i++) {
+      if (!WHICH_ONE.has(tok.plain[i]) || tok.plain[i + 1] !== "one") continue;
+      let between = true;
+      for (let k = i + 2; k < ref.at; k++) if (!AFTER_ONE.has(tok.plain[k]) && !DOC_WORDS.has(tok.plain[k]) && !HEADING_FILLERS.has(tok.plain[k])) between = false;
+      if (between && ref.at - (i + 2) <= 4) nextItem = true;
+    }
+    // "26-1659, Lewis Amendment Number 4.": a whole file number opens the sentence and the line's own title follows.
+    const named = opens && ref.kind === "file" && ref.whole && ref.lineIds.length === 1 && ownTitleFollows(tok, index, ref.lineIds[0], ref.to);
     if (ref.kind === "file" && !ref.whole && !ref.cued) continue;
     if (ref.kind === "agenda" && !ref.cued && !moving) continue;
     const titled = titleFollows(tok, index, ref.lineIds, ref.to) || readings.some((reading) => ref.lineIds.includes(reading.lineId) && reading.from >= ref.at && reading.from - ref.to <= 40);
@@ -344,20 +453,23 @@ export function findHeadings(tok: Tokens, index: AgendaIndex, refs: Ref[], readi
     let strength: 0 | 1 | 2 | null = null;
     if (notNow && !opens) strength = null;
     else if (titled && (opens || moving || nextItem || itemWord)) strength = 2;
-    else if (moving || nextItem) strength = 1;
+    else if (moving || nextItem || named) strength = 1;
     else if (opens || itemWord) strength = 0;
     if (strength === null) continue;
+    // "Item 6.6 has already been dispensed with." The word is said of the number before it, unless it
+    // goes on to another: "Going to item 5.3, as we've already dispensed with item 5.2" says it of 5.2.
     let dispensed = false;
     const until = Math.min(sentenceEnd(tok, ref.at), ref.to + 10);
-    for (let i = ref.to; i < until; i++) if (DISPENSED_WORDS.has(tok.plain[i])) dispensed = true;
-    headings.push({ at: ref.at, to: ref.to, lineIds: ref.lineIds, how: ref.kind === "agenda" ? "agenda-number" : "file-number", strength, dispensed });
+    for (let i = ref.to; i < until; i++) if (DISPENSED_WORDS.has(tok.plain[i]) && !saidOfTheNext(tok, i, until)) dispensed = true;
+    for (let i = Math.max(start, ref.at - 4); i < ref.at; i++) if (DISPENSED_WORDS.has(tok.plain[i]) && saidOfTheNext(tok, i, ref.to)) dispensed = true;
+    headings.push({ at: ref.at, to: ref.to, lineIds: ref.lineIds, how: ref.kind === "agenda" ? "agenda-number" : "file-number", strength, dispensed, opens });
   }
   for (const reading of readings) {
     // A title read with no number before it: "I will now read the item into record. Conduct a public hearing..."
     const item = index.numberOf.get(reading.lineId);
     const lineIds = item !== undefined ? (index.numbered.get(item) ?? [reading.lineId]) : [reading.lineId];
     const covered = headings.some((heading) => heading.lineIds.some((id) => lineIds.includes(id)) && reading.from >= heading.at && reading.from - heading.to <= 40);
-    if (!covered && reading.score >= READING_ALONE_SCORE) headings.push({ at: reading.from, to: reading.to, lineIds, how: "read-aloud", strength: 2, dispensed: false });
+    if (!covered && reading.score >= READING_ALONE_SCORE) headings.push({ at: reading.from, to: reading.to, lineIds, how: "read-aloud", strength: 2, dispensed: false, opens: true });
   }
   headings.sort((a, b) => a.at - b.at);
   return headings;

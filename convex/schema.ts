@@ -2,7 +2,7 @@ import { vWorkflowId } from "@convex-dev/workflow";
 import { defineSchema, defineTable } from "convex/server";
 import { v, type Validator } from "convex/values";
 import { flyerState } from "./states";
-import { paper, timedWord, vote } from "./views";
+import { keptDifference, paper, timedWord, vote } from "./views";
 
 const orNull = <T extends Validator<string | number | boolean, "required", string>>(x: T) => v.union(x, v.null());
 const span = v.object({ startMs: v.number(), endMs: v.number() });
@@ -80,14 +80,31 @@ export default defineSchema({
     order: v.number(),
     vote: v.union(vote, v.null()),
     blankReason: orNull(v.string()),
-    settledBy: v.union(literals("heard", "count", "exception", "not-called"), v.null()),
+    settledBy: v.union(literals("heard", "count", "exception", "not-called", "not-called-again"), v.null()),
+    // For "not-called-again": the reader's reason in its own words. Absent on every other tab, and on
+    // every tab stored before there was such a value.
+    settledWhy: v.optional(v.string()),
     // The roll-call moment in the recording: the clerk calls the name, the member answers.
     answer: v.union(
       v.object({ heard: v.string(), calledAs: v.string(), saidBy: literals("member", "clerk"), startMs: v.number(), atMs: v.number(), endMs: v.number() }),
       v.null(),
     ),
     // What the member said about the item, word for word, and the turn it was found in.
-    remark: v.union(v.object({ startMs: v.number(), endMs: v.number(), text: v.string(), words: v.array(timedWord), turn: span }), v.null()),
+    remark: v.union(
+      v.object({
+        startMs: v.number(),
+        endMs: v.number(),
+        text: v.string(),
+        words: v.array(timedWord),
+        turn: span,
+        // A second speech model's hearing of the same seconds: which model, what it wrote each time it
+        // listened (twice when the first time differed), and where code found that differs from `words`
+        // (quotes.ts). Every difference is kept, and each says whether it is one a tab marks. It is part
+        // of the remark, so new words never keep an old hearing. Absent until a second model has heard them.
+        heardAgain: v.optional(v.object({ model: v.string(), listens: v.array(v.string()), differences: v.array(keptDifference), apart: v.boolean() })),
+      }),
+      v.null(),
+    ),
     clip: v.union(v.object({ storageId: v.id("_storage"), ms: v.number(), answerOffsetMs: v.number(), remarkOffsetMs: orNull(v.number()) }), v.null()),
     // What the clerk's own record says, in cities that publish one. null: not compared.
     clerkVote: v.union(vote, v.null()),

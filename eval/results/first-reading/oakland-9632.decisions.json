@@ -1,0 +1,143 @@
+{
+  "decisions": [
+    {
+      "atMs": 1323045,
+      "fileNumbers": [
+        "27-0308"
+      ],
+      "kind": "decision",
+      "lineIds": [
+        "241185"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "brown",
+          "vote": "aye"
+        },
+        {
+          "memberId": "fife",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gallo",
+          "vote": "excused"
+        },
+        {
+          "memberId": "houston",
+          "vote": "aye"
+        },
+        {
+          "memberId": "jenkins",
+          "vote": "aye"
+        },
+        {
+          "memberId": "ramachandran",
+          "vote": "aye"
+        },
+        {
+          "memberId": "unger",
+          "vote": "aye"
+        },
+        {
+          "memberId": "wang",
+          "vote": "aye"
+        }
+      ]
+    },
+    {
+      "atMs": 3549353,
+      "fileNumbers": [
+        "27-0255"
+      ],
+      "kind": "decision",
+      "lineIds": [
+        "241004"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "brown",
+          "vote": "aye"
+        },
+        {
+          "memberId": "fife",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gallo",
+          "vote": "excused"
+        },
+        {
+          "memberId": "houston",
+          "vote": "aye"
+        },
+        {
+          "memberId": "jenkins",
+          "vote": "aye"
+        },
+        {
+          "memberId": "ramachandran",
+          "vote": "aye"
+        },
+        {
+          "memberId": "unger",
+          "vote": "aye"
+        },
+        {
+          "memberId": "wang",
+          "vote": "aye"
+        }
+      ]
+    },
+    {
+      "atMs": 4042255,
+      "fileNumbers": [
+        "27-0135"
+      ],
+      "kind": "decision",
+      "lineIds": [
+        "241009"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "brown",
+          "vote": "aye"
+        },
+        {
+          "memberId": "fife",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gallo",
+          "vote": "excused"
+        },
+        {
+          "memberId": "houston",
+          "vote": "aye"
+        },
+        {
+          "memberId": "jenkins",
+          "vote": "aye"
+        },
+        {
+          "memberId": "ramachandran",
+          "vote": "aye"
+        },
+        {
+          "memberId": "unger",
+          "vote": "aye"
+        },
+        {
+          "memberId": "wang",
+          "vote": "aye"
+        }
+      ]
+    }
+  ],
+  "meetingKey": "oakland-9632"
+}

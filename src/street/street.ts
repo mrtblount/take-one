@@ -89,8 +89,11 @@ export function howTheyVoted(
 }
 
 /** "Denver", "Aurora and Denver", "Aurora, Boulder and Denver". */
-export function named(towns: Pick<Town, "city">[]): string {
-  const names = towns.map(({ city }) => city.name);
+export function inWords([...names]: string[]): string {
   const last = names.pop() ?? "";
   return names.length ? `${names.join(", ")} and ${last}` : last;
 }
+
+/** Towns, as `inWords` has them. */
+export const named = (towns: Pick<Town, "city">[]): string =>
+  inWords(towns.map(({ city }) => city.name));

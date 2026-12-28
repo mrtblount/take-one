@@ -68,7 +68,9 @@ and `get_tab` (one vote, with the member's words, the audio clip and a share lin
 subject), `congress_roll_call`, `congress_member_votes` and `congress_members`.
 
 - An agent is told only what is stored. A blank vote stays blank with its reason, and where the
-  recording and the clerk's record differ it gets both. Every answer carries the links to check it.
+  recording and the clerk's record differ it gets both. Where a second speech model heard a quoted
+  word differently, it gets both hearings, and whether the site marks the difference. Every answer
+  carries the links to check it.
 - The Congress record is every roll call of the House and the Senate in 2026, copied each hour
   from the chambers' own published files. No model is involved, and there are no voices for it:
   the House votes by card. On the site it hangs on the Washington pole, at the end of every
@@ -80,7 +82,11 @@ subject), `congress_roll_call`, `congress_member_votes` and `congress_members`.
 
 ## How a meeting goes up
 
-1. **Someone brings the recording.** A person downloads it from the city's public player.
+1. **Fetch the recording.** A script takes the meeting's sound from the city's public player
+   (`scripts/fetch-recording.mjs`). The video host's `robots.txt` asks programs to stay out, and its
+   media server turns away anything that does not say it is a browser. These are public meetings of
+   public bodies, and on 2026-12-27 the project's owner decided that Take One fetches them all the
+   same: saying it is a browser, one file at a time, one copy of each.
 2. **Listen.** AssemblyAI transcribes it with the millisecond each word starts and ends.
 3. **Find the roll calls.** Plain code. A roll call is a run of names, each followed by an answer.
    The code matches each name to the roster, reads each answer and the count the clerk announces,
@@ -94,6 +100,11 @@ subject), `congress_roll_call`, `congress_member_votes` and `congress_members`.
 6. **Write the flyer.** A model writes a headline in plain words. It is not asked how anyone voted.
 7. **Check everything**, then cut each tab's audio out of the recording and post. The cutting is
    done inside Convex by copying whole MP3 frames out of the stored recording.
+8. **Hear each quote again.** Once the flyers are up, a second speech model listens to the seconds
+   of every quote, and code compares the two hearings word by word. Where the second model heard a
+   different word of substance, the tab keeps the printed word, marks it, and says what the second
+   model heard. Smaller differences (a repeated word, a filler, "a" for "an") are kept in the
+   record and not marked.
 
 All of it happens inside Convex. A 57-minute meeting went from uploaded audio to a posted pole in
 about 40 seconds (measured twice: 40.7 and 39.6). A four-hour meeting that had already been
@@ -104,6 +115,7 @@ transcribed took about a minute.
 | Check | What it means |
 |---|---|
 | The words are there | Every quote is found word for word in the transcript, inside a turn that code gave to that member. |
+| Two models hear each quote | A second speech model hears the same seconds as every quote, and code compares the two hearings word by word. A word of substance heard two ways stays as printed, with a mark and what the second model heard. A smaller difference (a repeated word, a filler, "a" for "an") is kept in the record and not marked. Neither hearing is picked, and no flyer comes down for it. |
 | The name is on the roster | Every tab belongs to a seated member, and every seat has a tab. |
 | The count adds up | The votes heard agree with the number the clerk announces out loud. |
 | The speech models agree | Three models hear every roll call. An answer they hear two ways is not taken as heard. A second hearing can take a vote away; it never adds one. |
@@ -115,35 +127,63 @@ machine ([`convex/flyers.ts`](convex/flyers.ts)) and the checks are its guards, 
 fails one cannot reach the pole by any path. When a check fails for one member, that tab is printed
 blank with the time to listen at. Take One does not guess.
 
+The second hearing of a quote is the one check that is not a guard. It is made once a flyer is up
+([`convex/quotes.ts`](convex/quotes.ts) lists exactly what it takes as the same words), and all it
+can do is add a mark.
+
 ## How well it works
 
-**The real test has not been run yet.** It was fixed before the reader was written: twelve meetings
-from Denver, Pittsburgh and Oakland, to be read blind (the recording, the public agenda and the
-roster) and scored once against the clerks' own records of every vote. It waits for a person to
-bring the twelve recordings. [eval/README.md](eval/README.md) has the list, the scoring, and notes
-on everything that did not go to plan.
-
-What exists is the result on the four meetings the reader was built on, which is its best case.
-The app read each recording and was then compared with the clerk's record
-([eval/results/development.json](eval/results/development.json), `npx tsx eval/run.ts development`):
+**The real test was run once, on 2026-12-28. The reader found 60 in 100 decisions.** The test was
+fixed before the reader was written: twelve meetings from Denver, Pittsburgh and Oakland, read
+blind (the recording, the public agenda and the roster) and scored against the clerks' own records
+of every vote ([eval/results/locked.json](eval/results/locked.json), `npx tsx eval/run.ts locked`):
 
 | | Denver | Pittsburgh | Oakland | All |
 |---|---|---|---|---|
-| Meetings | 2 | 1 | 1 | 4 |
-| Decisions found | 74 of 74 | 14 of 14 | 48 of 49 | 136 of 137 |
-| Member votes right | 955 of 962 | 126 of 126 | 382 of 392 | 1,463 of 1,480 (98.9%) |
-| Member votes wrong | 0 | 0 | 2 | 2 |
-| Left blank | 7 | 0 | 0 | 7 |
-| In a decision that was not found | 0 | 0 | 8 | 8 |
+| Meetings | 4 | 4 | 4 | 12 |
+| Decisions found | 100 of 171 | 82 of 86 | 54 of 136 | 236 of 393 (60.1%) |
+| Member votes right | 1,238 of 2,133 | 703 of 774 | 417 of 1,088 | 2,358 of 3,995 (59.0%) |
+| Member votes wrong | 0 | 0 | 5 | 5 |
+| Left blank | 38 | 35 | 10 | 83 |
+| In a decision that was not found | 857 | 36 | 656 | 1,549 |
 
-- **The two wrong votes** are on one Oakland item. On the recording the chair says "my 6.14
-  abstention"; the clerk's record gives that abstention to another member. The tabs show both.
-- **The seven blanks** are members whose answer the first speech model did not make out, where the
-  count the clerk announced leaves more than one possibility. In one case another model did make
-  the answer out. It is still blank: a second hearing is not allowed to add a vote.
-- **The decision that was not found** is a motion made from the floor, filed under a number that is
-  not on the public agenda.
-- A blank is never counted as right.
+- **When it states a vote it is nearly always right:** 2,358 right and 5 wrong, four of the five in
+  one Oakland meeting. A blank is never counted as right.
+- **Five meetings hold almost all of the loss.** Denver 13049 and 13060 and Oakland 9578, 9589 and
+  9597 account for 147 of the 157 decisions not found, twenty to forty in each. In the other seven
+  meetings the reader found 195 of 205.
+- **It is lower than the rehearsals said.** The reader failed a first rehearsal (145 of 330
+  decisions on nine meetings nobody had studied), was revised, and then had to clear a mark written
+  down beforehand on eighteen more unseen meetings before the locked twelve were run. It cleared it
+  with 369 of 398 decisions found and one wrong vote. The locked twelve then came in at 236 of 393.
+  Unseen meetings differ that much from one another, and two sets of nine were too few to say so.
+- **Why, found when the twelve were opened afterwards.** Three causes, none of them a vote misheard:
+  - *Oakland, 77 decisions.* In three meetings the reader found the consent calendar and then threw
+    the whole vote away, each time because one member's "no" on one item could not be read in full
+    (in two of them the speech model wrote her name as "5"). The rule that refuses a roll call it
+    cannot read whole was there to prevent a wrong vote. It was far too blunt.
+  - *Denver, 70 decisions.* In three meetings the member reading out the block of bills broke the
+    list with ordinary speech (a false start, a number begun again, "see back of page"), and the
+    reader stopped taking the list there. Every number is in the transcript.
+  - *Pittsburgh, 4 decisions.* One roll call was not seen because every "aye" was written "I", and
+    two bill numbers were lost where the clerk corrected herself.
+- **One thing the score does not show.** In two Pittsburgh meetings (12167 and 12183) the reader
+  listed 60 bills under a vote that the clerk has no vote for: bills that were only read and
+  referred that day. The score counts the clerk's rows, so these do not lower it, and a flyer would
+  have said they passed. In the 21 meetings the reader was built on it happens for 2 bills in 641.
+  The scorer is being changed to count it.
+- **What happens now:** the twelve are opened and studied, since they can no longer be a blind test.
+  Whatever is fixed is measured on meetings that have not been heard, and that figure is reported
+  beside this one, never in place of it.
+
+[eval/README.md](eval/README.md) has the list, the scoring, and a dated note for every step,
+including the ones that did not go to plan.
+
+On the 21 meetings the reader was built and revised on, read from files, it finds 649 of 655
+decisions and states 6,215 of 6,486 member votes rightly, with 7 wrong (`npx tsx eval/local.ts`).
+That is its best case, and the test above shows how little it says about a meeting it has not met.
+Two of those seven wrong votes are on one Oakland item: on the recording the chair says "my 6.14
+abstention", and the clerk's record gives that abstention to another member. The tabs show both.
 
 Nobody has listened to the clips yet, so a speech model did: each of the 360 clips on the four
 poles was cut, fetched from the live site and heard back on its own. All 31 quotes are in their
@@ -176,19 +216,32 @@ work, HTTP, and the site itself.
 
 ## What it cannot do yet
 
+- It misses whole blocks of decisions too often. In the real test, five of twelve meetings each lost
+  twenty to forty decisions, and in two more it listed bills as passed that were only read and
+  referred (see "How well it works").
 - It works on recordings, not live meetings.
 - It needs a roll call. A voice vote has no individual voices to find.
 - A motion that adopts only some of the items put to it sounds the same as one that adopts them all.
   Where the clerk publishes a record the flyer is taken down; where there is no record it would stay
   up.
 - Three cities so far: Denver, Pittsburgh and Oakland. Four meetings are up.
-- The printed words of a quote are one speech model's hearing. They are checked to be in the
-  transcript, not yet against a second model, and a word can be wrong: one tab prints "department"
-  where the member says "debarment". The clip is the record.
+- A second speech model hearing a quote shows a doubt. It does not settle it. The printed words
+  stay the first model's, and a word can still be wrong: one tab prints "department" where the
+  member says "debarment". Where the second model wrote another word of substance, the tab marks
+  the word and says what it heard, and Take One never says which is right. A word both models
+  mishear the same way is not marked, and a name they spell two ways is. The clip is the record.
+- Which differences are marked is a rule, and a rule can be wrong. The first model tidies speech
+  as it writes it down, so a word said twice, a false start, a difference of small words only
+  ("a" for "an", a dropped "in") and a quote's opening "And" are kept and not marked. A different
+  number is always marked, and so is a "not" that only one model heard. The rule and its short
+  word lists are at the top of `convex/quotes.ts`, and `get_tab` gives every difference, marked or
+  not.
 - Outside Denver most tabs play only the roll-call moment. A member's reasons are quoted only when
   code can tell whose turn it was, and that is harder where the chair does not name each speaker.
-- Someone has to bring each recording. The video host these cities use asks robots to stay out
-  (its `robots.txt` disallows automated clients), so Take One does not fetch recordings by itself.
+- It fetches recordings against the wishes of the cities' video host, whose `robots.txt` asks
+  programs to stay out (see "How a meeting goes up"). That is the owner's decision, made knowingly,
+  and it is said here so that nobody has to find it out. Someone still has to start each meeting:
+  nothing watches a council's calendar yet.
 - Nobody outside the project has checked the voices by ear yet.
 
 ## How it was built

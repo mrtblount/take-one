@@ -10,7 +10,9 @@ import { prefersStillness } from "../lib/media";
 import { tornSheet } from "../paper/edges";
 import { seedOf } from "../paper/random";
 import { FlyingStrip, type Printed } from "./FlyingStrip";
+import { Roll } from "./Roll";
 import { useTearing, type Grip } from "./tearing";
+import { useRoom } from "./useRoom";
 
 type Props = {
   /** The strip as it was on the flyer. */
@@ -24,6 +26,8 @@ type Props = {
   onArrived?: () => void;
   /** Somebody is reading it or using what is on it. */
   onBusy?: (busy: boolean) => void;
+  /** What can be done with it. Always in sight, however much is printed above. */
+  foot: ReactNode;
   children: ReactNode;
 };
 
@@ -37,6 +41,7 @@ export function Slip({
   onGone,
   onArrived,
   onBusy,
+  foot,
   children,
 }: Props) {
   const { letGo } = useTearing();
@@ -44,6 +49,7 @@ export function Slip({
   const slip = useRef<HTMLElement>(null);
   const head = useRef<HTMLDivElement>(null);
   const gone = useEffectEvent(onGone);
+  useRoom(slip);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -102,7 +108,12 @@ export function Slip({
           <div ref={head} className="slip-head">
             <p>{name}</p>
           </div>
-          <div className="slip-body">{children}</div>
+          <div className="slip-body">
+            <Roll id={strip.id} says="What is on the tab. Scroll for the rest.">
+              {children}
+            </Roll>
+            <div className="slip-foot">{foot}</div>
+          </div>
         </div>
       </section>
       {grip && !arrived && (

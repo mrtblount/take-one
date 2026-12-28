@@ -28,6 +28,12 @@ export type CallShape = {
   shape: "bare" | "answer" | "stated" | "dash" | "address";
   answerAt: number | null;
   answer: Answer | null;
+  /**
+   * The "name" is an office word after an honorific: "Mr. Chairman?", "Madam President?". Either the
+   * clerk calls the presiding member by office, or the speech model wrote a surname as a word it knows
+   * ("Mr. Chairman?" for Mr. Charland). It is a call only when an answer follows at once.
+   */
+  office?: boolean;
 };
 
 /** An answer that applies to named items only, as a member says it: "No on 1123 and 1124." */
@@ -59,11 +65,16 @@ export type ParsedCall = {
   falseStart: boolean;
   /** An answer with no name in front of it. */
   orphan: boolean;
+  /**
+   * The answer is "present" said after another answer word ("Aye, here."). That is how a member puts
+   * herself right at the opening roll call. In a vote it is not an answer: nobody votes "here".
+   */
+  putRight?: boolean;
   exceptions: SpokenException[];
 };
 
 /** Words that are never a member's name, however they are capitalised. */
-const NOT_A_NAME = new Set([
+export const NOT_A_NAME = new Set([
   "thank",
   "thanks",
   "you",
@@ -174,6 +185,9 @@ const NOT_A_NAME = new Set([
   "maam",
 ]);
 
+/** How a clerk addresses a member before the surname. */
+const HONORIFICS = new Set(["mr", "mrs", "ms", "miss", "mister", "madam", "madame"]);
+
 /** Words of apology or correction: what follows them is a fresh start ("sorry, Sawyer?"). */
 const APOLOGY = new Set(["sorry", "pardon", "apologies", "correction", "oops", "rather"]);
 
@@ -266,6 +280,12 @@ export function tryCall(tok: Tokens, names: NameIndex, at: number, limit: number
   }
   if (candidates.length > 0) return null;
 
+  // "Mr. Chairman?": an honorific, then an office word that ends the sentence where a name should be.
+  if (hasTitle && j > at && HONORIFICS.has(tok.plain[j - 1]) && isTitle(tok.plain[j]) && !HONORIFICS.has(tok.plain[j]) && tok.cap[j] && tok.end[j]) {
+    const calledAs = bare(tok.words[j].w);
+    return { at, nameFrom: j, nameTo: j + 1, next: j + 1, match: null, calledAs, hasTitle, shape: "bare", answerAt: null, answer: null, office: true };
+  }
+
   // Not a spelling of anyone seated. Take it as a name only if it is shaped like one.
   let k = j;
   while (k < count && k - j < 2 && !tok.end[k] && !tok.comma[k] && !tok.dash[k]) k++;
@@ -315,6 +335,53 @@ function readExceptionClause(tok: Tokens, at: number): { answer: Answer; refs: s
   return { answer, refs: isDefault ? [] : refs, isDefault, unreadable: false, to: until };
 }
 
+/**
+ * Where a sentence states the speaker's own answer: "No, my answer is no.", "My vote is aye." Returns
+ * the position of the answer word after "my answer is" or "my vote is", or null when the sentence
+ * does not say that, or when its answer words do not all say the same ("Yes, my answer is no").
+ */
+function ownAnswerAt(tok: Tokens, from: number, to: number): number | null {
+  let found: number | null = null;
+  for (let i = from; i + 3 < to; i++) {
+    if (tok.plain[i] === "my" && (tok.plain[i + 1] === "answer" || tok.plain[i + 1] === "vote") && tok.plain[i + 2] === "is" && answerOf(tok.words[i + 3].w) !== null) found = i + 3;
+  }
+  if (found === null) return null;
+  const said = answerOf(tok.words[found].w);
+  for (let i = from; i < to; i++) {
+    const other = answerOf(tok.words[i].w);
+    if (other !== null && other !== said) return null;
+  }
+  return found;
+}
+
+/** Small words a member says around an answer when saying it twice or putting it right: "Aye, or present, excuse me." */
+const AROUND_AN_ANSWER = new Set(["or", "i", "mean", "sorry", "excuse", "me", "um", "uh", "oh", "rather", "pardon", "and"]);
+
+/**
+ * A short sentence that is an answer said twice or put right: "Aye, here.", "Aye, or present, excuse
+ * me.", "Here, present." Two to six words, each an answer word or a small word around one, with at
+ * least two answer words. Returns the answer and where its word is: the answer all of them give, or
+ * "present" when the member ends on "here" or "present" after another word (the opening roll call asks
+ * who is here, and a member who says "aye" first has put it right). Null for anything else, and when
+ * the words end on a vote after something different: "Here, aye." and "Aye, no." are left unread.
+ */
+export function answerRemark(tok: Tokens, at: number, limit: number): { answer: Answer; at: number; to: number; putRight: boolean } | null {
+  if (!startsSentence(tok, at)) return null;
+  const to = sentenceEnd(tok, at);
+  if (to > limit || to - at < 2 || to - at > 6) return null;
+  const found: { answer: Answer; at: number }[] = [];
+  for (let i = at; i < to; i++) {
+    const answer = answerOf(tok.words[i].w);
+    if (answer !== null) found.push({ answer, at: i });
+    else if (!AROUND_AN_ANSWER.has(tok.plain[i])) return null;
+  }
+  if (found.length < 2 || found.some((entry) => tok.words[entry.at].unsure)) return null;
+  const last = found[found.length - 1];
+  if (found.every((entry) => entry.answer === last.answer)) return { answer: last.answer, at: last.at, to, putRight: false };
+  if (last.answer === "present") return { answer: "present", at: last.at, to, putRight: true };
+  return null;
+}
+
 /** How many words of other talk may sit between a name and the answer that belongs to it. */
 const ATTACH_WITHIN = 3;
 
@@ -356,7 +423,15 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
   // answer mean the answer may belong to a name that was lost in them.
   let gapIsFiller = true;
   let i = from;
-  let fresh = startsSentence(tok, from);
+  // The caller found a call at `from`. It usually opens a sentence; it may also end the sentence that
+  // states the motion ("...on roll for this: Council Member Brown, aye.").
+  let fresh = true;
+  // A name called while the name before it was still waiting for its answer: the later call -> the earlier.
+  const backToBack = new Map<ParsedCall, ParsedCall>();
+  // The member the clerk has just spoken to by name ("Council Member Gallo, you need to unmute
+  // yourself."), and where the next sentence, their reply, starts.
+  let addressed: ParsedCall | null = null;
+  let replyAt = -1;
 
   const giveAnswer = (call: ParsedCall, answer: Answer, at: number, until: number) => {
     if (tok.words[at].unsure) {
@@ -404,6 +479,7 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
             call.leaning = shape.match.memberId;
           }
         }
+        if (waiting !== null && gap === 0 && waiting.answer === null && waiting.unclear === null && !waiting.falseStart) backToBack.set(call, waiting);
         calls.push(call);
         current = call;
         gap = 0;
@@ -426,6 +502,87 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
           if (shape.shape === "address") break;
         }
         continue;
+      }
+
+      // "Council Member Gallo, you need to unmute yourself.": the clerk speaks to a member she has
+      // called and not heard. The sentence after it is that member's.
+      if (shape && shape.shape === "address" && shape.match && shape.match.strong) {
+        const memberId = shape.match.memberId;
+        let pending: ParsedCall | null = null;
+        for (const call of calls) if (call.memberId === memberId && call.answer === null && call.unclear === null) pending = call;
+        if (pending) {
+          addressed = pending;
+          replyAt = sentenceEnd(tok, i);
+        }
+      }
+      // "No, my answer is no.": said by the member the clerk has just spoken to. Every answer word in
+      // the sentence has to say the same.
+      if (addressed !== null && i === replyAt) {
+        const stop = Math.min(sentenceEnd(tok, i), to);
+        const at = ownAnswerAt(tok, i, stop);
+        if (at !== null) {
+          giveAnswer(addressed, answerOf(tok.words[at].w) as Answer, at, at + 1);
+          if (waiting === addressed) waiting = null;
+          addressed = null;
+          gap = 0;
+          gapIsFiller = true;
+          i = stop;
+          fresh = true;
+          continue;
+        }
+        addressed = null;
+      }
+
+      // "Sawyer? Aye, here.": an answer said twice or put right, in one short sentence after the name.
+      if (waiting !== null && gap === 0 && !waiting.falseStart && waiting.unclear === null) {
+        const remark = answerRemark(tok, i, to);
+        if (remark) {
+          giveAnswer(waiting, remark.answer, remark.at, remark.at + 1);
+          if (remark.putRight && waiting.answer !== null) {
+            waiting.putRight = true;
+            waiting.heard = tok.words
+              .slice(i, remark.to)
+              .map((w) => w.w)
+              .join(" ");
+          }
+          waiting = null;
+          gap = 0;
+          gapIsFiller = true;
+          i = remark.to;
+          fresh = true;
+          continue;
+        }
+      }
+
+      // "Council Member Gallo? My answer is no.": the same, straight after the member's own call.
+      if (waiting !== null && gap === 0 && !waiting.falseStart && waiting.unclear === null && !tok.end[i]) {
+        const stop = Math.min(sentenceEnd(tok, i), to);
+        const at = ownAnswerAt(tok, i, stop);
+        if (at !== null) {
+          giveAnswer(waiting, answerOf(tok.words[at].w) as Answer, at, at + 1);
+          waiting = null;
+          gap = 0;
+          gapIsFiller = true;
+          i = stop;
+          fresh = true;
+          continue;
+        }
+      }
+
+      // "Council Member Fife? Is excused.": the clerk states it in a sentence of its own.
+      if (waiting !== null && gap === 0 && !waiting.falseStart && waiting.unclear === null && (tok.plain[i] === "is" || tok.plain[i] === "was") && !tok.end[i]) {
+        let k = i + 1;
+        if (k < to && (tok.plain[k] === "also" || tok.plain[k] === "still" || tok.plain[k] === "currently")) k++;
+        const stated = k < to ? STATED[tok.plain[k]] : undefined;
+        if (stated !== undefined && sentenceEnd(tok, k) - k <= 3) {
+          giveAnswer(waiting, stated, k, k + 1);
+          waiting = null;
+          gap = 0;
+          gapIsFiller = true;
+          i = Math.min(sentenceEnd(tok, k), to);
+          fresh = true;
+          continue;
+        }
       }
 
       const clause = readExceptionClause(tok, i);
@@ -458,11 +615,21 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
             giveAnswer(waiting, answer, i, i + 1);
             waiting = null;
           } else {
-            const orphan = blankCall(i, i, "");
-            orphan.orphan = true;
-            giveAnswer(orphan, answer, i, i + 1);
-            calls.push(orphan);
-            current = orphan;
+            // "Alvarez? Flynn? Nay. Nay.": two names back to back, then two answers of the same kind,
+            // one straight after the other. Both members gave that answer, whichever came first. Two
+            // answers that differ are not shared out: the second stays an answer with no name.
+            const later = calls.length > 0 ? calls[calls.length - 1] : null;
+            const earlier = later ? backToBack.get(later) : undefined;
+            if (later && earlier && later.answer === answer && later.answerTo === i && earlier.answer === null && earlier.unclear === null && !tok.words[i].unsure) {
+              giveAnswer(earlier, answer, i, i + 1);
+              backToBack.delete(later);
+            } else {
+              const orphan = blankCall(i, i, "");
+              orphan.orphan = true;
+              giveAnswer(orphan, answer, i, i + 1);
+              calls.push(orphan);
+              current = orphan;
+            }
           }
           gap = 0;
           i++;
@@ -527,6 +694,8 @@ export function acceptable(tok: Tokens, shape: CallShape, limit: number): boolea
     return false;
   }
   if (shape.match) return true;
+  // An office word in a name's place ("Mr. Chairman?"): a call only when an answer follows at once.
+  if (shape.office) return shape.shape === "bare" && isAnswerSentence(tok, shape.next);
   // An unrecognised name: believable after a title, or when an answer follows straight away.
   if (shape.shape === "answer") return shape.hasTitle;
   if (shape.shape === "bare") return shape.hasTitle || isAnswerSentence(tok, shape.next);

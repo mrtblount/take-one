@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cut, framesStandAlone, indexFrames, join } from "../convex/mp3";
+import { cut, framesStandAlone, indexFrames, join, upTo } from "../convex/mp3";
 
 // Three real seconds of the Denver recording (the clerk calling the first name of a roll call),
 // encoded the way every stored chunk is: 24 kHz, mono, 64 kbit/s, each frame standing alone.
@@ -70,6 +70,36 @@ describe("cutting a stretch out by copying whole frames", () => {
     const whole = join([first.bytes, second.bytes]);
     expect(whole.length).toBe(first.bytes.length + second.bytes.length);
     expect(indexFrames(whole).frames.length).toBe(whole.length / FRAME_BYTES);
+  });
+});
+
+describe("taking the start of a file", () => {
+  const mp3 = indexFrames(bytes);
+
+  it("keeps everything up to the frame that holds the moment, from the first byte", () => {
+    const start = upTo(bytes, mp3, 1000);
+    // What comes before the first audio frame is kept too, so the start is the same file cut short.
+    expect([...start.slice(0, mp3.frames[0].at)]).toEqual([...bytes.slice(0, mp3.frames[0].at)]);
+    const again = indexFrames(start);
+    expect(again.frames.length * FRAME_MS).toBeGreaterThanOrEqual(1000);
+    expect(again.frames.length * FRAME_MS).toBeLessThan(1000 + 3 * FRAME_MS);
+    expect(start.length).toBe(mp3.frames[again.frames.length - 1].at + FRAME_BYTES);
+    expect([...start]).toEqual([...bytes.slice(0, start.length)]);
+  });
+
+  it("is the start of a clip made of two cuts, without the second", () => {
+    // A tab's clip: the member's words, then the roll call.
+    const words = cut(bytes, mp3, 200, 1400);
+    const rollCall = cut(bytes, mp3, 1800, 2400);
+    const clip = join([words.bytes, rollCall.bytes]);
+    const start = upTo(clip, indexFrames(clip), words.endMs - words.startMs - FRAME_MS);
+    expect(Math.abs(start.length - words.bytes.length)).toBeLessThanOrEqual(2 * FRAME_BYTES);
+    expect(start.length).toBeLessThan(clip.length - rollCall.bytes.length + 2 * FRAME_BYTES);
+  });
+
+  it("gives the whole file when asked for more than there is", () => {
+    expect(upTo(bytes, mp3, 60_000).length).toBe(mp3.frames[mp3.frames.length - 1].at + FRAME_BYTES);
+    expect(upTo(bytes, mp3, -500).length).toBe(mp3.frames[0].at + FRAME_BYTES);
   });
 });
 

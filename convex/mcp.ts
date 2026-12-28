@@ -11,7 +11,7 @@ import { limits, MCP_CALLS_A_MINUTE } from "./counts";
 import { answer, VERSIONS, type Server } from "./mcp/protocol";
 import { TOOLS } from "./mcp/tools";
 
-const NAME = { name: "take-one", title: "Take One", version: "1.1.0" };
+const NAME = { name: "take-one", title: "Take One", version: "1.3.0" };
 
 /** What a model is told once, before it picks a tool. */
 const INSTRUCTIONS = [
@@ -21,6 +21,7 @@ const INSTRUCTIONS = [
   "Start with list_poles, then get_meeting for a meeting's decisions, or find_decisions to search every meeting by words.",
   "get_tab gives one member's vote with their words and the audio, and get_member_votes gives one member's votes across meetings.",
   "Council votes were read from the roll call by code, never decided by a model, and checked against the clerk's own record where there is one.",
+  "A member's quoted words are one speech model's hearing. A second model hears each quote, and get_tab says where it wrote something else and which of those differences the site marks. Neither is picked: the audio is the record.",
   "Council headlines and summaries are a model's words, kept only after code checked them against the agenda and the recording.",
   "Congress: the roll calls of the U.S. House and Senate, copied every hour from the House Clerk's and the Senate's own published files.",
   "No model is involved in the Congress record, and it has no audio: the House votes by card, and these are files, not recordings.",

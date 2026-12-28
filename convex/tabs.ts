@@ -1,11 +1,15 @@
-// Tabs: saying one is wrong, and cutting its audio from the recording.
+// Tabs: saying one is wrong, cutting its audio from the recording, and keeping what a second speech
+// model made of its words.
+import type { AppCtx } from "@convex-dev/state-machines";
 import { defineEvent, sendEvent } from "@convex-dev/workflow";
+import type { GenericDatabaseReader } from "convex/server";
 import { v } from "convex/values";
 import { components, internal } from "./_generated/api";
-import type { Doc, Id } from "./_generated/dataModel";
+import type { DataModel, Doc, Id } from "./_generated/dataModel";
 import { isVisitor, limits, visitor } from "./counts";
 import { flyer } from "./flyers";
 import { internalMutation, internalQuery, mutation } from "./functions";
+import { differs, matters, secondHearing } from "./quotes";
 
 /** A reader says a flyer, or one tab on it, is wrong. The flyer is marked and its checks run again. */
 export const flag = mutation({
@@ -199,5 +203,283 @@ export const attachClips = internalMutation({
       await sendEvent(ctx, components.workflow, { ...clipsCut, workflowId: meeting.workflowId, value: { clips: tabs.length } });
     }
     return { left };
+  },
+});
+
+// ---- A second hearing of the words ----
+//
+// The words printed on a tab are one speech model's hearing. A second model hears the same seconds
+// (assemblyai.ts: listenAgainToQuotes), code compares the two (quotes.ts), and what it finds is kept on
+// the tab's remark. Nothing here changes the printed words or takes a flyer down.
+
+/** What the second hearing is called in a meeting's public log (the `runs` table). */
+export const HEARING_AGAIN = "hearing again";
+
+/** A tab that prints a member's words: it has a vote, the words, and a clip that plays them. */
+type Quoted = Doc<"tabs"> & { remark: NonNullable<Doc<"tabs">["remark"]>; clip: NonNullable<Doc<"tabs">["clip"]> & { remarkOffsetMs: number } };
+
+/** The tabs of a meeting that print a member's words, on flyers that are up. */
+async function quotesOf(db: GenericDatabaseReader<DataModel>, meetingId: Id<"meetings">): Promise<Quoted[]> {
+  const flyers = await db
+    .query("flyers")
+    .withIndex("by_meeting", (q) => q.eq("meetingId", meetingId))
+    .take(120);
+  const quoted: Quoted[] = [];
+  for (const row of flyers) {
+    if (row.state.kind !== "posted" && row.state.kind !== "flagged") continue;
+    const tabs = await db
+      .query("tabs")
+      .withIndex("by_flyer", (q) => q.eq("flyerId", row._id))
+      .take(100);
+    for (const tab of tabs) {
+      // The same test a page makes before it prints the words (poles.ts).
+      if (tab.vote !== null && tab.remark && tab.clip && tab.clip.remarkOffsetMs !== null) quoted.push(tab as Quoted);
+    }
+  }
+  return quoted;
+}
+
+/**
+ * The quotes of one meeting that no second speech model has heard yet. For each: its clip, where the
+ * words start and end inside the clip, how far into the clip to send, and the printed words. A meeting
+ * that is still going up has none: its own run hears them once it is posted.
+ */
+export const quotesToHear = internalQuery({
+  args: { meetingKey: v.string() },
+  handler: async (ctx, { meetingKey }) => {
+    const meeting = await ctx.db
+      .query("meetings")
+      .withIndex("by_key", (q) => q.eq("key", meetingKey))
+      .unique();
+    if (!meeting || meeting.status !== "posted") return { trace: undefined, quotes: [] };
+    const quoted = await quotesOf(ctx.db, meeting._id);
+    return {
+      trace: meeting.trace,
+      quotes: quoted
+        .filter((tab) => tab.remark.heardAgain === undefined)
+        .map((tab) => {
+          const fromMs = tab.clip.remarkOffsetMs;
+          const toMs = fromMs + tab.remark.endMs - tab.remark.startMs;
+          return {
+            tabId: tab._id,
+            storageId: tab.clip.storageId,
+            // Which words these are, so a hearing is never kept against words written since.
+            of: { startMs: tab.remark.startMs, endMs: tab.remark.endMs },
+            fromMs,
+            toMs,
+            // The clip goes on to the roll call. The words end here, with the same tail they were cut with.
+            untilMs: toMs + LEAD_OUT_MS,
+            words: tab.remark.words.map((word) => word.w),
+          };
+        }),
+    };
+  },
+});
+
+/**
+ * Keeps what a second speech model wrote for some quotes of one meeting. Code compares it with the
+ * printed words here, in the same transaction as the words it is compared with, and stores where they
+ * differ, each with whether a tab marks it. A tab that already has a second hearing keeps it, so this
+ * is safe to run again. Then the meeting's public log says how many quotes were heard again and in
+ * how many a word of substance differs.
+ */
+export const keepSecondHearings = internalMutation({
+  args: {
+    meetingKey: v.string(),
+    heard: v.array(
+      v.object({
+        tabId: v.id("tabs"),
+        of: v.object({ startMs: v.number(), endMs: v.number() }),
+        model: v.string(),
+        // What the model wrote each time it listened: once, or twice when the first time differed.
+        listens: v.array(v.string()),
+      }),
+    ),
+    // How long the listening took.
+    ms: v.number(),
+  },
+  handler: async (ctx, { meetingKey, heard, ms }): Promise<{ kept: number; differ: number; marked: number; said: string | null }> => {
+    let kept = 0;
+    // How many differ at all, and in how many of those a tab has something to mark.
+    let differ = 0;
+    let marked = 0;
+    for (const { tabId, of, model, listens } of heard) {
+      const tab = await ctx.db.get("tabs", tabId);
+      const remark = tab?.remark;
+      if (!remark || remark.heardAgain || remark.startMs !== of.startMs || remark.endMs !== of.endMs || listens.length === 0) continue;
+      const compared = secondHearing(remark.words.map((word) => word.w), listens);
+      await ctx.db.patch("tabs", tabId, { remark: { ...remark, heardAgain: { model, listens, ...compared } } });
+      kept++;
+      if (differs(compared)) differ++;
+      if (matters(compared)) marked++;
+    }
+    const meeting = await ctx.db
+      .query("meetings")
+      .withIndex("by_key", (q) => q.eq("key", meetingKey))
+      .unique();
+    const said = meeting?.status === "posted" ? await logSecondHearings(ctx, meeting._id, ms) : null;
+    return { kept, differ, marked, said };
+  },
+});
+
+/**
+ * Says in a meeting's public log how many of its quotes a second model has heard, and in how many of
+ * those it heard a different word of substance, which is what a tab marks: "8 quotes, 1 with a
+ * different word", or "5 of 8 quotes, 0 with a different word" while some still wait. One line for the
+ * run that put the meeting up, counted afresh each time. Returns the line.
+ */
+async function logSecondHearings({ db }: Pick<AppCtx<DataModel>, "db">, meetingId: Id<"meetings">, ms: number): Promise<string | null> {
+  const quoted = await quotesOf(db, meetingId);
+  const heard = quoted.filter((tab) => tab.remark.heardAgain);
+  // The steps of the run that put this meeting up: every row since it last began to listen.
+  const latest = await db
+    .query("runs")
+    .withIndex("by_meeting", (q) => q.eq("meetingId", meetingId))
+    .order("desc")
+    .take(12);
+  const line = latest.slice(0, latest.findIndex((run) => run.step === "listening") + 1).find((run) => run.step === HEARING_AGAIN);
+  if (heard.length === 0) {
+    // No quote has a second hearing (any more), so the log does not speak of one.
+    if (line) await db.delete("runs", line._id);
+    return null;
+  }
+  const marked = heard.filter((tab) => matters(tab.remark.heardAgain!)).length;
+  const quotes = `${quoted.length} quote${quoted.length === 1 ? "" : "s"}`;
+  const detail = `${heard.length === quoted.length ? quotes : `${heard.length} of ${quotes}`}, ${marked} with a different word`;
+  if (line) await db.patch("runs", line._id, { detail, ms: (line.ms ?? 0) + ms });
+  else await db.insert("runs", { meetingId, step: HEARING_AGAIN, status: "done", startedAt: Date.now(), ms, detail });
+  return detail;
+}
+
+/**
+ * Compares again what a second model already wrote for a meeting's quotes, without asking it for
+ * anything: for when the rules in quotes.ts change. What the model wrote is kept on each tab, so the
+ * comparison can be made afresh at no cost. A hearing kept before marks were weighed gets them here:
+ * until then every difference kept on it counts as marked. Returns how many quotes were compared, how
+ * many are kept differently from before, and of the quotes compared how many now differ at all and
+ * how many have something a tab marks. The meeting's public log is brought in step.
+ */
+export const compareAgain = internalMutation({
+  args: { meetingKey: v.string() },
+  handler: async (ctx, { meetingKey }): Promise<{ compared: number; changed: number; differ: number; marked: number; said: string | null }> => {
+    const meeting = await ctx.db
+      .query("meetings")
+      .withIndex("by_key", (q) => q.eq("key", meetingKey))
+      .unique();
+    if (!meeting || meeting.status !== "posted") return { compared: 0, changed: 0, differ: 0, marked: 0, said: null };
+    let compared = 0;
+    let changed = 0;
+    let differ = 0;
+    let marked = 0;
+    for (const tab of await quotesOf(ctx.db, meeting._id)) {
+      const second = tab.remark.heardAgain;
+      if (!second) continue;
+      compared++;
+      const now = secondHearing(tab.remark.words.map((word) => word.w), second.listens);
+      if (differs(now)) differ++;
+      if (matters(now)) marked++;
+      const asBefore =
+        now.apart === second.apart &&
+        now.differences.length === second.differences.length &&
+        now.differences.every((one, i) => {
+          const before = second.differences[i];
+          // A difference kept before marks were weighed has none, and is never as before.
+          return one.at === before.at && one.words === before.words && one.heard === before.heard && one.marked === before.marked;
+        });
+      if (asBefore) continue;
+      await ctx.db.patch("tabs", tab._id, { remark: { ...tab.remark, heardAgain: { ...second, ...now } } });
+      changed++;
+    }
+    return { compared, changed, differ, marked, said: await logSecondHearings(ctx, meeting._id, 0) };
+  },
+});
+
+/**
+ * Forgets the second hearing of a meeting's quotes, so that listenAgainToQuotes hears them afresh:
+ * for when a listener turns out to have been the wrong one to ask. Give a tab's id to forget only
+ * that one. The printed words are not touched. Returns how many were forgotten.
+ */
+export const forgetSecondHearings = internalMutation({
+  args: { meetingKey: v.string(), tabId: v.optional(v.id("tabs")) },
+  handler: async (ctx, { meetingKey, tabId }): Promise<{ forgotten: number; said: string | null }> => {
+    const meeting = await ctx.db
+      .query("meetings")
+      .withIndex("by_key", (q) => q.eq("key", meetingKey))
+      .unique();
+    if (!meeting || meeting.status !== "posted") return { forgotten: 0, said: null };
+    let forgotten = 0;
+    for (const tab of await quotesOf(ctx.db, meeting._id)) {
+      if (!tab.remark.heardAgain || (tabId !== undefined && tab._id !== tabId)) continue;
+      const { heardAgain: _forgotten, ...remark } = tab.remark;
+      await ctx.db.patch("tabs", tab._id, { remark });
+      forgotten++;
+    }
+    return { forgotten, said: await logSecondHearings(ctx, meeting._id, 0) };
+  },
+});
+
+/**
+ * Where the second hearing stands, for whoever runs it by hand: for each meeting that is up and prints
+ * anybody's words, how many quotes there are, how many a second model has heard, how many still wait,
+ * how many differ at all and how many of those have something a tab marks, and each place where the
+ * second model wrote something else, marked or not. Give a meeting's key to look at one meeting.
+ * Without one it looks at the forty newest meetings that are up, which is every meeting there is today.
+ */
+export const secondHearings = internalQuery({
+  args: { meetingKey: v.optional(v.string()) },
+  handler: async (ctx, { meetingKey }) => {
+    const meetings = meetingKey
+      ? await ctx.db
+          .query("meetings")
+          .withIndex("by_key", (q) => q.eq("key", meetingKey))
+          .take(1)
+      : await ctx.db
+          .query("meetings")
+          .withIndex("by_status_date", (q) => q.eq("status", "posted"))
+          .order("desc")
+          .take(40);
+    type Found = { tab: Id<"tabs">; member: string; model: string; apart: boolean; differences: { printed: string; heard: string; marked: boolean }[]; printed: string; wrote: string[] };
+    const rows: { meeting: string; quotes: number; heardAgain: number; waiting: number; differ: number; marked: number; found: Found[] }[] = [];
+    for (const meeting of meetings) {
+      const quoted = meeting.status === "posted" ? await quotesOf(ctx.db, meeting._id) : [];
+      if (quoted.length === 0) continue;
+      const found: Found[] = [];
+      for (const tab of quoted) {
+        const second = tab.remark.heardAgain;
+        if (!second || !differs(second)) continue;
+        const member = await ctx.db.get("members", tab.memberId);
+        found.push({
+          tab: tab._id,
+          member: member?.lastName ?? "",
+          model: second.model,
+          apart: second.apart,
+          differences: second.differences.map(({ at, words, heard, marked }) => ({
+            printed: tab.remark.words
+              .slice(at, at + words)
+              .map((word) => word.w)
+              .join(" "),
+            heard,
+            // Whether the tab marks it. One kept before marks were weighed is marked until compareAgain has been run.
+            marked: marked !== false,
+          })),
+          // Both hearings in full, to read side by side: the printed words, and what the second model wrote each time.
+          printed: tab.remark.text,
+          wrote: second.listens,
+        });
+      }
+      const heardAgain = quoted.filter((tab) => tab.remark.heardAgain).length;
+      const marked = quoted.filter((tab) => tab.remark.heardAgain && matters(tab.remark.heardAgain)).length;
+      rows.push({ meeting: meeting.key, quotes: quoted.length, heardAgain, waiting: quoted.length - heardAgain, differ: found.length, marked, found });
+    }
+    const sum = (count: (row: (typeof rows)[number]) => number) => rows.reduce((total, row) => total + count(row), 0);
+    return {
+      quotes: sum((row) => row.quotes),
+      heardAgain: sum((row) => row.heardAgain),
+      waiting: sum((row) => row.waiting),
+      // Quotes with any difference at all, and those of them with something a tab marks.
+      differ: sum((row) => row.differ),
+      marked: sum((row) => row.marked),
+      meetings: rows,
+    };
   },
 });

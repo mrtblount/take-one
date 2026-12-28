@@ -5,7 +5,13 @@ import { FlagButton } from "../flag/FlagButton";
 import { missing } from "../flyer/caveats";
 import { Result } from "../flyer/Result";
 import { Stamp } from "../flyer/Stamp";
-import { blankReason, hasVoice, notMadeOut, voteWord } from "../flyer/votes";
+import {
+  blankReason,
+  hasVoice,
+  notCalledAgain,
+  notMadeOut,
+  voteWord,
+} from "../flyer/votes";
 import { clock, count, shortDate } from "../lib/format";
 import { tornSheet } from "../paper/edges";
 import { seedOf } from "../paper/random";
@@ -169,6 +175,15 @@ function Silent({ tab }: { tab: TabView }) {
           This tab is blank. {tab.note} {blankReason(tab)}
         </p>
         <p>Take One does not guess.</p>
+      </div>
+    );
+  }
+  // Called once and not again: the clerk did call them here, so the sentence below would be untrue.
+  if (tab.settledBy === "not-called-again") {
+    return (
+      <div className="silent">
+        <Stamp>{voteWord({ vote: tab.vote, answer: tab.answer })}</Stamp>
+        <p>{notCalledAgain(tab.lastName)}</p>
       </div>
     );
   }

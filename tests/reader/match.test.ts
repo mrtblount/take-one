@@ -32,7 +32,19 @@ describe("normaliseClerkRecord", () => {
     expect(clerkAnswer("Abstained")).toBe("abstain");
     expect(clerkAnswer("Excused")).toBe("excused");
     expect(clerkAnswer("Absent")).toBe("absent");
+    // Pittsburgh's clerk: not there for this vote. One kind with absent and excused.
+    expect(clerkAnswer("Out of Room")).toBe("absent");
+    expect(sameVote(clerkAnswer("Out of Room") ?? "aye", "excused")).toBe(true);
     expect(clerkAnswer("Vacant")).toBeNull();
+  });
+
+  it("places a member the clerk records as out of the room, instead of counting them as a stranger", () => {
+    const rows = normaliseClerkRecord([{ EventItemId: 1, EventItemMatterFile: "2026-0001", EventItemPassedFlagName: "Pass" }], { "1": [{ VotePersonName: "Ken Houston", VoteValueName: "Out of Room" }, { VotePersonName: "Kevin Jenkins", VoteValueName: "Aye" }] }, roster);
+    expect(rows[0].votes).toEqual([
+      { memberId: "houston", vote: "absent" },
+      { memberId: "jenkins", vote: "aye" },
+    ]);
+    expect(rows[0].strangers).toBeUndefined();
   });
 
   it("treats absent and excused as one kind of vote, and abstain and recused as one kind", () => {

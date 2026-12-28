@@ -1,10 +1,8 @@
 #!/usr/bin/env node
-// Take the audio out of a council meeting recording that a person downloaded.
+// Take the audio out of a council meeting recording that is on this machine.
 //
-// Take One does not fetch recordings from a host that asks robots to stay out. The video host these
-// three cities use publishes a robots.txt that disallows every automated client except a few named
-// search engines. So a person opens the city's public player, uses its download link, and hands the
-// file to this script, which keeps only the sound: one mono MP3 under data/media/.
+// The file comes from scripts/fetch-recording.mjs, or from a person who opened the city's public player
+// and used its download link. This script keeps only the sound: one mono MP3 under data/media/.
 //
 // Usage:
 //   node scripts/bring-recording.mjs <client> <eventId> --where    print the public player link

@@ -1,11 +1,6 @@
-import {
-  useId,
-  useRef,
-  useState,
-  type MouseEvent,
-  type ReactNode,
-} from "react";
+import { useId, useState, type ReactNode } from "react";
 import { count } from "../lib/format";
+import { SignList } from "./SignList";
 
 type Props = {
   /** Which part of the address this is: "Meeting". */
@@ -18,14 +13,9 @@ type Props = {
   long?: boolean;
 };
 
-/** Room kept between a list and the edge of the window. */
-const EDGE = 8;
-
 /** One part of the address on the sign: a small word for what it is, and a large one for which. */
 export function Plate({ label, children, list, long }: Props) {
   const id = useId();
-  const button = useRef<HTMLButtonElement>(null);
-  const sheet = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const words = (
     <>
@@ -40,21 +30,9 @@ export function Plate({ label, children, list, long }: Props) {
       </li>
     );
 
-  // It hangs from its own plate, moved over if it would leave the window.
-  const hang = () => {
-    const plate = button.current?.getBoundingClientRect();
-    if (!plate || !sheet.current) return;
-    const { style } = sheet.current;
-    style.setProperty("--from", `${Math.max(EDGE, plate.left)}px`);
-    style.setProperty("--under", `${plate.bottom}px`);
-  };
-  const choose = ({ target }: MouseEvent) => {
-    if ((target as HTMLElement).closest("a")) sheet.current?.hidePopover();
-  };
   return (
     <li className="sign-part" data-long={long || undefined}>
       <button
-        ref={button}
         type="button"
         className="sign-plate"
         popoverTarget={id}
@@ -62,18 +40,9 @@ export function Plate({ label, children, list, long }: Props) {
       >
         {words}
       </button>
-      {/* Pressing Enter on a link in here arrives as a click too. */}
-      <div
-        ref={sheet}
-        id={id}
-        popover="auto"
-        className="sign-list"
-        onBeforeToggle={hang}
-        onToggle={({ newState }) => setOpen(newState === "open")}
-        onClick={choose}
-      >
+      <SignList id={id} onOpen={setOpen}>
         {list}
-      </div>
+      </SignList>
     </li>
   );
 }
