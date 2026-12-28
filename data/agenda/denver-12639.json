@@ -1,0 +1,810 @@
+{
+ "client": "denver",
+ "eventId": 12639,
+ "date": "2026-04-13",
+ "body": "City Council",
+ "mediaId": "20101",
+ "sourceUrl": "https://denver.legistar.com/MeetingDetail.aspx?LEGID=12639&GID=655&G=928A1C29-26D7-4A5D-8DD4-947A533B1CC6",
+ "lines": [
+  {
+   "id": "231714",
+   "order": 1,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PLEDGE OF ALLEGIANCE",
+   "matterType": null
+  },
+  {
+   "id": "231715",
+   "order": 2,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "LAND ACKNOWLEDGEMENT",
+   "matterType": null
+  },
+  {
+   "id": "231716",
+   "order": 3,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ROLL CALL",
+   "matterType": null
+  },
+  {
+   "id": "231717",
+   "order": 4,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "APPROVAL OF THE MINUTES",
+   "matterType": null
+  },
+  {
+   "id": "231718",
+   "order": 5,
+   "agendaNumber": null,
+   "fileNumber": "26-0507",
+   "title": "Minutes of Monday, April 6, 2026",
+   "matterType": "Approved Minutes"
+  },
+  {
+   "id": "231719",
+   "order": 6,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCIL ANNOUNCEMENTS",
+   "matterType": null
+  },
+  {
+   "id": "231720",
+   "order": 7,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRESENTATIONS",
+   "matterType": null
+  },
+  {
+   "id": "231721",
+   "order": 8,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COMMUNICATIONS",
+   "matterType": null
+  },
+  {
+   "id": "231722",
+   "order": 9,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS",
+   "matterType": null
+  },
+  {
+   "id": "231724",
+   "order": 10,
+   "agendaNumber": null,
+   "fileNumber": "26-0511",
+   "title": "A Proclamation Recognizing April 2026 as National Donate Life Month",
+   "matterType": "Proclamation"
+  },
+  {
+   "id": "231727",
+   "order": 11,
+   "agendaNumber": null,
+   "fileNumber": "26-0514",
+   "title": "A Proclamation Honoring Mary Savina Mendoza",
+   "matterType": "Proclamation"
+  },
+  {
+   "id": "231782",
+   "order": 12,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RECAP OF BILLS TO BE CALLED OUT",
+   "matterType": null
+  },
+  {
+   "id": "231728",
+   "order": 13,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RESOLUTIONS",
+   "matterType": null
+  },
+  {
+   "id": "231729",
+   "order": 14,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "231730",
+   "order": 15,
+   "agendaNumber": null,
+   "fileNumber": "26-0382",
+   "title": "A resolution approving a proposed Master Purchase Order between the City and County of Denver and MES Service Company LLC for the purchase of turnout gear for the Denver Fire Department, citywide. Approves a Master Purchase Order with MES Service Company, LLC, a disregarded business name for MES | Acquisition, Inc. for $5,283,253.00 with an end date of 3-27-2028, with options to renew up to 3-27-2029, for the purchase of turnout gear for the Denver Fire Department, citywide (SC-00011124). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 3-31-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231731",
+   "order": 16,
+   "agendaNumber": null,
+   "fileNumber": "26-0383",
+   "title": "A resolution approving a proposed Master Purchase Order between the City and County of Denver and GENUINE PARTS COMPANY for the purchase of various aftermarket auto parts for City Fleet vehicles, citywide. Approves a Master Purchase Order with Genuine Parts Co, doing business as NAPPA Auto Parts for $4,000,000.00 with an end date of 1-10-2029 with options to renew up to 1-10-2031 for the purchase of various aftermarket auto parts for City Fleet vehicles, citywide (SC-00011177). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 3-31-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231732",
+   "order": 17,
+   "agendaNumber": null,
+   "fileNumber": "26-0393",
+   "title": "A resolution approving a proposed Second Revival and Amendatory Agreement between the City and County of Denver and Centro Humanitario Para Los Trabajadores to administer WorkReady Denver which builds a pipeline of talent into jobs that are experiencing significant labor shortages by providing individuals who are on a path to work authorization access to education, training, and employment opportunities, citywide. Amends a contract with Centro Humanitario Para Los Trabajadores to add $300,000.00 for a new total of $2,550,000.00 and to add three months for a new end date of 3-31-2026 to administer WorkReady Denver which builds a pipeline of talent into jobs that are experiencing significant labor shortages by providing individuals who are on a path to work authorization access to education, training, and employment opportunities, citywide (OEDEV-202473370/OEDEV-202683634-02). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 3-31-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231733",
+   "order": 18,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Governance and Intergovernmental Relations Committee",
+   "matterType": null
+  },
+  {
+   "id": "231734",
+   "order": 19,
+   "agendaNumber": null,
+   "fileNumber": "26-0385",
+   "title": "A resolution approving the Mayor’s appointment to the Denver Community Corrections Board. Approves the Mayor’s appointment to the Denver Community Corrections Board. Approves the Mayor’s appointment of Michael Mahon to serve as a member of the Denver Community Corrections Board for a term from 9-1-2025 through 8-30-2028 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 3-31-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231735",
+   "order": 20,
+   "agendaNumber": null,
+   "fileNumber": "26-0386",
+   "title": "A resolution approving the Mayor’s reappointment to the Denver Community Corrections Board. Approves the Mayor’s reappointment to the Denver Community Corrections Board. Approves the Mayor’s reappointment of Jorge Aleman to serve as a member of the Denver Community Corrections Board for a term from 7-1-2025 through 6-30-2028 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 3-31-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231736",
+   "order": 21,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Health and Safety Committee",
+   "matterType": null
+  },
+  {
+   "id": "231737",
+   "order": 22,
+   "agendaNumber": null,
+   "fileNumber": "26-0387",
+   "title": "A resolution approving a proposed Second Amendatory Agreement between the City and County of Denver and Vivent Health Inc. to provide behavioral health services, and syringe access services including supplies, education, wound care, sharps disposal, overdose prevention, naloxone distribution, and referrals to social support and healthcare services, citywide. Amends a grant agreement with Vivent Health Inc. to add $125,915.00 for a new total of $502,745.00 and to add three months for a new end date of 12-31-2026 to provide behavioral health services, and syringe access services including supplies, education, wound care, sharps disposal, overdose prevention, naloxone distribution, and referrals to social support and healthcare services, citywide (ENVHL-202473937/ENVHL-202582498-02). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-1-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231738",
+   "order": 23,
+   "agendaNumber": null,
+   "fileNumber": "26-0399",
+   "title": "A resolution approving a proposed Second Amendatory Agreement between the City and County of Denver and Diversified Body Acquisition, LLC for on-call firetruck repairs, citywide. Amends a contract with Diversified Body Acquisition LLC to add two years for a new end date of 5-31-2028 for on-call firetruck repairs. No change to contract capacity, citywide (FIRES-202368451/FIRES-202683577-02). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-1-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231811",
+   "order": 24,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "231739",
+   "order": 25,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Parks, Art, and Culture Committee",
+   "matterType": null
+  },
+  {
+   "id": "231740",
+   "order": 26,
+   "agendaNumber": null,
+   "fileNumber": "26-0398",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Explor Pahaska LLC for food and beverage, retail marketplace, and concession services, Mountain Parks. Approves a concession license at Pahaska with Explor Pahaska LLC based on a percentage of gross revenues and for a term of ten years for indigenous-focused food and beverage, retail marketplace, and cultural programming concession services, Mountain Parks (PARKS-202683270). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 3-31-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231741",
+   "order": 27,
+   "agendaNumber": null,
+   "fileNumber": "26-0402",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and The Architerra Group Inc. for landscape architecture, planning, design and related services, citywide. Approves an on-call contract with The Architerra Group Inc. for $2,500,000.00 with a term of four years with a one-year option to extend for landscape architecture, planning, design and related services, citywide (PARKS-202683541). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231742",
+   "order": 28,
+   "agendaNumber": null,
+   "fileNumber": "26-0403",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Civitas Inc. for landscape architecture, planning, design and related services, citywide. Approves an on-call contract with Civitas Inc. for $2,500,000.00 with a term of four years with a one-year option to extend for landscape architecture, planning, design and related services, citywide (PARKS-202683468). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231743",
+   "order": 29,
+   "agendaNumber": null,
+   "fileNumber": "26-0404",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and DHM Design Corporation for landscape architecture, planning, design and related services, citywide. Approves an on-call contract with DHM Design Corporation for $2,500,000.00 with a term of four years with a one-year option to extend for landscape architecture, planning, design and related services, citywide (PARKS-202683464). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231744",
+   "order": 30,
+   "agendaNumber": null,
+   "fileNumber": "26-0406",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and EM Dub Design, LLC for landscape architecture, planning, design and related services, citywide. Approves an on-call contract with EM Dub Design for $1,500,000.00 with a term of four years with a one-year option to extend for landscape architecture, planning, design and related services, citywide (PARKS-202683474). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231745",
+   "order": 31,
+   "agendaNumber": null,
+   "fileNumber": "26-0407",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Flow Design Collaborative Inc. for landscape architecture, planning, design and related services, citywide. Approves an on-call contract with Flow Design Collaborative Inc. for $1,500,000.00 with a term of four years with a one-year option to extend for landscape architecture, planning, design and related services, citywide. (PARKS-202683466). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231746",
+   "order": 32,
+   "agendaNumber": null,
+   "fileNumber": "26-0408",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Goodbee & Associates, Inc. for landscape architecture, planning, design and related services, citywide. Approves an on-call contract with Goodbee & Associates for $1,500,000.00 with a term of four years with a one-year option to extend for landscape architecture, planning, design and related services, citywide (PARKS-202683467). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231747",
+   "order": 33,
+   "agendaNumber": null,
+   "fileNumber": "26-0409",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Hord Coplan Macht, Inc. for landscape architecture, planning, design and related services, citywide. Approves an on-call contract with Hord Coplan Macht for $2,500,000.00 with a term of four years with a one-year option to extend for landscape architecture, planning, design and related services, citywide (PARKS-202683510). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231748",
+   "order": 34,
+   "agendaNumber": null,
+   "fileNumber": "26-0410",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Livable Cities Studios Inc for landscape architecture, planning, design and related services, citywide. Approves an on-call contract with Livable Cities Studios Inc for $2,500,000.00 with a term of four years with a one-year option to extend for landscape architecture, planning, design and related services, citywide (PARKS-202683513). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231749",
+   "order": 35,
+   "agendaNumber": null,
+   "fileNumber": "26-0411",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Matrix Design Group, Inc. for landscape architecture, planning, design and related services, citywide. Approves an on-call contract with Matrix Design Group, Inc. for $3,000,000.00 with a term of four years with a one-year option to extend for landscape architecture, planning, design and related services, citywide (PARKS-202683504). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231750",
+   "order": 36,
+   "agendaNumber": null,
+   "fileNumber": "26-0412",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Mundus Bishop Design, Inc. for landscape architecture, planning, design and related services, citywide. Approves an on-call contract with Mundus Bishop Design for $2,500,000.00 with a term of four years with a one-year option to extend for landscape architecture, planning, design and related services, citywide (PARKS-202683507). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231751",
+   "order": 37,
+   "agendaNumber": null,
+   "fileNumber": "26-0413",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Norris Design Inc. for landscape architecture, planning, design and related services, citywide. Approves an on-call contract with Norris Design Inc. for $2,500,000.00 with a term of four years with a one-year option to extend for landscape architecture, planning, design and related services, citywide (PARKS-202683506). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231752",
+   "order": 38,
+   "agendaNumber": null,
+   "fileNumber": "26-0414",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and RVE, Inc. for landscape architecture, planning, design and related services, citywide. Approves an on-call contract with RVE, Inc. for $2,500,000.00 with a term of four years with a one-year option to extend for landscape architecture, planning, design and related services, citywide (PARKS-202683508). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231753",
+   "order": 39,
+   "agendaNumber": null,
+   "fileNumber": "26-0415",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Sasaki Associates, Inc. for landscape architecture, planning, design and related services, citywide. Approves an on-call contract with Sasaki Associates. for $2,500,000.00 with a term of four years with a one-year option to extend for landscape architecture, planning, design and related services, citywide (PARKS-202683502). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231754",
+   "order": 40,
+   "agendaNumber": null,
+   "fileNumber": "26-0416",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Stream Design, LLC for landscape architecture, planning, design and related services, citywide. Approves an on-call contract with Stream Design, LLC for $2,500,000.00 with a term of four years with a one-year option to extend for landscape architecture, planning, design and related services, citywide (PARKS-202683542). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231755",
+   "order": 41,
+   "agendaNumber": null,
+   "fileNumber": "26-0417",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Studio Campo LLC for landscape architecture, planning, design and related services, citywide. Approves an on-call contract with Studio Campo LLC. for $1,500,000.00 with a term of four years with a one-year option to extend for landscape architecture, planning, design and related services, citywide (PARKS-202683500). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231756",
+   "order": 42,
+   "agendaNumber": null,
+   "fileNumber": "26-0418",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Studio Superbloom LLC for landscape architecture, planning, design and related services, citywide. Approves an on-call contract with Studio Superbloom LLC for $1,500,000.00 with a term of four years with a one-year option to extend for landscape architecture, planning, design and related services, citywide (PARKS-202683501). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231757",
+   "order": 43,
+   "agendaNumber": null,
+   "fileNumber": "26-0419",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Valerian LLC for landscape architecture, planning, design and related services, citywide. Approves an on-call contract with Valerian LLC for $2,500,000.00 with a term of four years with a one-year option to extend for landscape architecture, planning, design and related services, citywide (PARKS-202683503). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231758",
+   "order": 44,
+   "agendaNumber": null,
+   "fileNumber": "26-0420",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Wenk Associates, Inc. for landscape architecture, planning, design and related services, citywide. Approves an on-call contract with Wenk Associates for $2,500,000.00 with a term of four years with a one-year option to extend for landscape architecture, planning, design and related services, citywide (PARKS-202683571). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231759",
+   "order": 45,
+   "agendaNumber": null,
+   "fileNumber": "26-0423",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Denver Civic Ventures, Inc. for use within Skyline Park Block 1 for public events by permit, Council District 10. Approves a Park Use Agreement with Denver Civic Ventures, Inc. for use of Skyline Park Block 1 for year-round markets, sports and entertainment watch party events and other free public events intended to program and activate the park and Downtown Denver, in Council District 10 (PARKS-202683778). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-1-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231810",
+   "order": 46,
+   "agendaNumber": null,
+   "fileNumber": "26-0430",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Denver Mountain Parks Foundation, Inc. for the seasonal operation of the Mount Blue Sky Recreation Area under the permit issued to the Denver Mountain Parks Foundation by the United States Forest Service (USFS) through 12-31-2029, in Mountain Parks. Approves a revenue agreement between Denver Parks and Recreation and the Denver Mountain Parks Foundation, Inc. (DMFP) for the seasonal operation of the Mount Blue Sky Recreation Area under the permit issued to the Denver Mountain Parks Foundation by the United States Forest Service (USFS) through 12-31-2029, in Mountain Parks. The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 3-31-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231760",
+   "order": 47,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "South Platte River Committee",
+   "matterType": null
+  },
+  {
+   "id": "231761",
+   "order": 48,
+   "agendaNumber": null,
+   "fileNumber": "26-0388",
+   "title": "A resolution granting a revocable permit to Bigger Leap, LLC, to encroach into the right-of-way at 2501 Blake Street. Grants a revocable permit, subject to certain terms and conditions, to Bigger Leap, LLC, their successors and assigns, to encroach into the right-of-way with an existing ramp and stairs, canopy, and existing elevated platform and planter beds at 2501 Blake Street, in Council District 9. The Committee approved filing this item at its meeting on 4-1-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231762",
+   "order": 49,
+   "agendaNumber": null,
+   "fileNumber": "26-0397",
+   "title": "A resolution laying out, opening and establishing as part of the City street system a parcel of land as West 32nd Avenue, located at the intersection of West 32nd Avenue and North Vallejo Street. Dedicates a City-owned parcel of land as Public Right-of-Way as West 32nd Avenue, located at the intersection of West 32nd Avenue and North Vallejo Street, in Council District 1. The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-1-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231812",
+   "order": 50,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "231763",
+   "order": 51,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Transportation and Infrastructure Committee",
+   "matterType": null
+  },
+  {
+   "id": "231764",
+   "order": 52,
+   "agendaNumber": null,
+   "fileNumber": "26-0342",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Short-Elliott-Hendrickson, Incorporated for observational field assessments of targeted City-owned buildings/facilities to prioritize maintenance and repair needs. Approves a contract with Short-Elliott-Hendrickson, Incorporated for $3,392,223.00 with an end date of 3-31-2027 for observational field assessments of targeted City-owned buildings/facilities and their respective building assets (i.e., building systems, components, and/or equipment), identifying existing and potential issues, assessing the remaining useful life of assets, and prioritization of maintenance and repair needs, citywide (DOTI-202683100). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 3-25-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231765",
+   "order": 53,
+   "agendaNumber": null,
+   "fileNumber": "26-0379",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Inliner Solutions, LLC. for the 2025 WMD Pipe and Manhole Rehabilitation Phase 3 that will rehabilitate deteriorating sanitary and storm pipes and manholes using trenchless methods. This project is part of the capital maintenance sub-program in the current 2022-2027 Six-Year Water Plan, citywide. Approves a contract with Inliner Solutions, LLC. for $4,866,681.50 for a term of NTP + 365 Days for the 2025 WMD Pipe and Manhole Rehabilitation Phase 3 that will rehabilitate deteriorating sanitary and storm pipes and manholes using trenchless methods. This project is part of the capital maintenance sub-program in the current 2022-2027 Six-Year Water Plan, citywide (DOTI-202582818). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-1-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231766",
+   "order": 54,
+   "agendaNumber": null,
+   "fileNumber": "26-0381",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and GOODLAND CONSTRUCTION, INC. for Project CCD FY18 HSIP PKG 2 Traffic Signal Replacement to update two (2) intersections, citywide. Approves a contract with GOODLAND CONSTRUCTION, INC. for $3,096,936.62 with a term of NTP + 246 Days for Project CCD FY18 HSIP PKG 2 Traffic Signal Replacement to update two (2) intersections, citywide (DOTI-202582284). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-1-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231767",
+   "order": 55,
+   "agendaNumber": null,
+   "fileNumber": "26-0394",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and GILMORE CONSTRUCTION CORPORATION for on-call airside facilities maintenance and repair services at Denver International Airport. Approves a contract with Gilmore Construction for $10,000,000.00 and for five years for on call airside facilities maintenance and repair services at Denver International Airport (DEN), in Council District 11 (PLANE-202579244). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-1-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231768",
+   "order": 56,
+   "agendaNumber": null,
+   "fileNumber": "26-0395",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and HENSEL PHELPS CONSTRUCTION CO. for on-call airside facilities maintenance and repair services at Denver International Airport. Approves a contract with Hensel Phelps Construction Company for $10,000,000.00 and for five years for on call airside facilities maintenance and repair services at Denver International Airport (DEN), in Council District 11 (PLANE-202683344). The last regularly scheduled Council meeting within the 30-day review period is on 5-4-2026. The Committee approved filing this item at its meeting on 4-1-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231769",
+   "order": 57,
+   "agendaNumber": null,
+   "fileNumber": "26-0400",
+   "title": "A resolution laying out, opening and establishing as part of the City street system a parcel of land as a public alley, bounded by North Clayton Street, East 2nd Avenue, North Detroit Street, and East 3rd Avenue. Dedicates a City-owned parcel of land as Public Right-of-Way as Public Alley, bounded by North Clayton Street, East 2nd Avenue, North Detroit Street, and East 3rd Avenue, in Council District 5. The Committee approved filing this item at its meeting on 4-1-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231770",
+   "order": 58,
+   "agendaNumber": null,
+   "fileNumber": "26-0401",
+   "title": "A resolution laying out, opening and establishing as part of the City street system a parcel of land as North Xanthia Street, located near the intersection of North Xanthia Street and East 37th Avenue. Dedicates a City-owned parcel of land as Public Right-of-Way as North Xanthia Street, located near the intersection of North Xanthia Street and East 37th Avenue, in Council District 8. The Committee approved filing this item at its meeting on 4-1-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231771",
+   "order": 59,
+   "agendaNumber": null,
+   "fileNumber": "26-0508",
+   "title": "A resolution authorizing and approving the expenditure and payment from the appropriation account designated “liability claims,” the sum of Thirty-Two Thousand Dollars and No Cents ($32,000.00) made payable to Savannah Yturria and Bachus and Schanker in full payment and satisfaction of all claims related to the civil action captioned Savannah Yturria v. Jodi Yaneza and City and County of Denver, which was filed in the Denver District Court for the State of Colorado, Case No. 2025CV034627. Settles a claim involving the Denver Department of Transportation and Infrastructure. This item was approved for filing at the Mayor-Council meeting on 4-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "231772",
+   "order": 60,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "BILLS FOR INTRODUCTION",
+   "matterType": null
+  },
+  {
+   "id": "231773",
+   "order": 61,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Community Planning and Housing Committee",
+   "matterType": null
+  },
+  {
+   "id": "231774",
+   "order": 62,
+   "agendaNumber": null,
+   "fileNumber": "26-0389",
+   "title": "A bill for an ordinance changing the zoning classification for 1057 South Gaylord Street in Washington Park, with a reasonable condition. Approves a map amendment to rezone property from U-MS-2 to U-MS-2 with Waivers, located at 1057 South Gaylord Street, in Council District 6. The Committee approved filing this item at its meeting on 3-31-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "231775",
+   "order": 63,
+   "agendaNumber": null,
+   "fileNumber": "26-0392",
+   "title": "A bill for an ordinance changing the zoning classification for 5101-5115 North Milwaukee Street in Elyria Swansea. Approves a map amendment to rezone property from E-SU-D to U-TU-C located at 5101-5115 N Milwaukee St, in Council District 9. The Committee approved filing this item at its meeting on 3-31-2026. This item was postponed at the 5-11-2026 meeting until 6-22-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "231776",
+   "order": 64,
+   "agendaNumber": null,
+   "fileNumber": "26-0431",
+   "title": "A bill for an ordinance authorizing a moratorium on data centers. Authorizes a moratorium on the acceptance or processing of certain permit and site development plan applications where a data center is the proposed primary use. The Committee approved filing this item at its meeting on 3-31-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "231813",
+   "order": 65,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "231777",
+   "order": 66,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Governance and Intergovernmental Relations Committee",
+   "matterType": null
+  },
+  {
+   "id": "231778",
+   "order": 67,
+   "agendaNumber": null,
+   "fileNumber": "26-0390",
+   "title": "A bill for an ordinance amending the classification and pay plan for employees in the Career Service and for certain employees not in the Career Service. Approves Classification Notice #1889. The Committee approved filing this item at its meeting on 3-31-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "231779",
+   "order": 68,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Parks, Art, and Culture Committee",
+   "matterType": null
+  },
+  {
+   "id": "231780",
+   "order": 69,
+   "agendaNumber": null,
+   "fileNumber": "26-0422",
+   "title": "A bill for an Ordinance approving a proposed donation of surplus American Bison from the City and County of Denver to American Indian Tribes and American Indian Non-Profit Organizations. Approves a bill for annual donation of bison to American Indian Tribes and American Indian Non-Profit. The program’s prior sunset is rescinded. The Committee approved filing this item at its meeting on 4-1-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "231781",
+   "order": 70,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "BILLS FOR FINAL CONSIDERATION",
+   "matterType": null
+  },
+  {
+   "id": "231808",
+   "order": 71,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "231804",
+   "order": 72,
+   "agendaNumber": null,
+   "fileNumber": "26-0366",
+   "title": "A bill for an ordinance authorizing expenditures in the General Government Special Revenue Fund based on a letter of intent from the United States of America to award funding to the City and County of Denver for the “Denver Great Kids Head Start FY 2026-2027” program. Establishes a budget based on a letter of intent to fund the Denver Great Kids Head Start Grant for the program period of July 1, 2026 to June 30, 2027. The Committee approved filing this item at its meeting on 3-24-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "231809",
+   "order": 73,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "South Platte River Committee",
+   "matterType": null
+  },
+  {
+   "id": "231805",
+   "order": 74,
+   "agendaNumber": null,
+   "fileNumber": "25-1861",
+   "title": "A bill for an ordinance vacating a portion of South Delaware Street between Interstate 25 and West Kentucky Avenue, with reservations. Approves a request for an Ordinance to vacate a portion of South Delaware Street between Interstate 25 and West Kentucky Avenue, with reservations, in Council District 7. The Committee approved filing this item at its meeting on 11-19-2025.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "231806",
+   "order": 75,
+   "agendaNumber": null,
+   "fileNumber": "25-2086",
+   "title": "A bill for an ordinance relinquishing an easement, in its entirety, reserved in Ordinance No. 522, Series of 1982, recorded with the Denver Clerk & Recorder at Book 2661, Page 377, located at 748 South Cherokee Street. Approves an Ordinance to relinquish the easement established in Vacating Ordinance No. 522, Series of 1982 in its entirety. Located at 748 South Cherokee Street, in Council District 7. The last regularly scheduled Council meeting within the 30-day review period is on 4-27-2026. The Committee approved filing this item at its meeting on 2-4-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "231807",
+   "order": 76,
+   "agendaNumber": null,
+   "fileNumber": "26-0336",
+   "title": "A bill for an ordinance relinquishing an easement, in its entirety, reserved in the Permanent Non-Exclusive Easement, recorded with the Denver Clerk & Recorder at Reception No. 2022049162, located at 3875 Walnut Street. Relinquishes the easement in its entirety established in the Permanent Non-Exclusive Easement (PNEE) Reception No. 2022049162, located at 3875 Walnut Street, in Council District 9. The last regularly scheduled Council meeting within the 30-day review period is on 4-27-2026. The Committee approved filing this item at its meeting on 3-25-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "231783",
+   "order": 77,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRE-RECESS ANNOUNCEMENT",
+   "matterType": null
+  },
+  {
+   "id": "231784",
+   "order": 78,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Council President Sandoval announced that tonight, there will be a required public hearing on Council Bill 26-0206, changing the zoning classification for 3601 North Monaco Street Parkway in Northeast Park Hill; a required public hearing on 26-0207, changing the zoning classification for 2625 East 3rd Avenue in Cherry Creek; and a required public hearing on Council Bill 26-0208, changing the zoning classification for multiple properties in Bear Valley, College View - South Platte, Harvey Park, Harvey Park South and Marston.",
+   "matterType": null
+  },
+  {
+   "id": "231785",
+   "order": 79,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RECESS",
+   "matterType": null
+  },
+  {
+   "id": "231786",
+   "order": 80,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCIL RECONVENES AND RESUMES ITS REGULAR SESSION",
+   "matterType": null
+  },
+  {
+   "id": "231787",
+   "order": 81,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "UNFINISHED BUSINESS",
+   "matterType": null
+  },
+  {
+   "id": "231814",
+   "order": 82,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "231788",
+   "order": 83,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS",
+   "matterType": null
+  },
+  {
+   "id": "231725",
+   "order": 84,
+   "agendaNumber": null,
+   "fileNumber": "26-0512",
+   "title": "A Proclamation Honoring the Life and Legacy of Crayton “CB” Jones Jr.",
+   "matterType": "Proclamation"
+  },
+  {
+   "id": "231726",
+   "order": 85,
+   "agendaNumber": null,
+   "fileNumber": "26-0513",
+   "title": "A Proclamation Celebrating the 10th Anniversary of Prodigy Ventures",
+   "matterType": "Proclamation"
+  },
+  {
+   "id": "231789",
+   "order": 86,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "REQUIRED PUBLIC HEARINGS - BILLS FOR FINAL CONSIDERATION",
+   "matterType": null
+  },
+  {
+   "id": "231790",
+   "order": 87,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Community Planning and Housing Committee",
+   "matterType": null
+  },
+  {
+   "id": "231791",
+   "order": 88,
+   "agendaNumber": null,
+   "fileNumber": "26-0206",
+   "title": "A bill for an ordinance changing the zoning classification for 3601 North Monaco Street Parkway in Northeast Park Hill. Approves a map amendment to rezone property from E-SU-Dx to E-TU-C, located at 3601 N Monaco Street Parkway, in Council District 8. The Committee approved filing this item at its meeting on 3-3-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "231792",
+   "order": 89,
+   "agendaNumber": null,
+   "fileNumber": "26-0207",
+   "title": "A bill for an ordinance changing the zoning classification for 2625 East 3rd Avenue in Cherry Creek. Approves a map amendment to rezone property from CCN with Conditions to C-CCN-4, located at 2625 East 3rd Avenue, in Council District 5. The Committee approved filing this item at its meeting on 3-3-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "231793",
+   "order": 90,
+   "agendaNumber": null,
+   "fileNumber": "26-0208",
+   "title": "A bill for an ordinance changing the zoning classification for multiple properties in Bear Valley, College View - South Platte, Harvey Park, Harvey Park South and Marston. Approves a map amendment to rezone multiple properties from PUD 580; PUD 94; PUD 364; PUD 234; PUD 418; PUD 632; PUD 311; PUD 252; B-2; B-2 w/waivers; B-3; B-3 w/waivers and conditions; B-4, UO-1, UO-2 w/waivers; B-4, UO-1, UO-2 w/waivers and conditions; S-CC-3; S-CC-3, UO-1, UO-2; S-MX-3; S-CC-3x; S-MX-3, UO-1, UO-2; S-MX-12; S-SU-D; I-MX-3 to S-MX-3A; S-MX-3A, UO-1, UO-2; S-MX-3A, UO-1; S-MX-12A; S-MX-3; S-MX-3, UO-1, UO-2; OS-A; and I-A in the Far Southwest Area Plan, in Council District 2. The Committee approved filing this item at its meeting on 3-3-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "231798",
+   "order": 91,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRE-ADJOURNMENT ANNOUNCEMENT",
+   "matterType": null
+  },
+  {
+   "id": "231799",
+   "order": 92,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Council President Sandoval announced that on Monday, May 11, 2026, Council will hold a required public hearing on Council Bill 26-0389, changing the zoning classification for 1057 South Gaylord Street in Washington Park, with a reasonable condition; and a required public hearing on Council Bill 26-0392, changing the zoning classification for 5101-5115 North Milwaukee Street in Elyria Swansea; and on Monday, May 18, 2026, Council will hold a required public hearing on Council Bill 26-0431, authorizing a moratorium on data centers. Any protests against Council Bills 26-0389 or 26-0392 must be filed with the Council Offices no later than noon on Monday, May 4, 2026, and any protests against Council Bill 26-0431 must be filed with the Council Offices no later than Monday, May 11, 2026.",
+   "matterType": null
+  },
+  {
+   "id": "231800",
+   "order": 93,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ADJOURN",
+   "matterType": null
+  },
+  {
+   "id": "231801",
+   "order": 94,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PENDING",
+   "matterType": null
+  },
+  {
+   "id": "231802",
+   "order": 95,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "FOR 4-27-2026",
+   "matterType": null
+  },
+  {
+   "id": "231794",
+   "order": 96,
+   "agendaNumber": null,
+   "fileNumber": "26-0230",
+   "title": "A bill for an ordinance changing the zoning classification for 4211 North Hooker Street in Berkeley. Approves a map amendment to rezone property from PUD-547 to U-SU-C, CO-6, located at 4211 North Hooker Street in Council District 1. The Committee approved filing this item at its meeting on 3-10-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "231803",
+   "order": 97,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "FOR 5-4-2026",
+   "matterType": null
+  },
+  {
+   "id": "231795",
+   "order": 98,
+   "agendaNumber": null,
+   "fileNumber": "26-0344",
+   "title": "A bill for an ordinance amending the Denver Zoning Code, concerning approval periods for site development plans. Amends The Denver Zoning Code to extend the period of validity for Site Development Plans. If ordered published, a public hearing will be held on Monday, 5-4-2026. The Committee approved filing this item at its meeting on 3-24-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "231796",
+   "order": 99,
+   "agendaNumber": null,
+   "fileNumber": "26-0345",
+   "title": "A bill for an ordinance changing the zoning classification for 992 North Knox Court in Villa Park. Approves a map amendment to rezone property from E-SU-D to E-MS-3, located at 992 North Knox Court, in Council District 3. The Committee approved filing this item at its meeting on 3-24-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "231797",
+   "order": 100,
+   "agendaNumber": null,
+   "fileNumber": "26-0346",
+   "title": "A bill for an ordinance changing the zoning classification for 1453 North Wabash Street in East Colfax. Approves a map amendment to rezone property from E-TU-B to E-MS-3, located at 1453 North Wabash Street, in Council District 8. The Committee approved filing this item at its meeting on 3-24-2026.",
+   "matterType": "Bill"
+  }
+ ]
+}

@@ -1,0 +1,554 @@
+{
+ "client": "denver",
+ "eventId": 12842,
+ "date": "2026-08-03",
+ "body": "City Council",
+ "mediaId": "20321",
+ "sourceUrl": "https://denver.legistar.com/MeetingDetail.aspx?LEGID=12842&GID=655&G=928A1C29-26D7-4A5D-8DD4-947A533B1CC6",
+ "lines": [
+  {
+   "id": "236363",
+   "order": 1,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PLEDGE OF ALLEGIANCE",
+   "matterType": null
+  },
+  {
+   "id": "236364",
+   "order": 2,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "LAND ACKNOWLEDGEMENT",
+   "matterType": null
+  },
+  {
+   "id": "236365",
+   "order": 3,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ROLL CALL",
+   "matterType": null
+  },
+  {
+   "id": "236366",
+   "order": 4,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "APPROVAL OF THE MINUTES",
+   "matterType": null
+  },
+  {
+   "id": "236367",
+   "order": 5,
+   "agendaNumber": null,
+   "fileNumber": "26-1136",
+   "title": "Minutes of Monday, July 27, 2026",
+   "matterType": "Approved Minutes"
+  },
+  {
+   "id": "236368",
+   "order": 6,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCIL ANNOUNCEMENTS",
+   "matterType": null
+  },
+  {
+   "id": "236369",
+   "order": 7,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRESENTATIONS",
+   "matterType": null
+  },
+  {
+   "id": "236370",
+   "order": 8,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COMMUNICATIONS",
+   "matterType": null
+  },
+  {
+   "id": "236517",
+   "order": 9,
+   "agendaNumber": null,
+   "fileNumber": "26-1110",
+   "title": "A letter dated Friday, July 24, 2026, from Nicole C. Doheny, Manager of Finance, that in accordance with the Denver Revised Municipal Code Section 53-3(b), the Department of Finance is submitting the Denver City Council a revision to the Treasury Tax Rule 004. The Treasury Tax Rule 004 has been updated to align with recent changes to the tax return filing frequencies due based upon sales volumes that the State of Colorado also adopted. Denver's filing frequency should match the State's as to when taxes need to be filed to create simplicity for the business community. The Department of Finance have also updated the frequencies in which Occupational Privilege tax returns may be filed. These updates are not expected to result in any cost impacts to the City. They may have very minimal revenue receipt timing impacts, allowing very small businesses to file less frequently if they elect to change. In accordance with DRMC 53-3(b)(3), Treasury Rule 004 will take effect 60 days after this notice, on September 18, 2026.",
+   "matterType": "Communication"
+  },
+  {
+   "id": "236371",
+   "order": 10,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS",
+   "matterType": null
+  },
+  {
+   "id": "236400",
+   "order": 11,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RECAP OF BILLS TO BE CALLED OUT",
+   "matterType": null
+  },
+  {
+   "id": "236423",
+   "order": 12,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "236372",
+   "order": 13,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RESOLUTIONS",
+   "matterType": null
+  },
+  {
+   "id": "236373",
+   "order": 14,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "City Council - Direct Files",
+   "matterType": null
+  },
+  {
+   "id": "236374",
+   "order": 15,
+   "agendaNumber": null,
+   "fileNumber": "26-1144",
+   "title": "A resolution approving an expenditure of eight thousand dollars from the City Council Special Revenue Fund for arbitration services. Approves an expenditure of eight thousand dollars from the City Council Special Revenue Fund for arbitration services. Council member Flynn approved direct filing this item on 7-29-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "236375",
+   "order": 16,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "236376",
+   "order": 17,
+   "agendaNumber": null,
+   "fileNumber": "26-1037",
+   "title": "A resolution approving a proposed Second Amendatory Agreement among the City and County of Denver, Clyfford Still Museum, and Denver Art Museum for joint use area utilities and allocation of costs between Clyfford Still Museum and Denver Art Museum, in Council District 10. Amends a non-financial joint use agreement with Clyfford Still Museum to add one year for a new end date of 6-30-2027 for joint use area utilities and allocation of costs between Clyfford Still Museum and Denver Art Museum, in Council District 10 (GENRL-201102531/GENRL-202684804-02). The last regularly scheduled Council meeting within the 30-day review period is on 8-24-2026. The Committee approved filing this item at its meeting on 7-21-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "236426",
+   "order": 18,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "South Platte River Committee",
+   "matterType": null
+  },
+  {
+   "id": "236378",
+   "order": 19,
+   "agendaNumber": null,
+   "fileNumber": "26-1056",
+   "title": "A resolution granting a revocable permit to KSE Parking, LLC, to encroach into the right-of-way at 1000 Chopper Circle. Grants a revocable permit, subject to certain terms and conditions, to KSE Parking, LLC, their successors and assigns, to encroach into the right-of-way with a pedestrian bridge, ramp and stairs at 1000 Chopper Circle, in Council District 3. The Committee approved filing this item at its meeting on 7-22-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "236518",
+   "order": 20,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "236379",
+   "order": 21,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Transportation and Infrastructure Committee",
+   "matterType": null
+  },
+  {
+   "id": "236380",
+   "order": 22,
+   "agendaNumber": null,
+   "fileNumber": "26-1032",
+   "title": "A resolution approving a proposed Amendatory Agreement between the City and County of Denver and Woolpert, Inc. for on-call land surveying professional services. No change to contract capacity, citywide. Amends a contract with Woolpert, Inc. to add two years for a new end date of 10-25-2028 for on-call land surveying professional services. No change to contract capacity, citywide (DOTI-202369453/DOTI-202684473-01). The last regularly scheduled Council meeting within the 30-day review period is on 8-24-2026. The Committee approved filing this item at its meeting on 7-22-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "236381",
+   "order": 23,
+   "agendaNumber": null,
+   "fileNumber": "26-1033",
+   "title": "A resolution approving a proposed Amendatory Agreement between the City and County of Denver and OLSSON, INC. for on-call land surveying professional services. No change to contract capacity, citywide. Amends a contract with OLSSON, INC. to add two years for a new end date of 10-25-2028 for on-call land surveying professional services. No change to contract capacity, citywide (DOTI-202369452/DOTI-202684472-01). The last regularly scheduled Council meeting within the 30-day review period is on 8-24-2026. The Committee approved filing this item at its meeting on 7-22-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "236382",
+   "order": 24,
+   "agendaNumber": null,
+   "fileNumber": "26-1034",
+   "title": "A resolution approving a proposed Amendatory Agreement between the City and County of Denver and MERRICK & COMPANY for on-call land surveying professional services. No change to contract capacity, citywide. Amends a contract with MERRICK & COMPANY to add two years to the term for a new end date of 10-25-2028 for on-call land surveying professional services. No change to contract capacity, citywide (DOTI-202369451/DOTI-202684471-01). The last regularly scheduled Council meeting within the 30-day review period is on 8-24-2026. The Committee approved filing this item at its meeting on 7-22-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "236383",
+   "order": 25,
+   "agendaNumber": null,
+   "fileNumber": "26-1035",
+   "title": "A resolution approving a proposed Amendatory Agreement between the City and County of Denver and JACOBS ENGINEERING GROUP INC. for on-call land surveying professional services. No change to contract capacity, citywide. Amends a contract with JACOBS ENGINEERING GROUP INC. to add two years for a new end date of 10-25-2028 for on-call land surveying professional services. No change to contract capacity, citywide (DOTI-202369450/DOTI-202684470-01). The last regularly scheduled Council meeting within the 30-day review period is on 8-24-2026. The Committee approved filing this item at its meeting on 7-22-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "236384",
+   "order": 26,
+   "agendaNumber": null,
+   "fileNumber": "26-1038",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and JanCo FS 3, LLC for total property management services at 4347 Airport Way, Denver, Colorado, for Denver International Airport. Approves a contract with Janco FS 3, LLC, dba Velociti Services for $3,500,000.00 and for three years with two, one-year options to extend for total property management services at 4347 Airport Way, Denver, Colorado, in Council District 11. (PLANE-202683187). The last regularly scheduled Council meeting within the 30-day review period is on 8-24-2026. The Committee approved filing this item at its meeting on 7-22-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "236385",
+   "order": 27,
+   "agendaNumber": null,
+   "fileNumber": "26-1039",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Western Delivery Solutions, LLC to lease office space, with rates and charges, for the purpose of transporting services of lost and delayed luggage retrieval and expedited delivery to passengers’ homes and hotels at Denver International Airport. Approves a facility lease agreement with Western Delivery Solutions, LLC for rates and charges and for one year with two, one-year options to extend to lease 182.04 square feet of space within DEN’s main Terminal for the purpose of transporting services of lost and delayed luggage retrieval and expedited delivery to passengers homes and hotels at Denver International Airport, in Council District 11 (PLANE-202581344). The last regularly scheduled Council meeting within the 30-day review period is on 8-24-2026. The Committee approved filing this item at its meeting on 7-22-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "236427",
+   "order": 28,
+   "agendaNumber": null,
+   "fileNumber": "26-1140",
+   "title": "A resolution authorizing and approving the expenditure and payment from the appropriation account designated “liability claims,” the sum of Thirty Thousand Dollars and No Cents ($30,000.00) made payable to Zsanae Martinez and AJP Law, in full payment and satisfaction of all claims related to the civil action captioned Zsanae Martinez and Larissa Pacheco v. Jose Duran and City & County of Denver which was filed in the District Court, City and County of Denver, Colorado Case No. 2025CV33437. A resolution authorizing and approving the expenditure and payment from the appropriation account designated “liability claims,” the sum of Thirty Thousand Dollars and No Cents ($30,000.00) made payable to Zsanae Martinez and AJP Law, in full payment and satisfaction of all claims related to the civil action captioned Zsanae Martinez and Larissa Pacheco v. Jose Duran and City & County of Denver which was filed in the District Court, City and County of Denver, Colorado Case No. 2025CV33437. Settles a claim involving the Department of Transportation and Infrastructure. This item was approved for filing at the Mayor-Council meeting on 7-28-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "236428",
+   "order": 29,
+   "agendaNumber": null,
+   "fileNumber": "26-1141",
+   "title": "A resolution authorizing and approving the expenditure and payment from the appropriation account designated “liability claims,” the sum of Fifteen Thousand Dollars and No Cents ($15,000.00) made payable to Larissa Pacheco and AJP Law, in full payment and satisfaction of all claims related to the civil action captioned Zsanae Martinez and Larissa Pacheco v. Jose Duran and City & County of Denver which was filed in the District Court, City and County of Denver, Colorado Case No. 2025CV33437. A resolution authorizing and approving the expenditure and payment from the appropriation account designated “liability claims,” the sum of Fifteen Thousand Dollars and No Cents ($15,000.00) made payable to Larissa Pacheco and AJP Law, in full payment and satisfaction of all claims related to the civil action captioned Zsanae Martinez and Larissa Pacheco v. Jose Du-ran and City & County of Denver which was filed in the District Court, City and County of Denver, Colorado Case No. 2025CV33437. Settles a claim involving the Department of Transportation and Infrastructure. This item was approved for filing at the Mayor-Council meeting on 7-28-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "236519",
+   "order": 30,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "236386",
+   "order": 31,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "BILLS FOR INTRODUCTION",
+   "matterType": null
+  },
+  {
+   "id": "236387",
+   "order": 32,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "236388",
+   "order": 33,
+   "agendaNumber": null,
+   "fileNumber": "26-0992",
+   "title": "A bill for an ordinance authorizing capital equipment purchases from the Arts and Venues Special Revenue Fund. Approves the capital equipment purchases of a forklift and floor scrubber from the Arts and Venues Special Revenue Fund 15815, citywide. The Committee approved filing this item at its meeting on 7-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "236389",
+   "order": 34,
+   "agendaNumber": null,
+   "fileNumber": "26-1041",
+   "title": "A bill for an ordinance authorizing a capital equipment purchase from the Airport Enterprise Fund. Approves the capital equipment purchase of a 2026 Tyler Ice Airfield De-Ice vehicle from the Airport Enterprise Fund (73810) to support Airfield Snow Removal Operations at Denver International Airport, in Council District 11. The Committee approved filing this item at its meeting on 7-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "236390",
+   "order": 35,
+   "agendaNumber": null,
+   "fileNumber": "26-1042",
+   "title": "A bill for an ordinance establishing a new Fund in the Agency Fund Series for the “Universal Recycling and Composting Ordinance” Program. Establishes the “Universal Recycling and Composting” Fund in the Agency Fund Series to receive deposits as required under the Universal Recycling and Composting Ordinance (URCO) and remit nonrefundable deposits to the General Fund, approved via Ordinance 628, Series of 2025. The Committee approved filing this item at its meeting on 7-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "236391",
+   "order": 36,
+   "agendaNumber": null,
+   "fileNumber": "26-1043",
+   "title": "A bill for an ordinance designating certain properties as being required for public use and granting the authority to acquire through negotiated purchase or through condemnation proceedings of fee simple, easement and other interests as needed for the completion of the Quebec & Airlawn Bridge Project, located in the area of Quebec Street, between Sandown Road and I-70, in Council District 8. Approves a Land Acquisition Ordinance designating certain properties as being required for public use and authorizing use and acquisition thereof by negotiated purchase or through condemnation proceedings of fee simple, easement and other interests as needed for the completion of the Quebec & Airlawn Bridge Project, located in the area of Quebec Street, between Sandown Road and I-70, in Council District 8. The last regularly scheduled Council meeting within the 30-day review period is on 8-24-2026. The Committee approved filing this item at its meeting on 7-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "236392",
+   "order": 37,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Governance and Intergovernmental Relations Committee",
+   "matterType": null
+  },
+  {
+   "id": "236393",
+   "order": 38,
+   "agendaNumber": null,
+   "fileNumber": "26-1040",
+   "title": "A bill for an ordinance amending the classification and pay plan for employees in the Career Service and for certain employees not in the Career Service. Approves Classification Notices #1881, #1882, #1883, #1884, #1885, #1886, #1887, #1888, #1890, #1893, #1894, #1895, #1896, #1898. The Committee approved filing this item at its meeting on 7-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "236394",
+   "order": 39,
+   "agendaNumber": null,
+   "fileNumber": "26-1048",
+   "title": "A bill for an ordinance submitting to a vote of the qualified and registered electors of the City and County of Denver at a special municipal election on November 3, 2026, a proposed amendment to the Charter of the City and County of Denver modernizing the sections concerning the Civil Service Commission and the Department of Safety. Submits to a vote of the qualified and registered electors of the City and County of Denver at a special municipal election on November 3, 2026, a proposed amendment to the Charter of the City and County of Denver modernizing the sections concerning the Civil Service Commission and the Department of Safety. The Committee approved filing this item at its meeting on 7-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "236395",
+   "order": 40,
+   "agendaNumber": null,
+   "fileNumber": "26-1055",
+   "title": "A bill for an ordinance conforming the municipal code upon passage of a charter amendment modernizing the sections concerning the Civil Service Commission and the Department of Safety. Conforms the municipal code upon passage of a charter amendment modernizing the sections concerning the Civil Service Commission and the Department of Safety. The Committee approved filing this item at its meeting on 7-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "236520",
+   "order": 41,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "236396",
+   "order": 42,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "South Platte River Committee",
+   "matterType": null
+  },
+  {
+   "id": "236397",
+   "order": 43,
+   "agendaNumber": null,
+   "fileNumber": "26-1044",
+   "title": "A bill for an ordinance approving a proposed Fifth Amendatory Agreement between the City and County of Denver and Urban Drainage and Flood Control District, to design and construct improvements to Sanderson Gulch. No change to agreement term, in Council District 7. Amends an intergovernmental agreement with Urban Drainage and Flood Control District dba Mile High Flood District (MHFD) to add $7,077,956.00 for a new total of $22,166,098.74 to design and construct improvements to Sanderson Gulch. No change to agreement term, in Council District 7 (DOTI-202159502/DOTI-202684938-05). The last regularly scheduled Council meeting within the 30-day review period is on 8-24-2026. The Committee approved filing this item at its meeting on 7-29-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "236398",
+   "order": 44,
+   "agendaNumber": null,
+   "fileNumber": "26-1045",
+   "title": "A bill for an ordinance authorizing an appropriation in the Wastewater Management Division Urban Drainage and Flood Control District Tracking Fund. Approves an appropriation of $5,912,874.00 in the Wastewater Management Division Urban Drainage and Flood Control District Tracking Fund (72701) for the Sanderson Gulch Design and Construction Improvement Project that is co-funded by the Mile High Flood District, citywide. The Committee approved filing this item at its meeting on 7-22-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "236399",
+   "order": 45,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "BILLS FOR FINAL CONSIDERATION",
+   "matterType": null
+  },
+  {
+   "id": "236422",
+   "order": 46,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "City Council - Direct Files",
+   "matterType": null
+  },
+  {
+   "id": "236412",
+   "order": 47,
+   "agendaNumber": null,
+   "fileNumber": "26-1107",
+   "title": "A bill for an ordinance authorizing a rescission from General Fund Contingency and an appropriation in the General Fund, to make a cash transfer to and appropriation in the Liability Claims Special Revenue Fund. Authorizes a rescission of $18,800,000.00 from General Fund Contingency to make a cash transfer and an appropriation in the Liability Claims Special Revenue Fund. Council President Romero Campbell approved filing this item on 7-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "236429",
+   "order": 48,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "236421",
+   "order": 49,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Community Planning and Housing Committee",
+   "matterType": null
+  },
+  {
+   "id": "236413",
+   "order": 50,
+   "agendaNumber": null,
+   "fileNumber": "26-1024",
+   "title": "A bill for an ordinance approving a proposed Agreement between the City and County of Denver and HNTB, for consultant services to execute the Equitable TOD Implementation Plan for the Federal BRT Corridor, in Districts 1, 2, 3, and 7. Approves a grant agreement with HNTB for $1,600,000.00 with an end date of 8-31-2029 for consultant services to execute the Equitable TOD Implementation Plan for the Federal BRT Corridor, in Districts 1, 2, 3, and 7 (CPLAN-202685028). The last regularly scheduled Council meeting within the 30-day review period is on 8-17-2026. The Committee approved filing this item at its meeting on 7-14-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "236420",
+   "order": 51,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "236479",
+   "order": 52,
+   "agendaNumber": null,
+   "fileNumber": "26-0921",
+   "title": "A bill for an ordinance amending Chapters 6, 7, 12, 28, 32, and 53 of the Denver Revised Municipal Code repealing outdated amusement and cabaret license types, modernizing licensing provisions relating to entertainment licenses, updating application and license fees, and making conforming amendments to the Code. A bill for an ordinance amending Chapters 6, 7, 12, and 32, and 53 of the Denver Revised Municipal Code repealing outdated amusement and cabaret license types, modernizing licensing provisions relating to entertainment licenses, updating application and license fees, and making conforming amendments to the Code. The Committee approved filing this item at its meeting on 6-23-2026. This item was postponed at the 7-20-2026 meeting until 8-3-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "236414",
+   "order": 53,
+   "agendaNumber": null,
+   "fileNumber": "26-1000",
+   "title": "A bill for an ordinance making a rescission from and an appropriation in the Culture and Recreation Special Revenue Fund Series to make a cash transfer to and appropriation in the Parks Legacy Capital Improvement Fund. Approves a rescission and an appropriation of $3,195,280.00 in the Parks Legacy Special Revenue Fund (15828) and makes a transfer to and an appropriation in the Parks Legacy Improvement Projects Fund (36050) to be utilized for the acquisition of 1028 North Acoma Street in the Civic Center Neighborhood, in Council District 10. The Committee approved filing this item at its meeting on 7-14-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "236521",
+   "order": 54,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "236419",
+   "order": 55,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Health and Safety Committee",
+   "matterType": null
+  },
+  {
+   "id": "236415",
+   "order": 56,
+   "agendaNumber": null,
+   "fileNumber": "26-1010",
+   "title": "A bill for an ordinance approving a proposed Intergovernmental Agreement between the City and County of Denver and Regents of the University of Colorado Children's Hospital Immunodeficiency Program, to provide care, treatment, and supportive services to individuals living with HIV/AIDS in the Denver Transitional Grant Area (TGA), citywide. Approves an intergovernmental agreement with Regents of the University of Colorado Children’s Hospital Immunodeficiency Program for $1,344,756.00 with an end date of 2-28-2031 to provide care, treatment, and supportive services to individuals living with HIV/AIDS in the Denver Transitional Grant Area (TGA), citywide (ENVHL-202683898). The last regularly scheduled Council meeting within the 30-day review period is on 8-17-2026. The Committee approved filing this item at its meeting on 7-15-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "236416",
+   "order": 57,
+   "agendaNumber": null,
+   "fileNumber": "26-1011",
+   "title": "A bill for an ordinance approving a proposed Contract between the City and County of Denver and Colorado Department of Human Services, to provide DHS programs with access to and use of Equifax Verification Services (\"EVS\"). Approves an intergovernmental agreement with Colorado Department of Human Services - Division of Economic and Workforce Support for $1,968,119.00 with an end date of 6-30-2027 to provide DHS programs with access to and use of Equifax Verification Services (“EVS”), citywide (SOCSV-202685064). The last regularly scheduled Council meeting within the 30-day review period is on 8-17-2026. The Committee approved filing this item at its meeting on 7-15-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "236418",
+   "order": 58,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "South Platte River Committee",
+   "matterType": null
+  },
+  {
+   "id": "236417",
+   "order": 59,
+   "agendaNumber": null,
+   "fileNumber": "26-1019",
+   "title": "A bill for an ordinance vacating a portion of East 49th Avenue at 510 East 51st Avenue, with reservations. Vacates a portion of East 49th Avenue at 510 East 51st Avenue, with reservations, in Council District 9. The Committee approved filing this item at its meeting on 7-22-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "236401",
+   "order": 60,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRE-RECESS ANNOUNCEMENT",
+   "matterType": null
+  },
+  {
+   "id": "236403",
+   "order": 61,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RECESS",
+   "matterType": null
+  },
+  {
+   "id": "236404",
+   "order": 62,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCIL RECONVENES AND RESUMES ITS REGULAR SESSION",
+   "matterType": null
+  },
+  {
+   "id": "236405",
+   "order": 63,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "UNFINISHED BUSINESS",
+   "matterType": null
+  },
+  {
+   "id": "236406",
+   "order": 64,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS",
+   "matterType": null
+  },
+  {
+   "id": "236407",
+   "order": 65,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PUBLIC HEARINGS - BILLS FOR FINAL CONSIDERATION",
+   "matterType": null
+  },
+  {
+   "id": "236408",
+   "order": 66,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRE-ADJOURNMENT ANNOUNCEMENT",
+   "matterType": null
+  },
+  {
+   "id": "236410",
+   "order": 67,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ADJOURN",
+   "matterType": null
+  },
+  {
+   "id": "236411",
+   "order": 68,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PENDING",
+   "matterType": null
+  }
+ ]
+}

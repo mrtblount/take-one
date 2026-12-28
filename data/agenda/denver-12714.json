@@ -1,0 +1,754 @@
+{
+ "client": "denver",
+ "eventId": 12714,
+ "date": "2026-05-18",
+ "body": "City Council",
+ "mediaId": "20178",
+ "sourceUrl": "https://denver.legistar.com/MeetingDetail.aspx?LEGID=12714&GID=655&G=928A1C29-26D7-4A5D-8DD4-947A533B1CC6",
+ "lines": [
+  {
+   "id": "233171",
+   "order": 1,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PLEDGE OF ALLEGIANCE",
+   "matterType": null
+  },
+  {
+   "id": "233172",
+   "order": 2,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "LAND ACKNOWLEDGEMENT",
+   "matterType": null
+  },
+  {
+   "id": "233173",
+   "order": 3,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ROLL CALL",
+   "matterType": null
+  },
+  {
+   "id": "233174",
+   "order": 4,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "APPROVAL OF THE MINUTES",
+   "matterType": null
+  },
+  {
+   "id": "233181",
+   "order": 5,
+   "agendaNumber": null,
+   "fileNumber": "26-0691",
+   "title": "Minutes of Monday, May 11, 2026",
+   "matterType": "Approved Minutes"
+  },
+  {
+   "id": "233175",
+   "order": 6,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCIL ANNOUNCEMENTS",
+   "matterType": null
+  },
+  {
+   "id": "233176",
+   "order": 7,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRESENTATIONS",
+   "matterType": null
+  },
+  {
+   "id": "233177",
+   "order": 8,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COMMUNICATIONS",
+   "matterType": null
+  },
+  {
+   "id": "233261",
+   "order": 9,
+   "agendaNumber": null,
+   "fileNumber": "26-0703",
+   "title": "General Fund Financial Status Report - Q1 2026",
+   "matterType": "Communication"
+  },
+  {
+   "id": "233178",
+   "order": 10,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS",
+   "matterType": null
+  },
+  {
+   "id": "233234",
+   "order": 11,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RECAP OF BILLS TO BE CALLED OUT",
+   "matterType": null
+  },
+  {
+   "id": "233179",
+   "order": 12,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RESOLUTIONS",
+   "matterType": null
+  },
+  {
+   "id": "233182",
+   "order": 13,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Community Planning and Housing Committee",
+   "matterType": null
+  },
+  {
+   "id": "233183",
+   "order": 14,
+   "agendaNumber": null,
+   "fileNumber": "26-0503",
+   "title": "A resolution approving a proposed Amendatory Agreement between the City and County of Denver and ServiceSource Inc. to fund the Denver Day Works Program providing participant wages and support, staff salaries, and program operations, citywide. Amends a contract with ServiceSource to add $413,000.00 and to add nine months for a new end date of 12-31-2026 to fund the Denver Day Works Program (DDW) providing participant wages and support, staff salaries, and program operations, citywide (HOST-202582806/HOST-202684084-01). The last regularly scheduled Council meeting within the 30-day review period is on 6-8-2026. The Committee approved filing this item at its meeting on 4-14-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233184",
+   "order": 15,
+   "agendaNumber": null,
+   "fileNumber": "26-0562",
+   "title": "A resolution to waive the City and County’s right of first refusal and right of first offer provided by State law pursuant to C.R.S. § 29-4-1202 and C.R.S. §29-4-1203, respectively. Approves the resolution to waive the City and County’s Right of First Refusal and Right of First Offer provided by state law, HB 24-1175. This resolution accompanies the Preservation of Affordable Housing Ordinance request. The Committee approved filing this item at its meeting on 4-28-2026. This item was postponed at the 5-11-2026 meeting until 5-18-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233185",
+   "order": 16,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "233186",
+   "order": 17,
+   "agendaNumber": null,
+   "fileNumber": "26-0504",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and AFL Maintenance Group, Incorporated, to provide janitorial services for Group 5, citywide excluding Denver International Airport. Approves a contract with AFL Maintenance Group, Incorporated dba American Facility Services Group, Inc. for $3,750,000.00 with an end date of 4-30-2029 to provide janitorial services for Groups 5, citywide excluding Denver International Airport (GENRL-202683988). The last regularly scheduled Council meeting within the 30-day review period is on 6-1-2026. The Committee approved filing this item at its meeting on 4-28-2026. This item was called out at the 5-11-2026 meeting for a one-week postponement to the next regular Council meeting on 5-18-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233187",
+   "order": 18,
+   "agendaNumber": null,
+   "fileNumber": "26-0505",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and CCS Facility Services - Colorado Inc., to provide citywide janitorial services, specifically for Groups 1, 2, 3, 4, and 6, citywide excluding Denver International Airport. Approves a contract with CCS Facility Services - Colorado Inc. for $21,750,000.00 with an end date of 4-30-2029 to provide citywide janitorial services, specifically for Groups 1, 2, 3, 4, and 6, citywide excluding Denver International Airport (GENRL-202683966). The last regularly scheduled Council meeting within the 30-day review period is on 6-1-2026. The Committee approved filing this item at its meeting on 4-28-2026. This item was called out at the 5-11-2026 meeting for a one-week postponement to the next regular Council meeting on 5-18-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233188",
+   "order": 19,
+   "agendaNumber": null,
+   "fileNumber": "26-0582",
+   "title": "A resolution approving a proposed Amendment to a Master Purchase Order between the City and County of Denver and BSN Sports, LLC, to add funds to purchase logoed sports apparel and accessories for use by Denver Parks and Recreation, citywide. Amends a Master Purchase Order with BSN Sports, LLC to add $450,000.00 for a new total of $900,000.00 to purchase logoed sports apparel and accessories throughout the identified term products for use by Denver Parks and Recreation. No change to purchase order term, citywide (SC-00008953). The last regularly scheduled Council meeting within the 30-day review period is on 6-8-2026. The Committee approved filing this item at its meeting on 5-5-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233189",
+   "order": 20,
+   "agendaNumber": null,
+   "fileNumber": "26-0592",
+   "title": "A resolution approving a proposed Amendment to a Master Purchase Order between the City and County of Denver and Rush Truck Centers of Colorado, Inc., to add funds and extend the Term to provide new Medium and Heavy Duty Truck parts and services for city-owned domestic product line commercial vehicles, citywide. Amends a Master Purchase Order with Rush Truck Centers of Colorado, Inc. by adding $750,000.00 for a new total of $2,750,000.00 to provide new Medium and Heavy Duty Truck parts and services for city-owned domestic product line commercial vehicles. No change to purchase order term, citywide (SC-00007097). The last regularly scheduled Council meeting within the 30-day review period is on 6-8-2026. The Committee approved filing this item at its meeting on 5-5-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233190",
+   "order": 21,
+   "agendaNumber": null,
+   "fileNumber": "26-0593",
+   "title": "A resolution approving a proposed Purchase Order between the City and County of Denver and Wagner Equipment CO. for a one-time purchase of one new 966XE Wheel Loader with Waste Package, citywide. Approves a Purchase Order with Wagner Equipment CO for $590,988.00 for a one-time purchase of one new 966XE Wheel Loader with Waste Package, citywide (PO-00182641). The last regularly scheduled Council meeting within the 30-day review period is on 6-8-2026. The Committee approved filing this item at its meeting on 5-5-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233262",
+   "order": 22,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "233191",
+   "order": 23,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Governance and Intergovernmental Relations Committee",
+   "matterType": null
+  },
+  {
+   "id": "233192",
+   "order": 24,
+   "agendaNumber": null,
+   "fileNumber": "26-0575",
+   "title": "A resolution approving the City Council reappointment of Gary Johnson to the Board of Transportation and Infrastructure. Approves the City Council reappointment of Gary Johnson to the Board of Transportation and Infrastructure for a term effective 6-1-2026 and ending 6-1-2028, or until a successor is duly appointed. The Committee approved filing this item at its meeting on 5-5-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233193",
+   "order": 25,
+   "agendaNumber": null,
+   "fileNumber": "26-0576",
+   "title": "A resolution approving the City Council reappointment of Joe Levi to the Board of Transportation and Infrastructure. Approves the City Council reappointment of Joe Levi to the Board of Transportation and Infrastructure for a term effective 6-1-2026 and ending 6-1-2028, or until a successor is duly appointed. The Committee approved filing this item at its meeting on 5-5-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233194",
+   "order": 26,
+   "agendaNumber": null,
+   "fileNumber": "26-0577",
+   "title": "A resolution approving the City Council reappointment of June Churchill to the Board of Transportation and Infrastructure. Approves the City Council reappointment of June Churchill to the Board of Transportation and Infrastructure for a term effective 6-1-2026 and ending 6-1-2028, or until a successor is duly appointed. The Committee approved filing this item at its meeting on 5-5-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233195",
+   "order": 27,
+   "agendaNumber": null,
+   "fileNumber": "26-0578",
+   "title": "A resolution approving the appointment of Donna Lurie to the permanent panel of arbitrators created by City Council pursuant to Charter §9.10.4(C) and to the permanent panel of mediators created by City Council pursuant to Charter §9.10.7(B). Approves the City Council appointment of Donna Lurie to the permanent panel of arbitrators created by City Council pursuant to Charter §9.10.4(C) and to the permanent panel of mediators created by City Council pursuant to Charter §9.10.7(B), for a term effective immediately and expiring on 5-1-2032, unless removed from the permanent panel by passage of a resolution or ordinance by City Council. The Committee approved filing this item at its meeting on 5-5-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233196",
+   "order": 28,
+   "agendaNumber": null,
+   "fileNumber": "26-0579",
+   "title": "A resolution approving the appointment of Jaye Bailey to the permanent panel of arbitrators created by City Council pursuant to Charter §9.10.4(C) and to the permanent panel of mediators created by City Council pursuant to Charter §9.10.7(B). Approves the City Council appointment of Jaye Bailey to the permanent panel of arbitrators created by City Council pursuant to Charter §9.10.4(C) and to the permanent panel of mediators created by City Council pursuant to Charter §9.10.7(B), for a term effective immediately and expiring on 5-1-2032, unless removed from the permanent panel by passage of a resolution or ordinance by City Council. The Committee approved filing this item at its meeting on 5-5-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233197",
+   "order": 29,
+   "agendaNumber": null,
+   "fileNumber": "26-0580",
+   "title": "A resolution approving the appointment of Mark Travis to the permanent panel of arbitrators created by City Council pursuant to Charter §9.10.4(C) and to the permanent panel of mediators created by City Council pursuant to Charter §9.10.7(B). Approves the City Council appointment of Mark Travis to the permanent panel of arbitrators created by City Council pursuant to Charter §9.10.4(C) and to the permanent panel of mediators created by City Council pursuant to Charter §9.10.7(B), for a term effective immediately and expiring on 5-1-2032, unless removed from the permanent panel by passage of a resolution or ordinance by City Council. The Committee approved filing this item at its meeting on 5-5-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233198",
+   "order": 30,
+   "agendaNumber": null,
+   "fileNumber": "26-0581",
+   "title": "A resolution approving the appointment of Gina Roccanova to the permanent panel of arbitrators created by City Council pursuant to Charter §9.10.4(C) and to the permanent panel of mediators created by City Council pursuant to Charter §9.10.7(B). Approves the City Council appointment of Gina Roccanova to the permanent panel of arbitrators created by City Council pursuant to Charter §9.10.4(C) and to the permanent panel of mediators created by City Council pursuant to Charter §9.10.7(B), for a term effective immediately and expiring on 5-1-2032, unless removed from the permanent panel by passage of a resolution or ordinance by City Council. The Committee approved filing this item at its meeting on 5-5-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233263",
+   "order": 31,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "233199",
+   "order": 32,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Health and Safety Committee",
+   "matterType": null
+  },
+  {
+   "id": "233200",
+   "order": 33,
+   "agendaNumber": null,
+   "fileNumber": "26-0587",
+   "title": "A resolution approving a proposed Fifth Amendatory Agreement between the City and County of Denver and Second Chance Center, Inc. for reentry programming to reduce recidivism through targeted supportive services delivered both in jail and at the center located at 1391 Delaware Street, in Council District 10. Amends a contract with Second Chance Center, Inc. by adding $895,416.00 for a new total of $5,148,642.00 and by adding one year for a new end date of 12-31-2026 for reentry programming to reduce recidivism through targeted supportive services delivered both in jail and at the center located at 1391 Delaware Street, in Council District 10 (ENVHL-202158589/SAFTY-202582591-05). The last regularly scheduled Council meeting within the 30-day review period is on 6-8-2026. The Committee approved filing this item at its meeting on 5-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233201",
+   "order": 34,
+   "agendaNumber": null,
+   "fileNumber": "26-0595",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Colorado Health Network, Inc. to provide care, treatment, and supportive services to individuals living with HIV/AIDS in the Denver Transitional Grant Area (TGA), citywide. Approves a contract with Colorado Health Network, Inc. for $12,657,215.00 with an end date of 2-28-2031 to provide care, treatment, and supportive services to individuals living with HIV/AIDS in the Denver Transitional Grant Area (TGA), citywide (ENVHL-202683943). The last regularly scheduled Council meeting within the 30-day review period is on 6-8-2026. The Committee approved filing this item at its meeting on 5-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233202",
+   "order": 35,
+   "agendaNumber": null,
+   "fileNumber": "26-0596",
+   "title": "A resolution approving a proposed Second Amendatory Agreement between the City and County of Denver and Jewish Family Service of Colorado, Inc. for staff to provide case management and support services helping Colorado Works/TANF participants address employment barriers and achieve self-sufficiency. Amends a contract with Jewish Family Service of Colorado, Inc. (JFS) to modify language in the Scope of Work to allow for re-imbursement of retention bonuses for JFS staff providing case management and supplemental services to Colorado Works (CW)/ Temporary Assistance for Needy Families (TANF) participants to overcome short to long-term barriers to job readiness and achieve self-sufficiency. No change to contract capacity or term, citywide (SOCSV-202473268/SOCSV-202684036-02). The last regularly scheduled Council meeting within the 30-day review period is on 6-8-2026. The Committee approved filing this item at its meeting on 5-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233203",
+   "order": 36,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Parks, Art, and Culture Committee",
+   "matterType": null
+  },
+  {
+   "id": "233204",
+   "order": 37,
+   "agendaNumber": null,
+   "fileNumber": "26-0600",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Matrix Design Group, Inc. for landscape architecture, planning, design and related services, citywide. Approves an on-call contract with Matrix Design Group, Inc. for $2,500,000.00 with a term of four years with a one-year option to extend for landscape architecture, planning, design and related services, citywide (PARKS-202683509). The last regularly scheduled Council meeting within the 30-day review period is on 6-8-2026. The Committee approved filing this item at its meeting on 5-5-2026. This item was called out at the 5-18-2026 meeting for a one-week postponement to the next regular Council meeting on 6-1-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233205",
+   "order": 38,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "South Platte River Committee",
+   "matterType": null
+  },
+  {
+   "id": "233206",
+   "order": 39,
+   "agendaNumber": null,
+   "fileNumber": "26-0588",
+   "title": "A resolution laying out, opening and establishing as part of the City street system a parcel of land as North Federal Boulevard, located near the intersection of North Federal Boulevard and West 7th Avenue. Dedicates a City-owned parcel of land as Public Right-of-Way as North Federal Boulevard, located near the intersection of North Federal Boulevard and West 7th Avenue, in Council District 3. The Committee approved filing this item at its meeting on 5-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233207",
+   "order": 40,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Transportation and Infrastructure Committee",
+   "matterType": null
+  },
+  {
+   "id": "233208",
+   "order": 41,
+   "agendaNumber": null,
+   "fileNumber": "26-0585",
+   "title": "A resolution laying out, opening and establishing as part of the City street system a parcel of land as North Yates Street, located near the intersection of North Yates Street and West 13th Avenue. Dedicates a City-owned parcel of land as Public Right-of-Way as North Yates Street, located near the intersection of North Yates Street and West 13th Avenue, in Council District 3. The Committee approved filing this item at its meeting on 5-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233209",
+   "order": 42,
+   "agendaNumber": null,
+   "fileNumber": "26-0586",
+   "title": "A resolution laying out, opening and establishing as part of the City street system parcels of land as: 1) West 10th Avenue, located at the intersection of West 10th Avenue and North Meade Street; and 2) Public Alley, bounded by West 10th Avenue, North Meade Street, West 12th Avenue and North Lowell Boulevard. Dedicates two City-owned parcels of land as Public Right-of-Way as 1) West 10th Avenue, located at the intersection of West 10th Avenue and North Meade Street, and 2) Public Alley, bounded by West 10th Avenue, North Meade Street, West 12th Avenue and North Lowell Boulevard, in Council District 3. The Committee approved filing this item at its meeting on 5-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233210",
+   "order": 43,
+   "agendaNumber": null,
+   "fileNumber": "26-0589",
+   "title": "A resolution approving a proposed Second Amendatory Agreement between the City and County of Denver and Perkins Eastman Architects, D.P.C. to provide design and construction administrative services for Loretto Heights Parking Garage and Arrival Plaza, in Council Distrct 2. Amends a contract with Perkins Eastman Architects, D.P.C. to add $3,157,676.00 for a new total of $11,018,638.00 and to add two years for a new end date of 6-3-2028 to provide design and construction administrative services for Loretto Heights Parking Garage and Arrival Plaza, in Council District 2 (DOTI-202266192/DOTI-202683273-02). The last regularly scheduled Council meeting within the 30-day review period is on 6-8-2026. The Committee approved filing this item at its meeting on 5-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233211",
+   "order": 44,
+   "agendaNumber": null,
+   "fileNumber": "26-0591",
+   "title": "A resolution approving a proposed Fifth Amendatory Agreement between the City and County of Denver and McKinstry Essention, LLC, for the design, development, installation, operation, and maintenance of community solar photovoltaic generating facilities and electric vehicle chargers owned by the City as part of the Renewable Denver Community Solar initiative. Amends the Master Operator Agreement with McKinstry Essention, LLC, by adding $5,340,000.00 for a new total of $52,100,000.00 and by updating Exhibit H, Project Tranche Five - Renewable Denver Community Solar I (“RDCS I”), for the design, development, installation, operation, and maintenance of community solar photovoltaic generating facilities and electric vehicle chargers owned by the City as part of the Renewable Denver Community Solar initiative. No change to agreement term, citywide (CASR-202160096/CASR-202683516-05). The last regularly scheduled Council meeting within the 30-day review period is on 6-8-2026. The Committee approved filing this item at its meeting on 5-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233212",
+   "order": 45,
+   "agendaNumber": null,
+   "fileNumber": "26-0594",
+   "title": "A resolution approving a proposed Amendatory Agreement between the City and County of Denver and AMES CONSTRUCTION, INC. for the Buchtel and Colorado Improvements project construction services, in Council District 6. Amends a contract with AMES CONSTRUCTION, INC. to add $14,409,718.85 for a new total of $16,118,863.06 and to add 377 days for a new end date of 11-27-2027 for the Buchtel and Colorado Improvements project construction services, in Council District 6 (DOTI-202580459/DOTI-202683087-01). The last regularly scheduled Council meeting within the 30-day review period is on 6-8-2026. The Committee approved filing this item at its meeting on 5-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233213",
+   "order": 46,
+   "agendaNumber": null,
+   "fileNumber": "26-0599",
+   "title": "A resolution approving a proposed Master Purchase Order between the City and County of Denver and CAMFIL USA, Inc. for CAMFIL USA Brand Heating, Ventilation, and Air Conditioning (HVAC) Filters and kits at Denver International Airport. Approves a Master Purchase Order with Camfil USA, Inc. for $5,000,000.00 and for two years with three one-year options to extend to provide Camfil USA Brand Heating, Ventilation, and Air Conditioning (HVAC) Filters and kits to support Denver International Airport (DEN), in Council District 11 (SC-00011223). The last regularly scheduled Council meeting within the 30-day review period is on 6-8-2026. The Committee approved filing this item at its meeting on 5-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233259",
+   "order": 47,
+   "agendaNumber": null,
+   "fileNumber": "26-0693",
+   "title": "A resolution authorizing and approving the expenditure and payment from the appropriation account designated “liability claims,” the sum of Sixty Thousand Dollars and No Cents ($60,000.00) made payable to Franklin D. Azar & Associates, f/b/o Michael Salazar, in full payment and satisfaction of all claims related to the civil action captioned Michael Salazar v. Michelle Jaskul and City & County of Denver, which was filed in Denver District Court for the State of Colorado, Case No. 25CV31328. Settles a claim involving the Department of Transportation and Infrastructure. This item was approved for filing at the Mayor-Council meeting on 5-12-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "233264",
+   "order": 48,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "233214",
+   "order": 49,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "BILLS FOR INTRODUCTION",
+   "matterType": null
+  },
+  {
+   "id": "233215",
+   "order": 50,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Community Planning and Housing Committee",
+   "matterType": null
+  },
+  {
+   "id": "233216",
+   "order": 51,
+   "agendaNumber": null,
+   "fileNumber": "26-0602",
+   "title": "A bill for an ordinance designating 3535 East 26th Avenue Parkway as a structure for preservation. Approves a structure for Landmark Designation - the Harris-Cousins House, located at 3535 East 26th Ave. Pkwy., in Council District 9. The Committee approved filing this item at its meeting on 5-5-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "233217",
+   "order": 52,
+   "agendaNumber": null,
+   "fileNumber": "26-0608",
+   "title": "A bill for an ordinance changing the zoning classification for 831 South Monaco Street Parkway in Washington Virginia Vale. Approves a map amendment to rezone property from S-MX-3A to S-MU-3, located at 831 South Monaco Street Parkway in the Washington Virginia Vale Neighborhood, in Council District 6. The Committee approved filing this item at its meeting on 5-12-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "233218",
+   "order": 53,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "233219",
+   "order": 54,
+   "agendaNumber": null,
+   "fileNumber": "26-0597",
+   "title": "A bill for an ordinance approving a proposed Agreement between the City and County of Denver and the State of Colorado, acting by and through the Colorado Department of Labor and Employment, to fund training and employment of residents of the Colorado Rural Workforce Consortium, citywide. Approves a grant agreement with Colorado Department of Labor and Employment for $1,808,161.00 with an end date for 9-30-2029 to fund training and employment of residents of the Colorado Rural Workforce Consortium, citywide (OEDEV-202582663). The last regularly scheduled Council meeting within the 30-day review period is on 6-8-2026. The Committee approved filing this item at its meeting on 5-5-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "233220",
+   "order": 55,
+   "agendaNumber": null,
+   "fileNumber": "26-0633",
+   "title": "A bill for an ordinance approving a proposed Cooperation Agreement between the City and County of Denver and Denver Urban Renewal Authority, for the Rossonian Project Tax Increment Area and Sales Tax Increment Area to establish, among other matters, the parameters for tax increment financing with incremental property and sales taxes, in Council District 9. For an ordinance approving a proposed Cooperation Agreement between the City and County of Denver and Denver Urban Renewal Authority, for the Rossonian Project Tax Increment Area and Sales Tax Increment Area to establish, among other matters, the parameters for tax increment financing with incremental property and sales taxes, in Council District 9. The last regularly scheduled Council meeting within the 30-day review period is on 6-8-2026. The Committee approved filing this item at its meeting on 5-12-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "233221",
+   "order": 56,
+   "agendaNumber": null,
+   "fileNumber": "26-0634",
+   "title": "A bill for an ordinance approving an amendment to the Welton Corridor Urban Redevelopment Plan to add the Rossonian Project and to Create the Rossonian Project Property and Sales Tax Increment Areas. Approving an amendment to the Welton Corridor Urban Redevelopment Plan to add the Rossonian Project and to create the Rossonian Project Property and Sales Tax Increment Areas, in Council District 9. The Committee approved filing this item at its meeting on 5-12-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "233222",
+   "order": 57,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Health and Safety Committee",
+   "matterType": null
+  },
+  {
+   "id": "233223",
+   "order": 58,
+   "agendaNumber": null,
+   "fileNumber": "26-0590",
+   "title": "A bill for an ordinance approving a proposed Amendatory Revenue Agreement between the City and County of Denver and Colorado Department of Human Services, Behavioral Health Administration, to provide funds for substance use disorder, mental health treatment, jail medicated assisted treatment and pre-sentence re-entry to Denver city jails, citywide. Amends a revenue agreement with Colorado Department of Human Services, Behavioral Health Administration for State FY 2026-2027 by adding $382,000.00 for a new total of $4,732,842.00 and by adding one year for a new end date of 9-30-2027 to provide funds for substance use disorder, mental health treatment, jail medicated assisted treatment and pre-sentence re-entry to Denver city jails, citywide (SHERF-202262959/SHERF-202684349-08). The last regularly scheduled Council meeting within the 30-day review period is on 6-8-2026. The Committee approved filing this item at its meeting on 5-6-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "233224",
+   "order": 59,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "BILLS FOR FINAL CONSIDERATION",
+   "matterType": null
+  },
+  {
+   "id": "233225",
+   "order": 60,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Community Planning and Housing Committee",
+   "matterType": null
+  },
+  {
+   "id": "233226",
+   "order": 61,
+   "agendaNumber": null,
+   "fileNumber": "26-0561",
+   "title": "A bill for an ordinance amending Chapter 27, Article III of the Revised Municipal Code, concerning the preservation of affordable housing. Amends Chapter 27, Article III, Section 27-45 through 27-52 of the Denver Revised Municipal Code (“DRMC”). Article III, referred to as the Preservation of Affordable Housing Ordinance. The Committee approved filing this item at its meeting on 4-28-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "233229",
+   "order": 62,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "233230",
+   "order": 63,
+   "agendaNumber": null,
+   "fileNumber": "26-0566",
+   "title": "A bill for an ordinance designating certain properties as being required for public use and granting the authority to acquire through negotiated purchase or condemnation all property interests needed for the installation of the 2023 Pedestrian Intersection Improvements Project, which property interests may include, without limitation, fee interests, easements, access rights, improvements, buildings, fixtures, licenses, and permits as needed for the project. The project is located at the intersection of East 13th Avenue and North Emerson Street and 1850 South Irving Street, in Council Districts 2 and 10. Approves a Land Acquisition Ordinance designating certain properties as being required for public use and granting the authority to acquire through negotiated purchase or condemnation all property interests needed for the installation of the 2023 Pedestrian Intersection Improvements Project, which property interests may include, without limitation, fee interests, easements, access rights, improvements, buildings, fixtures, licenses, and permits as needed for the project. The project is located at the intersection of East 13th Avenue and North Emerson Street and 1850 South Irving Street, in Council Districts 2 and 10. The last regularly scheduled Council meeting within the 30-day review period is on 6-1-2026. The Committee approved filing this item at its meeting on 4-28-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "233265",
+   "order": 64,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "233231",
+   "order": 65,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Governance and Intergovernmental Relations Committee",
+   "matterType": null
+  },
+  {
+   "id": "233232",
+   "order": 66,
+   "agendaNumber": null,
+   "fileNumber": "26-0558",
+   "title": "A bill for an ordinance amending the classification and pay plan for employees in the Career Service and for certain employees not in the Career Service. Approves Office of Human Resources’ Classification Notice #1891 amending the Classification and Pay Plan by changing the classification title of Aviation Customer Service Agent II to Aviation Customer Service Agent, and abolishing Aviation Customer Service Agent I, citywide. The Committee approved filing this item at its meeting on 4-28-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "233233",
+   "order": 67,
+   "agendaNumber": null,
+   "fileNumber": "26-0559",
+   "title": "A bill for an ordinance amending the classification and pay plan for employees in the Career Service and for certain employees not in the Career Service. Approves Office of Human Resources’ Classification Notice #1892 amending the Classification and Pay Plan by changing the classification title of Solid Waste Collection Operator to Waste Services Operator I, and creating a new classification of Waste Services Operator II, citywide. The Committee approved filing this item at its meeting on 4-28-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "233227",
+   "order": 68,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Transportation and Infrastructure Committee",
+   "matterType": null
+  },
+  {
+   "id": "233228",
+   "order": 69,
+   "agendaNumber": null,
+   "fileNumber": "26-0565",
+   "title": "A bill for an ordinance amending chapter 10, article XIV, of the Denver Revised Municipal Code concerning High-Performance Existing Buildings. Amends D.R.M.C. Chapter 10, Article XIV. High-Performance Existing Buildings Program, Sections 10-400 through 10-408. The Committee approved filing this item at its meeting on 4-29-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "233235",
+   "order": 70,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRE-RECESS ANNOUNCEMENT",
+   "matterType": null
+  },
+  {
+   "id": "233236",
+   "order": 71,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Council President Sandoval announced that tonight, there will be a required public hearing on Council Bill 26-0391, changing the zoning classification for 3232 Larimer Street in Five Points; a required public hearing on Council Bill 26-0476, changing the zoning classification for 4458 North Pearl Street in Globeville, 5275 North Franklin Street in Globeville, and 4621 North Telluride Street in Green Valley Ranch; and a required public hearing on Council Bill 26-0431, authorizing a moratorium on data centers.",
+   "matterType": null
+  },
+  {
+   "id": "233237",
+   "order": 72,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RECESS",
+   "matterType": null
+  },
+  {
+   "id": "233238",
+   "order": 73,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCIL RECONVENES AND RESUMES ITS REGULAR SESSION",
+   "matterType": null
+  },
+  {
+   "id": "233239",
+   "order": 74,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "UNFINISHED BUSINESS",
+   "matterType": null
+  },
+  {
+   "id": "233240",
+   "order": 75,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS",
+   "matterType": null
+  },
+  {
+   "id": "233241",
+   "order": 76,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PUBLIC HEARINGS - BILLS FOR FINAL CONSIDERATION",
+   "matterType": null
+  },
+  {
+   "id": "233242",
+   "order": 77,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "South Platte River Committee",
+   "matterType": null
+  },
+  {
+   "id": "233243",
+   "order": 78,
+   "agendaNumber": null,
+   "fileNumber": "26-0391",
+   "title": "A bill for an ordinance changing the zoning classification for 3232 Larimer Street in Five Points. Approves an official map amendment to rezone property from R-MU-30 with Waivers to I-MX-3, DO-7, located at 3232 Larimer Street, in Council District 9. The Committee approved filing this item at its meeting on 4-8-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "233244",
+   "order": 79,
+   "agendaNumber": null,
+   "fileNumber": "26-0476",
+   "title": "A bill for an ordinance changing the zoning classification for 4458 North Pearl Street in Globeville, 5275 North Franklin Street in Globeville, and 4621 North Telluride Street in Green Valley Ranch. Approves a map amendment to rezone three properties from U-MX-3, I-B, and PUD 319 to OS-A, located at 4458 Pearl St, 5275 N Franklin St, and 4621 N Telluride St, in Council Districts 9 and 11. The Committee approved filing this item at its meeting on 4-8-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "233246",
+   "order": 80,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Community Planning and Housing Committee",
+   "matterType": null
+  },
+  {
+   "id": "233247",
+   "order": 81,
+   "agendaNumber": null,
+   "fileNumber": "26-0431",
+   "title": "A bill for an ordinance authorizing a moratorium on data centers. Authorizes a moratorium on the acceptance or processing of certain permit and site development plan applications where a data center is the proposed primary use. The Committee approved filing this item at its meeting on 3-31-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "233266",
+   "order": 82,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "233249",
+   "order": 83,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRE-ADJOURNMENT ANNOUNCEMENT",
+   "matterType": null
+  },
+  {
+   "id": "233250",
+   "order": 84,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Council President Sandoval announced that on Monday, June 1, 2026, there will be a required public hearing on Council Bill 26-0602, designating 3535 East 26th Avenue Parkway as a structure for preservation; and a required public hearing on Council Bill 26-0634, approving an amendment to the Welton Corridor Urban Redevelopment Plan to add the Rossonian Project and to Create the Rossonian Project Property and Sales Tax Increment Areas; and, dependent upon publication, on Monday, June 15, 2026, there will be a required public hearing on Council Bill 25-0608, changing the zoning classification for 831 South Monaco Street Parkway in Washington Virginia Vale. Any protests against Council Bill 26-0608 must be filed with the Council Offices no later than noon on Monday, June 1, 2026.",
+   "matterType": null
+  },
+  {
+   "id": "233251",
+   "order": 85,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ADJOURN",
+   "matterType": null
+  },
+  {
+   "id": "233252",
+   "order": 86,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PENDING",
+   "matterType": null
+  },
+  {
+   "id": "233256",
+   "order": 87,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "FOR 6-1-2026",
+   "matterType": null
+  },
+  {
+   "id": "233245",
+   "order": 88,
+   "agendaNumber": null,
+   "fileNumber": "26-0521",
+   "title": "A bill for an ordinance changing the zoning classification for 361-363 West Evans Avenue in Overland. Approves a map amendment to rezone property from I-A, UO-2 to C-MX-8, located at 361-363 West Evans Avenue, in Council District 7. The Committee approved filing this item at its meeting on 4-22-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "233257",
+   "order": 89,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "FOR 6-8-2026",
+   "matterType": null
+  },
+  {
+   "id": "233248",
+   "order": 90,
+   "agendaNumber": null,
+   "fileNumber": "26-0557",
+   "title": "A bill for an ordinance changing the zoning classification for 8401 East Belleview Avenue in Hampden South. Approves a map amendment to rezone property from B-8, Waivers, UO-1, UO-2 to S-MX-8, located at 8401 East Belleview Avenue, in Council District 4. The Committee approved filing this item at its meeting on 4-28-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "233267",
+   "order": 91,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "233258",
+   "order": 92,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "FOR 6-22-2026",
+   "matterType": null
+  },
+  {
+   "id": "233255",
+   "order": 93,
+   "agendaNumber": null,
+   "fileNumber": "26-0392",
+   "title": "A bill for an ordinance changing the zoning classification for 5101-5115 North Milwaukee Street in Elyria Swansea. Approves a map amendment to rezone property from E-SU-D to U-TU-C located at 5101-5115 N Milwaukee St, in Council District 9. The Committee approved filing this item at its meeting on 3-31-2026. This item was postponed at the 5-11-2026 meeting until 6-22-2026.",
+   "matterType": "Bill"
+  }
+ ]
+}

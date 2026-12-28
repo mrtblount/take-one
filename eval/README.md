@@ -1032,6 +1032,21 @@ Fife". The tests on made-up words are in `tests/reader/one-item-in-doubt.test.ts
 `tests/reader/the-calendar-is-adopted-once.test.ts`; the five meetings are pinned in
 `tests/reader/meetings.test.ts`.
 
+**2026-12-28, 05:05 Eastern. Sixteen Denver meetings of April to August 2026: eight to study, eight
+kept unseen, and one of the unseen opened for 56 wrong votes.** With rosters by date, meetings from
+before a change of member can be read. Sixteen Denver meetings from 6 April to 3 August 2026 were
+fetched and transcribed: eight to be studied and eight, interleaved with them by date, to be scored
+in total only. Read from files by the reader as it stands on main, the eight to study give 215 of
+292 decisions found, 2,579 of 3,796 votes right, 6 wrong, 210 blank; the eight unseen 317 of 362
+found, 3,964 of 4,706 right and 58 wrong. Counted by member and by meeting without reading them,
+56 of the 58 are in one meeting (12714, 18 May 2026): two members exchanged, one recorded "aye"
+and read as absent, the other recorded absent and read as "aye", on the 28 bills of one block vote.
+That is opened here and is a development meeting from now; the other seven stay unseen. What the
+words have at 0:56:56: eleven names called and answered "aye", one member's name written as "I'll
+be the next." with no answer after it, one member not called, and "12 ayes" announced. The twelfth
+aye belongs to one of two members and the reader gave it to the wrong one. At the opening roll
+call of the same meeting the one it took for present had been called and had not answered.
+
 **2026-12-28, 05:12 Eastern. The hardening of lists and leads is taken back out: it loses thirty
 decisions on unseen Denver meetings.** The change merged at 04:59 (nine changes to how a list and a
 lead are read, found by damaging clean words) had been measured on four unseen sets, where it
@@ -1056,3 +1071,123 @@ test, read again by this reader, give 386 of 393; that is not a test of anything
 itself read it: none has a wrong vote but Pittsburgh 12138, whose five are the record and the
 recording differing, and four have one calendar item stated that the record lists without votes.
 The Denver fault of 12714 is not fixed in this reader.
+
+**2026-12-28, 05:40 Eastern. A count's remainder goes to nobody while more members could own it
+than votes are missing: Denver 12714's 56 wrong votes, and where the same thing was done.** At
+0:56:56 of the meeting of 18 May 2026 the clerk calls the block: eleven names answer "aye", one
+name is written "I'll be the next." with nothing after it, one member is not called, and "12 ayes"
+is announced. The clerk's record has Alvidrez aye and Lewis absent on all 28 bills. The reader had
+them exchanged. Three rules did it together:
+
+1. *At the roll call of attendance* (0:03:08): "12 members present", ten heard. Three members could
+   own the two missing: Gilmore and Lewis, called with no answer written, and Parady, written
+   "Herdy", matched to nobody, with a "Here" that had no owner. The count was given to the two who
+   were called by name, and Parady was printed absent. It was Lewis who was absent.
+2. *Who is expected* (`tookPart`, changed at 01:06 the same night): a member whose name is not
+   heard is expected if they took part in the last roll call that says anything about them. For
+   Lewis that was the roll call of attendance, "present by count". Alvidrez had been called two
+   minutes before the block ("Alvisas?") with no answer heard, and a call without an answer still
+   meant "not expected next time".
+3. *At the block*: twelve ayes, eleven heard, two names not heard. A one-sided count gave its
+   remainder to the members not heard who were expected, when exactly that many were needed, and
+   printed the others absent. One expected, one not: aye and absent, exchanged.
+
+Before 01:06 the same roll call gave two blanks. The calling-order placement of an unreadable name,
+the two absence rules of the third round and "named in no roll call" had no part in it.
+
+*The principle.* A count that is short of the answers heard has a remainder: votes, or members
+present, that somebody accounts for whom the words do not show. It is stated only when every member
+who could own it is needed. A member whose name was not heard is one of them, at a roll call of
+attendance as in a vote, unless the words have established that they were away. The transcript
+loses a name as easily as an answer.
+
+*What establishes that a member was away.* The last roll call that says anything about them decides
+(`gone`, in rollcalls.ts):
+
+- they or the clerk said so: "excused", a count of members absent or excused that adds up, a member
+  named with the count;
+- their name was not heard, or was called with nothing coming back, in a roll call whose count was
+  complete without them;
+- they are named in no roll call of the meeting (as before; see the last paragraph).
+
+*What does not, and had been doing it:*
+
+- a call with no answer heard, in a roll call whose own count was short (Alvidrez at 0:54:28, who
+  was that count's missing aye);
+- having "taken part", when that rests on an earlier count that had more possible owners than it
+  had votes or members missing (Lewis at the start);
+- that one member's name was heard and another's was not.
+
+*Every place a remainder was given to some of several members who could own it.* All seven are one
+idea: members not heard were split into "expected" and "away", and those taken as away were never
+possible owners.
+
+| | where | what was done |
+| --- | --- | --- |
+| 1 | `settleVotes`, one side counted, as many votes missing as there are unclear answers and members not heard who were expected | they were given the votes; the others not heard were printed absent. This is 12714's block. |
+| 2 | the same, as many missing as there are unclear answers and nobody else expected | the unclear answers were given the votes; the others not heard were printed absent |
+| 3 | the same, every uncertain member and every answer on the other side needed | the same exclusion |
+| 4 | `settleVotes`, both sides counted, the missing votes no more than the uncertain members | the same exclusion |
+| 5 | `settleAttendance`, as many missing as there are members called without an answer | they were "present by count", and a member whose name was not heard was printed absent, even with an answer in the roll call that had no owner. This is 12714's start, and 12639's, where it exchanged Kashmann and Alvidrez. |
+| 6 | `settleAttendance`, fewer missing than members called without an answer | the members not heard were printed absent while the count was short |
+| 7 | `tookPart` in rollcalls.ts | decided "expected" against "away" from 5 and from a single call without an answer |
+
+Now a member not heard who is neither expected nor established away is asked like one who is
+expected wherever a count has a remainder, and is away, as before, wherever nothing is missing.
+
+*Two related places, not changed.* When more votes are announced than every member who could own
+one could cast, the unclear answers are still given the vote. And the calling-order placement gives
+an answer after an unreadable name to a member by position; it has its own test (exactly one member
+due at that place who is not otherwise called).
+
+*On the 43 meetings that are studied* (the 34, the eight Denver meetings of April to August and
+12714). Rows found do not move.
+
+| | decisions found | votes right | wrong | blank |
+| --- | --- | --- | ---: | ---: |
+| denver-12714 before | 33 of 33 | 361 of 429 | 56 | 12 |
+| denver-12714 after | 33 of 33 | 361 of 429 | 0 | 68 |
+| denver-12761 before | 28 of 29 | 264 of 377 | 0 | 100 |
+| denver-12761 after | 28 of 29 | 361 of 377 | 0 | 3 |
+| denver-12639 before | 20 of 49 | 233 of 637 | 3 | 24 |
+| denver-12639 after | 20 of 49 | 250 of 637 | 1 | 9 |
+| all 43 before | 1,289 of 1,423 | 13,074 of 15,106 | 69 | 502 |
+| all 43 after | 1,289 of 1,423 | 13,188 of 15,106 | 11 | 446 |
+
+The other 40 meetings read the same. In 12761 and 12639 a member who was away all evening (Torres,
+Kashmann) had been called at the start with nothing coming back and taken as present by a count
+that two other members could have met. From then on every count was "complete without this member"
+and left blank, and in 12639 an aye at 2:55:48 that was Parady's went to Kashmann. Across the 43
+there are 22 roll calls in which a remainder was given while another member's vote was open. In 14
+of them that member had been established as away by the list above; all 14 read as they did, and
+none holds a wrong vote. In 8 they had not: six roll calls of attendance and two votes, which held 58 wrong
+votes and 2 right ones.
+
+*On meetings nobody has opened* the rule was measured behind a switch before it was fixed in code:
+on the seven unseen Denver meetings of April to July it turns four right votes into blanks (3,957
+to 3,953 right, 123 to 127 blank, 2 wrong before and after, 314 of 329 decisions found either way),
+and on the four older unseen sets nothing moves.
+
+*It can state as well as refuse.* When the members left open are exactly as many as the votes
+missing, they are given them. That happens once in the 43: Oakland 9559 at 4:50:22, "8 ayes" of
+eight seats with four names heard, a roll call tied to no item and so not scored.
+
+*A step that would fill 12714's blanks, built and left out.* When the count of members present at
+the start, the count of votes in a later roll call and the number of different members heard
+answering by name since are one number, the members counted present are those members and the
+votes are theirs: a member among them whose vote is open has it, and a member not among them is
+away. In 12714 that fills sixty blanks, all of them rightly (56 in the block, and four at 1:26:37
+and 1:44:12). It is not in the reader. It states nothing in any unseen meeting, right or wrong, so
+all the evidence for it is the meeting it was built on and one it had to be repaired on (12691,
+where its first form gave a member who was out of the room an aye that was the president's, called
+as "President" and matched to nobody). And it rests on nobody leaving while another arrives between
+the two counts, which the words do not say. The code is kept on the branch
+`cvx-9-room-counted-parked` (commit `92018ba`, `theRoomCounted` in rollcalls.ts).
+
+*Not fixed, and found while listing the places.* A member named in no roll call of a meeting is
+still never a possible owner. In 12691 the president is called "Madam President" or "President",
+which matches nobody, so she is named in no roll call; at 1:57:56, "12 ayes" with eleven heard
+gives the twelfth to the one other member not heard, who was absent, and prints the president
+absent. Those two wrong votes were there before this change and are there after it. The tests on
+made-up words are in `tests/reader/every-owner.test.ts`; the three meetings are pinned in
+`tests/reader/meetings.test.ts`.
