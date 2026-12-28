@@ -24,7 +24,7 @@ import { env, internalAction } from "./_generated/server";
 import { indexFrames, upTo } from "./mp3";
 import { openRecording, type Piece } from "./pieces";
 import { compareHearings, differs, withinQuote } from "./quotes";
-import { traced } from "./sentry";
+import { reporting, Sentry, traced } from "./sentry";
 
 const GATEWAY_URL = "https://ai-gateway.convex.dev/v1/audio/transcriptions";
 const GATEWAY_MODEL = "assemblyai/universal-3-6-pro";
@@ -198,6 +198,8 @@ type QuotesHeard = {
   differ: number;
   /** Quotes it tried and has no second hearing for: the listener could not be reached, or wrote nothing. They are tried again next time. */
   noOpinion: number;
+  /** Why the first of those has none, in words: what the gateway answered, for one. Null when every quote was heard. */
+  why: string | null;
   /** The meeting's line in its public log, as it now reads. */
   said: string | null;
   /** The meetings a later run has been scheduled to go through. */
@@ -235,56 +237,64 @@ export const listenAgainToQuotes = internalAction({
     const waiting = async () => (await ctx.runQuery(internal.tabs.secondHearings, {})).meetings.filter((meeting) => meeting.waiting > 0).map((meeting) => meeting.meeting);
     const queue: string[] = meetingKeys ?? (await waiting());
     const [meetingKey, ...later] = queue;
-    if (meetingKey === undefined || (limit !== undefined && limit <= 0)) return { meeting: null, heard: 0, differ: 0, noOpinion: 0, said: null, next: [] };
+    if (meetingKey === undefined || (limit !== undefined && limit <= 0)) return { meeting: null, heard: 0, differ: 0, noOpinion: 0, why: null, said: null, next: [] };
 
     const { trace, quotes } = await ctx.runQuery(internal.tabs.quotesToHear, { meetingKey });
     const todo = quotes.slice(0, Math.min(QUOTES_A_RUN, limit ?? QUOTES_A_RUN));
     type Quote = (typeof quotes)[number];
     type Heard = { tabId: Id<"tabs">; of: Quote["of"]; model: string; listens: string[] };
 
-    const hearQuote = async (quote: Quote): Promise<Heard | null> => {
+    // A quote either comes back heard, or with the reason it has no second hearing this time.
+    const hearQuote = async (quote: Quote): Promise<Heard | { why: string; unreached?: unknown }> => {
       const blob = await ctx.storage.get(quote.storageId);
-      if (!blob) return null;
+      if (!blob) return { why: "The tab's clip is not in storage." };
       const clip = new Uint8Array(await blob.arrayBuffer());
       let audio: string;
       try {
         // The clip is the member's words and then the roll call. Only the words are sent.
         audio = Buffer.from(upTo(clip, indexFrames(clip), quote.untilMs)).toString("base64");
       } catch {
-        // Not audio that can be cut, so there is nothing to send.
-        return null;
+        return { why: "The tab's clip is not audio that can be cut, so there was nothing to send." };
       }
-      const listen = async (): Promise<string | null> => {
+      const listen = async (): Promise<string | { why: string; unreached?: unknown }> => {
         try {
           const body = await hear(audio, "mp3", listener, AbortSignal.timeout(PATIENCE_MS));
           const words = (body.words ?? []).map((word) => ({ w: word.word, s: word.start * 1000, e: word.end * 1000 }));
           // The audio starts a little before the words and ends a little after. What was heard there is left out.
           const said = words.length > 0 ? withinQuote(words, quote.fromMs, quote.toMs) : (body.text ?? "").trim();
           // A listener that wrote nothing has no opinion.
-          return said === "" ? null : said;
-        } catch {
+          return said === "" ? { why: `${listener} wrote nothing for the quote.` } : said;
+        } catch (error) {
           // A listener that cannot be reached has no opinion.
-          return null;
+          return { why: `${listener} could not be reached. ${error instanceof Error ? error.message : String(error)}`.slice(0, 400), unreached: error };
         }
       };
       const first = await listen();
-      if (first === null) return null;
+      if (typeof first !== "string") return first;
       const heard = { tabId: quote.tabId, of: quote.of, model: listener };
       if (!differs(compareHearings(quote.words, first))) return { ...heard, listens: [first] };
       // A difference has to come back, so the same seconds are heard once more.
       const again = await listen();
-      return again === null ? null : { ...heard, listens: [first, again] };
+      return typeof again === "string" ? { ...heard, listens: [first, again] } : again;
     };
 
     const started = Date.now();
     const heard: Heard[] = [];
+    const noOpinion: { why: string; unreached?: unknown }[] = [];
     if (todo.length > 0) {
       await traced(`listen again to ${todo.length} quotes`, { trace, meetingKey }, async () => {
         for (let at = 0; at < todo.length; at += QUOTES_AT_ONCE) {
           if (at > 0 && pauseMs > 0) await new Promise((resolve) => setTimeout(resolve, pauseMs));
-          const few = await Promise.all(todo.slice(at, at + QUOTES_AT_ONCE).map(hearQuote));
-          heard.push(...few.filter((one) => one !== null));
+          for (const one of await Promise.all(todo.slice(at, at + QUOTES_AT_ONCE).map(hearQuote))) {
+            if ("why" in one) noOpinion.push(one);
+            else heard.push(one);
+          }
         }
+        // Nothing waits for a listener, so nobody is watching when one cannot be reached. It is said in
+        // the logs, and reported once with the rest of the meeting's run.
+        const unreached = noOpinion.find((one) => one.unreached !== undefined);
+        if (unreached) console.warn(`${meetingKey}: ${noOpinion.length} of ${todo.length} quotes have no second hearing yet. ${unreached.why}`);
+        if (unreached && reporting()) Sentry.captureException(unreached.unreached, { extra: { meetingKey, listener, quotes: todo.length, noOpinion: noOpinion.length } });
       });
     }
     const kept = heard.length > 0 ? await ctx.runMutation(internal.tabs.keepSecondHearings, { meetingKey, heard, ms: Date.now() - started }) : { kept: 0, differ: 0, said: null };
@@ -295,7 +305,7 @@ export const listenAgainToQuotes = internalAction({
     const next = quotes.length > todo.length && kept.kept > 0 ? queue : later;
     const goOn = next.length > 0 && (left === undefined || left > 0);
     if (goOn) await ctx.scheduler.runAfter(pauseMs, internal.assemblyai.listenAgainToQuotes, { meetingKeys: next, limit: left, pauseMs, listener });
-    return { meeting: meetingKey, heard: kept.kept, differ: kept.differ, noOpinion: todo.length - kept.kept, said: kept.said, next: goOn ? next : [] };
+    return { meeting: meetingKey, heard: kept.kept, differ: kept.differ, noOpinion: noOpinion.length, why: noOpinion[0]?.why ?? null, said: kept.said, next: goOn ? next : [] };
   },
 });
 

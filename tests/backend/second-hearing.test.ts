@@ -212,10 +212,16 @@ function gateway(quotes: Quote[]) {
 }
 
 // The clock is held still, so that the listening a meeting schedules for itself when it is posted waits
-// until a test lets it run.
-beforeEach(() => void vi.useFakeTimers());
+// until a test lets it run. What the action says in the logs when a listener cannot be reached is kept
+// off the test's own output, and looked at where it matters.
+let warned: { mock: { calls: unknown[][] } };
+beforeEach(() => {
+  vi.useFakeTimers();
+  warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+});
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
@@ -226,7 +232,7 @@ describe("hearing a quote again", () => {
     const { t, quotes, tab } = await street();
     const { asked } = gateway(quotes);
     expect(await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once })).toEqual({
-      meeting: "denver-13100", heard: 2, differ: 0, noOpinion: 0, said: "2 quotes, 0 with a difference", next: [],
+      meeting: "denver-13100", heard: 2, differ: 0, noOpinion: 0, why: null, said: "2 quotes, 0 with a difference", next: [],
     });
     expect(asked).toHaveLength(2);
     for (const request of asked) {
@@ -312,7 +318,11 @@ describe("a listener that has no opinion", () => {
     says(tab("sawyer"), 503);
     expect(await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once })).toEqual({
       meeting: "denver-13100", heard: 0, differ: 0, noOpinion: 2, said: null, next: [],
+      // Whoever runs it is told what the gateway answered.
+      why: 'elevenlabs/scribe-v2 could not be reached. Transcription failed (503): {"error":{"message":"The model is not answering."}}',
     });
+    // And so are the logs, since nobody is watching when a meeting's own run does this.
+    expect(warned.mock.calls).toEqual([[expect.stringContaining("denver-13100: 2 of 2 quotes have no second hearing yet. elevenlabs/scribe-v2 could not be reached. Transcription failed (503)")]]);
     expect(asked).toHaveLength(2);
     expect(await stored(tab("gilmore"))).toBeUndefined();
     expect(await stored(tab("sawyer"))).toBeUndefined();
@@ -338,7 +348,9 @@ describe("a listener that has no opinion", () => {
     const { asked, says } = gateway(quotes);
     says(tab("gilmore"), "");
     says(tab("sawyer"), (printed) => printed.replace("3%", "30%"), 429);
-    expect(await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once })).toMatchObject({ heard: 0, noOpinion: 2, said: null });
+    const done = await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once });
+    expect(done).toMatchObject({ heard: 0, noOpinion: 2, said: null });
+    expect(done.why).toMatch(/^elevenlabs\/scribe-v2 (wrote nothing for the quote\.|could not be reached\. Transcription failed \(429\))/);
     expect(asked).toHaveLength(3);
     expect(await stored(tab("gilmore"))).toBeUndefined();
     // One listen with a difference is not kept: a difference has to come back.
@@ -442,7 +454,7 @@ describe("hearing again the quotes that are already up", () => {
     const log = await made();
 
     asked.length = 0;
-    expect(await t.action(internal.assemblyai.listenAgainToQuotes, once)).toEqual({ meeting: null, heard: 0, differ: 0, noOpinion: 0, said: null, next: [] });
+    expect(await t.action(internal.assemblyai.listenAgainToQuotes, once)).toEqual({ meeting: null, heard: 0, differ: 0, noOpinion: 0, why: null, said: null, next: [] });
     expect(await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: KEYS, ...once })).toMatchObject({ meeting: "denver-13100", heard: 0, noOpinion: 0 });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     expect(asked).toHaveLength(0);
