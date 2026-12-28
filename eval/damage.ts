@@ -35,6 +35,7 @@ export const DEVELOPMENT = [
   "pittsburgh-12131", "pittsburgh-12124", "oakland-9560", "oakland-9559", "oakland-9540", "oakland-9538",
   "denver-13049", "denver-13060", "denver-13077", "denver-13094", "pittsburgh-12160", "pittsburgh-12167", "pittsburgh-12183", "pittsburgh-12192",
   "oakland-9578", "oakland-9589", "oakland-9597", "oakland-9609", "oakland-9376",
+  "denver-12842", "denver-12817", "denver-12780", "denver-12761", "denver-12718", "denver-12691", "denver-12667", "denver-12639", "denver-12714",
 ];
 
 function json<T>(...parts: string[]): T {
