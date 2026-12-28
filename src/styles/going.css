@@ -38,9 +38,10 @@
    way instead, the old page stood back in place at full strength until the move was over: a picture takes its
    fill mode from its group, and `animation: none` on a group (below) leaves it with none. Asking for a fill
    mode here instead would also work in Chrome, but Safari then keeps the finished animations for good.
-   An old picture's own style is "gone" as well, so it is only ever seen through its animation. The animations
-   of one move do not all end in the same frame: the paper's ended a frame before the rest in Chrome, and
-   longer before in Safari, and for that long the old paper stood back in place behind the new. */
+   An old picture's own style is "gone" as well, so it is only ever seen through its animation. Chrome draws
+   one more frame after the animations of a move are over, before it takes the pictures away, and in that
+   frame the old pole, its paper and the street beyond stood back in place at full strength: they are the
+   ones with no fill mode. Safari computes the same for a tenth of a second and more. */
 ::view-transition-old(*) {
   animation-name: gone-early;
   opacity: 0;

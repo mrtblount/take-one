@@ -51,10 +51,15 @@ and whose vote (one member). A state legislature would use the same line.
 6. **Pointing at a thing.** A pointer resting on something along the street, or the keyboard reaching
    it, brings up a scrap of paper that says what it is: a small flyer on a far pole gives its
    decision and how it came out, a date gives what that meeting decided, and a pole's name gives who
-   votes there.
+   votes there. Resting is lying still on it for a quarter of a second. A pointer on its way across
+   brings up nothing, and neither does a page that changes or scrolls under a pointer that is not
+   moving. The keyboard gets the paper at once, and Escape puts it down.
 7. **Moving.** The pole's name travels to the pole in front of the visitor and the street goes by.
    Going on comes from the right, Back returns the way they came, and a newer or older meeting slides
-   the paper. None of it moves for anyone who asks for reduced motion.
+   the paper while the pole stands still. A move to a pole waits for what hangs on it, for 0.6 of a
+   second at most, so that the paper is there to be seen arriving. On a slower line the pole comes
+   bare and its paper slides on when it gets here. None of it moves for anyone who asks for reduced
+   motion.
 8. **Every vote** (`/votes/<city>`). One sheet per council: every decision down the side, grouped
    by meeting, every member across the top, and how each voted. A blank answer stays blank and
    says why. A name narrows the sheet to one member. On a phone each decision lists the names by
@@ -370,3 +375,28 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
     - **The first page's example** is a flyer that still has a voice for this visitor to tear, for as
       long as there is one on that pole.
     - **"Take another" points at any voice still left on the flyer.**
+23. **When a tip comes up, and what a move waits for.** On 2026-12-27, while the film of the new
+    streets was being shot, Tony saw four things go wrong and said that not working is not acceptable:
+    a tip opened for whatever a changing page put under a pointer that nobody had moved, tips flashed
+    as the pointer crossed the signs, between two meetings the new paper appeared instead of sliding,
+    and the pole went pale for a moment on the way. Claude fixed them the same night (CVX-30) and
+    measured each fix in Chromium and WebKit, at desk and phone widths. Tony has not looked yet. To
+    undo: revert the pull request for CVX-30 and run `npm run deploy`. The decisions in it:
+    - **A tip comes up when the pointer has lain still on the thing for 250 ms** (`REST` in
+      `src/tip/rest.ts`). The wait begins again while the pointer goes on by more than 4 px, so
+      crossing a sign, however slowly, opens nothing. It was 90 ms after arriving.
+    - **Beside a tip that is up, or came down in the last 0.3 s, the next comes after 90 ms** of
+      lying still. A tip stays 180 ms after the pointer leaves, as before.
+    - **A pointer has moved only when it is somewhere it was not the last time it was seen.** What the
+      browser reports when a page changes, scrolls or grows under it is not a move. The first time a
+      pointer is seen on a freshly opened page, it only tells the page where it is.
+    - **Escape, or a press, puts a tip down until the pointer has been away** from the thing.
+    - **A move to a pole waits at most 600 ms for the meeting** (`WAIT` in `src/data/ahead.ts`),
+      whichever way it is asked for: a press, the sign's lists, a day typed in, Back or Forward. A
+      press on a link asks at once, so the wait is usually over before the press is. The page the
+      site opens on never waits. Nothing shows that a press is waiting.
+    - **Between two meetings the words beside the pole change at once**, as the paper starts to move.
+      The pole and the street beyond it are not faded at all.
+    - **An old page's picture is drawn only through its animation.** At the end of every move, Chrome
+      draws one more frame after the animations are over, and in that frame the page being left used
+      to stand back in place at full strength.

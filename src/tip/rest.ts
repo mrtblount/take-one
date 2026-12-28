@@ -5,9 +5,10 @@ export type Point = { x: number; y: number };
 
 /**
  * How long a pointer has to lie still on a thing before its paper comes up, in milliseconds. A pointer on
- * its way across is not asking, and neither is one that pauses for a moment on the way: a hand that is
- * aiming somewhere else stops for a fifth of a second at most. A quarter is the least that tells the two
- * apart. Much more than a third and the paper feels late.
+ * its way across is not asking, and neither is one that slows, turns or hesitates on the way. At 90 the
+ * papers went up one after another as a pointer crossed the signs. A quarter of a second is longer than a
+ * hand pauses while it is still going somewhere, and short enough that the paper does not feel late to
+ * somebody who stopped to ask.
  */
 export const REST = 250;
 /** With a paper up, or only just down, the next thing's comes sooner: whoever it is, is reading them. */
@@ -15,8 +16,8 @@ export const NEXT = 90;
 /** How long after a paper comes down the next one still comes sooner. */
 export const WARM = 300;
 /**
- * Long enough to get from the thing to the paper beside it without the paper going, and for the paper of
- * the thing next to it to come up in its place.
+ * How long a paper stays after the pointer has left. Long enough to get from the thing to the paper beside
+ * it without the paper going, and for the paper of the thing next to it to come up in its place.
  */
 export const LINGER = 180;
 /** How far a pointer may stray and still be lying still, in pixels. A hand on a mouse is never quite at rest. */
