@@ -171,19 +171,24 @@ function inAgendaOrder(places: number[]): Set<number> {
  * agenda's order, so a number that steps out of that order was misheard, and is left out and said so
  * (`outOfOrder`). The rest stand.
  *
+ * A list is started over, too, where its series is named again ("26-685, a series of 26-1685, 1686"),
+ * whatever was made of the number before. A number said again is listed once, in the place where it
+ * goes down the agenda.
+ *
  * It goes on, too, past one or two words that do not say no and have a number straight after them
  * with nothing said about it ("1729, and hallelujah 1730.", "1576, then 1497, 1531"), when nothing in
  * the rest of the meeting names that number's item: an item the meeting takes out of a block is named
  * where it is taken out, by the chair's recap, by the member who postpones it, by its own roll call.
- * That needs the meeting heard from its opening roll call (`refs`).
+ * That needs the meeting heard from its opening roll call (`refs`). Not past a word that takes the
+ * number out (TAKES_OUT).
  *
  * The list still ends at words that say something about the numbers after them: "0415, but not 0395",
  * "and then we will take 0431 separately", "We will take 0395 next week." What they say is not for
  * this code to guess. It ends at any of these interruptions that has a word in it that says no
  * (SAYS_NO).
  *
- * Two numbers the speech model ran together ("14041407") are read as the two, when each is on the
- * agenda.
+ * The numbers are read as the speech model writes them: two run together ("14041407") as the two, when
+ * each is on the agenda; a file number with its dashes wherever they were put ("26-14-74", "2614-74").
  *
  * When the motion does not say where its list begins, nothing marks the list off from numbers said
  * before it, so only an unbroken run of numbers is taken: the last run of four or more.
