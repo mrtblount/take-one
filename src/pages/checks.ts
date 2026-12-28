@@ -34,11 +34,43 @@ export function checksOf(
     passed: checks.quoteFound === true && checks.inOwnTurn === true,
   };
   return [
-    ...(remark ? [words] : []),
+    ...(remark ? [words, secondHearing(remark)] : []),
     roster,
     ...(announced === undefined ? [] : [countCheck(page, announced)]),
     clerkCheck(page),
   ];
+}
+
+/**
+ * What a second speech model made of the printed words. A difference is shown where it is, and
+ * neither hearing is picked.
+ */
+function secondHearing({
+  heardAgain,
+}: NonNullable<TabPage["tab"]["remark"]>): Check {
+  if (!heardAgain)
+    return {
+      text: "No second speech model has heard these words yet.",
+      passed: null,
+    };
+  if (heardAgain.apart)
+    return {
+      text: "A second speech model heard this passage differently.",
+      detail:
+        "The words above are the first model’s. Take One does not say which is right: the clip is the record.",
+      passed: false,
+    };
+  const places = heardAgain.differences.length;
+  if (places === 0)
+    return {
+      text: "A second speech model heard the same words.",
+      passed: true,
+    };
+  return {
+    text: `A second speech model heard these words differently in ${count(places, "place")}.`,
+    detail: `${places === 1 ? "It is" : "Each is"} marked above. The words are the first model’s. Take One does not say which is right: the clip is the record.`,
+    passed: false,
+  };
 }
 
 /** The votes heard against the count the clerk read out. */

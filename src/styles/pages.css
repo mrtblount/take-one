@@ -59,6 +59,10 @@
     font-size: clamp(27px, 6.6cqi, 42px);
     line-height: 1.22;
   }
+  .loose-tab .heard-notes {
+    margin-top: 16px;
+    font-size: 18px;
+  }
   .loose-tab .said-none {
     padding-top: 22px;
     font-size: 20px;

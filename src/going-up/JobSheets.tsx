@@ -6,7 +6,7 @@ import { duration, longDate } from "../lib/format";
 import { Staple } from "../scene/Staple";
 import { Tally } from "../scene/Tally";
 import { WoodType } from "../type/WoodType";
-import { atHand, doing, howItWasMade } from "./made";
+import { atHand, doing, hasSheet, howItWasMade } from "./made";
 
 /** How each sheet hangs, so that the corners of the ones under it show. */
 const LEANS = [-1.1, 1.5, -1.9, 0.8];
@@ -15,7 +15,8 @@ const LEANS = [-1.1, 1.5, -1.9, 0.8];
  * What whoever is putting up this pole is doing right now. Each step gets a sheet of its own, stapled
  * over the last one. In the end the flyers go up over them all.
  */
-export function JobSheets({ pole }: { pole: PoleView }) {
+export function JobSheets({ pole: whole }: { pole: PoleView }) {
+  const pole = { ...whole, made: whole.made.filter(hasSheet) };
   // A step the visitor saw begin can be timed. One that was under way when they came cannot.
   const [before] = useState(pole.made.length);
   // Whatever they were reading further down has been taken down, so they start again at the head of the pole.

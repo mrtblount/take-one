@@ -34,6 +34,7 @@ import type * as mp3 from "../mp3.js";
 import type * as pieces from "../pieces.js";
 import type * as poles from "../poles.js";
 import type * as presence from "../presence.js";
+import type * as quotes from "../quotes.js";
 import type * as reader_agenda from "../reader/agenda.js";
 import type * as reader_announcement from "../reader/announcement.js";
 import type * as reader_answers from "../reader/answers.js";
@@ -107,6 +108,7 @@ declare const fullApi: ApiFromModules<{
   pieces: typeof pieces;
   poles: typeof poles;
   presence: typeof presence;
+  quotes: typeof quotes;
   "reader/agenda": typeof reader_agenda;
   "reader/announcement": typeof reader_announcement;
   "reader/answers": typeof reader_answers;
