@@ -293,3 +293,50 @@ Nine more meetings of the same three councils, not yet heard by anything here, a
 take their place as the set that is scored and never studied (`held` in `eval/run.ts`; their keys
 are written there when they are scored). No recording or transcript of a locked meeting has been
 read.
+
+**2026-12-28, about 02:00 Eastern. Oakland's four opened meetings: the consent calendar is a
+section of the agenda.** The four Oakland meetings among the nine (9560, 9559, 9540, 9538) stood at
+38 of 185 decisions found, with 8 wrong votes. They were studied, and the causes are these, most
+rows first. (1) 130 rows: the consent calendar. The reader took a motion "to approve the consent
+calendar" to be on the items it had heard named since the roll call before it. In these meetings
+the clerk reads the calendar out, urgency findings are voted, the public speaks for an hour, and
+then the calendar is voted on, so what was heard since the last roll call was whatever members of
+the public mentioned: 5 items of 57, 4 of 31. And a motion that named an item ("which also includes
+continuing item 6.5 to the next council meeting, and with item 6.6 as amended") was refused whole.
+(2) 5 wrong votes and 3 rows: an urgency finding "as stated", voted for several late items at once,
+was tied to six items that had only been named before it, four of them on the agenda from the
+start. (3) 3 wrong votes and 3 rows: "Going to item 5.3, as we've already dispensed with item 5.2"
+was read as 5.3 being dispensed with, so the next vote was put under 5.2; and "Motion passes with a
+vote of 8 ayes. Going to your next item, which is item 5.4, …approved by the commission" was read
+as one announcement, so the vote was put under 5.4. (4) 58 blanks: a member who is called in no roll
+call of the meeting, in a meeting where the clerk announces "6 ayes and 2 excused" each time.
+
+The method was changed for every meeting from here on, by rules that rest on the agenda's own
+structure and on formulas the clerk repeats, and each is tested on made-up words with cases it must
+still refuse (`tests/reader/consent-calendar.test.ts`). A motion on the consent calendar is on the
+agenda's consent section, less the items voted on by themselves, the items the motion excepts and
+the items said to be continued, withdrawn, removed or pulled; the items the clerk read out are used
+instead only when that reading, since the last roll call, covers at least half of the section. A
+number named in a consent motion is read by its formula: continued or removed, the item is left
+out; "as amended", it stays; anything else, that one item is left out and the rest is decided. A
+roll call announced as "Item 6 was approved", where 6 is the consent heading's number, is the vote
+on the calendar. An item added late is named with its letter ("item S5.6"). An urgency finding is
+tied only to items the agenda marks as added late, and to the ones its own words name or the one
+item taken up before it, never to a list that was read out. "Dispensed with item 5.2" is said of
+5.2. An announcement is over once its count and its result have been said. Speakers called up "for
+item 5.7" while 5.7 is debated do not stop the next roll call from being on 5.7. A member called in
+no roll call is excused when the clerk's count of excused members is short by exactly that member.
+
+Every one of these rules changes what is read in these four meetings only: the seventeen other
+development meetings read the same before and after, byte for byte. So they are fitted to four
+meetings, as the changes before them were fitted to eight, and whether they carry is for the next
+set that nobody has studied to say. All 21 development meetings were read from files before and
+after (`npx tsx eval/local.ts`): 468 of 655 decisions found before and 610 after; 4,657 of 6,486
+member votes right before and 5,808 after; 15 wrong before and 7 after; 216 blank before and 209
+after. The four Oakland meetings go from 38 of 185 decisions to 180, from 8 wrong votes to none,
+from 11 blanks to 4. Wrong votes rise in no meeting. Not found still: three items of Oakland 9559
+whose roll calls are tied to nothing (two hearings of a joint meeting and a roll call that broke
+off), the item a consent motion continued (Oakland 9538), and a consent item a member of the public
+asked the council to pull (Oakland 9560; the reader cannot tell who is speaking and leaves it out).
+No recording or transcript of a locked meeting has been read, and the locked set has still not been
+run. Nothing of the new set that is being fetched to be scored and never studied has been seen.
