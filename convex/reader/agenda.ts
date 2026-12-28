@@ -12,6 +12,11 @@ export type AgendaIndex = {
   fullDigits: Map<string, string[]>;
   /** The last run of digits in a file number ("1762", "0502") -> lines. */
   suffix: Map<string, string[]>;
+  /**
+   * That last run as it is said aloud when it begins with zeros ("847" for 2026-0847) -> lines. Only
+   * numbers of three digits or more once the zeros are gone: "47" is too easily something else.
+   */
+  spokenSuffix: Map<string, string[]>;
   /** Agenda number ("5.2") -> the lines of that item that have a file number: the numbered line and the parts listed under it. */
   numbered: Map<string, string[]>;
   /** Every agenda number on the agenda, with or without a file. */
@@ -40,6 +45,11 @@ function wordsOf(text: string): string[] {
     .filter((word) => word.length > 0);
 }
 
+/** "0847" -> "847": a number as it is said aloud. */
+export function withoutLeadingZeros(digits: string): string {
+  return digits.replace(/^0+(?=\d)/, "");
+}
+
 function push(map: Map<string, string[]>, key: string, value: string): void {
   const list = map.get(key);
   if (!list) map.set(key, [value]);
@@ -53,6 +63,7 @@ export function indexAgenda(agenda: AgendaLine[]): AgendaIndex {
     byId: new Map(lines.map((line) => [line.id, line])),
     fullDigits: new Map(),
     suffix: new Map(),
+    spokenSuffix: new Map(),
     numbered: new Map(),
     numbers: new Set(),
     numberOf: new Map(),
@@ -75,7 +86,12 @@ export function indexAgenda(agenda: AgendaLine[]): AgendaIndex {
       const digits = line.fileNumber.replace(/\D/g, "");
       if (digits.length > 0) push(index.fullDigits, digits, line.id);
       const groups = line.fileNumber.match(/\d+/g);
-      if (groups && groups.length > 1) push(index.suffix, groups[groups.length - 1], line.id);
+      if (groups && groups.length > 1) {
+        const last = groups[groups.length - 1];
+        push(index.suffix, last, line.id);
+        const spoken = withoutLeadingZeros(last);
+        if (spoken !== last && spoken.length >= 3) push(index.spokenSuffix, spoken, line.id);
+      }
       if (current !== null) {
         push(index.numbered, current, line.id);
         index.numberOf.set(line.id, current);
@@ -151,6 +167,30 @@ function cuedAt(tok: Tokens, at: number, previous: Ref | null): boolean {
   return false;
 }
 
+/**
+ * Whether the number at `at` is introduced as a bill: "Bill 975", "bills 982, 983 and 994", "Bill
+ * Number 975". The word has to be "bill" itself. "Resolution 834 of 2025" is how a clerk reads the
+ * number of a resolution already enacted, which is another numbering altogether.
+ */
+function billCuedAt(tok: Tokens, at: number, previous: Ref | null): boolean {
+  if (previous && previous.kind === "file" && (at - previous.to <= 0 || (at - previous.to === 1 && (tok.plain[at - 1] === "and" || tok.plain[at - 1] === "or")))) return previous.cued;
+  if (at < 1 || tok.end[at - 1]) return false;
+  if (tok.plain[at - 1] === "bill" || tok.plain[at - 1] === "bills") return true;
+  return at >= 2 && !tok.end[at - 2] && tok.plain[at - 1] === "number" && tok.plain[at - 2] === "bill";
+}
+
+/**
+ * The line a short number names when a file number's last part is said without its leading zeros:
+ * "Bill 975" for file 2026-0975. Only on an agenda that does not number its items (where "item 618"
+ * could be item 6.18 as the speech model wrote it), only when exactly one line has that number, and
+ * only when no file number on the agenda ends in those very digits.
+ */
+export function spokenSuffixLines(index: AgendaIndex, digits: string): string[] | null {
+  if (index.numbers.size > 0 || index.suffix.has(digits)) return null;
+  const lines = index.spokenSuffix.get(digits);
+  return lines && lines.length === 1 ? lines : null;
+}
+
 /** Find every spoken reference to an agenda line between `from` and `to`. */
 export function findRefs(tok: Tokens, index: AgendaIndex, from: number, to: number): Ref[] {
   const refs: Ref[] = [];
@@ -198,6 +238,13 @@ export function findRefs(tok: Tokens, index: AgendaIndex, from: number, to: numb
       const lines = index.suffix.get(single);
       if (lines && lines.length === 1) {
         found = { at: i, to: i + 1, kind: "file", lineIds: lines, key: (index.byId.get(lines[0])?.fileNumber ?? "").replace(/\D/g, ""), whole: false, cued: cuedAt(tok, i, previous) };
+      }
+    }
+    if (!found && /^\d{3,5}$/.test(single)) {
+      // "Bill 975" for 2026-0975: the number as it is said, without its leading zeros.
+      const lines = spokenSuffixLines(index, single);
+      if (lines && billCuedAt(tok, i, previous)) {
+        found = { at: i, to: i + 1, kind: "file", lineIds: lines, key: (index.byId.get(lines[0])?.fileNumber ?? "").replace(/\D/g, ""), whole: false, cued: true };
       }
     }
     if (found) {
