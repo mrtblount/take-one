@@ -396,10 +396,11 @@ Every one of these rules changes what is read in these four meetings only: the s
 development meetings read the same before and after, byte for byte. So they are fitted to four
 meetings, as the changes before them were fitted to eight, and whether they carry is for the next
 set that nobody has studied to say. All 21 development meetings were read from files before and
-after (`npx tsx eval/local.ts`): 468 of 655 decisions found before and 610 after; 4,657 of 6,486
-member votes right before and 5,808 after; 15 wrong before and 7 after; 216 blank before and 209
-after. The four Oakland meetings go from 38 of 185 decisions to 180, from 8 wrong votes to none,
-from 11 blanks to 4. Wrong votes rise in no meeting. Not found still: three items of Oakland 9559
+after, on top of the Denver changes in the note above (`npx tsx eval/local.ts`): 489 of 655
+decisions found before and 631 after; 4,933 of 6,486 member votes right before and 6,084 after; 15
+wrong before and 7 after; 192 blank before and 185 after. The four Oakland meetings go from 38 of
+185 decisions to 180, from 8 wrong votes to none, from 11 blanks to 4. Wrong votes rise in no
+meeting. Not found still: three items of Oakland 9559
 whose roll calls are tied to nothing (two hearings of a joint meeting and a roll call that broke
 off), the item a consent motion continued (Oakland 9538), and a consent item a member of the public
 asked the council to pull (Oakland 9560; the reader cannot tell who is speaking and leaves it out).
