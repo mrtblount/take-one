@@ -273,7 +273,7 @@ after, on top of the changes in the note above (`npx tsx eval/local.ts`): every 
 before and after, and eleven of the twelve read the same byte for byte. On Oakland 9632 item 6.33
 stays blank for everyone, now with both notes given as the reason.
 
-**2026-12-28, about 01:45 Eastern. The nine meetings set aside did not hold, and are opened.**
+**2026-12-28, 01:30 Eastern, after the note above. The nine meetings set aside did not hold, and are opened.**
 After the three changes above, the eight rehearsal meetings read from files stood at 187 of 188
 decisions found and 1,823 of 1,906 member votes right. The nine meetings set aside, which nobody had
 studied, were then read from files by the same reader, and only their totals were looked at: 145 of
