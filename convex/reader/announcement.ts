@@ -5,7 +5,6 @@ import { countLabel } from "./answers";
 import { tryCall } from "./calls";
 import type { NameIndex } from "./names";
 import type { Counts } from "./count";
-import { on } from "./switches";
 import { isNumeric, sentenceEnd, smallNumber, spanOf, textOf, type Tokens } from "./text";
 
 type CountLabel = "ayes" | "noes" | "abstain" | "excused" | "absent" | "present";
@@ -166,10 +165,8 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
     let s = start;
     let skipped = 0;
     let lastCount: { label: CountLabel; value: number; at: number; to: number } | null = null;
-    // Whether a count of ayes has been said label first ("Ayes, 8"), and whether the rule that reads
-    // "No, 0" after it is on.
+    // Whether a count of ayes has been said label first ("Ayes, 8").
     let labelFirstAyes = false;
-    const noAfterAyes = on("TAKE_ONE_NO_AFTER_AYES");
     while (s < windowEnd) {
       const e = Math.min(sentenceEnd(tok, s), windowEnd);
       const found: { label: CountLabel; value: number; at: number; to: number }[] = [];
@@ -185,7 +182,7 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
         let count = countAt(tok, i, e);
         // "Ayes, 8. No, 0." and "Aye seven no zero.": the clerk says the label first. "No" is too
         // common a word to be read so by itself; after a count of ayes said that way it is the noes.
-        if (!count && labelFirstAyes && noAfterAyes && (tok.plain[i] === "no" || tok.plain[i] === "nos") && !tok.end[i] && i + 1 < e) {
+        if (!count && labelFirstAyes && (tok.plain[i] === "no" || tok.plain[i] === "nos") && !tok.end[i] && i + 1 < e) {
           const told = /^\d{1,3}[.,;:?!]?$/.test(tok.words[i + 1].w) || /^[A-Za-z]+[.,;:?!]?$/.test(tok.words[i + 1].w) ? smallNumber(tok.plain[i + 1]) : null;
           if (told !== null && told <= 99) count = { label: "noes", value: told, length: 2 };
         }
@@ -214,15 +211,16 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
         if (k < e && tok.plain[k] === "on") {
           k++;
           while (k < e && AFTER_ON.has(tok.plain[k])) k++;
-          // One item, and the words go no further with it: "on items 6.1 through 6.9" is not read here.
+          // One item, and the words go no further with it, or a list: "on 1117, I believe", "on Bills
+          // 258, 259, 261, and 262." A list is numbers each followed by a comma or the end of the
+          // sentence, with "and" allowed between them. "On items 6.1 through 6.9" is a run, and is not
+          // read here.
           const item = k < e && (tok.end[k] || tok.comma[k]) ? itemNumber(tok.words[k].w) : null;
           if (item) {
             ref = item;
             listed.push(item);
             lastMark = k + 1;
-            // "9 ayes on Bills 258, 259, 261, and 262.": the count is each listed bill's. A list is
-            // numbers with commas and "and" between them; "through" makes a run, which is not read.
-            if (!tok.end[k] && on("TAKE_ONE_COUNTED_BILLS")) {
+            if (!tok.end[k]) {
               for (let j = k + 1; j < e; j++) {
                 if (tok.plain[j] === "and") continue;
                 const more = tok.end[j] || tok.comma[j] ? itemNumber(tok.words[j].w) : null;

@@ -11,7 +11,6 @@ import { countAt, resultIn } from "./announcement";
 import { isTitle, similarity, STRONG } from "./names";
 import { adoptsTheCalendar, announcesTheCalendar, consentHeading, isUrgencyFinding, readConsentMotion, supplementalLines, takenOutBefore, takesFromTheCalendar, urgencyNamesItems, type ConsentMotion } from "./consent";
 import { cleanNumber, readItemList } from "./noted";
-import { on } from "./switches";
 import { isNumeric, plain, sentenceEnd, smallNumber, spanOf, startsSentence, textOf, type Tokens } from "./text";
 
 export type LinkedItem = { lineId: string; fileNumber: string | null; how: LinkHow; evidence: Span };
@@ -1007,9 +1006,8 @@ function fromItsCommittee(index: AgendaIndex, run: Heading[]): Heading[] {
   // The bill read last with its title. A bill that stands in no committee's group (a paper presented,
   // matched by a number or a title that was misread) cannot say which committee this is; the one
   // before it is asked.
-  const strayLeftOut = on("TAKE_ONE_STRAY_LEFT_OUT");
   let anchor = run.length - 1;
-  if (strayLeftOut) while (anchor > 0 && run[anchor].strength === 2 && sectionOf(run[anchor]) === null && run.slice(0, anchor).some((heading) => sectionOf(heading) !== null)) anchor--;
+  while (anchor > 0 && run[anchor].strength === 2 && sectionOf(run[anchor]) === null && run.slice(0, anchor).some((heading) => sectionOf(heading) !== null)) anchor--;
   const last = run[anchor];
   let section: Set<string> | null = last.strength === 2 ? sectionOf(last) : null;
   if (section === null && last.strength !== 2) {
@@ -1022,7 +1020,7 @@ function fromItsCommittee(index: AgendaIndex, run: Heading[]): Heading[] {
       }
     }
   }
-  if (section === null && on("TAKE_ONE_PAPERS_NOT_A_BATCH") && index.lines.some((agendaLine) => presentsOthers(agendaLine))) {
+  if (section === null && index.lines.some((agendaLine) => presentsOthers(agendaLine))) {
     const groups = run.map((heading) => sectionOf(heading));
     // No bill of the list stands in a committee's group, on an agenda that has such groups: the list
     // is papers presented and referred, which are not voted on together. The roll call is on the bill
@@ -1037,7 +1035,7 @@ function fromItsCommittee(index: AgendaIndex, run: Heading[]): Heading[] {
   const inGroup = section;
   // A bill of another part of the agenda inside the committee's batch is a number or a title misread:
   // the agenda lists every bill a committee presents under that committee. It is left out.
-  const withoutStrays = (kept: Heading[]) => (strayLeftOut ? kept.filter((heading) => within(heading, inGroup)) : kept);
+  const withoutStrays = (kept: Heading[]) => kept.filter((heading) => within(heading, inGroup));
   // The report that was heard is this committee's own: the run already starts where it should. A
   // report of another committee at the head of the run is that committee's, whose own roll call was
   // not found; its bills are not put under this one.
@@ -1263,7 +1261,6 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // A result, as it is announced ("has been", "is", "was"): "be ordered published" and "do pass" are
   // how a motion is stated.
   const closesAVoteByVoice = (ref: Ref): boolean => {
-    if (!on("TAKE_ONE_AMENDED_IN_THE_LEAD")) return false;
     const outcome = resultIn(tok, ref.to, Math.min(sentenceEnd(tok, ref.at), lead.to));
     return outcome !== null && /^(has|have|had|is|are|was|were)\b/i.test(outcome.words);
   };
@@ -1624,7 +1621,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
         why.push("Another item was named after the one taken up before this roll call, and the words do not say which the roll call is on.");
       } else {
         // A bill of the batch that was sent back to committee before the roll call is not voted on in it.
-        const back = on("TAKE_ONE_BILL_SENT_BACK") && run.length > 1 ? sentBack(tok, traces.refs, run[0].to, lead.to) : new Map<string, number>();
+        const back = run.length > 1 ? sentBack(tok, traces.refs, run[0].to, lead.to) : new Map<string, number>();
         for (const [lineId, at] of back) {
           if (picked.has(lineId)) notes.push(`${line(lineId)?.fileNumber ?? lineId} was sent back or put off before the roll call (“${textOf(words, tok.sentStart[at], Math.min(sentenceEnd(tok, at), lead.to))}”) and is not listed as voted on.`);
         }
@@ -1721,7 +1718,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // bills counted are the bills of the vote. Each has to be one line of the agenda, and all of them
   // one committee's group, which is also the group of the bills already tied when there are any. They
   // are added; nothing is taken away for not being counted, because a number may have been lost.
-  if (on("TAKE_ONE_COUNTED_BILLS") && announcement && !onConsent && announcement.byRef.length >= 2 && announcement.ayes === null && announcement.noes === null) {
+  if (announcement && !onConsent && announcement.byRef.length >= 2 && announcement.ayes === null && announcement.noes === null) {
     const counted: string[] = [];
     let each = true;
     for (const entry of announcement.byRef) {

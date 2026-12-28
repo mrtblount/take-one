@@ -18,7 +18,6 @@ import type { Link, LinkedItem } from "./link";
 import { sameKind } from "./noted";
 import { namedInNoRollCall, type Analysis } from "./rollcalls";
 import { clock, spanOf, textOf } from "./text";
-import { on } from "./switches";
 
 type Unit = { key: string; items: LinkedItem[] };
 
@@ -170,7 +169,7 @@ function anyCount(counts: Counts | null): boolean {
  */
 function resultOf(announcement: RollCall["announcement"], counts: Counts | null, seated: number): { result: "passed" | "failed" | null; resultWords: string | null } {
   if (announcement && announcement.result !== null) return { result: announcement.result, resultWords: announcement.resultWords };
-  if (on("TAKE_ONE_RESULT_FROM_THE_COUNT") && counts !== null && counts.ayes !== null && counts.noes === 0 && seated > 0 && counts.ayes * 4 >= seated * 3) {
+  if (counts !== null && counts.ayes !== null && counts.noes === 0 && seated > 0 && counts.ayes * 4 >= seated * 3) {
     return { result: "passed", resultWords: `${counts.ayes} ayes, 0 noes` };
   }
   return { result: announcement ? announcement.result : null, resultWords: announcement ? announcement.resultWords : null };

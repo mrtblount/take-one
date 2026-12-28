@@ -12,7 +12,6 @@ import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evide
 import { isTitle, nameIndex, type NameIndex } from "./names";
 import { readNotes, saidOtherwiseAfter, type NotesRead } from "./noted";
 import { clock, fingerprint, plain, sentenceEnd, spanOf, startsSentence, textOf, tokenize, type Tokens } from "./text";
-import { on } from "./switches";
 import { asksForTheRoll, findUnnamedRollCalls } from "./unnamed";
 
 /** How a speech model writes "aye" when it does not write "aye". */
@@ -310,7 +309,7 @@ function extendForward(tok: Tokens, names: NameIndex, from: number, ceiling: num
         continue;
       }
       if (end < ceiling && isAnswerSentence(tok, end)) end++;
-      else if (end < ceiling && on("TAKE_ONE_FIRST_PERSON_ANSWER")) {
+      else if (end < ceiling) {
         // "Mr. Lavelle, President. I have to abstain on Bill 260. Aye on all other bills.": the last
         // member called answers in the first person about a named bill; what follows is read above.
         const own = firstPersonClauseAt(tok, end, ceiling);
@@ -833,7 +832,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     read.announcement = { ...read.announcement, result: outcome.result, resultWords: outcome.words, span, text: textOf(words, span.from, span.to) };
   }
 
-  if (on("TAKE_ONE_OFFICE_HEARD_AS_PRESENT")) officeHeardAsPresent(tok, drafts, roster);
+  officeHeardAsPresent(tok, drafts, roster);
 
   // 3. Names the spelling did not settle: use the calling order, nearest roll call first. Two passes,
   //    so a name settled late in the meeting can help an earlier roll call.

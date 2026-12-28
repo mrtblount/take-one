@@ -9,7 +9,6 @@ import type { NotesRead } from "./noted";
 import { answerOf, spokenAnswerOf } from "./answers";
 import { isTitle, matchName, soundOfDigits, type NameIndex, type NameMatch } from "./names";
 import { bare, isNumeric, sentenceEnd, startsSentence, type Tokens } from "./text";
-import { on } from "./switches";
 
 /** A name the clerk called, as far as the words alone show it. */
 export type CallShape = {
@@ -269,7 +268,7 @@ export function tryCall(tok: Tokens, names: NameIndex, at: number, limit: number
     if (tok.comma[next - 1] && match) return { ...shape, shape: "address" };
     // "Mr. Wilson and Mr. Lavelle, President. Aye.": two calls the speech model joined with "and". The
     // first is a call with nothing after it; the second is read from the "and" on.
-    if (match && match.strong && tok.plain[next] === "and" && !tok.end[next] && next + 2 < count && HONORIFICS.has(tok.plain[next + 1]) && on("TAKE_ONE_TWO_CALLS_JOINED")) return { ...shape, joined: true };
+    if (match && match.strong && tok.plain[next] === "and" && !tok.end[next] && next + 2 < count && HONORIFICS.has(tok.plain[next + 1])) return { ...shape, joined: true };
     return null;
   };
 
@@ -788,7 +787,7 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
       }
 
       // "Mr. Lavelle, President. I have to abstain on Bill 260.": said straight after the member's name.
-      const firstPerson = current !== null && !current.orphan && gap === 0 && on("TAKE_ONE_FIRST_PERSON_ANSWER") ? firstPersonClauseAt(tok, i, to) : null;
+      const firstPerson = current !== null && !current.orphan && gap === 0 ? firstPersonClauseAt(tok, i, to) : null;
       const clause = firstPerson ? { ...firstPerson, unreadable: false } : readExceptionClause(tok, i);
       // The member just called answers in sentences that note their own vote on particular items.
       if (!clause && notesIn && waiting !== null && waiting === current && gap === 0 && !waiting.falseStart && waiting.unclear === null && waiting.exceptions.length === 0 && !tok.end[i]) {
