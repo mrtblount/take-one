@@ -2,11 +2,9 @@ import { useQueries, useQuery } from "convex-helpers/react/cache";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { persisted } from "../lib/persisted";
+import { STRETCH, stretchOf } from "./asked";
 import { placeOf, type Place } from "./places";
 import { byDay, endOf, type RollCall } from "./words";
-
-/** The most roll calls one question may bring back. */
-const STRETCH = 30;
 
 const isCode = (value: unknown): value is string => value === "" || (typeof value === "string" && placeOf(value) !== null);
 const chosen = persisted<string>("take-one/state", "", isCode);
@@ -42,15 +40,7 @@ export function useStretches(place: Place | null, wanted: number, from?: number)
   const [starts, setStarts] = useState<(number | undefined)[]>([from]);
   const state = place?.code;
   const queries = useMemo(
-    () =>
-      state
-        ? Object.fromEntries(
-            starts.map((before, i) => [
-              `${i}`,
-              { query: api.uscongress.pole, args: { state, limit: STRETCH, ...(before === undefined ? {} : { before }) } },
-            ]),
-          )
-        : {},
+    () => (state ? Object.fromEntries(starts.map((before, i) => [`${i}`, stretchOf(state, before)])) : {}),
     [state, starts],
   );
   const answers = useQueries(queries) as Record<string, RollCall[] | undefined | Error>;
