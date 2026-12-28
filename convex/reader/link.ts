@@ -6,7 +6,7 @@
 // last the item the meeting most recently took up. A roll call none of these reach is left unlinked.
 
 import type { AgendaLine, LinkHow, MotionKind, RollCall, Span } from "./types";
-import { findHeadings, findReadings, findRefs, presentsOthers, type AgendaIndex, type Heading, type Ref } from "./agenda";
+import { committeeSection, findHeadings, findReadings, findRefs, presentsOthers, type AgendaIndex, type Heading, type Ref } from "./agenda";
 import { countAt, resultIn } from "./announcement";
 import { isTitle, similarity, STRONG } from "./names";
 import { announcesTheCalendar, consentHeading, isUrgencyFinding, readConsentMotion, supplementalLines, takenOutBefore, type ConsentMotion } from "./consent";
@@ -460,6 +460,50 @@ function linesThrough(tok: Tokens, index: AgendaIndex, first: Ref, second: Ref):
   return between;
 }
 
+/**
+ * The agenda itself says which bills a committee's report presents: they are listed with it under one
+ * heading. When the report's own number is not caught ("presents the 1255, report of the Committee on
+ * Finance and Law"), the batch still begins where that committee's bills begin: what was read before
+ * them belongs to other parts of the agenda (bills presented and referred, communications received and
+ * filed) and is not voted on here.
+ *
+ * `run` is the list read out before a roll call, in order. The committee is the one that two of the
+ * last three bills read belong to. Walking back from the roll call, the batch ends where two bills in
+ * a row belong elsewhere; one stray bill inside the committee's own reading is left as it is. Returns
+ * the run from the committee's first bill on, or the run unchanged when the agenda has no such group
+ * for these bills or the report itself was heard and already starts the run.
+ */
+function fromItsCommittee(index: AgendaIndex, run: Heading[]): Heading[] {
+  if (run.length < 3) return run;
+  const reportHeard = run[0].lineIds.some((lineId) => {
+    const agendaLine = index.byId.get(lineId);
+    return agendaLine !== undefined && presentsOthers(agendaLine);
+  });
+  if (reportHeard) return run;
+  const within = (heading: Heading, section: Set<string>) => heading.lineIds.length > 0 && heading.lineIds.every((lineId) => section.has(lineId));
+  const tail = run.slice(-3);
+  let section: Set<string> | null = null;
+  for (const heading of tail) {
+    const candidate = heading.lineIds.length > 0 ? committeeSection(index, heading.lineIds[0]) : null;
+    if (candidate !== null && tail.filter((other) => within(other, candidate)).length >= 2) {
+      section = candidate;
+      break;
+    }
+  }
+  if (section === null) return run;
+  let earliest = -1;
+  let elsewhere = 0;
+  for (let j = run.length - 1; j >= 0; j--) {
+    if (within(run[j], section)) {
+      earliest = j;
+      elsewhere = 0;
+    } else if (++elsewhere >= 2) {
+      break;
+    }
+  }
+  return earliest > 0 ? run.slice(earliest) : run;
+}
+
 /** Headings further apart than this, in words, are not one reading of a list of items. */
 const RUN_GAP = 160;
 
@@ -701,6 +745,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
           break;
         }
       }
+      run = fromItsCommittee(index, run);
       // The item was taken back before the vote ("I'd like to withdraw this amendment"), or another
       // was taken up after it by a number that opens its sentence: the heading is not what this roll
       // call is on, and the words do not show what is.
