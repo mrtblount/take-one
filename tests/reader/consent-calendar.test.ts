@@ -30,12 +30,26 @@ const motionBy = "There was a motion by Councilmember Abel, seconded by Councilm
 const passes = "Motion passes with a vote of 6 ayes.";
 const read = (text: string): Reading => readMeeting(say(text), roster, agenda);
 const files = (reading: Reading) => reading.decisions.map((decision) => filesOf(decision));
+/**
+ * The clerk reads the calendar out, and another item is taken up and voted on. By the time the
+ * calendar is voted on, the meeting has named its items, though not since the last roll call.
+ */
+const readOut = `Going to your consent calendar. ${subjects.map((subject, at) => `Item 4.${at + 1}, a resolution on ${subject} for the coming year.`).join(" ")} Item 4.13, a resolution accepting a late grant for the marina. We will come back to the calendar after the next item. Going to item 7.1, adopt an ordinance adopting a tree protection plan. ${motionBy} to approve item 7.1. ${allAye} ${passes}`;
+/** Read `text` as what follows that, and leave that first roll call out of what is looked at. */
+const later = (text: string): Reading => {
+  const reading = read(`${readOut} ${text}`);
+  return {
+    rollCalls: reading.rollCalls.slice(1).map((rollCall) => ({ ...rollCall, index: rollCall.index - 1 })),
+    decisions: reading.decisions.filter((decision) => decision.rollCall !== 0).map((decision) => ({ ...decision, rollCall: decision.rollCall - 1 })),
+    unlinked: reading.unlinked.filter((rollCall) => rollCall !== 0).map((rollCall) => rollCall - 1),
+  };
+};
 /** Talk in which three of the calendar's items are named, the way members of the public name them. */
 const publicComment = "Thank you. I am speaking on item 4.2, which I support. On item 4.7, the fees are too high. And item 4.9 is long overdue. Thank you for your comments.";
 
 describe("a motion to approve the consent calendar", () => {
   it("is on the whole section of the agenda, not on the items that were mentioned before it", () => {
-    const reading = read(`${publicComment} ${motionBy} to approve the consent calendar. ${allAye} ${passes}`);
+    const reading = later(`${publicComment} ${motionBy} to approve the consent calendar. ${allAye} ${passes}`);
     expect(reading.unlinked).toEqual([]);
     expect(files(reading)).toEqual([calendar]);
     expect(reading.decisions[0]).toMatchObject({ kind: "together", motion: "passage", result: "passed", announcedAyes: 6 });
@@ -53,26 +67,26 @@ describe("a motion to approve the consent calendar", () => {
   it("leaves out an item that was voted on by itself, and an item said to be continued or pulled", () => {
     const earlier = `Item 4.3, a resolution on Juniper alley for the coming year. ${motionBy} to approve item 4.3. ${allAye} ${passes}`;
     const asked = "The administration is requesting that item 4.9, the resolution on bus shelters, be continued until the next meeting. And I would like to pull item 4.11.";
-    const reading = read(`${earlier} ${asked} ${publicComment} ${motionBy} to approve the consent calendar. ${allAye} ${passes}`);
+    const reading = later(`${earlier} ${asked} ${publicComment} ${motionBy} to approve the consent calendar. ${allAye} ${passes}`);
     expect(files(reading)).toEqual([["41-0303"], without("41-0303", "41-0309", "41-0311")]);
     expect(reading.rollCalls[1].problems.some((problem) => problem.startsWith("4.9 was said to be continued, withdrawn, removed or pulled"))).toBe(true);
   });
 
   it("is known by its place on the agenda when that is what is announced", () => {
     // The speech model lost "calendar". "Item 4" is the calendar's own number on the agenda.
-    const reading = read(`${publicComment} ${motionBy} to approve the councilor as amended. An urgency finding was stated on the record. ${allAye} Item 4 was approved as amended with 6 ayes.`);
+    const reading = later(`${publicComment} ${motionBy} to approve the councilor as amended. An urgency finding was stated on the record. ${allAye} Item 4 was approved as amended with 6 ayes.`);
     expect(files(reading)).toEqual([calendar]);
     expect(reading.decisions[0]).toMatchObject({ motion: "passage", result: "passed" });
     // An urgency finding announced for an item is not the calendar passing, and neither is another item.
     for (const announced of ["The urgency finding for item 4 was approved with 6 ayes.", "Item 4.2 was approved with 6 ayes."]) {
-      const other = read(`${publicComment} ${motionBy} to approve the councilor as amended. ${allAye} ${announced}`);
+      const other = later(`${publicComment} ${motionBy} to approve the councilor as amended. ${allAye} ${announced}`);
       expect(files(other).some((list) => list.length > 3), announced).toBe(false);
     }
   });
 });
 
 describe("the item numbers a consent motion names", () => {
-  const vote = (motion: string) => read(`${publicComment} ${motionBy} ${motion} ${allAye} ${passes}`);
+  const vote = (motion: string) => later(`${publicComment} ${motionBy} ${motion} ${allAye} ${passes}`);
 
   it("take an item out when it is continued, removed or moved off the calendar", () => {
     const motions = [

@@ -259,7 +259,8 @@ function addsOn(tok: Tokens, at: number, to: number): number {
 /**
  * Whether the list of items that ends just before `at` is finished there: by punctuation, by the end
  * of the motion, by the names that follow ("from Council Member…"), by words that start another note,
- * or by a word that says the note adds to what was said before ("as well", "also", "too"). "On items
+ * by a word that says the note adds to what was said before ("as well", "also", "too"), or by a word
+ * that begins the reason for the vote ("a no vote on item 6.26 due to the waivers"). "On items
  * 6.33 through 6.36" and "on item 6.33 and the two after it" go on in words code does not read, and a
  * list that may be longer than what was read cannot say where the doubt lies.
  */
@@ -267,12 +268,15 @@ function listEnds(tok: Tokens, at: number, to: number): boolean {
   if (at >= to || tok.end[at - 1] || tok.comma[at - 1]) return true;
   if (["from", "by", "for"].includes(tok.plain[at])) return true;
   if (addsOn(tok, at, to) > 0) return true;
+  if (GIVES_A_REASON.has(tok.plain[at])) return true;
   if (!ON_TO_THE_NEXT.has(tok.plain[at])) return false;
   let next = at + 1;
   while (next < to && BEFORE_THE_NEXT.has(tok.plain[next])) next++;
   return next < to && (notedAnswer(tok.plain[next]) !== null || isTitle(tok.plain[next]));
 }
 
+/** Words that begin the reason for a vote. A list of items does not go on with one of them. */
+const GIVES_A_REASON = new Set(["because", "due", "since"]);
 /** Words that carry a list of items on past the numbers that were read: "items 4.2 through 4.4". */
 const CARRIES_ON = new Set(["through", "thru", "including", "onward", "onwards"]);
 /** After "and", "or" or "plus": words that speak of more items without numbering them: "and the one after it". */
@@ -459,6 +463,20 @@ export function sameKind(a: Answer, b: Answer): boolean {
 function restates(tok: Tokens, names: NameIndex, from: number, a: number, to: number, answers: Map<string, Answer>): boolean {
   const answer = notedAnswer(tok.plain[a]);
   if (answer === null) return false;
+  const who = saidOf(tok, names, from, a, to);
+  if (!who || who.memberIds.length === 0 || who.open || (who.plural && who.memberIds.length === 1)) return false;
+  return who.memberIds.every((memberId) => {
+    const heard = answers.get(memberId);
+    return heard !== undefined && sameKind(heard, answer);
+  });
+}
+
+/**
+ * The members an answer word at `a` is said of, when it is said with no item: "Kaplan's abstention",
+ * "an aye from Council Member Fife", "Council Members Fife and Wang voting no". Null when no name
+ * stands with it.
+ */
+function saidOf(tok: Tokens, names: NameIndex, from: number, a: number, to: number): NameList | null {
   let who: NameList | null = null;
   const owner = a > from ? possessive(tok, names, a - 1) : null;
   if (owner) {
@@ -482,11 +500,43 @@ function restates(tok: Tokens, names: NameIndex, from: number, a: number, to: nu
       }
     }
   }
-  if (!who || who.memberIds.length === 0 || who.open || (who.plural && who.memberIds.length === 1)) return false;
-  return who.memberIds.every((memberId) => {
-    const heard = answers.get(memberId);
-    return heard !== undefined && sameKind(heard, answer);
-  });
+  return who;
+}
+
+/** A vote said for a member after the roll call that is not the vote they answered. */
+export type SaidOtherwise = { memberId: string; answer: Answer; evidence: Span };
+
+/**
+ * Members for whom the words between `from` and `to`, after the roll call, state another vote than
+ * the one heard for them in it (`answers`), with no item: the clerk calls "Councilmember Fife is
+ * excused", and before the result somebody says "an aye from long distance, aye from Councilmember
+ * Fife". Two different votes have then been said for that member in one roll call. A count ("7 ayes,
+ * 1 no") is the announcement's business, and a vote said on an item is a note on that item; neither
+ * is looked at here. Nor are words that say again what the member answered.
+ */
+export function saidOtherwiseAfter(tok: Tokens, names: NameIndex, from: number, to: number, answers: Map<string, Answer>): SaidOtherwise[] {
+  const found: SaidOtherwise[] = [];
+  for (let a = from; a < to; a++) {
+    const answer = notedAnswer(tok.plain[a]);
+    if (answer === null) continue;
+    if ((a > from && countAt(tok, a - 1, to)?.length === 2) || countAt(tok, a, to) !== null) continue;
+    let on = a + 1;
+    while (on < to && BETWEEN_ANSWER_AND_ITEMS.has(tok.plain[on])) on++;
+    if (on < to && ["on", "from", "for"].includes(tok.plain[on]) && readItemList(tok, on + 1, to).refs.length > 0) continue;
+    const who = saidOf(tok, names, from, a, to);
+    if (!who || who.memberIds.length === 0 || who.open || (who.plural && who.memberIds.length === 1)) continue;
+    // Names that stand before the answer are in its sentence: "Thank you, Council Member Fife. No
+    // further items." says nothing of Fife's vote.
+    let apart = false;
+    for (let k = who.to - 1; k < a; k++) if (k >= from && tok.end[k]) apart = true;
+    if (apart) continue;
+    for (const memberId of who.memberIds) {
+      const heard = answers.get(memberId);
+      if (heard === undefined || sameKind(heard, answer) || found.some((one) => one.memberId === memberId)) continue;
+      found.push({ memberId, answer, evidence: spanOf(tok.words, Math.min(who.from, a), Math.max(who.to, a + 1)) });
+    }
+  }
+  return found;
 }
 
 /** What the words between two points say about votes on particular items, in three piles. */

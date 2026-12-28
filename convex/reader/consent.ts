@@ -40,6 +40,69 @@ export function announcesTheCalendar(text: string, number: string | null): boole
   return new RegExp(`\\bitem (number )?${number.replace(/\./g, "\\.")}(?![.\\d])[^.]*\\b(approved|adopted|passes|passed|carries|carried)\\b`, "i").test(text);
 }
 
+const THE_CALENDAR = "(?:the |our |this |today's |tonight's )?(?:(?:remainder|balance|rest) of the )?consent (?:calendar|agenda)";
+
+/**
+ * What in a roll call's own words makes it the vote that adopts the consent calendar, or null when
+ * nothing does. Naming the calendar is not enough: "For item 5.21 to be withdrawn from the consent
+ * calendar, moved by …" is a vote about one item, and so is a motion to remove, move, add, continue
+ * or reorder something on the calendar, to suspend the rules for it, or to hear the public on it.
+ * Three things say the calendar itself is adopted:
+ *
+ * "announced": the calendar is what the result is said of. "The consent calendar has been approved
+ * with 8 ayes", "Consent calendar passes as amended", or by its place on the agenda, "Item 6 was
+ * approved". Not "the motion to pull it from the consent calendar passes": there the calendar is
+ * where something is taken from.
+ *
+ * "moved": the motion's own verb is to approve, adopt, pass or accept, and what it approves is the
+ * calendar. "To approve the consent calendar, noting…", "approval of the consent agenda as amended".
+ *
+ * "put": the clerk puts the calendar to the vote in the formula that states a motion or calls the
+ * roll. "On the consent calendar, moved by …", "a motion by …, seconded by … on the consent
+ * calendar", "On roll for the consent calendar". This is the weakest of the three, and it does not
+ * count when the same words take something from the calendar or move it to the non-consent part.
+ */
+export function adoptsTheCalendar(leadText: string, announcementText: string, announcedResult: boolean, number: string | null): "announced" | "moved" | "put" | null {
+  const lead = leadText.toLowerCase().replace(/\s+/g, " ");
+  const announced = announcementText.toLowerCase().replace(/\s+/g, " ");
+  if (announcedResult) {
+    if (announcesTheCalendar(announcementText, number)) return "announced";
+    // The calendar as the subject of the result, not something a preposition hangs on.
+    const subject = new RegExp(`(?:^|[^a-z'])(?:(from|off|of|to|on|in|for|about|regarding|onto|into) )?(${THE_CALENDAR})(?: has| have| had| is| was| be| been| now| hereby)* (?:approved|adopted|passes|passed|passing|carries|carried)\\b`, "g");
+    for (const match of announced.matchAll(subject)) {
+      if (match[1] === undefined && !/\burgency\b/.test(announced)) return "announced";
+    }
+  }
+  if (new RegExp(`\\b(?:to (?:approve|adopt|pass|accept)|(?:approval|adoption|passage|acceptance) of) ${THE_CALENDAR}\\b`).test(lead)) return "moved";
+  const put =
+    new RegExp(`\\bon ${THE_CALENDAR},? (?:we have |there is |there was |was |is |i have |i had )?(?:a )?(?:motion|moved)\\b`).test(lead) ||
+    new RegExp(`\\b(?:seconded|second) by(?: [^ ]+){1,4}? on ${THE_CALENDAR}\\b`).test(lead) ||
+    new RegExp(`\\b(?:roll|roll call|vote|voting) (?:on|for) ${THE_CALENDAR}\\b`).test(lead);
+  const takesFromIt = new RegExp(`\\b(?:from|off|out of) ${THE_CALENDAR}\\b`).test(lead) || /\bto (?:the )?non-?consent\b/.test(lead);
+  return put && !takesFromIt ? "put" : null;
+}
+
+/**
+ * Whether a motion's own words say it does something to the calendar other than adopt it: takes an
+ * item from it or off it, moves one to the non-consent part, adds one to it, continues or postpones
+ * one of its items, reorders it, suspends the rules, or takes comment on it. "For item 5.21 to be
+ * withdrawn from the consent calendar", "to add the ferry contract to the consent calendar". What an
+ * adopting motion notes in passing ("noting that item 6.5 was removed from the consent calendar") is
+ * not the motion's own act: the act is said as "to …".
+ */
+/** Up to eighty characters that do not end a sentence. The dot inside a number ("item 5.21") does not. */
+const WITHIN_THE_SENTENCE = "(?:[^.?!]|\\.(?=\\d)){0,80}";
+
+export function takesFromTheCalendar(leadText: string): boolean {
+  const lead = leadText.toLowerCase().replace(/\s+/g, " ");
+  const calendar = "(?:the |our |this |today's |tonight's )?(?:non-?)?consent(?: (?:calendar|agenda))?";
+  return (
+    new RegExp(`\\bto (?:be )?(?:withdraw|withdrawn|remove|removed|pull|pulled|take|taken|move|moved|add|added|continue|continued|postpone|postponed|defer|deferred|table|tabled|reschedule|rescheduled)\\b${WITHIN_THE_SENTENCE}\\b(?:from|off|out of|to|onto|on|in) ${calendar}\\b`).test(lead) ||
+    new RegExp(`\\bto (?:reorder|rearrange)\\b${WITHIN_THE_SENTENCE}\\b${calendar}\\b`).test(lead) ||
+    (/\bsuspend(?:ed|ing|s)? (?:the )?rules\b/.test(lead) && /\bconsent (?:calendar|agenda)\b/.test(lead))
+  );
+}
+
 /** An item of the consent section named by its agenda number, as spoken. */
 type Named = { at: number; to: number; number: string; lineIds: string[] };
 
@@ -59,6 +122,22 @@ function numberAt(tok: Tokens, at: number, limit: number): { number: string; len
   return null;
 }
 
+/** Words a speaker puts between a number said wrong and the number meant: "6.5— I'm sorry, 6.12". */
+const PUTTING_RIGHT = new Set(["i'm", "im", "i", "am", "sorry", "pardon", "excuse", "me", "rather", "correction", "apologies", "or", "no", "not", "um", "uh"]);
+
+/**
+ * Where the number is that a speaker says after breaking one off, from `at` (the word after the one
+ * broken off): straight away ("6.25— 6.5"), or after a few words that put it right ("6.5— I'm sorry,
+ * 6.12"). Null when no number follows that way.
+ */
+function saidAgainAt(tok: Tokens, at: number, limit: number): number | null {
+  for (let k = at; k < Math.min(limit, at + 5); k++) {
+    if (numberAt(tok, k, limit) !== null) return k;
+    if (!PUTTING_RIGHT.has(tok.plain[k])) return null;
+  }
+  return null;
+}
+
 /**
  * Every agenda number said between `from` and `to`: those of `section` in `named`, those of other
  * parts of the agenda in `strangers`. A number the speaker broke off and said again ("6.25— 6.5") is
@@ -71,7 +150,7 @@ function namedIn(tok: Tokens, index: AgendaIndex, section: Set<string>, from: nu
     const found = numberAt(tok, i, to);
     if (!found) continue;
     const end = i + found.length;
-    const brokenOff = tok.dash[end - 1] && end < to && numberAt(tok, end, to) !== null;
+    const brokenOff = tok.dash[end - 1] && saidAgainAt(tok, end, to) !== null;
     if (!brokenOff) {
       const lineIds = (index.numbered.get(found.number) ?? []).filter((lineId) => section.has(lineId));
       if (lineIds.length > 0) named.push({ at: i, to: end, number: found.number, lineIds });
@@ -91,6 +170,8 @@ const IS_OR_BE = new Set(["is", "was", "are", "were", "be", "been", "being"]);
 const BEFORE_A_NUMBER = new Set(["the", "item", "items", "number", "of", "on", "as", "and"]);
 /** Words that say an item is adopted in a changed form. It stays in the calendar. */
 const AS_AMENDED = new Set(["amended", "amendment", "amendments"]);
+/** Words that lead from "amendment" to the number of the item amended: "the amendments made to item 6.12". */
+const TO_AN_ITEM = new Set(["made", "to", "for", "in"]);
 /** Words that carry a run of numbers from one to another: "items 6.28 through 6.30". */
 const THROUGH = new Set(["through", "thru", "to"]);
 
@@ -122,6 +203,8 @@ function takenOut(tok: Tokens, at: number, to: number, floor: number, ceiling: n
 export type ConsentMotion = {
   /** Lines the motion takes out of the calendar, or leaves in doubt: not decided by this roll call. */
   leaveOut: string[];
+  /** Those of them the motion takes out in words that were read ("continuing item 6.5"). */
+  takenOut: string[];
   /** Where the numbers are said: they qualify the motion and do not name it. */
   spans: Span[];
   /** What was done with each number that is left out, in plain words. */
@@ -146,7 +229,7 @@ export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: stri
   const all = namedIn(tok, index, new Set(section), from, to);
   const named = all.named.filter((one) => free(one.at));
   const strangers = all.strangers.filter((one) => free(one.at));
-  const out: ConsentMotion = { leaveOut: [], spans: [], notes: [], refuse: null };
+  const out: ConsentMotion = { leaveOut: [], takenOut: [], spans: [], notes: [], refuse: null };
   if (strangers.length > 0) {
     out.refuse = `The motion names ${strangers.map((one) => one.number).join(", ")}, which is not on the consent calendar.`;
     return out;
@@ -183,6 +266,13 @@ export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: stri
     if (takenOut(tok, first.at, last.to, floor, ceiling)) status = "out";
     else {
       for (let i = last.to; i < Math.min(ceiling, last.to + AFTER); i++) if (AS_AMENDED.has(tok.plain[i])) status = "amended";
+      // "the amendment to item 6.21", "the amendments made to item 6.5— I'm sorry, 6.12": said before
+      // the number, with nothing between them but the words that lead to a number, a number broken
+      // off and the words that put it right.
+      for (let i = first.at - 1; i >= floor && status === "unread"; i--) {
+        if (AS_AMENDED.has(tok.plain[i])) status = "amended";
+        else if (!BEFORE_A_NUMBER.has(tok.plain[i]) && !TO_AN_ITEM.has(tok.plain[i]) && !PUTTING_RIGHT.has(tok.plain[i]) && !(tok.dash[i] && numberAt(tok, i, to) !== null)) break;
+      }
       // "…as amended, as well as items 6.28 through 6.30", "…and item 6.7": what was said of the
       // number before, in the same sentence, goes for this one.
       let joined = false;
@@ -193,6 +283,7 @@ export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: stri
     if (status === "amended") continue;
     const label = last === first ? first.number : `${first.number} through ${last.number}`;
     for (const lineId of lineIds) if (!out.leaveOut.includes(lineId)) out.leaveOut.push(lineId);
+    if (status === "out") for (const lineId of lineIds) if (!out.takenOut.includes(lineId)) out.takenOut.push(lineId);
     out.notes.push(status === "out" ? `The motion takes ${label} out of the consent calendar; it is not decided by this roll call.` : `The motion names ${label} in words that were not read; nothing is stated about it from this roll call.`);
   }
   return out;
@@ -245,5 +336,11 @@ export function supplementalLines(index: AgendaIndex): Set<string> {
 
 /** Whether the roll call is on an urgency finding: the finding that lets a late item be taken up at all. */
 export function isUrgencyFinding(leadText: string, announcementText: string): boolean {
-  return /\burgency (motion|finding|findings|statement|vote)\b/i.test(leadText) || /\burgency (finding|findings)\b[^.]*\b(approved|adopted|passes|passed)\b/i.test(announcementText);
+  return /\b(urgency (motion|finding|findings|statement|vote)|urgencies)\b/i.test(leadText) || /\b(urgency (finding|findings)|urgencies)\b[^.]*\b(approved|adopted|passes|passed)\b/i.test(announcementText);
+}
+
+/** Whether the words of an urgency finding say which items it is for: "the urgencies for items S5.42, 5.43 and 5.44", "the urgency vote for item 6.15". */
+export function urgencyNamesItems(leadText: string, announcementText: string): boolean {
+  const pattern = /\burgenc(y|ies)\b[^.?!]{0,60}\b(for|on) (the )?items?\b/i;
+  return pattern.test(leadText) || pattern.test(announcementText);
 }
