@@ -49,20 +49,26 @@ function counts(score: MeetingScore) {
 const haveRehearsal = existsSync(citiesPath) && pathsFor("oakland-9632").every((path) => existsSync(path));
 
 describe.skipIf(!haveRehearsal)("a meeting first read in the rehearsal, against the clerk's record", () => {
-  it("oakland-9632: the consent calendar is decided, all but the one item its motion leaves in doubt", () => {
+  it("oakland-9632: the consent calendar is decided, and the one item its motion leaves in doubt is blank for everyone", () => {
     const { reading, score } = load("oakland-9632");
     expect(reading.rollCalls).toHaveLength(6);
     // The opening of a hearing, with no item named.
     expect(reading.unlinked).toEqual([2]);
-    // The clerk announces "the consent calendar passing with a vote of 7 ayes", which is not read as a
-    // result. So the 36 consent items that are decided carry no result, and nothing is stated about
-    // 27-0201 (item 6.33), where no vote can be stated either.
-    expect(counts(score)).toEqual({ rows: 40, found: 39, resultCorrect: 3, resultWrong: 0, resultNone: 36, votes: 320, correct: 312, wrong: 0, blank: 0, votesNotFound: 8 });
-    expect(score.rowScores.filter((row) => row.decision === null).map((row) => row.row.fileNumber)).toEqual(["27-0201"]);
-    // Item 6.34: the note that could be read, "no on item 6.34 from Council Members Fife and Wong".
-    const axon = reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === "27-0235"));
-    expect(axon?.votes.filter((vote) => vote.vote === "no").map((vote) => vote.memberId)).toEqual(["fife", "wang"]);
+    // The eight blanks are the eight members on 27-0201 (item 6.33).
+    expect(counts(score)).toEqual({ rows: 40, found: 40, resultCorrect: 40, resultWrong: 0, resultNone: 0, votes: 320, correct: 312, wrong: 0, blank: 8, votesNotFound: 0 });
     expect(reading.rollCalls[5].partialNotes).toMatchObject([{ answer: "no", refs: ["6.33"], why: "one-name-for-several" }]);
+    const on = (fileNumber: string) => reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === fileNumber));
+    // Item 6.33: "noting nos on item 6.33 from Council Member Ramachandran". More than one no, one name.
+    const towing = on("27-0201");
+    expect(towing).toMatchObject({ kind: "decision", result: "passed", resultWords: "passing", tally: { ayes: 0, noes: 0, abstain: 0, excused: 0, absent: 0, blank: 8 } });
+    expect(towing?.votes.every((vote) => vote.vote === null && (vote.blankReason ?? "").includes("“nos on item 6.33 from Council Member Ramachandran”"))).toBe(true);
+    // Item 6.34: the note that could be read, "no on item 6.34 from Council Members Fife and Wong".
+    const axon = on("27-0235");
+    expect(axon?.result).toBe("passed");
+    expect(axon?.votes.filter((vote) => vote.vote === "no").map((vote) => vote.memberId)).toEqual(["fife", "wang"]);
+    // The other 35 items, together, as answered.
+    expect(on("27-0289")).toMatchObject({ kind: "together", result: "passed", announcedAyes: 7, tally: { ayes: 7, noes: 0, excused: 1, blank: 0 } });
+    expect(on("27-0289")?.items).toHaveLength(35);
   });
 });
 

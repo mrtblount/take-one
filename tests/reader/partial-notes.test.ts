@@ -162,6 +162,29 @@ describe("what stands on an item a partial note names", () => {
   });
 });
 
+describe("a result announced as \"passing with a vote of\"", () => {
+  it("is the result the doubted item keeps", () => {
+    const { reading } = consent("noting abstentions on item 4.2 from Councilmember Frost.", allAye, "Noting the consent calendar passing with a vote of 6 ayes.");
+    expect(files(reading)).toEqual([["41-0202"], ["41-0201", "41-0203", "41-0204", "41-0205"]]);
+    expect(reading.decisions.map((decision) => [decision.result, decision.resultWords])).toEqual([
+      ["passed", "passing"],
+      ["passed", "passing"],
+    ]);
+    expect(votersOf(reading.decisions[0], null)).toEqual(everyone);
+    expect(votersOf(reading.decisions[1], "aye")).toEqual(everyone);
+    expect(reading.decisions[1].announcedAyes).toBe(6);
+  });
+
+  it("is a failure when it is not passing, and nothing when the word is said of something else", () => {
+    const roll = "Madam Clerk, roll call on item 7.1. Abel? Nay. Boone? Nay. Castro? Aye. Dunn? Nay. Ellis? Aye. Frost? Nay.";
+    const failed = readMeeting(say(`${roll} The motion not passing with a vote of 2 ayes, 4 noes.`), roster, agenda);
+    expect(failed.decisions[0]).toMatchObject({ result: "failed", announcedAyes: 2, announcedNoes: 4 });
+    expect(votersOf(failed.decisions[0], "no")).toEqual(["abel", "boone", "dunn", "frost"]);
+    const unsaid = readMeeting(say(`${roll} 2 ayes, 4 noes. We are passing out the next agenda now.`), roster, agenda);
+    expect(unsaid.decisions[0]).toMatchObject({ result: null, announcedAyes: 2, announcedNoes: 4 });
+  });
+});
+
 describe("a note read less far than that", () => {
   const refused = (reading: Reading) => {
     expect(reading.decisions).toEqual([]);

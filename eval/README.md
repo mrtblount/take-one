@@ -142,6 +142,8 @@ whole roll call, as before. This changes the method after the lock, so it is wri
 was prompted by a development meeting. No recording or transcript of a locked meeting has been
 read, and the locked set has still not been run. The eight development meetings were read from
 files before and after (`npx tsx eval/local.ts`, which leaves out the second and third speech
-models): seven are unchanged, vote for vote, and Oakland 9632 goes from 3 rows found to 39 with no
-wrong vote. The row still missing is 6.33: the clerk announces "the consent calendar passing with
-a vote of 7 ayes", which the reader does not take as a result.
+models): seven are unchanged, vote for vote, and Oakland 9632 goes from 3 rows found to 40 with no
+wrong vote and eight blanks, the eight members on 6.33. For that the reader also had to learn one
+phrase: the clerk announces "the consent calendar passing with a vote of 7 ayes", and "passing
+with" is now read as a result. Without it the consent items of that meeting carry no result and
+6.33 is not found at all.
