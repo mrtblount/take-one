@@ -63,7 +63,7 @@ export type ParsedCall = {
 };
 
 /** Words that are never a member's name, however they are capitalised. */
-const NOT_A_NAME = new Set([
+export const NOT_A_NAME = new Set([
   "thank",
   "thanks",
   "you",

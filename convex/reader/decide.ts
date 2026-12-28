@@ -15,6 +15,7 @@ import type { Answer, Decision, Exception, MemberVote, PartialNote, RollCall, Sp
 import type { AgendaIndex } from "./agenda";
 import { settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import type { Link, LinkedItem } from "./link";
+import { sameKind } from "./noted";
 import type { Analysis } from "./rollcalls";
 import { clock, spanOf, textOf } from "./text";
 
@@ -61,9 +62,19 @@ export function resolveRef(index: AgendaIndex, units: Unit[], ref: string): { un
 /** Why every member is blank on an item a partial note names, as a sentence without the time to listen at. */
 function doubtInWords(note: PartialNote, words: Word[]): string {
   const said = textOf(words, note.evidence.from, note.evidence.to).replace(/[.,;:?!]+$/, "");
-  return note.why === "one-name-for-several"
-    ? `More than one vote of “${note.answer}” was noted on this item and one name could be read, so it is not known whose they are: “${said}”.`
-    : `A vote of “${note.answer}” was noted on this item with no name that could be read: “${said}”.`;
+  switch (note.why) {
+    case "one-name-for-several":
+      return `More than one vote of “${note.answer}” was noted on this item and one name could be read, so it is not known whose they are: “${said}”.`;
+    case "name-not-read":
+      return `A vote of “${note.answer}” was noted on this item for a list of members, and a name in it could not be read: “${said}”.`;
+    default:
+      return `A vote of “${note.answer}” was noted on this item with no name that could be read: “${said}”.`;
+  }
+}
+
+/** The same for an item that more than one partial note names: each note in turn, in the order said. */
+function doubtsInWords(notes: PartialNote[], words: Word[]): string {
+  return notes.map((note) => doubtInWords(note, words)).join(" ");
 }
 
 /**
@@ -134,12 +145,16 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
   // The callers check this before they build. If one did not, it gets no decisions and not wrong ones.
   const refused = partialNoteRefusals(index, words, rollCall, link.items);
   if (refused.length > 0) return { decisions: [], notes: [...notes, ...refused] };
-  // The units a partial note names. Somebody's vote on each differs from their answer, and it is not known whose.
-  const doubted = new Map<string, PartialNote>();
-  for (const note of rollCall.partialNotes ?? []) {
+  // The units a partial note names, each with every such note, in the order said. Somebody's vote on
+  // each differs from their answer, and it is not known whose.
+  const doubted = new Map<string, PartialNote[]>();
+  for (const note of [...(rollCall.partialNotes ?? [])].sort((x, y) => x.evidence.from - y.evidence.from)) {
     for (const ref of note.refs) {
       const where = resolveRef(index, units, ref);
-      if (typeof where !== "string" && !doubted.has(where.unit.key)) doubted.set(where.unit.key, note);
+      if (typeof where === "string") continue;
+      const list = doubted.get(where.unit.key) ?? [];
+      if (!list.includes(note)) list.push(note);
+      doubted.set(where.unit.key, list);
     }
   }
 
@@ -148,6 +163,10 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
   for (const call of rollCall.calls) for (const exception of call.exceptions) exceptions.push(exception);
   const byUnit = new Map<string, Exception[]>();
   const unsettled = new Map<string, string>();
+  // A note said after the roll call that gives a member another vote on an item than was already
+  // noted or said for that member: by unit, then by member, the two statements. Neither is taken.
+  const contested = new Map<string, Map<string, [Exception, Exception]>>();
+  const saidAfter = (exception: Exception) => exception.saidBy === "clerk" && exception.evidence.from >= rollCall.span.to;
   for (const exception of exceptions) {
     const name = roster.find((member) => member.id === exception.memberId)?.lastName ?? exception.memberId;
     let placed = 0;
@@ -161,7 +180,13 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
         continue;
       }
       const list = byUnit.get(where.unit.key) ?? [];
-      if (!list.some((other) => other.memberId === exception.memberId)) list.push(exception);
+      const earlier = list.find((other) => other.memberId === exception.memberId);
+      if (!earlier) list.push(exception);
+      else if (!sameKind(earlier.answer, exception.answer) && (saidAfter(earlier) || saidAfter(exception))) {
+        const members = contested.get(where.unit.key) ?? new Map<string, [Exception, Exception]>();
+        if (!members.has(exception.memberId)) members.set(exception.memberId, [earlier, exception]);
+        contested.set(where.unit.key, members);
+      }
       byUnit.set(where.unit.key, list);
       placed++;
     }
@@ -185,19 +210,24 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
 
   const excepted = units.filter((unit) => byUnit.has(unit.key) || doubted.has(unit.key));
   const rest = units.filter((unit) => !byUnit.has(unit.key) && !doubted.has(unit.key));
-  const groups: { items: LinkedItem[]; overrides: Exception[]; counts: Counts | null; isRest: boolean; doubt: PartialNote | null }[] = [];
+  type Group = { items: LinkedItem[]; overrides: Exception[]; counts: Counts | null; isRest: boolean; doubt: PartialNote[] | null; contested: Map<string, [Exception, Exception]> };
+  const groups: Group[] = [];
   for (const unit of excepted) {
     const doubt = doubted.get(unit.key) ?? null;
     // On a doubted unit a vote the clerk noted for a named member is not taken either: the note that
     // could not be read may be about that same member. Only a member's own statement of their vote on
-    // this very item stands.
-    const overrides = (byUnit.get(unit.key) ?? []).filter((exception) => doubt === null || exception.saidBy === "member");
-    groups.push({ items: unit.items, overrides, counts: countsForUnit(unit), isRest: false, doubt });
+    // this very item stands, and not when a half-read note names that member with another vote
+    // ("noting abstentions on item 4.2 from Council Member Boone", and Boone answers "No on 4.2").
+    const overrides = (byUnit.get(unit.key) ?? []).filter((exception) => {
+      if (doubt === null) return true;
+      return exception.saidBy === "member" && !doubt.some((note) => note.named.includes(exception.memberId) && !sameKind(note.answer, exception.answer));
+    });
+    groups.push({ items: unit.items, overrides, counts: countsForUnit(unit), isRest: false, doubt, contested: contested.get(unit.key) ?? new Map<string, [Exception, Exception]>() });
   }
   if (rest.length > 0) {
     let counts: Counts | null = anyCount(topCounts) ? topCounts : null;
     if (counts === null && excepted.length === 0 && rest.length === 1) counts = countsForUnit(rest[0]);
-    groups.push({ items: rest.flatMap((unit) => unit.items), overrides: [], counts, isRest: true, doubt: null });
+    groups.push({ items: rest.flatMap((unit) => unit.items), overrides: [], counts, isRest: true, doubt: null, contested: new Map<string, [Exception, Exception]>() });
   }
 
   const floor: Span = spanOf(words, Math.min(link.floorFrom, rollCall.lead.from), rollCall.lead.from);
@@ -208,7 +238,7 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
       // neither would say nothing, and whatever counted its votes would take it for a motion that
       // failed. The item is left out; the rest of the roll call does not depend on it.
       const files = group.items.map((item) => item.fileNumber ?? item.lineId).join(", ");
-      notes.push(`Nothing is stated about ${files}: ${doubtInWords(group.doubt, words).replace(/^./, (first) => first.toLowerCase())} No result was announced for the roll call either.`);
+      notes.push(`Nothing is stated about ${files}: ${doubtsInWords(group.doubt, words).replace(/^./, (first) => first.toLowerCase())} No result was announced for the roll call either.`);
       continue;
     }
     const override = new Map<string, Exception>();
@@ -245,12 +275,22 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
         settledBy = null;
         blankReason = `${unsettled.get(member.id)} Listen at ${clock(rollCall.lead.startMs)}.`;
       }
+      const clash = group.contested.get(member.id);
+      if (clash) {
+        // Two statements of this member's vote on this item, one of them made after the roll call, that
+        // do not say the same thing. Neither is taken.
+        const [first, second] = [...clash].sort((x, y) => x.evidence.from - y.evidence.from);
+        const said = (statement: Exception) => textOf(words, statement.evidence.from, statement.evidence.to).replace(/[.,;:?!]+$/, "");
+        vote = null;
+        settledBy = null;
+        blankReason = `Two different votes were stated for this member on this item: “${said(first)}” and then “${said(second)}”. Listen at ${clock(first.evidence.startMs)}.`;
+      }
       if (group.doubt !== null && !(exception !== null && vote !== null)) {
         // Nobody's vote on this item is stated from the roll call's answers: not an aye, and not an
         // "excused" either. What is left is a member's own statement on this item, when there is one.
         vote = null;
         settledBy = null;
-        blankReason = `${doubtInWords(group.doubt, words)} Listen at ${clock(group.doubt.evidence.startMs)}.`;
+        blankReason = `${doubtsInWords(group.doubt, words)} Listen at ${clock(group.doubt[0].evidence.startMs)}.`;
       }
       if (vote === null && blankReason === null) blankReason = `The words do not settle this vote. Listen at ${listenAt}.`;
       // The member's own voice: their answer in the roll call, or their own statement of an exception.
