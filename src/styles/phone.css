@@ -1,0 +1,182 @@
+/* A phone, held upright or on its side, and nothing at 900px or wider. Two things: what stands above the
+   first flyer is kept short enough that its votes and the top of its tabs are in the first screen, and
+   whatever can be pressed takes a finger. The rest of a phone's layout is with the parts it belongs to. */
+
+/* The first screen. The same two conditions are SMALL_SCREEN in src/lib/media.ts. */
+@layer components {
+  @media (width < 48rem), (width < 900px) and (height < 500px) {
+    /* Two rows a finger high: the name and the ways on, and the address. */
+    :root {
+      --sign-h: 84px;
+      --sign-kept: 46px;
+    }
+    .signs {
+      grid-template-rows: 40px 40px;
+      align-content: start;
+      padding-bottom: 4px;
+    }
+    .signs-address {
+      height: 40px;
+    }
+    .sign-plate {
+      gap: 2px;
+      padding-block: 3px 0;
+    }
+    .sign-plate:is(button)::after {
+      bottom: 10px;
+    }
+    .sign-label {
+      font-size: 11px;
+    }
+
+    /* What there is no room for over the first flyer. The sign that stays up has the same two lists,
+       under "Meeting" (or "Day") and "On pole", and its "Pick your state" is the same as the one here. */
+    .meeting > :is(.days, .decisions),
+    .welcome > .pick-state,
+    .unless-small {
+      display: none;
+    }
+    .pole-name {
+      padding-top: 7px;
+    }
+    .pole-name + .beside {
+      padding-top: 7px;
+    }
+    .beside:has(> .beside-words > .meeting) {
+      padding-bottom: 14px;
+    }
+    .beside:has(.welcome) {
+      padding-block: 8px;
+    }
+    .welcome {
+      gap: 7px;
+    }
+    .example {
+      margin-bottom: 9px;
+      font-size: min(24px, 6.1vw);
+    }
+    .note[data-of="flyer"][data-on="narrow"] {
+      margin: -9px 0 5px;
+      font-size: 26px;
+    }
+
+    /* The first flyer, set closer, with its headline in fewer lines (Hung.tsx) and its result smaller.
+       The ones under it are as they were. */
+    .hung:not([data-tucked]) {
+      .flyer-sheet {
+        padding-top: 14px;
+      }
+      .flyer-body {
+        gap: 9px 4.6cqi;
+        padding-top: 9px;
+      }
+      .flyer-gist {
+        font-size: 14.5px;
+        line-height: 1.22;
+      }
+      .flyer-file {
+        margin-top: 0.4em;
+      }
+      /* Congress has two lines more to say than a council does. */
+      .flyer-ours {
+        margin-top: 6px;
+        padding-top: 4px;
+        font-size: 14px;
+      }
+      .flyer-abstained {
+        margin-top: 0.3em;
+        font-size: 12.5px;
+      }
+      .flyer-sheet:has(> .flyer-ours) {
+        padding-bottom: 17px;
+      }
+    }
+  }
+
+  /* The narrowest phones. The first flyer leaves out how many of its tabs are torn. */
+  @media (width < 22.5rem) {
+    .beside {
+      font-size: 14px;
+    }
+    .hung:not([data-tucked]) .flyer-torn {
+      display: none;
+    }
+  }
+
+  /* On its side: the sign on one line, and the words beside the paper as they are at a desk. */
+  @media (740px <= width < 900px) and (height < 500px) {
+    /* Not a tab's address, nor a whole sheet's. Those are longer, and keep the two rows. */
+    :root:not(:has(.sign-part[data-long], .signs-every[aria-current])) {
+      --sign-h: 48px;
+      --sign-kept: 48px;
+      .signs {
+        display: flex;
+        gap: 14px;
+        padding-block: 4px;
+      }
+      .signs-address {
+        flex: 1;
+        min-width: 0;
+      }
+      .signs-address ol:not(.sign-list *) {
+        width: auto;
+      }
+      .signs-more {
+        gap: 13px;
+        font-size: 14px;
+      }
+    }
+    .scene {
+      --flyer-w: 490px;
+      --words: calc(100% - var(--flyer-w) - 24px);
+    }
+    .pole {
+      min-height: calc(100svh - var(--sign-h));
+      padding-top: 6px;
+      padding-left: calc(100% - var(--flyer-w) - 14px);
+    }
+    .pole > .beside {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--words);
+    }
+    .pole > .pole-name {
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      left: 0;
+      width: var(--words);
+      background: none;
+    }
+    .pole > .pole-name + .beside {
+      padding-top: 68px;
+    }
+    .pole-name .blade {
+      width: fit-content;
+    }
+    .pole-name .blade-body {
+      display: block;
+      margin: 0.3em 0 0;
+      font-size: 0.7em;
+    }
+    .welcome .wood-line {
+      display: block;
+      font-size: 46px;
+      line-height: 0.92;
+      white-space: normal;
+    }
+  }
+
+  @container flyer (width < 470px) {
+    .hung:not([data-tucked]) .stamp {
+      width: 31cqi;
+    }
+    .hung:not([data-tucked]) .flyer-count:not(.flyer-count-long) {
+      font-size: 19cqi;
+    }
+    .hung:not([data-tucked]) .flyer-count-long {
+      font-size: 13cqi;
+    }
+  }
+}

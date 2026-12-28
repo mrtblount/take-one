@@ -95,7 +95,11 @@ export function Flyer({
                 : `File ${flyer.fileNumber}`}
             </a>
             .{" "}
-            {tornByAll > 0 && <>{count(tornByAll, "tab")} torn off so far. </>}
+            {tornByAll > 0 && (
+              <span className="flyer-torn">
+                {count(tornByAll, "tab")} torn off so far.{" "}
+              </span>
+            )}
             <FlagButton flyerId={flyer.id} />
           </p>
         </div>

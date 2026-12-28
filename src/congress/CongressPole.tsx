@@ -102,7 +102,8 @@ function HowTheyVoted({ place, date, rollCalls }: HowProps) {
       </WoodType>{" "}
       {rollCalls.length > 0 && (
         <p>
-          <b>{howOften(rollCalls)}</b> Each flyer is one vote.{" "}
+          <b>{howOften(rollCalls)}</b>{" "}
+          <span className="unless-small">Each flyer is one vote. </span>
           {place.isState
             ? `Each tab is one of ${place.said}’s own members. Tear one to see who it is.`
             : `The tab is ${place.said}’s one member of the House, who can vote on some amendments and not on passing a bill.`}{" "}
