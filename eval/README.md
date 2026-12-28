@@ -362,19 +362,21 @@ filled, because for none do the words say the vote:
 **2026-12-28, about 02:00 Eastern. Oakland's four opened meetings: the consent calendar is a
 section of the agenda.** The four Oakland meetings among the nine (9560, 9559, 9540, 9538) stood at
 38 of 185 decisions found, with 8 wrong votes. They were studied, and the causes are these, most
-rows first. (1) 130 rows: the consent calendar. The reader took a motion "to approve the consent
+rows first. (1) 143 rows: the consent calendar. The reader took a motion "to approve the consent
 calendar" to be on the items it had heard named since the roll call before it. In these meetings
 the clerk reads the calendar out, urgency findings are voted, the public speaks for an hour, and
 then the calendar is voted on, so what was heard since the last roll call was whatever members of
 the public mentioned: 5 items of 57, 4 of 31. And a motion that named an item ("which also includes
 continuing item 6.5 to the next council meeting, and with item 6.6 as amended") was refused whole.
-(2) 5 wrong votes and 3 rows: an urgency finding "as stated", voted for several late items at once,
+(2) 5 wrong votes and 2 rows: an urgency finding "as stated", voted for several late items at once,
 was tied to six items that had only been named before it, four of them on the agenda from the
-start. (3) 3 wrong votes and 3 rows: "Going to item 5.3, as we've already dispensed with item 5.2"
-was read as 5.3 being dispensed with, so the next vote was put under 5.2; and "Motion passes with a
-vote of 8 ayes. Going to your next item, which is item 5.4, …approved by the commission" was read
-as one announcement, so the vote was put under 5.4. (4) 58 blanks: a member who is called in no roll
-call of the meeting, in a meeting where the clerk announces "6 ayes and 2 excused" each time.
+start, and the roll calls on those items themselves were tied to nothing. (3) 3 wrong votes and 2
+rows: "Going to item 5.3, as we've already dispensed with item 5.2" was read as 5.3 being dispensed
+with, so the next vote was put under 5.2; and "Motion passes with a vote of 8 ayes. Going to your
+next item, which is item 5.4, …approved by the commission" was read as one announcement, so the
+vote was put under 5.4. (4) A member who is called in no roll call of the meeting was left blank on
+every row, in a meeting where the clerk announces "6 ayes and 2 excused" each time: 7 blanks on the
+rows found then, and it would have been 58 once the calendar was found.
 
 The method was changed for every meeting from here on, by rules that rest on the agenda's own
 structure and on formulas the clerk repeats, and each is tested on made-up words with cases it must
