@@ -300,8 +300,11 @@ async function tabView(ctx: QueryCtx, row: Doc<"tabs">, member: Doc<"members">, 
               s: word.s - remark.startMs + remarkOffset,
               e: word.e - remark.startMs + remarkOffset,
             })),
-            // Which model listened and what it wrote stay in the record. A page gets where it differed.
-            heardAgain: remark.heardAgain ? { differences: remark.heardAgain.differences, apart: remark.heardAgain.apart } : null,
+            // Which model listened and what it wrote stay in the record. A page gets where it differed, and
+            // which of those places are marked. A difference kept before marks were weighed is taken as marked.
+            heardAgain: remark.heardAgain
+              ? { differences: remark.heardAgain.differences.map((one) => ({ ...one, marked: one.marked !== false })), apart: remark.heardAgain.apart }
+              : null,
           }
         : null,
     answer: row.answer

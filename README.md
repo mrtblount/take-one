@@ -68,7 +68,8 @@ subject), `congress_roll_call`, `congress_member_votes` and `congress_members`.
 
 - An agent is told only what is stored. A blank vote stays blank with its reason, and where the
   recording and the clerk's record differ it gets both. Where a second speech model heard a quoted
-  word differently, it gets both hearings. Every answer carries the links to check it.
+  word differently, it gets both hearings, and whether the site marks the difference. Every answer
+  carries the links to check it.
 - The Congress record is every roll call of the House and the Senate in 2026, copied each hour
   from the chambers' own published files. No model is involved, and there are no voices for it:
   the House votes by card. On the site it hangs on the Washington pole, at the end of every
@@ -99,8 +100,10 @@ subject), `congress_roll_call`, `congress_member_votes` and `congress_members`.
 7. **Check everything**, then cut each tab's audio out of the recording and post. The cutting is
    done inside Convex by copying whole MP3 frames out of the stored recording.
 8. **Hear each quote again.** Once the flyers are up, a second speech model listens to the seconds
-   of every quote, and code compares the two hearings word by word. Where they differ the tab keeps
-   the printed word, marks it, and says what the second model heard.
+   of every quote, and code compares the two hearings word by word. Where the second model heard a
+   different word of substance, the tab keeps the printed word, marks it, and says what the second
+   model heard. Smaller differences (a repeated word, a filler, "a" for "an") are kept in the
+   record and not marked.
 
 All of it happens inside Convex. A 57-minute meeting went from uploaded audio to a posted pole in
 about 40 seconds (measured twice: 40.7 and 39.6). A four-hour meeting that had already been
@@ -111,7 +114,7 @@ transcribed took about a minute.
 | Check | What it means |
 |---|---|
 | The words are there | Every quote is found word for word in the transcript, inside a turn that code gave to that member. |
-| Two models hear each quote | A second speech model hears the same seconds as every quote, and code compares the two hearings word by word. A word heard two ways stays as printed, with a mark and what the second model heard. Neither is picked, and no flyer comes down for it. |
+| Two models hear each quote | A second speech model hears the same seconds as every quote, and code compares the two hearings word by word. A word of substance heard two ways stays as printed, with a mark and what the second model heard. A smaller difference (a repeated word, a filler, "a" for "an") is kept in the record and not marked. Neither hearing is picked, and no flyer comes down for it. |
 | The name is on the roster | Every tab belongs to a seated member, and every seat has a tab. |
 | The count adds up | The votes heard agree with the number the clerk announces out loud. |
 | The speech models agree | Three models hear every roll call. An answer they hear two ways is not taken as heard. A second hearing can take a vote away; it never adds one. |
@@ -153,6 +156,21 @@ of every vote ([eval/results/locked.json](eval/results/locked.json), `npx tsx ev
   down beforehand on eighteen more unseen meetings before the locked twelve were run. It cleared it
   with 369 of 398 decisions found and one wrong vote. The locked twelve then came in at 236 of 393.
   Unseen meetings differ that much from one another, and two sets of nine were too few to say so.
+- **Why, found when the twelve were opened afterwards.** Three causes, none of them a vote misheard:
+  - *Oakland, 77 decisions.* In three meetings the reader found the consent calendar and then threw
+    the whole vote away, each time because one member's "no" on one item could not be read in full
+    (in two of them the speech model wrote her name as "5"). The rule that refuses a roll call it
+    cannot read whole was there to prevent a wrong vote. It was far too blunt.
+  - *Denver, 70 decisions.* In three meetings the member reading out the block of bills broke the
+    list with ordinary speech (a false start, a number begun again, "see back of page"), and the
+    reader stopped taking the list there. Every number is in the transcript.
+  - *Pittsburgh, 4 decisions.* One roll call was not seen because every "aye" was written "I", and
+    two bill numbers were lost where the clerk corrected herself.
+- **One thing the score does not show.** In two Pittsburgh meetings (12167 and 12183) the reader
+  listed 60 bills under a vote that the clerk has no vote for: bills that were only read and
+  referred that day. The score counts the clerk's rows, so these do not lower it, and a flyer would
+  have said they passed. In the 21 meetings the reader was built on it happens for 2 bills in 641.
+  The scorer is being changed to count it.
 - **What happens now:** the twelve are opened and studied, since they can no longer be a blind test.
   Whatever is fixed is measured on meetings that have not been heard, and that figure is reported
   beside this one, never in place of it.
@@ -198,7 +216,8 @@ work, HTTP, and the site itself.
 ## What it cannot do yet
 
 - It misses whole blocks of decisions too often. In the real test, five of twelve meetings each lost
-  twenty to forty decisions (see "How well it works").
+  twenty to forty decisions, and in two more it listed bills as passed that were only read and
+  referred (see "How well it works").
 - It works on recordings, not live meetings.
 - It needs a roll call. A voice vote has no individual voices to find.
 - A motion that adopts only some of the items put to it sounds the same as one that adopts them all.
@@ -207,9 +226,15 @@ work, HTTP, and the site itself.
 - Three cities so far: Denver, Pittsburgh and Oakland. Four meetings are up.
 - A second speech model hearing a quote shows a doubt. It does not settle it. The printed words
   stay the first model's, and a word can still be wrong: one tab prints "department" where the
-  member says "debarment". Where the second model wrote another word, the tab marks the word and
-  says what it heard, and Take One never says which is right. A word both models mishear the same
-  way is not marked, and a name they spell two ways is. The clip is the record.
+  member says "debarment". Where the second model wrote another word of substance, the tab marks
+  the word and says what it heard, and Take One never says which is right. A word both models
+  mishear the same way is not marked, and a name they spell two ways is. The clip is the record.
+- Which differences are marked is a rule, and a rule can be wrong. The first model tidies speech
+  as it writes it down, so a word said twice, a false start, a difference of small words only
+  ("a" for "an", a dropped "in") and a quote's opening "And" are kept and not marked. A different
+  number is always marked, and so is a "not" that only one model heard. The rule and its short
+  word lists are at the top of `convex/quotes.ts`, and `get_tab` gives every difference, marked or
+  not.
 - Outside Denver most tabs play only the roll-call moment. A member's reasons are quoted only when
   code can tell whose turn it was, and that is harder where the chair does not name each speaker.
 - It fetches recordings against the wishes of the cities' video host, whose `robots.txt` asks

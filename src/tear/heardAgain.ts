@@ -34,9 +34,11 @@ const sentence = ({ words, heard }: Second["differences"][number]) =>
 
 /**
  * Sets what a second speech model heard against `count` printed words. Nothing is replaced: the words
- * stay as printed, a place heard differently gets a mark, and a note under the words says what the
- * second model heard there. The same note is printed once, however many places it is for. When the
- * whole passage was heard differently no word is marked, and that is said once.
+ * stay as printed, a place where it heard a different word of substance gets a mark, and a note under
+ * the words says what the second model heard there. The same note is printed once, however many
+ * places it is for. A smaller difference (a word said twice, a false start, "a" for "an") is kept in
+ * the record and is not marked here. When the whole passage was heard differently no word is marked,
+ * and that is said once.
  */
 export function marked(
   count: number,
@@ -49,11 +51,13 @@ export function marked(
       closing:
         "A second speech model heard this passage differently. The clip is the record.",
     };
+  // Only the differences that are marked. One kept before marks were weighed says nothing, and is marked.
+  const worthAMark = (second?.differences ?? []).filter(
+    (place) => (place.marked as boolean | undefined) !== false,
+  );
   // Only what fits these words, in order, and no place twice.
   const places: Second["differences"] = [];
-  for (const place of [...(second?.differences ?? [])].sort(
-    (a, b) => a.at - b.at,
-  )) {
+  for (const place of [...worthAMark].sort((a, b) => a.at - b.at)) {
     const last = places[places.length - 1] as
       Second["differences"][number] | undefined;
     const fits =

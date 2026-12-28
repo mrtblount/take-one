@@ -24,13 +24,32 @@
 // Everything else is a difference. That includes two words that sound alike ("department" and
 // "debarment", "council" and "counsel") and a name spelled another way.
 //
-// When more than a third of the words differ, or they differ in more than four separate places, the
-// two hearings are not set side by side word for word. The tab then says once that a second model
-// heard the passage differently, and points at no word.
+// Every difference is kept. A tab marks only the ones that matter: a difference with a word of
+// substance on either side. The first model tidies speech as it writes it down, and a mark for each
+// tidied word would teach a reader to ignore the mark. Kept, and not marked:
+//   a. Words that only one model wrote and that only repeat or restart what is printed next to
+//      them: a word or a phrase said twice ("what these, what these institutions"), a false start
+//      of two to four words that ends in the same word, with at least half of its words said
+//      again ("that their, what their powers"), a word begun before the whole word ("what,
+//      whatever", and as the second model joins them, "de-department"), with or without "you know"
+//      or "I mean" between (FILLER_PHRASES below).
+//   b. A difference made only of small words (SMALL below): "a" for "an", an "in" or a "to" that
+//      one model wrote and the other did not.
+//   c. A quote's first word, when it is only "And", "So" or "But" (OPENERS below).
+// A number is never a small word, and neither is a word that turns a sentence round (NEGATIONS
+// below, and every contraction of "not"): "fifteen" against "fifty" is marked, and "can" against
+// "can't". A restart is marked too when it has a number or a "not" that the words after it do not.
+// Where a place has a word of substance the mark is on that word, and a small word beside it is a
+// difference of its own, kept and not marked: "the department" against "debarment" marks
+// "department".
+//
+// When more than a third of the words differ in a way that is marked, or more than four separate
+// places do, the two hearings are not set side by side word for word. The tab then says once that a
+// second model heard the passage differently, and points at no word.
 //
 // A difference also has to come back. Speech models do not always write the same words for the same
 // seconds, so a quote with a difference is heard once more, and a difference stands only where the
-// second model differed both times (cameBack).
+// second model differed both times (cameBack). A word of substance has to come back as one.
 //
 // Plain code: no Convex imports, no model.
 import { plain } from "./checks";
@@ -41,17 +60,19 @@ export type Difference = {
   at: number;
   /** How many printed words it covers. None: the second model heard something between two printed words, just before word `at`. */
   words: number;
-  /** What the second model wrote there. Empty when it wrote nothing for those words. */
+  /** What the second model wrote there, without its fillers and stumbles. Empty when it wrote nothing for those words. */
   heard: string;
+  /** True when a word of substance differs, so the tab marks it. False for a difference that is kept and not marked. */
+  marked: boolean;
 };
 
 /** How a second hearing of a quote compares with the printed words. */
 export type Compared = {
   differences: Difference[];
   /**
-   * True when more than a third of the words differ, or they differ in more than four separate
-   * places. The two hearings are then too far apart to set side by side word for word, so no single
-   * word is pointed at and `differences` is empty.
+   * True when more than a third of the words differ in a way that is marked, or more than four
+   * separate places do. The two hearings are then too far apart to set side by side word for word, so
+   * no single word is pointed at and `differences` is empty.
    */
   apart: boolean;
 };
@@ -60,6 +81,30 @@ export type Compared = {
 const APART = 1 / 3;
 /** More separate places than this are not pointed at one by one either: a tab would be all marks. */
 const MOST_PLACES = 4;
+
+/**
+ * Words too small to make a difference worth a mark by themselves: the articles, the commonest
+ * conjunctions, and the shortest prepositions. A difference in which every word is one of these is
+ * kept and not marked. The list is short on purpose. A pronoun is not here ("lie to us, the city"),
+ * nor a word that can turn what was said around: "from" (money to the city, money from the city),
+ * "with", "if", "up", "out".
+ */
+const SMALL = new Set(["a", "an", "the", "and", "or", "but", "so", "that", "to", "in", "of", "on", "at", "by", "for", "as"]);
+/**
+ * A quote often opens on one of these, and where a quote was cut is not what the member said. Such a
+ * first word is not marked, whatever the second model wrote in its place, short of a number or a "not".
+ */
+const OPENERS = new Set(["and", "so", "but"]);
+/**
+ * Words that turn a sentence round. One of these, or any contraction of "not", is never a small
+ * word, a first word to pass over, or the beginning of another word.
+ */
+const NEGATIONS = new Set(["no", "not", "never", "none", "nor", "neither", "nothing", "nobody", "nowhere", "cannot", "without"]);
+/** What a speaker says while thinking, in two words. Between a word and its repeat they count for nothing. */
+const FILLER_PHRASES = [
+  ["you", "know"],
+  ["i", "mean"],
+];
 
 // ---- Words ----
 
@@ -81,6 +126,8 @@ type Token = {
   stop?: boolean;
   /** For a contraction, the word it is built on: "i" for "I'll". */
   stem?: string;
+  /** True for a word that turns a sentence round: "not", "never", "can't". */
+  negation?: boolean;
 };
 
 /** Sounds a speaker makes while thinking. One model writes them down, another leaves them out. */
@@ -122,6 +169,13 @@ const SIGNS: Record<string, string> = { "&": "and", "%": "percent", "+": "plus" 
 /** The beginnings of real words. "re-read" is a word; "th-the" is a stumble. */
 const PREFIXES = new Set(["re", "co", "de", "un", "in", "pre", "pro", "non", "sub", "mis", "dis", "bi", "tri", "out", "up"]);
 
+/** Whether a part of a written word is that word begun twice: "C" in "C-council", "th" in "th-the", "I" in "I-I". */
+function begins(part: string, next: string | undefined): boolean {
+  const begun = plain(part);
+  const whole = plain(next ?? "");
+  return begun !== "" && whole.startsWith(begun) && (begun === whole || begun.length === 1 || (begun.length <= 3 && !PREFIXES.has(begun)));
+}
+
 /** Contractions that, without their apostrophe, are another word: "we'll" and "well", "we're" and "were". */
 const OTHER_WORDS = new Set(["well", "were", "hell", "shell", "ill", "wed", "shed", "id", "cant", "wont"]);
 
@@ -132,7 +186,7 @@ const bare = (text: string) => text.replace(/^[^\p{L}\p{N}$]+/u, "").replace(/[^
  * A contraction as it is compared: its own key, and the long forms it may stand for, without spaces.
  * "don't" is also "donot"; "it's" is also "itis" and "ithas". Null for a word that is not one.
  */
-function contraction(word: string): { key: string; forms: string[]; stem: string } | null {
+function contraction(word: string): { key: string; forms: string[]; stem: string; negation?: boolean } | null {
   const parts = /^(.+?)(n['’]t|['’](?:m|re|ve|ll|d|s))$/i.exec(bare(word));
   if (!parts) return null;
   const stem = plain(parts[1]);
@@ -154,7 +208,7 @@ function contraction(word: string): { key: string; forms: string[]; stem: string
     ll: [`${stem}will`],
     d: [`${stem}would`, `${stem}had`, `${stem}did`],
   };
-  return { key, stem, forms: [key, ...long[ending]] };
+  return { key, stem, forms: [key, ...long[ending]], negation: ending === "nt" };
 }
 
 // ---- Numbers ----
@@ -198,6 +252,7 @@ type Piece = {
   stop: boolean;
   /** For a contraction, the word it is built on. */
   stem?: string;
+  negation?: boolean;
 };
 
 /** A number being put together from the pieces that make it up. */
@@ -313,12 +368,7 @@ function piecesOf(written: string, at: number): Piece[] {
   let parts = spelled.split(/[-‐‑‒–—/]+/).filter((part) => part !== "");
   if (BROKEN_OFF.test(spelled)) parts = parts.slice(0, -1);
   // A word begun twice: "C-council", "th-the", "I-I".
-  parts = parts.filter((part, i) => {
-    const begun = plain(part);
-    const whole = plain(parts[i + 1] ?? "");
-    const stumble = begun !== "" && whole.startsWith(begun) && (begun === whole || begun.length === 1 || (begun.length <= 3 && !PREFIXES.has(begun)));
-    return !stumble;
-  });
+  parts = parts.filter((part, i) => !begins(part, parts[i + 1]));
 
   const pieces: Piece[] = [];
   parts.forEach((part, i) => {
@@ -338,9 +388,9 @@ function piecesOf(written: string, at: number): Piece[] {
     const word = NUMBER_WORDS[key];
     if (word) return piece(key, { word });
     const short = contraction(part);
-    if (short) return piece(short.key, { forms: short.forms, stem: short.stem });
+    if (short) return piece(short.key, { forms: short.forms, stem: short.stem, negation: short.negation });
     const spelling = SPELLINGS[key] ?? key;
-    piece(spelling, { forms: [...new Set([spelling, ...(SHORT[key] ?? [])])] });
+    piece(spelling, { forms: [...new Set([spelling, ...(SHORT[key] ?? [])])], negation: NEGATIONS.has(key) });
   });
   return pieces;
 }
@@ -391,7 +441,7 @@ function tokensOf(written: string[]): Token[] {
 
     if (!piece.word && !piece.digits) {
       close();
-      tokens.push({ key: piece.key, forms: piece.forms, from: piece.at, to: piece.at + 1, stop: piece.stop, stem: piece.stem });
+      tokens.push({ key: piece.key, forms: piece.forms, from: piece.at, to: piece.at + 1, stop: piece.stop, stem: piece.stem, negation: piece.negation });
       continue;
     }
     if (open && piece.word && take(open, piece.word)) {
@@ -492,17 +542,22 @@ export function compareHearings(printed: string[], heard: string): Compared {
   };
 
   // The fewest words to change, add or drop to turn one hearing into the other, so that one different
-  // word does not throw the rest off. Words the second model heard before the first printed word or
-  // after the last cost nothing.
+  // word does not throw the rest off. Words the second model heard after the last printed word cost
+  // nothing. Words it heard before the first printed word cost nothing either, as long as that first
+  // word is then found: otherwise a quote that opens "and what these" would give up its "and" to a
+  // phrase said twice further on.
   const width = m + 1;
   const cost = new Uint16Array((n + 1) * width);
+  for (let j = 1; j <= m; j++) cost[j] = j;
+  /** What it costs to reach the same words that begin `a` printed and `b` heard tokens back. Nothing, when they begin the quote. */
+  const before = (i: number, a: number, j: number, b: number) => (i === a ? 0 : cost[(i - a) * width + j - b]);
   for (let i = 1; i <= n; i++) {
     cost[i * width] = i;
     for (let j = 1; j <= m; j++) {
       let best = Math.min(cost[(i - 1) * width + j - 1] + (same(i, 1, j, 1) ? 0 : 1), cost[(i - 1) * width + j] + 1, cost[i * width + j - 1] + 1);
       for (let a = 1; a <= LONGEST && a <= i; a++) {
         for (let b = 1; b <= LONGEST && b <= j; b++) {
-          if (a + b > 2 && cost[(i - a) * width + j - b] < best && same(i, a, j, b)) best = cost[(i - a) * width + j - b];
+          if (before(i, a, j, b) < best && same(i, a, j, b)) best = before(i, a, j, b);
         }
       }
       cost[i * width + j] = best;
@@ -524,7 +579,7 @@ export function compareHearings(printed: string[], heard: string): Compared {
     for (let size = 2; size <= 2 * LONGEST; size++) {
       for (let a = Math.max(1, size - LONGEST); a <= LONGEST && a < size; a++) {
         const b = size - a;
-        if (a > i || b > j || here !== cost[(i - a) * width + j - b] || !same(i, a, j, b)) continue;
+        if (a > i || b > j || here !== before(i, a, j, b) || !same(i, a, j, b)) continue;
         steps.push({ ours: upTo(i, a), theirs: upTo(j, b), same: true });
         i -= a;
         j -= b;
@@ -537,66 +592,184 @@ export function compareHearings(printed: string[], heard: string): Compared {
   }
   steps.reverse();
 
-  // Which heard tokens each printed token was paired with, and each unbroken run of pairings that are
-  // not the same words: one place.
-  type Place = { ours: number[]; theirs: number[]; /** The printed token it starts at, or comes just before. */ start: number };
+  // Which heard tokens each printed token was paired with, and how many printed tokens come before each step.
   const paired = ours.map((): number[] => []);
-  const places: Place[] = [];
-  let open: Place | null = null;
-  let reached = 0;
+  const reached: number[] = [];
+  let passed = 0;
   for (const step of steps) {
     for (const ourToken of step.ours) paired[ourToken] = step.theirs;
-    if (step.same) open = null;
-    else {
-      if (!open) places.push((open = { ours: [], theirs: [], start: reached }));
-      open.ours.push(...step.ours);
-      open.theirs.push(...step.theirs);
-    }
-    if (step.ours.length > 0) reached = step.ours[step.ours.length - 1] + 1;
+    reached.push(passed);
+    if (step.ours.length > 0) passed = step.ours[step.ours.length - 1] + 1;
+  }
+  const mine = (step: Step) => step.ours.map((ourToken) => ours[ourToken]);
+  const yours = (step: Step) => step.theirs.map((theirToken) => theirs[theirToken]);
+
+  // What each step that is not the same words weighs. A step of substance is what a tab marks.
+  const weights: Weight[] = steps.map((step) => {
+    const tokens = [...mine(step), ...yours(step)];
+    if (tokens.some((token) => token.number || token.negation)) return "substance";
+    // A quote's first word, when it is only "And", "So" or "But".
+    if (step.ours.includes(0) && OPENERS.has(ours[0].key)) return "small";
+    return tokens.every((token) => SMALL.has(token.key)) ? "small" : "substance";
+  });
+  // Words on one side only, in an unbroken run, that repeat or restart what is printed next to them.
+  for (let s = 0; s < steps.length; s++) {
+    const added = steps[s].ours.length === 0;
+    if (steps[s].same || (!added && steps[s].theirs.length > 0)) continue;
+    const oneSided = (step: Step | undefined) => step !== undefined && !step.same && (added ? step.ours.length === 0 : step.theirs.length === 0);
+    let last = s;
+    while (oneSided(steps[last + 1])) last++;
+    const side = added ? theirs : ours;
+    // Without a word that is only the next word begun. The second model joins such a beginning to
+    // the word with a hyphen. A printed word is not taken apart that way: a tab that prints
+    // "re-refer" where the second model wrote "refer" has a different word.
+    const run = steps
+      .slice(s, last + 1)
+      .flatMap((step) => (added ? step.theirs : step.ours))
+      .filter((token) => !begun(side[token], side[token + 1], added))
+      .map((token) => side[token]);
+    const before = ours.slice(0, added ? reached[s] : steps[s].ours[0]);
+    const after = ours.slice(added ? reached[s] : steps[last].ours[0] + 1);
+    if (echoes(run, before, after)) for (let k = s; k <= last; k++) weights[k] = "echo";
+    s = last;
   }
 
-  // Each place as the printed words it covers and the heard words set against them. A place inside
-  // one written word ("re-refer", "$50 million") covers the whole word, with everything heard for it.
-  type Found = { from: number; to: number; heard: number[] };
+  // Each unbroken run of steps that are not the same words is one place. Where a place has a step of
+  // substance, what a tab marks runs from its first such step to its last. A small word or a repeat
+  // at either edge is a difference of its own, kept and not marked: "the department" against
+  // "debarment" marks "department", and keeps that "the" was not written.
+  type Part = { ours: number[]; theirs: number[]; /** The printed token it starts at, or comes just before. */ start: number; marked: boolean };
+  const parts: Part[] = [];
+  for (let s = 0; s < steps.length; s++) {
+    if (steps[s].same) continue;
+    let last = s;
+    while (last + 1 < steps.length && !steps[last + 1].same) last++;
+    const place = steps.slice(s, last + 1);
+    const part = (from: number, to: number, marked: boolean) => {
+      if (from > to) return;
+      const within = steps.slice(from, to + 1);
+      parts.push({ ours: within.flatMap((step) => step.ours), theirs: within.flatMap((step) => step.theirs), start: reached[from], marked });
+    };
+    if (!sameWords(place.flatMap(mine), place.flatMap(yours))) {
+      const heavy = place.flatMap((_, k) => (weights[s + k] === "substance" ? [s + k] : []));
+      if (heavy.length === 0) part(s, last, false);
+      else {
+        part(s, heavy[0] - 1, false);
+        part(heavy[0], heavy[heavy.length - 1], true);
+        part(heavy[heavy.length - 1] + 1, last, false);
+      }
+    }
+    s = last;
+  }
+
+  // Each part as the printed words it covers and the heard words set against them. A part inside one
+  // written word ("re-refer", "$50 million") covers the whole word, with everything heard for it.
+  type Found = { from: number; to: number; heard: number[]; marked: boolean };
   const found: Found[] = [];
   let differing = 0;
-  for (const place of places) {
-    if (sameWords(place.ours.map((ourToken) => ours[ourToken]), place.theirs.map((theirToken) => theirs[theirToken]))) continue;
-    differing += Math.max(place.ours.length, place.theirs.length);
-
+  for (const { ours: theirPrinted, theirs: theirHeard, start, marked } of parts) {
+    if (marked) differing += Math.max(theirPrinted.length, theirHeard.length);
     let from: number;
     let to: number;
-    if (place.ours.length > 0) {
-      from = Math.min(...place.ours.map((ourToken) => ours[ourToken].from));
-      to = Math.max(...place.ours.map((ourToken) => ours[ourToken].to));
+    if (theirPrinted.length > 0) {
+      from = Math.min(...theirPrinted.map((ourToken) => ours[ourToken].from));
+      to = Math.max(...theirPrinted.map((ourToken) => ours[ourToken].to));
     } else {
-      const next = ours[place.start] as Token | undefined;
-      const last = ours[place.start - 1] as Token | undefined;
+      const next = ours[start] as Token | undefined;
+      const last = ours[start - 1] as Token | undefined;
       // Something added between two parts of one written word is a difference in that word.
       const within = next !== undefined && last !== undefined && last.to > next.from;
       from = within ? last.from : next ? next.from : printed.length;
       to = within ? next.to : from;
     }
-    const heardThere = [...place.theirs, ...ours.flatMap((token, ourToken) => (token.from < to && token.to > from ? paired[ourToken] : []))];
+    const heardThere = [...theirHeard, ...ours.flatMap((token, ourToken) => (token.from < to && token.to > from ? paired[ourToken] : []))];
     const before = found[found.length - 1] as Found | undefined;
-    // Two places that overlap are one place on the page, and so is a word heard right beside a place:
-    // "$250 million" against "$250 zebra" is one place, not a number and then an added word.
-    const beside = before !== undefined && from === before.to && (to === from || before.to === before.from);
-    if (before && (from < before.to || beside)) {
+    // Two parts that overlap are one place on the page, and it is marked if either is. So are two
+    // parts of one word the second model wrote ("de-debarment" is not "de" and then "debarment"), and
+    // a word heard right beside a place of the same kind: "$250 million" against "$250 zebra" is one
+    // place, not a number and then an added word.
+    const beside = before !== undefined && from === before.to && (to === from || before.to === before.from) && before.marked === marked;
+    const oneWord = before !== undefined && heardThere.some((theirToken) => before.heard.some((other) => theirs[other].from === theirs[theirToken].from));
+    if (before && (from < before.to || beside || oneWord)) {
       before.to = Math.max(before.to, to);
       before.heard.push(...heardThere);
+      before.marked = before.marked || marked;
     } else {
-      found.push({ from, to, heard: heardThere });
+      found.push({ from, to, heard: heardThere, marked });
     }
   }
-  if (differing > n * APART || found.length > MOST_PLACES) return { differences: [], apart: true };
+  if (differing > n * APART || found.filter((place) => place.marked).length > MOST_PLACES) return { differences: [], apart: true };
 
-  const differences = found.map(({ from, to, heard: tokens }) => {
+  const differences = found.map(({ from, to, heard: tokens, marked }) => {
     const first = Math.min(...tokens.map((theirToken) => theirs[theirToken].from));
     const end = Math.max(...tokens.map((theirToken) => theirs[theirToken].to));
-    return { at: from, words: to - from, heard: tokens.length === 0 ? "" : bare(theirWords.slice(first, end).join(" ")) };
+    return { at: from, words: to - from, heard: tokens.length === 0 ? "" : bare(theirWords.slice(first, end).map(shown).filter(Boolean).join(" ")), marked };
   });
   return { differences, apart: false };
+}
+
+/** What a step weighs: words that only repeat or restart what is next to them, small words, or a word of substance. */
+type Weight = "echo" | "small" | "substance";
+
+/**
+ * Whether a word is only the next word begun. Written by itself it has three letters or more ("what,
+ * whatever"): a word of one or two letters is a word ("we went"). `joined` also takes a beginning the
+ * second model joined to the whole word with a hyphen, whatever its length ("de-department",
+ * "what-whatever"). Nothing is the beginning of a number or of a word that turns a sentence round.
+ */
+function begun(token: Token, next: Token | undefined, joined: boolean): boolean {
+  if (!next || token.number || token.negation || next.number || next.negation) return false;
+  const longer = next.key.length > token.key.length && next.key.startsWith(token.key);
+  return longer && (token.to > next.from ? joined : token.key.length >= 3);
+}
+
+/** A false start is short. More words than this that only one model wrote are not passed over as one. */
+const LONGEST_START = 4;
+
+/**
+ * Whether a run of words that only one model wrote does no more than repeat or restart what is
+ * printed next to it. `before` and `after` are the printed words either side of where the run falls.
+ * True for a word or a phrase said twice, and for a false start that ends in the same word as the
+ * words that follow, with "you know" or "I mean" between or not. A false start is two to four
+ * words, and at least half of them are said again after it: "we need to, we have to" is one, and
+ * "they might cut roads, we will fund roads" is another thing said. One with a number in it, or a
+ * "not", that the words after it do not have is never a false start.
+ */
+function echoes(run: Token[], before: Token[], after: Token[]): boolean {
+  // Without the words said while thinking.
+  let said = run;
+  for (const phrase of FILLER_PHRASES) {
+    said = said.filter((_, i) => !phrase.some((_word, k) => phrase.every((word, at) => said[i - k + at]?.key === word)));
+  }
+  const count = said.length;
+  if (count === 0) return true;
+  const same = (others: Token[]) => others.length === count && others.every((other, i) => meet(other, said[i]));
+  // Said twice: the same words come straight after, or came straight before.
+  if (same(after.slice(0, count)) || same(before.slice(before.length - count))) return true;
+  // A false start: as many words as it has, or one more, later, the speaker is at the same word again.
+  if (count < 2 || count > LONGEST_START) return false;
+  const again = after.slice(0, count + 1);
+  const ends = [again[count - 1], again[count]].some((other) => (other as Token | undefined) !== undefined && meet(other, said[count - 1]));
+  const saidAgain = (token: Token) => again.some((other) => meet(other, token));
+  return ends && said.filter(saidAgain).length * 2 >= count && !said.some((token) => (token.negation || token.number) && !saidAgain(token));
+}
+
+/** The start of a written word up to a hyphen, when letters follow it: "deb-" in "deb-debarment". Not digits: "5-50" is shown whole. */
+const BEGUN = /^([^\p{L}\p{N}]*)([\p{L}'’]+)[-‐‑]+(?=\p{L})/u;
+
+/**
+ * A written word as it is shown: without a beginning that was broken off and begun again
+ * ("deb-debarment" is "debarment"). Empty for a filler, a note, or a word that only breaks off.
+ */
+function shown(written: string): string {
+  if (piecesOf(written, 0).length === 0) return "";
+  let rest = written;
+  while (true) {
+    const cut = BEGUN.exec(rest);
+    const next = cut && /^[\p{L}'’]+/u.exec(rest.slice(cut[0].length));
+    if (!cut || !begins(cut[2], next?.[0])) return rest;
+    rest = cut[1] + rest.slice(cut[0].length);
+  }
 }
 
 /** How far outside a quote's own seconds the middle of a word may fall and still be part of it. Two models rarely put a word's edges at the same millisecond. */
@@ -635,12 +808,14 @@ function samePlace(a: Difference, b: Difference): boolean {
 
 /**
  * A difference has to come back. Given two listens by the same model to the same seconds, keeps the
- * differences of the first that the second found at the same place. The hearings count as far apart
- * only when both listens were. When only one was, the other one's differences stand.
+ * differences of the first that the second found at the same place. A word of substance has to come
+ * back as one: a repeated word in the second listen does not confirm a different word in the first.
+ * The hearings count as far apart only when both listens were. When only one was, the other one's
+ * differences stand.
  */
 export function cameBack(first: Compared, again: Compared): Compared {
   if (first.apart || again.apart) return first.apart ? again : first;
-  return { apart: false, differences: first.differences.filter((one) => again.differences.some((other) => samePlace(one, other))) };
+  return { apart: false, differences: first.differences.filter((one) => again.differences.some((other) => samePlace(one, other) && (other.marked || !one.marked))) };
 }
 
 /** What a second model's hearing comes to, from one listen or from two. `listens` holds its words each time, with spaces between. */
@@ -649,5 +824,11 @@ export function secondHearing(printed: string[], listens: string[]): Compared {
   return again ? cameBack(first, again) : first;
 }
 
-/** True when a second hearing found anything: a different word, or a passage too far apart to mark. */
-export const differs = (compared: Compared) => compared.apart || compared.differences.length > 0;
+/** A second hearing as it is kept. A difference kept before marks were weighed says nothing about its mark, and counts as marked. */
+type Kept = { apart: boolean; differences: { marked?: boolean }[] };
+
+/** True when a second hearing found anything at all: a difference of any size, or a passage too far apart to mark. */
+export const differs = (kept: Kept) => kept.apart || kept.differences.length > 0;
+
+/** True when a second hearing found something a tab shows: a different word of substance, or a passage too far apart to mark. */
+export const matters = (kept: Kept) => kept.apart || kept.differences.some((one) => one.marked !== false);
