@@ -82,14 +82,8 @@ describe("a list read into a block motion, past what the reader of it says besid
     // What "but not" and "separately" say about the numbers after them is not for the reader to guess.
     expect(filesOf(block("0412, 0413, 0414, 0415, but not 0395, 0396, 0335 or 0370.").decisions[0])).toEqual(["31-0412", "31-0413", "31-0414", "31-0415"]);
     expect(filesOf(block("0412, 0413, 0414, 0415, and then we will take 0395 separately.").decisions[0])).toEqual(["31-0412", "31-0413", "31-0414", "31-0415"]);
-    // One word that does not say no ends it too, when the meeting takes the item up by itself. (When
-    // nothing else in the meeting names the item and nothing is said about the number, the list goes
-    // on: tests/reader/lists-and-leads-under-damage.test.ts.)
-    const cut = block(
-      "0412, 0413, 0414, 0415, 0395, 0396, 0335 and hallelujah 0370.",
-      "",
-      "Madam Secretary, please put the next item on our screens. Council Bill 31-0370. Council Member Greer, will you please put Council Bill 31-0370 on the floor for final passage?",
-    );
+    // One word is enough: "and hallelujah 0370" may as well be "and not 0370".
+    const cut = block("0412, 0413, 0414, 0415, 0395, 0396, 0335 and hallelujah 0370.");
     expect(filesOf(cut.decisions[0])).toEqual(["31-0412", "31-0413", "31-0414", "31-0415", "31-0395", "31-0396", "31-0335"]);
     // The number left out is said, so a list cut short does not pass in silence.
     expect(notes(cut).some((note) => note.includes("The list of items was read as far as “hallelujah…”. One more number that is on the agenda follows those words and is not listed"))).toBe(true);
