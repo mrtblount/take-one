@@ -602,6 +602,16 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // An announcement that gives a count for each of several items ("On Bill 847, 5 ayes, 4 nos. And on
   // bills 982, 983 and 994, 9 ayes.") does not name the motion by them: they are read with the list.
   const announcedRefs = announcement && announcement.byRef.length === 0 ? namedInAnnouncement : [];
+  // The announcement gives its count with the item it names ("Item 5.2 … approved with 7 ayes, 1 no"),
+  // and the words before the roll call name only other items: one of the two was misheard, or the
+  // item before the roll call was named in passing, and the words do not say which.
+  if (leadRefs.length > 0 && announcedRefs.length === 0 && namedInAnnouncement.length > 0) {
+    const announced = new Set(namedInAnnouncement.flatMap((ref) => ref.lineIds));
+    if (!leadRefs.some((ref) => ref.lineIds.some((lineId) => announced.has(lineId)))) {
+      why.push("The item named before the roll call and the item named in the announcement are different.");
+      return null;
+    }
+  }
   if (leadRefs.length > 0 || announcedRefs.length > 0) {
     const leadLines = new Set(leadRefs.flatMap((ref) => ref.lineIds));
     const announcedLines = new Set(announcedRefs.flatMap((ref) => ref.lineIds));

@@ -450,7 +450,13 @@ export function ownStatement(tok: Tokens, names: NameIndex, notesIn: NoteReader,
     stop = to;
   }
   const notes = notesIn(from, stop);
-  if (notes.partial.length === 0 || notes.noted.length > 0 || notes.unread.length > 0 || notes.partial.some((note) => note.why !== "no-name")) return null;
+  // A vote said of the rest ("that was a no on the rest of the consent calendar?") names no item; it is
+  // read below as the answer on the rest. Any other vote that could not be read leaves this unread.
+  const ofTheRest = (span: { from: number; to: number }) => {
+    for (let k = span.from; k < span.to; k++) if (readExceptionClause(tok, k)?.isDefault) return true;
+    return false;
+  };
+  if (notes.partial.length === 0 || notes.noted.length > 0 || notes.unread.some((span) => !ofTheRest(span)) || notes.partial.some((note) => note.why !== "no-name")) return null;
   const exceptions = notes.partial.map((note) => ({ answer: note.answer, refs: note.refs, from: note.evidence.from, to: note.evidence.to }));
   const inANote = (at: number) => exceptions.some((exception) => at >= exception.from && at < exception.to);
   const said: { answer: Answer; at: number; to: number }[] = [];
