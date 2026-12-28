@@ -354,36 +354,43 @@ async function logSecondHearings({ db }: Pick<AppCtx<DataModel>, "db">, meetingI
 /**
  * Compares again what a second model already wrote for a meeting's quotes, without asking it for
  * anything: for when the rules in quotes.ts change. What the model wrote is kept on each tab, so the
- * comparison can be made afresh at no cost. A hearing kept before marks were weighed gets them here.
- * Returns how many quotes were compared and how many came out differently from before.
+ * comparison can be made afresh at no cost. A hearing kept before marks were weighed gets them here:
+ * until then every difference kept on it counts as marked. Returns how many quotes were compared, how
+ * many are kept differently from before, and of the quotes compared how many now differ at all and
+ * how many have something a tab marks. The meeting's public log is brought in step.
  */
 export const compareAgain = internalMutation({
   args: { meetingKey: v.string() },
-  handler: async (ctx, { meetingKey }): Promise<{ compared: number; changed: number; said: string | null }> => {
+  handler: async (ctx, { meetingKey }): Promise<{ compared: number; changed: number; differ: number; marked: number; said: string | null }> => {
     const meeting = await ctx.db
       .query("meetings")
       .withIndex("by_key", (q) => q.eq("key", meetingKey))
       .unique();
-    if (!meeting || meeting.status !== "posted") return { compared: 0, changed: 0, said: null };
+    if (!meeting || meeting.status !== "posted") return { compared: 0, changed: 0, differ: 0, marked: 0, said: null };
     let compared = 0;
     let changed = 0;
+    let differ = 0;
+    let marked = 0;
     for (const tab of await quotesOf(ctx.db, meeting._id)) {
       const second = tab.remark.heardAgain;
       if (!second) continue;
       compared++;
       const now = secondHearing(tab.remark.words.map((word) => word.w), second.listens);
+      if (differs(now)) differ++;
+      if (matters(now)) marked++;
       const asBefore =
         now.apart === second.apart &&
         now.differences.length === second.differences.length &&
         now.differences.every((one, i) => {
           const before = second.differences[i];
+          // A difference kept before marks were weighed has none, and is never as before.
           return one.at === before.at && one.words === before.words && one.heard === before.heard && one.marked === before.marked;
         });
       if (asBefore) continue;
       await ctx.db.patch("tabs", tab._id, { remark: { ...tab.remark, heardAgain: { ...second, ...now } } });
       changed++;
     }
-    return { compared, changed, said: await logSecondHearings(ctx, meeting._id, 0) };
+    return { compared, changed, differ, marked, said: await logSecondHearings(ctx, meeting._id, 0) };
   },
 });
 
@@ -414,8 +421,9 @@ export const forgetSecondHearings = internalMutation({
 /**
  * Where the second hearing stands, for whoever runs it by hand: for each meeting that is up and prints
  * anybody's words, how many quotes there are, how many a second model has heard, how many still wait,
- * and each place where it wrote something else, marked on the tab or not. Give a meeting's key to look at one meeting. Without
- * one it looks at the forty newest meetings that are up, which is every meeting there is today.
+ * how many differ at all and how many of those have something a tab marks, and each place where the
+ * second model wrote something else, marked or not. Give a meeting's key to look at one meeting.
+ * Without one it looks at the forty newest meetings that are up, which is every meeting there is today.
  */
 export const secondHearings = internalQuery({
   args: { meetingKey: v.optional(v.string()) },

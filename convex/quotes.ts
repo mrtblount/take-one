@@ -29,8 +29,8 @@
 // tidied word would teach a reader to ignore the mark. Kept, and not marked:
 //   a. Words on one side only that repeat or restart what is printed next to them: a phrase said
 //      twice ("what these, what these institutions"), a false start that ends in the same word ("that
-//      their, what their powers"), with or without "you know" or "I mean" between. And a word the
-//      second model wrote begun before the whole word ("de-department", "what, whatever").
+//      their, what their powers"), a word begun before the whole word ("what, whatever", and as the
+//      second model joins them, "de-department"), with or without "you know" or "I mean" between.
 //   b. A difference made only of small words (SMALL below): "a" for "an", an "in" or a "to" that one
 //      model wrote and the other did not.
 //   c. A quote's first word, when it is only "And", "So" or "But".
@@ -153,14 +153,14 @@ const SHORT: Record<string, string[]> = {
 /** A sign that stands for a word when it is written alone. */
 const SIGNS: Record<string, string> = { "&": "and", "%": "percent", "+": "plus" };
 
-/** The beginnings of real words. "re-read" is a word; "th-the" and "what-whatever" are stumbles. */
-const PREFIXES = new Set(["re", "co", "de", "un", "in", "ex", "pre", "pro", "non", "sub", "mis", "dis", "bi", "tri", "mid", "out", "up", "anti", "post", "over", "semi", "self", "under", "inter", "super", "multi"]);
+/** The beginnings of real words. "re-read" is a word; "th-the" is a stumble. */
+const PREFIXES = new Set(["re", "co", "de", "un", "in", "pre", "pro", "non", "sub", "mis", "dis", "bi", "tri", "out", "up"]);
 
-/** Whether a part of a written word is that word begun and broken off: "C" in "C-council", "deb" in "deb-debarment", "I" in "I-I". */
+/** Whether a part of a written word is that word begun twice: "C" in "C-council", "th" in "th-the", "I" in "I-I". */
 function begins(part: string, next: string | undefined): boolean {
   const begun = plain(part);
   const whole = plain(next ?? "");
-  return begun !== "" && whole.startsWith(begun) && (begun === whole || begun.length === 1 || !PREFIXES.has(begun));
+  return begun !== "" && whole.startsWith(begun) && (begun === whole || begun.length === 1 || (begun.length <= 3 && !PREFIXES.has(begun)));
 }
 
 /** Contractions that, without their apostrophe, are another word: "we'll" and "well", "we're" and "were". */
@@ -606,10 +606,15 @@ export function compareHearings(printed: string[], heard: string): Compared {
     const oneSided = (step: Step | undefined) => step !== undefined && !step.same && (added ? step.ours.length === 0 : step.theirs.length === 0);
     let last = s;
     while (oneSided(steps[last + 1])) last++;
-    const within = steps.slice(s, last + 1);
-    // The second model writes a word begun and broken off. The printed words are not weighed that
-    // way: a tab that prints "re-refer" where the second model wrote "refer" has a different word.
-    const run = added ? within.flatMap((step) => step.theirs.filter((theirToken) => !begun(theirs[theirToken], theirs[theirToken + 1])).map((theirToken) => theirs[theirToken])) : within.flatMap(mine);
+    const side = added ? theirs : ours;
+    // Without a word that is only the next word begun. The second model joins such a beginning to
+    // the word with a hyphen. A printed word is not taken apart that way: a tab that prints
+    // "re-refer" where the second model wrote "refer" has a different word.
+    const run = steps
+      .slice(s, last + 1)
+      .flatMap((step) => (added ? step.theirs : step.ours))
+      .filter((token) => !begun(side[token], side[token + 1], added))
+      .map((token) => side[token]);
     const before = ours.slice(0, added ? reached[s] : steps[s].ours[0]);
     const after = ours.slice(added ? reached[s] : steps[last].ours[0] + 1);
     if (echoes(run, before, after)) for (let k = s; k <= last; k++) weights[k] = "echo";
@@ -694,14 +699,15 @@ export function compareHearings(printed: string[], heard: string): Compared {
 type Weight = "echo" | "small" | "substance";
 
 /**
- * Whether a word the second model wrote is only the next word it wrote, begun: "de" in
- * "de-debarment", "what" before "whatever". A word of one or two letters written by itself is a word
- * ("we went"), and nothing is the beginning of a number or of a word that turns a sentence round.
+ * Whether a word is only the next word begun. Written by itself it has three letters or more ("what,
+ * whatever"): a word of one or two letters is a word ("we went"). `joined` also takes a beginning the
+ * second model joined to the whole word with a hyphen, whatever its length ("de-department",
+ * "what-whatever"). Nothing is the beginning of a number or of a word that turns a sentence round.
  */
-function begun(token: Token, next: Token | undefined): boolean {
+function begun(token: Token, next: Token | undefined, joined: boolean): boolean {
   if (!next || token.number || token.negation || next.number || next.negation) return false;
   const longer = next.key.length > token.key.length && next.key.startsWith(token.key);
-  return longer && (token.to > next.from || token.key.length >= 3);
+  return longer && (token.to > next.from ? joined : token.key.length >= 3);
 }
 
 /**

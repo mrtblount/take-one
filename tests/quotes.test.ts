@@ -241,7 +241,7 @@ describe("the differences a tab marks, on nine quotes really heard twice", () =>
     expect(asRead(printed, heard)).toEqual([
       { after: "to", heard: "us", marked: true },
       // "to pay for, um, for whatever they're, um, what-whatever they're working on"
-      { after: "for", heard: "whatever they're", marked: false },
+      { after: "for", heard: "whatever they're, what-whatever", marked: false },
     ]);
   });
 
@@ -386,12 +386,18 @@ describe("a smaller difference, which is kept and not marked", () => {
     expect(marks("I think we should not have voted on this last year", "I think we should have, we should not have voted on this last year")).toEqual([false]);
   });
 
-  it("is a word the second model wrote begun before the whole word", () => {
-    expect(marks("the work of the department is done for now", "the work of the de-department is done for now")).toEqual([false]);
+  it("is a word begun before the whole word", () => {
+    // As the second model joins them, whatever the length of the beginning.
+    expect(compare("the work of the department is done for now", "the work of the de-department is done for now").differences).toEqual([{ at: 4, words: 0, heard: "de-department", marked: false }]);
     expect(marks("I think the council should decide this matter tonight", "I think the co-council should decide this matter tonight")).toEqual([false]);
+    expect(marks("to pay for whatever they're working on this year", "to pay for what-whatever they're working on this year")).toEqual([false]);
+    // Written by itself, when it has three letters or more.
     expect(marks("to pay for whatever they're working on this year", "to pay for what, whatever they're working on this year")).toEqual([false]);
+    expect(marks("to pay for what whatever they're working on this year", "to pay for whatever they're working on this year")).toEqual([false]);
     // A word of one or two letters written by itself is a word.
     expect(marks("and then went to the site on the east side", "and then we went to the site on the east side")).toEqual([true]);
+    // And nothing is the beginning of a word that turns a sentence round.
+    expect(marks("so they cannot support this item on the floor tonight", "so they can, cannot support this item on the floor tonight")).toEqual([true]);
   });
 
   it("is a quote's first word when it is only “And”, “So” or “But”", () => {

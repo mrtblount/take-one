@@ -775,7 +775,7 @@ describe("get_tab", () => {
   it("gives both hearings where a second speech model wrote another word, and picks neither", async () => {
     const { t, raises, tabOf } = await seeded();
     const gilmore = await tabOf(raises, "gilmore");
-    const heardAgain = (differences: { at: number; words: number; heard: string }[], apart = false) =>
+    const heardAgain = (differences: { at: number; words: number; heard: string; marked?: boolean }[], apart = false) =>
       t.run((ctx) => ctx.db.patch(gilmore._id, { remark: { ...gilmore.remark!, heardAgain: { model: "elevenlabs/scribe-v2", listens: ["what it wrote"], differences, apart } } }));
     const { call } = caller(t);
     const lines = async () => {
@@ -783,7 +783,9 @@ describe("get_tab", () => {
       expect(mismatches(structuredContent, schemaOf("get_tab"))).toEqual([]);
       // The quote is the first model's words whatever the second wrote.
       expect(structuredContent.quote).toBe(GILMORE_SAID);
-      return { said: content[0].text.split("\n"), heard: structuredContent.quoteHeardAgain };
+      const said = content[0].text.split("\n");
+      const from = said.indexOf(`Their words, as a speech model heard them: “${GILMORE_SAID}”`);
+      return { said, after: (count: number) => said.slice(from + 1, from + 1 + count), heard: structuredContent.quoteHeardAgain };
     };
 
     await heardAgain([]);
@@ -792,15 +794,14 @@ describe("get_tab", () => {
     expect(same.said).toContain("A second speech model wrote the same words.");
 
     // One word changed, one word added before "increase", and nothing written for the last word.
-    await heardAgain([{ at: 14, words: 1, heard: "growth" }, { at: 15, words: 0, heard: "big" }, { at: 17, words: 1, heard: "" }]);
+    await heardAgain([{ at: 14, words: 1, heard: "growth", marked: true }, { at: 15, words: 0, heard: "big", marked: true }, { at: 17, words: 1, heard: "", marked: true }]);
     const differs = await lines();
     expect(differs.heard).toEqual({
       same: false,
       apart: false,
-      differences: [{ at: 14, printed: "gross", heard: "growth" }, { at: 15, printed: "", heard: "big" }, { at: 17, printed: "salary.", heard: "" }],
+      differences: [{ at: 14, printed: "gross", heard: "growth", marked: true }, { at: 15, printed: "", heard: "big", marked: true }, { at: 17, printed: "salary.", heard: "", marked: true }],
     });
-    const from = differs.said.indexOf(`Their words, as a speech model heard them: “${GILMORE_SAID}”`);
-    expect(differs.said.slice(from + 1, from + 5)).toEqual([
+    expect(differs.after(4)).toEqual([
       "Where these words have “gross”, a second speech model wrote “growth”.",
       "After “gross”, a second speech model also wrote “big”.",
       "A second speech model wrote nothing for “salary.”.",
@@ -810,7 +811,51 @@ describe("get_tab", () => {
     await heardAgain([], true);
     const apart = await lines();
     expect(apart.heard).toEqual({ same: false, apart: true, differences: [] });
-    expect(apart.said).toContain("A second speech model wrote this passage differently, in more than a third of its words. Neither is picked: the audio is the record.");
+    expect(apart.said).toContain("A second speech model wrote this passage differently, in too many places to set side by side. Neither is picked: the audio is the record.");
+  });
+
+  it("gives every difference, and says which of them the site marks", async () => {
+    const { t, raises, tabOf } = await seeded();
+    const gilmore = await tabOf(raises, "gilmore");
+    const heardAgain = (differences: { at: number; words: number; heard: string; marked?: boolean }[]) =>
+      t.run((ctx) => ctx.db.patch(gilmore._id, { remark: { ...gilmore.remark!, heardAgain: { model: "elevenlabs/scribe-v2", listens: ["what it wrote"], differences, apart: false } } }));
+    const { call } = caller(t);
+    const lines = async () => {
+      const { content, structuredContent } = await call("get_tab", { tab: gilmore._id });
+      expect(mismatches(structuredContent, schemaOf("get_tab"))).toEqual([]);
+      const said = content[0].text.split("\n");
+      const from = said.indexOf(`Their words, as a speech model heard them: “${GILMORE_SAID}”`);
+      return { after: (count: number) => said.slice(from + 1, from + 1 + count), heard: structuredContent.quoteHeardAgain };
+    };
+    expect(GILMORE_SAID.split(" ").slice(4, 6)).toEqual(["and", "I'm"]);
+
+    // "and" said twice, "growth" for "gross", and nothing written for "of".
+    const smaller = [{ at: 5, words: 0, heard: "and", marked: false }, { at: 16, words: 1, heard: "", marked: false }];
+    await heardAgain([smaller[0], { at: 14, words: 1, heard: "growth", marked: true }, smaller[1]]);
+    const mixed = await lines();
+    expect(mixed.heard).toEqual({
+      same: false,
+      apart: false,
+      differences: [{ at: 5, printed: "", heard: "and", marked: false }, { at: 14, printed: "gross", heard: "growth", marked: true }, { at: 16, printed: "of", heard: "", marked: false }],
+    });
+    expect(mixed.after(3)).toEqual([
+      "Where these words have “gross”, a second speech model wrote “growth”.",
+      "Smaller differences are kept and not marked on the site (a word said twice, a false start, a small word such as “a” for “an”): “and” also written after “and”; nothing written for “of”.",
+      "The words given are the first model's. Neither is picked: the audio is the record.",
+    ]);
+
+    // Only smaller differences: all of them are given, none is marked, and it is not the same words.
+    await heardAgain(smaller);
+    const small = await lines();
+    expect(small.heard).toEqual({ same: false, apart: false, differences: [{ at: 5, printed: "", heard: "and", marked: false }, { at: 16, printed: "of", heard: "", marked: false }] });
+    expect(small.after(2)).toEqual([
+      "A second speech model wrote no different word of substance.",
+      "Smaller differences are kept and not marked on the site (a word said twice, a false start, a small word such as “a” for “an”): “and” also written after “and”; nothing written for “of”.",
+    ]);
+
+    // A difference kept before marks were weighed says nothing about its mark: it is given as marked.
+    await heardAgain([{ at: 14, words: 1, heard: "growth" }]);
+    expect((await lines()).heard).toEqual({ same: false, apart: false, differences: [{ at: 14, printed: "gross", heard: "growth", marked: true }] });
   });
 
   it("says nothing about a second hearing on a tab that prints no words", async () => {

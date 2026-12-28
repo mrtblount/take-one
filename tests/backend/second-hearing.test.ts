@@ -15,6 +15,7 @@ import { cut, indexFrames, join } from "../../convex/mp3";
 import schema from "../../convex/schema";
 import cities from "../../data/cities.json";
 import excerpt from "../fixtures/denver-13100-item-26-1762.json";
+import live from "../fixtures/second-hearings-live.json";
 import threeSeconds from "../fixtures/denver-13100-rollcall-3s.mp3?inline";
 
 const modules = import.meta.glob("../../convex/**/*.ts");
@@ -232,7 +233,7 @@ describe("hearing a quote again", () => {
     const { t, quotes, tab } = await street();
     const { asked } = gateway(quotes);
     expect(await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once })).toEqual({
-      meeting: "denver-13100", heard: 2, differ: 0, noOpinion: 0, why: null, said: "2 quotes, 0 with a difference", next: [],
+      meeting: "denver-13100", heard: 2, differ: 0, marked: 0, noOpinion: 0, why: null, said: "2 quotes, 0 with a different word", next: [],
     });
     expect(asked).toHaveLength(2);
     for (const request of asked) {
@@ -264,7 +265,7 @@ describe("hearing a quote again", () => {
     says(tab("sawyer"), "City staff, career service members, received a three percent increase.");
     says(tab("gilmore", "denver-13100", 1), "who came in in twenty twenty-three, uh, and essentially helped bankrupt the city by two hundred and fifty million dollars");
     const done = await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once });
-    expect(done).toMatchObject({ heard: 4, differ: 0, said: "4 quotes, 0 with a difference" });
+    expect(done).toMatchObject({ heard: 4, differ: 0, marked: 0, said: "4 quotes, 0 with a different word" });
     expect(await stored(tab("sawyer"))).toMatchObject({ differences: [], apart: false });
     expect(await stored(tab("gilmore", "denver-13100", 1))).toMatchObject({ differences: [], apart: false });
   });
@@ -274,21 +275,21 @@ describe("hearing a quote again", () => {
     const { asked, says } = gateway(quotes);
     says(tab("gilmore"), (printed) => printed.replace("gross", "growth"));
     const done = await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once });
-    expect(done).toMatchObject({ heard: 2, differ: 1, noOpinion: 0, said: "2 quotes, 1 with a difference" });
+    expect(done).toMatchObject({ heard: 2, differ: 1, marked: 1, noOpinion: 0, said: "2 quotes, 1 with a different word" });
     // Sawyer's once, Gilmore's twice.
     expect(asked.map((request) => request.quote).sort()).toEqual(["denver-13100/gilmore/0", "denver-13100/gilmore/0", "denver-13100/sawyer/0"]);
     const heard = SAID[0].gilmore.replace("gross", "growth");
-    expect(await stored(tab("gilmore"))).toEqual({ model: SCRIBE, listens: [heard, heard], differences: [{ at: 14, words: 1, heard: "growth" }], apart: false });
+    expect(await stored(tab("gilmore"))).toEqual({ model: SCRIBE, listens: [heard, heard], differences: [{ at: 14, words: 1, heard: "growth", marked: true }], apart: false });
     expect(SAID[0].gilmore.split(" ")[14]).toBe("gross");
 
     // The printed words stay the first model's, and the page is given where the second differed.
     const page = await t.query(api.poles.tab, { id: tab("gilmore").tabId });
     expect(page?.tab.remark?.text).toBe(SAID[0].gilmore);
     expect(page?.tab.remark?.words.map((word) => word.w).join(" ")).toBe(SAID[0].gilmore);
-    expect(page?.tab.remark?.heardAgain).toEqual({ differences: [{ at: 14, words: 1, heard: "growth" }], apart: false });
+    expect(page?.tab.remark?.heardAgain).toEqual({ differences: [{ at: 14, words: 1, heard: "growth", marked: true }], apart: false });
     // And the flyer is still up, with every check as it was.
     expect((await t.query(api.poles.pole, { key: "denver-13100" }))?.flyers).toHaveLength(1);
-    expect((await made()).at(-1)).toMatchObject({ step: "hearing again", detail: "2 quotes, 1 with a difference", ms: expect.any(Number) });
+    expect((await made()).at(-1)).toMatchObject({ step: "hearing again", detail: "2 quotes, 1 with a different word", ms: expect.any(Number) });
   });
 
   it("drops a difference the second model did not write again", async () => {
@@ -300,11 +301,54 @@ describe("hearing a quote again", () => {
     expect(await stored(tab("gilmore"))).toEqual({ model: SCRIBE, listens: [SAID[0].gilmore.replace("gross", "growth"), SAID[0].gilmore], differences: [], apart: false });
   });
 
+  it("keeps a smaller difference without a mark, and does not count it as a different word", async () => {
+    const { t, quotes, tab, stored, made } = await street();
+    const { asked, says } = gateway(quotes);
+    // A "the" that only the second model wrote, and "the" for "a".
+    const gilmore = SAID[0].gilmore.replace("of salary", "of the salary");
+    const sawyer = SAID[0].sawyer.replace("received a 3%", "received the 3%");
+    says(tab("gilmore"), gilmore);
+    says(tab("sawyer"), sawyer);
+    const done = await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once });
+    // Both differ, and neither has a word for a tab to mark.
+    expect(done).toMatchObject({ heard: 2, differ: 2, marked: 0, noOpinion: 0, said: "2 quotes, 0 with a different word" });
+    // Any difference is heard once more, whatever its size.
+    expect(asked).toHaveLength(4);
+    expect(await stored(tab("gilmore"))).toEqual({ model: SCRIBE, listens: [gilmore, gilmore], differences: [{ at: 17, words: 0, heard: "the", marked: false }], apart: false });
+    expect(await stored(tab("sawyer"))).toEqual({ model: SCRIBE, listens: [sawyer, sawyer], differences: [{ at: 6, words: 1, heard: "the", marked: false }], apart: false });
+    // A page is given every difference, each with whether it is marked.
+    const page = await t.query(api.poles.tab, { id: tab("sawyer").tabId });
+    expect(page?.tab.remark?.heardAgain).toEqual({ differences: [{ at: 6, words: 1, heard: "the", marked: false }], apart: false });
+    expect((await made()).at(-1)).toMatchObject({ step: "hearing again", detail: "2 quotes, 0 with a different word" });
+    // Whoever looks at where the hearing stands sees both, and that neither is marked.
+    const status = await t.query(internal.tabs.secondHearings, { meetingKey: "denver-13100" });
+    expect(status).toMatchObject({ quotes: 2, heardAgain: 2, waiting: 0, differ: 2, marked: 0 });
+    expect(status.meetings[0].found.map((one) => [one.member, one.differences])).toEqual(
+      expect.arrayContaining([
+        ["Gilmore", [{ printed: "", heard: "the", marked: false }]],
+        ["Sawyer", [{ printed: "a", heard: "the", marked: false }]],
+      ]),
+    );
+  });
+
+  it("marks a word of substance and keeps the small word beside it", async () => {
+    const { t, quotes, tab, stored } = await street(["denver-13100"], 2);
+    const { says } = gateway(quotes);
+    const quote = tab("gilmore", "denver-13100", 1);
+    expect(SAID[1].gilmore.split(" ").slice(9, 11)).toEqual(["the", "city"]);
+    says(quote, (printed) => printed.replace("bankrupt the city", "bankrupt a county"));
+    expect(await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once })).toMatchObject({ heard: 4, differ: 1, marked: 1, said: "4 quotes, 1 with a different word" });
+    expect((await stored(quote))?.differences).toEqual([
+      { at: 9, words: 1, heard: "a", marked: false },
+      { at: 10, words: 1, heard: "county", marked: true },
+    ]);
+  });
+
   it("says once that a passage was heard differently, without pointing at a word", async () => {
     const { t, quotes, tab, stored } = await street();
     const { says } = gateway(quotes);
     says(tab("sawyer"), "Four score and seven years ago our fathers brought forth on this continent a new nation.");
-    expect(await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once })).toMatchObject({ heard: 2, differ: 1 });
+    expect(await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once })).toMatchObject({ heard: 2, differ: 1, marked: 1 });
     expect(await stored(tab("sawyer"))).toMatchObject({ differences: [], apart: true });
     expect((await t.query(api.poles.tab, { id: tab("sawyer").tabId }))?.tab.remark?.heardAgain).toEqual({ differences: [], apart: true });
   });
@@ -317,7 +361,7 @@ describe("a listener that has no opinion", () => {
     says(tab("gilmore"), 503);
     says(tab("sawyer"), 503);
     expect(await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once })).toEqual({
-      meeting: "denver-13100", heard: 0, differ: 0, noOpinion: 2, said: null, next: [],
+      meeting: "denver-13100", heard: 0, differ: 0, marked: 0, noOpinion: 2, said: null, next: [],
       // Whoever runs it is told what the gateway answered.
       why: 'elevenlabs/scribe-v2 could not be reached. Transcription failed (503): {"error":{"message":"The model is not answering."}}',
     });
@@ -332,13 +376,13 @@ describe("a listener that has no opinion", () => {
 
     // Later the listener answers for one of them.
     says(tab("gilmore"), (printed) => printed);
-    expect(await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once })).toMatchObject({ heard: 1, noOpinion: 1, said: "1 of 2 quotes, 0 with a difference" });
+    expect(await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once })).toMatchObject({ heard: 1, noOpinion: 1, said: "1 of 2 quotes, 0 with a different word" });
     expect(await stored(tab("gilmore"))).toMatchObject({ model: SCRIBE, differences: [] });
     expect(await stored(tab("sawyer"))).toBeUndefined();
     // And then for the other. A quote that has been heard is not sent again.
     says(tab("sawyer"), (printed) => printed);
     asked.length = 0;
-    expect(await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once })).toMatchObject({ heard: 1, noOpinion: 0, said: "2 quotes, 0 with a difference" });
+    expect(await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once })).toMatchObject({ heard: 1, noOpinion: 0, said: "2 quotes, 0 with a different word" });
     expect(asked.map((request) => request.quote)).toEqual(["denver-13100/sawyer/0"]);
     expect((await made()).filter((step) => step.step === "hearing again")).toHaveLength(1);
   });
@@ -378,14 +422,14 @@ describe("a meeting's own run", () => {
     expect(asked).toHaveLength(0);
     expect(await stored(tab("gilmore"))).toBeUndefined();
     await t.finishAllScheduledFunctions(vi.runAllTimers);
-    expect(await stored(tab("gilmore"))).toMatchObject({ differences: [{ at: 14, words: 1, heard: "growth" }] });
+    expect(await stored(tab("gilmore"))).toMatchObject({ differences: [{ at: 14, words: 1, heard: "growth", marked: true }] });
     expect(await stored(tab("sawyer"))).toMatchObject({ differences: [], apart: false });
     expect((await made()).map(({ step, detail }) => [step, detail])).toEqual([
       ["listening", "0"],
       ["reading", "1 roll call, 1 decision"],
       ["writing", null],
       ["cutting", "13"],
-      ["hearing again", "2 quotes, 1 with a difference"],
+      ["hearing again", "2 quotes, 1 with a different word"],
     ]);
   });
 
@@ -408,7 +452,7 @@ describe("hearing again the quotes that are already up", () => {
   it("goes through every meeting, a few quotes at a time, and only the quotes with no second hearing", async () => {
     const { t, quotes, tab, stored } = await street(KEYS, 2, true);
     const { asked, atOnce, says } = gateway(quotes);
-    // One of the eight was heard before.
+    // One of the eight was heard before, and before marks were weighed: its difference says nothing about its mark.
     const before: NonNullable<Doc<"tabs">["remark"]>["heardAgain"] = { model: SCRIBE, listens: ["as it was heard before"], differences: [{ at: 0, words: 1, heard: "as" }], apart: false };
     await t.run(async (ctx) => {
       const row = (await ctx.db.get(tab("gilmore").tabId))!;
@@ -416,7 +460,7 @@ describe("hearing again the quotes that are already up", () => {
     });
     says(tab("sawyer", "denver-13112", 1), (printed) => printed.replace("voters", "motors"));
 
-    expect(await t.query(internal.tabs.secondHearings, {})).toMatchObject({ quotes: 8, heardAgain: 1, waiting: 7, differ: 1 });
+    expect(await t.query(internal.tabs.secondHearings, {})).toMatchObject({ quotes: 8, heardAgain: 1, waiting: 7, differ: 1, marked: 1 });
     // With no meeting named it takes the meetings that have quotes waiting, the first now and the rest after it.
     const first = await t.action(internal.assemblyai.listenAgainToQuotes, once);
     expect(first.next).toHaveLength(1);
@@ -431,12 +475,12 @@ describe("hearing again the quotes that are already up", () => {
     for (const quote of quotes) expect(await stored(quote)).toBeDefined();
 
     const status = await t.query(internal.tabs.secondHearings, {});
-    expect(status).toMatchObject({ quotes: 8, heardAgain: 8, waiting: 0, differ: 2 });
+    expect(status).toMatchObject({ quotes: 8, heardAgain: 8, waiting: 0, differ: 2, marked: 2 });
     expect(status.meetings.find((meeting) => meeting.meeting === "denver-13112")).toMatchObject({
-      quotes: 4, heardAgain: 4, waiting: 0, differ: 1,
+      quotes: 4, heardAgain: 4, waiting: 0, differ: 1, marked: 1,
       found: [
         {
-          tab: tab("sawyer", "denver-13112", 1).tabId, member: "Sawyer", model: SCRIBE, apart: false, differences: [{ printed: "voters", heard: "motors" }],
+          tab: tab("sawyer", "denver-13112", 1).tabId, member: "Sawyer", model: SCRIBE, apart: false, differences: [{ printed: "voters", heard: "motors", marked: true }],
           // Both hearings in full, to read side by side. It was heard twice because it differed.
           printed: SAID[1].sawyer, wrote: [SAID[1].sawyer.replace("voters", "motors"), SAID[1].sawyer.replace("voters", "motors")],
         },
@@ -446,7 +490,7 @@ describe("hearing again the quotes that are already up", () => {
     for (const key of KEYS) {
       const { made } = (await t.query(api.poles.pole, { key }))!;
       // One in each meeting: the one heard before in the first, the one that differs now in the second.
-      expect(made.at(-1)).toMatchObject({ step: "hearing again", detail: "4 quotes, 1 with a difference" });
+      expect(made.at(-1)).toMatchObject({ step: "hearing again", detail: "4 quotes, 1 with a different word" });
     }
   });
 
@@ -460,7 +504,7 @@ describe("hearing again the quotes that are already up", () => {
     const log = await made();
 
     asked.length = 0;
-    expect(await t.action(internal.assemblyai.listenAgainToQuotes, once)).toEqual({ meeting: null, heard: 0, differ: 0, noOpinion: 0, why: null, said: null, next: [] });
+    expect(await t.action(internal.assemblyai.listenAgainToQuotes, once)).toEqual({ meeting: null, heard: 0, differ: 0, marked: 0, noOpinion: 0, why: null, said: null, next: [] });
     expect(await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: KEYS, ...once })).toMatchObject({ meeting: "denver-13100", heard: 0, noOpinion: 0 });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     expect(asked).toHaveLength(0);
@@ -501,18 +545,18 @@ describe("hearing again the quotes that are already up", () => {
     expect(asked).toHaveLength(3);
 
     // Nothing has changed in the rules, so nothing changes on the tabs.
-    expect(await t.mutation(internal.tabs.compareAgain, { meetingKey: "denver-13100" })).toEqual({ compared: 2, changed: 0, said: "2 quotes, 1 with a difference" });
+    expect(await t.mutation(internal.tabs.compareAgain, { meetingKey: "denver-13100" })).toEqual({ compared: 2, changed: 0, differ: 1, marked: 1, said: "2 quotes, 1 with a different word" });
     // A tab compared under other rules is brought back to what the rules now say, from the words kept on it.
     await t.run(async (ctx) => {
       const row = (await ctx.db.get(tab("gilmore").tabId))!;
       await ctx.db.patch(row._id, { remark: { ...row.remark!, heardAgain: { ...row.remark!.heardAgain!, differences: [], apart: true } } });
     });
-    expect(await t.mutation(internal.tabs.compareAgain, { meetingKey: "denver-13100" })).toEqual({ compared: 2, changed: 1, said: "2 quotes, 1 with a difference" });
-    expect(await stored(tab("gilmore"))).toMatchObject({ differences: [{ at: 14, words: 1, heard: "growth" }], apart: false });
+    expect(await t.mutation(internal.tabs.compareAgain, { meetingKey: "denver-13100" })).toEqual({ compared: 2, changed: 1, differ: 1, marked: 1, said: "2 quotes, 1 with a different word" });
+    expect(await stored(tab("gilmore"))).toMatchObject({ differences: [{ at: 14, words: 1, heard: "growth", marked: true }], apart: false });
     expect(asked).toHaveLength(3);
 
     // Forgetting one hearing leaves the other, and the log says one is waiting.
-    expect(await t.mutation(internal.tabs.forgetSecondHearings, { meetingKey: "denver-13100", tabId: tab("gilmore").tabId })).toEqual({ forgotten: 1, said: "1 of 2 quotes, 0 with a difference" });
+    expect(await t.mutation(internal.tabs.forgetSecondHearings, { meetingKey: "denver-13100", tabId: tab("gilmore").tabId })).toEqual({ forgotten: 1, said: "1 of 2 quotes, 0 with a different word" });
     expect(await stored(tab("gilmore"))).toBeUndefined();
     expect(await stored(tab("sawyer"))).toBeDefined();
     expect((await t.run((ctx) => ctx.db.get(tab("gilmore").tabId)))?.remark?.text).toBe(SAID[0].gilmore);
@@ -520,9 +564,67 @@ describe("hearing again the quotes that are already up", () => {
     expect(await t.mutation(internal.tabs.forgetSecondHearings, { meetingKey: "denver-13100" })).toEqual({ forgotten: 1, said: null });
     expect((await made()).map((step) => step.step)).not.toContain("hearing again");
     asked.length = 0;
-    expect(await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once })).toMatchObject({ heard: 2, differ: 1 });
+    expect(await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once })).toMatchObject({ heard: 2, differ: 1, marked: 1 });
     expect(asked).toHaveLength(3);
     expect((await made()).filter((step) => step.step === "hearing again")).toHaveLength(1);
+  });
+
+  it("weighs the marks of hearings kept before marks were weighed, from what the second model wrote", async () => {
+    // Nine quotes on the dev site that ElevenLabs Scribe really heard differently, with what it wrote
+    // each time and the differences as they were kept before this: every one of them marked. They are
+    // put on the tabs of three meetings here, four quotes to a meeting.
+    const KEYS = ["denver-13100", "denver-13112", "denver-13124"];
+    const { t, quotes, stored, made } = await street(KEYS, 2, true);
+    const { asked } = gateway(quotes);
+    expect(live).toHaveLength(9);
+    const tabs = live.map((_, i) => quotes[i]);
+    expect(tabs.map((quote) => quote.key)).toEqual([...Array.from({ length: 4 }, () => KEYS[0]), ...Array.from({ length: 4 }, () => KEYS[1]), KEYS[2]]);
+    await t.run(async (ctx) => {
+      for (const [i, one] of live.entries()) {
+        const row = (await ctx.db.get(tabs[i].tabId))!;
+        const printed = one.printed.split(" ");
+        const each = (row.remark!.endMs - row.remark!.startMs) / printed.length;
+        const words = printed.map((w, k) => ({ w, s: Math.round(row.remark!.startMs + k * each), e: Math.round(row.remark!.startMs + (k + 0.9) * each) }));
+        await ctx.db.patch(row._id, { remark: { ...row.remark!, text: one.printed, words, heardAgain: { model: one.model, listens: one.wrote, differences: one.before, apart: false } } });
+      }
+    });
+    const marks = async () => Promise.all(tabs.map(async (quote) => (await stored(quote))!.differences.map((difference) => difference.marked)));
+    const shown = async (i: number) => (await t.query(api.poles.tab, { id: tabs[i].tabId }))!.tab.remark!.heardAgain;
+
+    // Until they are compared again nothing says which differences matter, so a page marks them all.
+    expect((await marks()).flat()).toEqual(Array.from({ length: 11 }, () => undefined));
+    expect(await t.query(internal.tabs.secondHearings, {})).toMatchObject({ quotes: 12, heardAgain: 9, waiting: 3, differ: 9, marked: 9 });
+    expect(await shown(0)).toEqual({ differences: [{ at: 2, words: 1, heard: "a", marked: true }], apart: false });
+
+    expect(await t.mutation(internal.tabs.compareAgain, { meetingKey: KEYS[0] })).toEqual({ compared: 4, changed: 4, differ: 4, marked: 1, said: "4 quotes, 1 with a different word" });
+    expect(await t.mutation(internal.tabs.compareAgain, { meetingKey: KEYS[1] })).toEqual({ compared: 4, changed: 4, differ: 4, marked: 1, said: "4 quotes, 1 with a different word" });
+    expect(await t.mutation(internal.tabs.compareAgain, { meetingKey: KEYS[2] })).toEqual({ compared: 1, changed: 1, differ: 1, marked: 0, said: "1 of 4 quotes, 0 with a different word" });
+    // Nobody was asked to listen: what the model wrote was on the tabs.
+    expect(asked).toHaveLength(0);
+
+    const kept = await Promise.all(tabs.map(async (quote) => (await stored(quote))!));
+    expect(live.map((one, i) => [one.member, kept[i].differences])).toEqual([
+      ["Kashmann", [{ at: 2, words: 1, heard: "a", marked: false }]],
+      ["Gonzales-Gutierrez", [{ at: 17, words: 0, heard: "that their", marked: false }]],
+      ["Mosley", [{ at: 8, words: 0, heard: "in, you know", marked: false }]],
+      ["Hinds", [{ at: 16, words: 0, heard: "us", marked: true }, { at: 28, words: 0, heard: "whatever they're, what-whatever", marked: false }]],
+      ["Lewis", [{ at: 8, words: 1, heard: "debarment", marked: true }, { at: 16, words: 1, heard: "debarment", marked: true }]],
+      ["Lewis", [{ at: 0, words: 1, heard: "", marked: false }]],
+      ["Gonzales-Gutierrez", [{ at: 13, words: 0, heard: "what these", marked: false }]],
+      ["Watson", [{ at: 22, words: 0, heard: "to", marked: false }]],
+      ["Wang", [{ at: 14, words: 1, heard: "", marked: false }]],
+    ]);
+    // What the model wrote, and which model, are as they were.
+    expect(kept.map(({ model, listens, apart }) => ({ model, listens, apart }))).toEqual(live.map((one) => ({ model: one.model, listens: one.wrote, apart: false })));
+    // Two of the nine quotes have a mark now: Hinds's "us" and both of Lewis's "department".
+    expect(await t.query(internal.tabs.secondHearings, {})).toMatchObject({ quotes: 12, heardAgain: 9, waiting: 3, differ: 9, marked: 2 });
+    expect(await shown(0)).toEqual({ differences: [{ at: 2, words: 1, heard: "a", marked: false }], apart: false });
+    expect((await shown(4))?.differences.map(({ at, marked }) => [live[4].printed.split(" ")[at], marked])).toEqual([["department", true], ["department", true]]);
+    expect((await made(KEYS[0])).at(-1)).toMatchObject({ step: "hearing again", detail: "4 quotes, 1 with a different word" });
+
+    // And again changes nothing.
+    for (const key of KEYS) expect(await t.mutation(internal.tabs.compareAgain, { meetingKey: key })).toMatchObject({ changed: 0 });
+    expect(await Promise.all(tabs.map(async (quote) => (await stored(quote))!))).toEqual(kept);
   });
 
   it("leaves alone a meeting that is still going up, and words that were written again since", async () => {
@@ -540,7 +642,7 @@ describe("hearing again the quotes that are already up", () => {
       meetingKey: "denver-13100", ms: 0,
       heard: [{ tabId: row._id, of: { startMs: row.remark!.startMs - 1000, endMs: row.remark!.endMs }, model: SCRIBE, listens: ["some other words entirely"] }],
     });
-    expect(kept).toEqual({ kept: 0, differ: 0, said: null });
+    expect(kept).toEqual({ kept: 0, differ: 0, marked: 0, said: null });
     expect(await stored(tab("gilmore"))).toBeUndefined();
   });
 });
