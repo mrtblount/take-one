@@ -130,6 +130,15 @@ describe("a roll call in which no name can be read", () => {
     expect(rollCalls.map((rollCall) => rollCall.kind)).toEqual(["vote"]);
   });
 
+  it("refuses: attendance with no names, even when something is approved straight after it", () => {
+    const start = "Good morning. Would the clerk please take the roll? Here. Here. Here. 5 members present. The minutes are approved.";
+    const rollCalls = findRollCalls(say(`${start} ${parks} ${allAye} 5 ayes. ${passed}`), roster);
+    expect(rollCalls.map((rollCall) => [rollCall.kind, rollCall.calls.length])).toEqual([["vote", 5]]);
+    // Nor with ayes for answers and a count of members present.
+    const odd = "Good morning. Would the clerk please take the roll? Aye. Aye. Aye. 5 members present. The minutes are approved.";
+    expect(findRollCalls(say(`${odd} ${parks} ${allAye} 5 ayes. ${passed}`), roster)).toHaveLength(1);
+  });
+
   it("leaves a roll call with names exactly as it was", () => {
     const reading = read(`${opening} ${parks} ${allAye} 5 ayes. ${passed}`);
     expect(votes(reading)).toHaveLength(1);

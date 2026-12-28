@@ -31,11 +31,15 @@ export function asksForTheRoll(tok: Tokens, at: number, end: number): boolean {
   return (before === "the" && last === "roll") || (before === "roll" && last === "call");
 }
 
-/** A sentence that is one bare answer: "Aye.", "No.", "Hi." (how "aye" is sometimes written), "President, aye." */
+/**
+ * A sentence that is one bare answer to a vote: "Aye.", "No.", "Hi." (how "aye" is sometimes written),
+ * "President, aye." Not "Here." or "Present.": those answer the opening roll call, which decides nothing.
+ */
 function isBareAnswer(tok: Tokens, at: number, end: number): boolean {
   if (end - at < 1 || end - at > 2) return false;
   const word = tok.words[end - 1].w;
-  return answerOf(word) !== null || spokenAnswerOf(word) !== null || soundsLike(word) !== null;
+  const answer = answerOf(word) ?? spokenAnswerOf(word) ?? soundsLike(word);
+  return answer !== null && answer !== "present";
 }
 
 /**
@@ -70,6 +74,8 @@ export function findUnnamedRollCalls(tok: Tokens, names: NameIndex, taken: { sta
     const ok =
       announced !== null &&
       announced.announcement.result !== null &&
+      // "5 members present" is attendance, whatever is announced after it.
+      announced.announcement.present === null &&
       // The announcement begins where the answers end: nothing unread stands between them.
       announced.announcement.span.from === to &&
       (answers > 0 || counted) &&
