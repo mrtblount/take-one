@@ -9,9 +9,10 @@ import { answerOf, isAyeOrNo, soundsLike } from "./answers";
 import { countAt, postponementResult, readAnnouncement, resultIn, type ReadAnnouncement } from "./announcement";
 import { acceptable, answerRemark, blankCall, isAnswerSentence, parseCalls, tryCall, type ParsedCall } from "./calls";
 import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evidence, type Settled } from "./count";
-import { nameIndex, type NameIndex } from "./names";
+import { isTitle, nameIndex, type NameIndex } from "./names";
 import { readNotes, type NotesRead } from "./noted";
 import { clock, fingerprint, plain, sentenceEnd, spanOf, startsSentence, textOf, tokenize, type Tokens } from "./text";
+import { asksForTheRoll, findUnnamedRollCalls } from "./unnamed";
 
 /** A name followed at once by an answer, where the spelling alone identifies the member. */
 type Pair = { nameAt: number; answerAt: number; memberId: string };
@@ -24,6 +25,9 @@ const MIN_PAIRS = 3;
 const UNANNOUNCED = 30;
 
 const STATED_WORDS = new Set(["excused", "absent", "present", "recused"]);
+
+/** What is noted on a roll call in which no name could be read (unnamed.ts). */
+export const NO_NAMES = "No name could be read in this roll call: the roll was asked for and a result was announced, and the answers between them have no names.";
 
 /** Why nothing is stated for a member the clerk never called, in any roll call of the meeting. */
 export const NEVER_CALLED = "This member's name was not heard in any roll call of this meeting, so nothing is stated for them.";
@@ -150,6 +154,20 @@ function firstCallInTail(tok: Tokens, names: NameIndex, start: number, floor: nu
   return start;
 }
 
+/**
+ * The answer to a first call whose name was not heard: "Would the clerk please take the roll? Aye.
+ * Mr. Coghill? Aye." One bare answer stands between the sentence that asks for the roll and the first
+ * name. `start` is where the calls found so far begin. Returns where that answer is, or `start`. Who
+ * it belongs to is for the calling order to say, and only when exactly as many members are due before
+ * the next name as there are calls there.
+ */
+function firstAnswerAfterTheRoll(tok: Tokens, start: number, floor: number): number {
+  const at = start - 1;
+  if (at <= floor || !isAnswerSentence(tok, at)) return start;
+  const asked = tok.sentStart[at - 1];
+  return asked >= floor && asksForTheRoll(tok, asked, at) ? at : start;
+}
+
 /** Walk forward from the last clear pair over calls that follow it. Returns the position just past the last one. */
 function extendForward(tok: Tokens, names: NameIndex, from: number, ceiling: number): number {
   let end = from;
@@ -249,6 +267,8 @@ type Draft = {
   ann: ReadAnnouncement | null;
   leadFrom: number;
   notes: string[];
+  /** No name could be read: the roll was asked for, bare answers followed, and a result was announced. */
+  unnamed?: boolean;
 };
 
 /** The members a roll call names, in the order called, as far as they are identified. */
@@ -265,7 +285,7 @@ function orderOf(draft: Draft): string[] {
  * of one roll call tells where a name falls in another. A name is assigned only when exactly one member
  * fits its place, or when a weak spelling match and the place agree.
  */
-function resolveByOrder(draft: Draft, references: string[][], roster: Member[], answeredNearby: Set<string> | null): void {
+function resolveByOrder(draft: Draft, references: string[][], roster: Member[], answeredNearby: Set<string> | null, answeredAround: Set<string> | null = answeredNearby): void {
   // A place in the order can only be given to a member who is taking part: one who answered in the
   // roll call next to this one. A member who has not been answering is not assumed to be back.
   const takingPart = (memberId: string) => answeredNearby === null || answeredNearby.has(memberId);
@@ -298,6 +318,8 @@ function resolveByOrder(draft: Draft, references: string[][], roster: Member[], 
       break;
     }
   }
+
+  resolveRuns(draft, references, identified, answeredAround);
 
   const openCalls = draft.calls.filter((call) => call.memberId === null);
   for (let index = 0; index < draft.calls.length; index++) {
@@ -351,6 +373,75 @@ function resolveByOrder(draft: Draft, references: string[][], roster: Member[], 
       call.matchedBy = by;
       identified.add(decided);
     }
+  }
+}
+
+/** Whether every member of `short` is in `long`, in the same order. */
+function inOrderWithin(short: string[], long: string[]): boolean {
+  let at = 0;
+  for (const id of short) {
+    at = long.indexOf(id, at) + 1;
+    if (at === 0) return false;
+  }
+  return true;
+}
+
+/**
+ * Two or more calls in a row that the spelling does not settle, between two members who are settled (or
+ * the start or end of the roll call): "Mr. Chairman? Aye. Mr. Buckler? Aye. Ms. Gross? Aye." When the
+ * calling order has exactly as many members due there as there are calls, each call is the member due
+ * at its place. Every calling order that covers the gap has to agree; a weak spelling match that
+ * points elsewhere stops it, and so does the same spelling twice, which is one member called again.
+ *
+ * A call with a title and an answer ("Mr. Buckler? Aye.") is certainly a call. Anything less (a name
+ * with no title, an answer with no name before it) is given a place only when the member due there
+ * answered in the roll call before or after this one: a member who has not been answering is not
+ * assumed to be back.
+ */
+function resolveRuns(draft: Draft, references: string[][], identified: Set<string>, answeredAround: Set<string> | null): void {
+  const calls = draft.calls;
+  let index = 0;
+  while (index < calls.length) {
+    if (calls[index].memberId !== null) {
+      index++;
+      continue;
+    }
+    const lo = index - 1;
+    let hi = index;
+    while (hi < calls.length && calls[hi].memberId === null) hi++;
+    const run = calls.slice(index, hi);
+    index = hi;
+    if (run.length < 2) continue;
+    const before = lo >= 0 ? calls[lo].memberId : null;
+    const after = hi < calls.length ? calls[hi].memberId : null;
+    let due: string[] | null = null;
+    let agreed = true;
+    for (const reference of references) {
+      const p = before === null ? -1 : reference.indexOf(before);
+      const q = after === null ? reference.length : reference.indexOf(after);
+      if ((before !== null && p < 0) || (after !== null && q < 0) || p >= q) continue;
+      const between = reference.slice(p + 1, q).filter((id) => !identified.has(id));
+      // The longest list of members due there is the one to go by; a shorter one has to fit inside it.
+      if (due === null || (between.length > due.length && inOrderWithin(due, between))) due = between;
+      else if (!inOrderWithin(between, due)) agreed = false;
+    }
+    if (due === null || !agreed || due.length !== run.length) continue;
+    // The same spelling twice is one member called again ("Mr. Ronco? Aye. Mr. Ronco? Aye."), not two.
+    const spellings = run.filter((call) => !call.orphan).map((call) => plain(call.calledAs));
+    if (new Set(spellings).size < spellings.length) continue;
+    const members: string[] = due;
+    const fits = run.every((call, k) => {
+      if (call.falseStart || (call.leaning !== null && call.leaning !== members[k])) return false;
+      const certain = call.hasTitle && !call.orphan && call.answer !== null;
+      return certain || ((call.answer !== null || !call.orphan) && (answeredAround === null || answeredAround.has(members[k])));
+    });
+    if (!fits) continue;
+    run.forEach((call, k) => {
+      call.memberId = members[k];
+      // A weak spelling match that the place confirms is a match by name, as it is for a single call.
+      call.matchedBy = call.leaning === members[k] ? "name" : "position";
+      identified.add(members[k]);
+    });
   }
 }
 
@@ -473,7 +564,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
   for (let g = 0; g < groups.length; g++) {
     const group = groups[g];
     const ceiling = g + 1 < groups.length ? groups[g + 1][0].nameAt : words.length;
-    const start = firstCallInTail(tok, names, extendBack(tok, names, group[0].nameAt, floor), floor);
+    const start = firstAnswerAfterTheRoll(tok, firstCallInTail(tok, names, extendBack(tok, names, group[0].nameAt, floor), floor), floor);
     const lastAnswer = group[group.length - 1].answerAt;
     const afterLast = STATED_WORDS.has(tok.plain[lastAnswer]) ? Math.min(sentenceEnd(tok, lastAnswer), ceiling) : lastAnswer + 1;
     const end = extendForward(tok, names, afterLast, ceiling);
@@ -482,6 +573,11 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     drafts.push({ start, end, firstAt: start, calls: parsed.calls, strays: parsed.strays, ann: null, leadFrom: start, notes: [] });
     floor = end;
   }
+  // 1b. Roll calls with no names: the roll is asked for, bare answers follow, a result is announced.
+  for (const bare of findUnnamedRollCalls(tok, names, drafts)) {
+    drafts.push({ start: bare.from, end: bare.to, firstAt: bare.from, calls: [], strays: [], ann: null, leadFrom: bare.from, notes: [NO_NAMES], unnamed: true });
+  }
+  drafts.sort((x, y) => x.start - y.start);
 
   // 2. The announcement after each, and the words that introduce it.
   for (let d = 0; d < drafts.length; d++) {
@@ -514,14 +610,24 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
         .map((draft, index) => ({ index, order: orderOf(draft) }))
         .filter((other) => other.index !== d && other.order.length >= MIN_PAIRS)
         .sort((x, y) => Math.abs(x.index - d) - Math.abs(y.index - d) || x.index - y.index);
-      // Who answered in the roll call before this one (or, for the first, the one after).
-      const neighbour = d > 0 ? drafts[d - 1] : drafts.length > 1 ? drafts[1] : null;
+      // Who answered in the roll call before this one (or, for the first, the one after). A roll call
+      // with no names says nothing about who answered, so the one beyond it is asked.
+      const named = (index: number, step: number): Draft | null => {
+        for (let k = index; k >= 0 && k < drafts.length; k += step) if (!drafts[k].unnamed) return drafts[k];
+        return null;
+      };
+      const neighbour = named(d - 1, -1) ?? named(d + 1, 1);
+      // For a run of calls the spelling does not settle: who answered in the roll call on either side.
+      const answering = (draft: Draft | null) => (draft ? draft.calls.filter((call) => call.memberId !== null && call.answer !== null && call.answer !== "absent" && call.answer !== "excused").map((call) => call.memberId as string) : []);
+      const sides = [named(d - 1, -1), named(d + 1, 1)].filter((side): side is Draft => side !== null);
+      const answeredAround = sides.length > 0 ? new Set(sides.flatMap((side) => answering(side))) : null;
       const answeredNearby = neighbour ? new Set(neighbour.calls.filter((call) => call.memberId !== null && call.answer !== null && call.answer !== "absent" && call.answer !== "excused").map((call) => call.memberId as string)) : null;
       resolveByOrder(
         drafts[d],
         others.map((other) => other.order),
         roster,
         answeredNearby,
+        answeredAround,
       );
     }
   }
@@ -531,6 +637,8 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     for (const call of draft.calls) {
       if (call.memberId === null || call.orphan || call.calledAs.length === 0) continue;
       const key = plain(call.calledAs);
+      // An office word in a name's place ("Mr. Chairman?") is not a spelling of anybody.
+      if (isTitle(key)) continue;
       const known = learned.get(key);
       learned.set(key, known === undefined || known === call.memberId ? call.memberId : null);
     }
@@ -613,6 +721,10 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       const index = callOf[m];
       // Never called in the whole meeting: not somebody the count can be short of.
       if (index === null && !calledSomewhere.has(member.id)) return { kind: "not-called", expected: false, unowned };
+      // In a roll call with no names nobody was heard being called, so nobody's absence from it says
+      // anything: every seated member may have answered. The count then settles a vote only when it
+      // needs them all ("9 ayes" of nine seated), and nobody is printed absent for not being named.
+      if (index === null && draft.unnamed) return { kind: "not-called", expected: true, unowned };
       if (index === null) return { kind: "not-called", expected: tookPart(m), unowned };
       const call = draft.calls[index];
       if (call.answer !== null) return { kind: "heard", answer: call.answer, word: call.heard, source: "call" };
@@ -633,6 +745,14 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
           draft.notes.push(`The clerk named ${roster[m].lastName} with the ${naming.answer} votes, but the answer heard was “${settled[m].vote}”.`);
         }
       }
+    }
+
+    // In a roll call with no names, a blank says so: the answers were heard and belong to nobody.
+    if (draft.unnamed) {
+      const told = counts && (counts.ayes !== null || counts.noes !== null) ? `The clerk announced ${[counts.ayes !== null ? `${counts.ayes} ayes` : "", counts.noes !== null ? `${counts.noes} noes` : ""].filter(Boolean).join(" and ")}, which does not say whose they were.` : "No count was announced either.";
+      settled.forEach((one, m) => {
+        if (one.vote === null) settled[m] = { vote: null, settledBy: null, blank: `No name could be read in this roll call, so the answers heard in it cannot be given to any member. ${told}` };
+      });
     }
 
     // A member whose name is in no roll call of the meeting gets no vote, whatever the count would
@@ -688,7 +808,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     }
     const heardAyes = evidence.filter((e) => e.kind === "heard" && e.answer === "aye").length;
     const heardNoes = evidence.filter((e) => e.kind === "heard" && e.answer === "no").length;
-    if (kind === "vote" && counts) {
+    if (kind === "vote" && counts && !draft.unnamed) {
       if (counts.ayes !== null && counts.ayes !== settled.filter((s) => s.vote === "aye").length) {
         problems.push(`The clerk announced ${counts.ayes} ayes; ${heardAyes} were heard.`);
       }

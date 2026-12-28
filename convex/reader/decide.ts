@@ -12,7 +12,7 @@
 // nothing to state about the item and it gets no decision.
 
 import type { Answer, Decision, Exception, MemberVote, PartialNote, RollCall, Span, Word } from "./types";
-import type { AgendaIndex } from "./agenda";
+import { spokenSuffixLines, withoutLeadingZeros, type AgendaIndex } from "./agenda";
 import { settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import type { Link, LinkedItem } from "./link";
 import { sameKind } from "./noted";
@@ -56,6 +56,13 @@ export function resolveRef(index: AgendaIndex, units: Unit[], ref: string): { un
   );
   if (matches.length === 1) return { unit: matches[0] };
   if (matches.length > 1) return "unknown";
+  // "No on 847" for file 2026-0847: the number as it is said, without its leading zeros. Only where
+  // that names exactly one line of the whole agenda (agenda.ts, spokenSuffixLines).
+  const spoken = digits.length >= 3 ? spokenSuffixLines(index, digits) : null;
+  if (spoken !== null) {
+    const unit = units.find((candidate) => candidate.items.some((item) => item.lineId === spoken[0] && item.fileNumber !== null && withoutLeadingZeros((item.fileNumber.match(/\d+/g) ?? [""]).slice(-1)[0]) === digits));
+    return unit ? { unit } : "outside";
+  }
   return index.fullDigits.has(digits) || index.suffix.has(digits) ? "outside" : "unknown";
 }
 
@@ -227,6 +234,14 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
   if (rest.length > 0) {
     let counts: Counts | null = anyCount(topCounts) ? topCounts : null;
     if (counts === null && excepted.length === 0 && rest.length === 1) counts = countsForUnit(rest[0]);
+    // "On Bill 847, 5 ayes, 4 nos. And on bills 982, 983, 984 and 994, 9 ayes.": no count for "all
+    // other bills", and one count stated for a list. When every item decided together here was
+    // listed with that same count, it is their count.
+    if (counts === null && rest.length > 1) {
+      const each = rest.map((unit) => countsForUnit(unit));
+      const first = each[0];
+      if (first !== null && each.every((own) => own !== null && own.ayes === first.ayes && own.noes === first.noes)) counts = first;
+    }
     groups.push({ items: rest.flatMap((unit) => unit.items), overrides: [], counts, isRest: true, doubt: null, contested: new Map<string, [Exception, Exception]>() });
   }
 
