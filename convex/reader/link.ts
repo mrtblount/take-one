@@ -306,27 +306,32 @@ function findBlockList(
 }
 
 /**
- * What a block motion is on besides the numbers that could be read in its list.
+ * The items of the part of the agenda a block motion covers that its list, as it could be read, does
+ * not name, and that nothing else in the meeting names either.
  *
  * A block vote passes a part of the agenda in one roll call, less what the meeting took out of it:
  * every item taken out is named, by the chair who recaps what was called out, by the member who
  * postpones it, by the roll call it gets of its own. So an item of that part which nothing in the
- * whole meeting names by number, outside the motion itself, was not taken out. When the list as it
- * could be read holds the rest of the part, such an item is in the block too: its number was lost in
- * the reading or the writing down ("1779, 1784" where the agenda has 1771 between them), or stands
- * after words the list was not read past ("and hallelujah 1730").
+ * whole meeting names by number, outside the motion itself, was very likely passed in the block: its
+ * number was lost in the reading or the writing down ("1779, 1784" where the agenda has 1771 between
+ * them), or stands after words the list was not read past ("and hallelujah 1730").
+ *
+ * Very likely is not heard. Nobody was heard to read these numbers into the motion, and the reader
+ * states only what the words say, so NO DECISION IS STATED ON THEM. They are named in a note on the
+ * roll call, which tells a person where to listen. (On 2026-12-28 they were stated as part of the
+ * block for a quarter of an hour, in the pull request that made this change; that was taken out
+ * before it was merged. eval/README.md has the figures.)
  *
  * A part of the agenda is what stands under one of its main headings: the headings written in
  * capitals where the agenda has such, otherwise every heading.
  *
- * Refused, and nothing is added: words that do not hold the meeting from its opening roll call, since
- * an item may have been taken out before they begin; the motion has a word that says no after its
- * list ("but not 0395");
- * the list holds fewer than three of a part's items, or less than three quarters of what the part has
- * left once the items named elsewhere are set aside; an item named by number anywhere else in the
- * meeting, whatever is said of it there.
+ * Nothing is noted when: the words do not hold the meeting from its opening roll call, since an item
+ * may have been taken out before they begin; the motion has a word that says no after its list ("but
+ * not 0395"); the list holds fewer than three of a part's items, or less than three quarters of what
+ * the part has left once the items named elsewhere are set aside. An item named by number anywhere
+ * else in the meeting, whatever is said of it there, is never one of these.
  */
-function restOfTheBlock(tok: Tokens, index: AgendaIndex, refs: Ref[], listed: string[], listFrom: number, listTo: number, motionTo: number): string[] {
+function unnamedInThePart(tok: Tokens, index: AgendaIndex, refs: Ref[], listed: string[], listFrom: number, listTo: number, motionTo: number): string[] {
   for (let i = listTo; i < motionTo; i++) if (SAYS_NO.has(tok.plain[i])) return [];
   const capitals = (candidate: AgendaLine) => !candidate.fileNumber && /[A-Z]{3}/.test(candidate.title) && !/[a-z]/.test(candidate.title);
   const hasCapitals = index.lines.some(capitals);
@@ -629,7 +634,7 @@ type State = {
   previous: Link | null;
   /**
    * The opening roll call has gone by: the words hold the meeting from its start. What nothing in the
-   * meeting names (restOfTheBlock) can only be said of a meeting that was heard from the start.
+   * meeting names (unnamedInThePart) can only be said of a meeting that was heard from the start.
    */
   opened: boolean;
 };
@@ -787,10 +792,11 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
           `The list of items was read as far as “${block.cutShort.words}…”. ${block.cutShort.numbers === 1 ? "One more number that is on the agenda follows those words and is" : `${block.cutShort.numbers} more numbers that are on the agenda follow those words and are`} not listed: the words may take ${block.cutShort.numbers === 1 ? "it" : "them"} out of the motion.`,
         );
       }
-      // The rest of the part of the agenda the list covers, when nothing in the meeting names it apart.
+      // Items of the part of the agenda the list covers that the list does not name and nothing else in
+      // the meeting names. Said in a note; no decision is stated on them.
       const rest =
         block.announced && state.opened
-          ? restOfTheBlock(
+          ? unnamedInThePart(
             tok,
             index,
             traces.refs,
@@ -801,10 +807,10 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
           )
         : [];
       if (rest.length > 0) {
-        add(rest, "section", spanOf(words, block.from, block.to));
         const files = rest.map((lineId) => line(lineId)?.fileNumber ?? lineId).join(", ");
+        const one = rest.length === 1;
         notes.push(
-          `${files} ${rest.length === 1 ? "is" : "are"} not in the list of items as it could be read. ${rest.length === 1 ? "It stands" : "They stand"} in a part of the agenda that the list covers, and nothing in the meeting names ${rest.length === 1 ? "it" : "them"} apart from this motion, so ${rest.length === 1 ? "it is" : "they are"} taken as part of the block.`,
+          `The part of the agenda this block covers has ${one ? "one item" : `${rest.length} items`} the list did not name as it could be read: ${files}. Nothing else in the meeting names ${one ? "it" : "them"} either. No decision is stated on ${one ? "it" : "them"}, because nobody was heard to read ${one ? "its number" : "their numbers"} into the motion.`,
         );
       }
       const start = tok.sentStart[block.from];

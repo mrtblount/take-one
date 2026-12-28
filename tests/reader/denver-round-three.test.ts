@@ -115,47 +115,84 @@ describe("a list read into a block motion, past what the reader of it says besid
   });
 });
 
-describe("an item of the block's part of the agenda that the list, as it could be read, does not hold", () => {
+describe("an item of the block's part of the agenda that the list, as it could be read, does not name", () => {
+  // On 2026-12-28, in the pull request that made this change, such an item was stated as part of the
+  // block for a quarter of an hour, when the list held the rest of its part and nothing else in the
+  // meeting named it. That was taken out before the change was merged: nobody was heard to read its
+  // number into the motion, and the reader states only what the words say. What the rule found is
+  // kept as a note on the roll call. The cases below are the ones the rule refused; they get no note
+  // either.
   const inBlock = (reading: Reading) => reading.decisions[0].items.map((entry) => `${entry.fileNumber} ${entry.how}`);
+  const noted = (reading: Reading) => notes(reading).filter((note) => note.includes("the list did not name as it could be read"));
+  const withoutOne = "0412, 0413, 0415, 0395, 0396, 0335 and 0370.";
 
-  it("is in the block when the list holds the rest of that part and nothing in the meeting names the item apart", () => {
+  it("is not stated, and a note on the roll call names it, when the list holds the rest of its part and nothing else in the meeting names it", () => {
     // "1779, 1784" where the agenda has 1771 between them: here 0414 is the number lost.
-    const reading = block("0412, 0413, 0415, 0395, 0396, 0335 and 0370.");
+    const reading = block(withoutOne);
     expect(reading.decisions).toHaveLength(1);
-    expect(inBlock(reading)).toContain("31-0414 section");
-    expect(inBlock(reading).filter((entry) => entry.endsWith("block-list"))).toHaveLength(7);
-    expect(notes(reading).some((note) => note.includes("31-0414 is not in the list of items as it could be read") && note.includes("taken as part of the block"))).toBe(true);
+    expect(inBlock(reading)).toEqual(["31-0412 block-list", "31-0413 block-list", "31-0415 block-list", "31-0395 block-list", "31-0396 block-list", "31-0335 block-list", "31-0370 block-list"]);
+    expect(noted(reading)).toEqual([
+      "The part of the agenda this block covers has one item the list did not name as it could be read: 31-0414. Nothing else in the meeting names it either. No decision is stated on it, because nobody was heard to read its number into the motion.",
+    ]);
+  });
+
+  it("names every such item in the one note", () => {
+    // Two of the six resolutions lost, with the two bills: the list still holds three quarters of what the part has left.
+    const agendaWithMore: AgendaLine[] = [
+      ...agenda.slice(0, 7),
+      { id: "r7", order: 7.1, agendaNumber: null, fileNumber: "31-0397", title: "A resolution approving a proposed easement for the Harbor Trail", matterType: "Resolution" },
+      { id: "r8", order: 7.2, agendaNumber: null, fileNumber: "31-0398", title: "A resolution approving a proposed grant for the Harbor Trail", matterType: "Resolution" },
+      ...agenda.slice(7),
+    ];
+    const text = `${opening} I move that the resolutions be adopted and the bills on final consideration do pass in a block for the following items: Series 31, 0412, 0413, 0415, 0395, 0396, 0398, 0335 and 0370. ${reminder} It has been moved and seconded. Madam Secretary, roll call. ${calls()} 7 ayes. 7 ayes. The resolutions have been adopted and the bills do pass.`;
+    const reading = readMeeting(say(text), roster, agendaWithMore);
+    expect(filesOf(reading.decisions[0])).toEqual(["31-0412", "31-0413", "31-0415", "31-0395", "31-0396", "31-0398", "31-0335", "31-0370"]);
+    expect(noted(reading)).toHaveLength(1);
+    expect(noted(reading)[0]).toContain("has 2 items the list did not name as it could be read: 31-0414, 31-0397.");
+    expect(noted(reading)[0]).toContain("No decision is stated on them");
   });
 
   it("refuses: an item the meeting names by number anywhere else, before the block or after it", () => {
     // Postponed before the block, with no roll call: the list leaves it out on purpose.
-    expect(filesOf(block("0412, 0413, 0415, 0395, 0396, 0335 and 0370.", postponed("31-0414")).decisions[0])).not.toContain("31-0414");
+    const before = block(withoutOne, postponed("31-0414"));
+    expect(filesOf(before.decisions[0])).not.toContain("31-0414");
+    expect(noted(before)).toEqual([]);
     // Taken up after the block: whatever is done with it there, it was not in the block.
-    const later = block("0412, 0413, 0415, 0395, 0396, 0335 and 0370.", "", "Madam Secretary, please put Council Resolution 31-0414 on our screens. Council Member Greer, your comments.");
+    const later = block(withoutOne, "", "Madam Secretary, please put Council Resolution 31-0414 on our screens. Council Member Greer, your comments.");
     expect(filesOf(later.decisions[0])).not.toContain("31-0414");
+    expect(noted(later)).toEqual([]);
   });
 
   it("refuses: a word that says no in the motion after its list", () => {
-    expect(filesOf(block("0412, 0413, 0415, 0395, 0396, 0335 and 0370, but nothing else on that page.").decisions[0])).not.toContain("31-0414");
+    const reading = block("0412, 0413, 0415, 0395, 0396, 0335 and 0370, but nothing else on that page.");
+    expect(filesOf(reading.decisions[0])).not.toContain("31-0414");
+    expect(noted(reading)).toEqual([]);
   });
 
   it("refuses: a part of the agenda the list holds too little of", () => {
     // Three of the six resolutions, and three left: the list does not hold the rest of the part.
-    expect(filesOf(block("0412, 0413, 0414, 0335 and 0370.").decisions[0])).toEqual(["31-0412", "31-0413", "31-0414", "31-0335", "31-0370"]);
+    const half = block("0412, 0413, 0414, 0335 and 0370.");
+    expect(filesOf(half.decisions[0])).toEqual(["31-0412", "31-0413", "31-0414", "31-0335", "31-0370"]);
+    expect(noted(half)).toEqual([]);
     // One of the two bills: fewer than three items of that part are in the list.
-    expect(filesOf(block("0412, 0413, 0414, 0415, 0395, 0396 and 0335.").decisions[0])).not.toContain("31-0370");
+    const oneBill = block("0412, 0413, 0414, 0415, 0395, 0396 and 0335.");
+    expect(filesOf(oneBill.decisions[0])).not.toContain("31-0370");
+    expect(noted(oneBill)).toEqual([]);
   });
 
   it("refuses: a motion that does not say where its list begins", () => {
     const text = `${opening} I move that the resolutions be adopted in a block: Series 31, 0412, 0413, 0415, 0395, 0396, 0335 and 0370. ${reminder} It has been moved and seconded. Madam Secretary, roll call. ${calls()} 7 ayes. 7 ayes. The resolutions have been adopted.`;
-    expect(filesOf(readMeeting(say(text), roster, agenda).decisions[0])).not.toContain("31-0414");
+    const reading = readMeeting(say(text), roster, agenda);
+    expect(filesOf(reading.decisions[0])).not.toContain("31-0414");
+    expect(noted(reading)).toEqual([]);
   });
 
   it("refuses: words that do not hold the meeting from its opening roll call", () => {
     // The item may have been postponed before these words begin.
-    const text = `${welcome} I move that the resolutions be adopted and the bills on final consideration do pass in a block for the following items: Series 31, 0412, 0413, 0415, 0395, 0396, 0335 and 0370. ${reminder} It has been moved and seconded. Madam Secretary, roll call. ${calls()} 7 ayes. 7 ayes. The resolutions have been adopted and the bills do pass.`;
+    const text = `${welcome} I move that the resolutions be adopted and the bills on final consideration do pass in a block for the following items: Series 31, ${withoutOne} ${reminder} It has been moved and seconded. Madam Secretary, roll call. ${calls()} 7 ayes. 7 ayes. The resolutions have been adopted and the bills do pass.`;
     const reading = readMeeting(say(text), roster, agenda);
     expect(filesOf(reading.decisions[0])).toEqual(["31-0412", "31-0413", "31-0415", "31-0395", "31-0396", "31-0335", "31-0370"]);
+    expect(noted(reading)).toEqual([]);
   });
 });
 

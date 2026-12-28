@@ -34,7 +34,7 @@ export function workOn(words: Word[], roster: Member[], agenda: AgendaLine[]): M
   for (const rollCall of analysis.rollCalls) {
     if (rollCall.kind !== "vote") {
       links.push(null);
-      // The opening roll call: the words hold the meeting from its start (link.ts, restOfTheBlock).
+      // The opening roll call: the words hold the meeting from its start (link.ts, unnamedInThePart).
       state.opened = true;
       continue;
     }

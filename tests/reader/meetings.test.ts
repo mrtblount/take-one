@@ -255,18 +255,24 @@ describe.skipIf(!haveDenverLocked)("Denver's meetings of the locked test, opened
     expect(blockOf(reading)).toHaveLength(43);
   });
 
-  it("denver-13094: something said aside in the middle of the list, and two items the list does not hold", () => {
+  it("denver-13094: something said aside in the middle of the list, and two items the list does not name", () => {
     const { reading, score } = load("denver-13094");
-    expect(counts(score)).toEqual({ rows: 32, found: 32, resultCorrect: 32, resultWrong: 0, resultNone: 0, votes: 416, correct: 415, wrong: 0, blank: 1, votesNotFound: 0 });
+    expect(counts(score)).toEqual({ rows: 32, found: 30, resultCorrect: 30, resultWrong: 0, resultNone: 0, votes: 416, correct: 389, wrong: 0, blank: 1, votesNotFound: 26 });
     // "... 1798, 1741. See back of page. 1728, 1727, 1729, and hallelujah 1730.": the list goes on past
     // the sentence said aside, and ends at "hallelujah", a word in the sentence the numbers are in.
     const block = reading.decisions.find((decision) => decision.items.some((item) => item.how === "block-list"));
-    expect(block?.items.filter((item) => item.how === "block-list")).toHaveLength(23);
+    expect(block?.items).toHaveLength(23);
+    expect(block?.items.every((item) => item.how === "block-list")).toBe(true);
     expect(blockOf(reading)).toContain("26-1729");
-    // 26-1771 is not in the list as transcribed, and 26-1730 follows "hallelujah". Both stand in parts
-    // of the agenda the list covers, and nothing in the meeting names either apart from the motion.
-    expect(block?.items.filter((item) => item.how === "section").map((item) => item.fileNumber)).toEqual(["26-1771", "26-1730"]);
-    expect(notFound(score)).toEqual([]);
+    // 26-1771 is not in the list as transcribed, and 26-1730 follows "hallelujah". The clerk has both
+    // in the block. Nobody was heard to read either number into the motion, so neither is stated; a
+    // note on the roll call names them (eval/README.md has what stating them gained, and why it was taken out).
+    expect(notFound(score).sort()).toEqual(["26-1730", "26-1771"]);
+    const problems = reading.rollCalls[block?.rollCall ?? 0].problems;
+    expect(problems).toContain(
+      "The part of the agenda this block covers has 2 items the list did not name as it could be read: 26-1771, 26-1730. Nothing else in the meeting names them either. No decision is stated on them, because nobody was heard to read their numbers into the motion.",
+    );
+    expect(problems.some((problem) => problem.includes("The list of items was read as far as “hallelujah…”"))).toBe(true);
   });
 });
 
