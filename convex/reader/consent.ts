@@ -14,7 +14,6 @@
 import type { Span } from "./types";
 import { agendaNumber, sectionLines, type AgendaIndex } from "./agenda";
 import { sentenceEnd, spanOf, type Tokens } from "./text";
-import { on } from "./switches";
 
 /** The agenda's consent section: the lines under the heading that says "consent" and has the most items, and that heading's own number. */
 export function consentHeading(index: AgendaIndex): { number: string | null; section: string[] } {
@@ -132,7 +131,6 @@ const PUTTING_RIGHT = new Set(["i'm", "im", "i", "am", "sorry", "pardon", "excus
  * 6.12"). Null when no number follows that way.
  */
 function saidAgainAt(tok: Tokens, at: number, limit: number): number | null {
-  if (!on("TAKE_ONE_PUT_RIGHT")) return at < limit && numberAt(tok, at, limit) !== null ? at : null;
   for (let k = at; k < Math.min(limit, at + 5); k++) {
     if (numberAt(tok, k, limit) !== null) return k;
     if (!PUTTING_RIGHT.has(tok.plain[k])) return null;
@@ -271,7 +269,7 @@ export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: stri
       // "the amendment to item 6.21", "the amendments made to item 6.5— I'm sorry, 6.12": said before
       // the number, with nothing between them but the words that lead to a number, a number broken
       // off and the words that put it right.
-      for (let i = first.at - 1; on("TAKE_ONE_PUT_RIGHT") && i >= floor && status === "unread"; i--) {
+      for (let i = first.at - 1; i >= floor && status === "unread"; i--) {
         if (AS_AMENDED.has(tok.plain[i])) status = "amended";
         else if (!BEFORE_A_NUMBER.has(tok.plain[i]) && !TO_AN_ITEM.has(tok.plain[i]) && !PUTTING_RIGHT.has(tok.plain[i]) && !(tok.dash[i] && numberAt(tok, i, to) !== null)) break;
       }
@@ -338,7 +336,6 @@ export function supplementalLines(index: AgendaIndex): Set<string> {
 
 /** Whether the roll call is on an urgency finding: the finding that lets a late item be taken up at all. */
 export function isUrgencyFinding(leadText: string, announcementText: string): boolean {
-  if (!on("TAKE_ONE_URGENCIES")) return /\burgency (motion|finding|findings|statement|vote)\b/i.test(leadText) || /\burgency (finding|findings)\b[^.]*\b(approved|adopted|passes|passed)\b/i.test(announcementText);
   return /\b(urgency (motion|finding|findings|statement|vote)|urgencies)\b/i.test(leadText) || /\b(urgency (finding|findings)|urgencies)\b[^.]*\b(approved|adopted|passes|passed)\b/i.test(announcementText);
 }
 

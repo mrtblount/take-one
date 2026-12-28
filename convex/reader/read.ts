@@ -7,7 +7,6 @@ import { buildDecisions, partialNoteRefusals, tallyOf } from "./decide";
 import { linkRollCall, newLinkState, rememberLink, traceAgenda, type AgendaTraces, type Link } from "./link";
 import { sameKind } from "./noted";
 import { analyse, type Analysis } from "./rollcalls";
-import { on } from "./switches";
 import { clock } from "./text";
 
 /** Where the roll call before this one ended, announcement included: the earliest the next item's debate can start. */
@@ -51,7 +50,7 @@ export function workOn(words: Word[], roster: Member[], agenda: AgendaLine[]): M
   // one of them is something else, and the words do not say which. Nothing is refused whole: after
   // the decisions are built (below), a member's vote on the calendar is stated only where every one of
   // those roll calls gives that member the same vote.
-  const twice = on("TAKE_ONE_FENCE_ONCE") && state.calendarVotes.length > 1 ? state.calendarVotes : [];
+  const twice = state.calendarVotes.length > 1 ? state.calendarVotes : [];
   for (const rollCall of analysis.rollCalls) {
     if (rollCall.kind !== "vote") {
       links.push(null);

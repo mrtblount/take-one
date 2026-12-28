@@ -5,7 +5,6 @@ import { countLabel } from "./answers";
 import { tryCall } from "./calls";
 import type { NameIndex } from "./names";
 import type { Counts } from "./count";
-import { on } from "./switches";
 import { isNumeric, sentenceEnd, smallNumber, spanOf, textOf, type Tokens } from "./text";
 
 type CountLabel = "ayes" | "noes" | "abstain" | "excused" | "absent" | "present";
@@ -199,7 +198,7 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
       if (ref === null && found.length > 0) {
         let k = lastMark;
         // "…noting the 1 no vote on item 6.9": "vote" or "votes" may stand between the count and the item.
-        if (on("TAKE_ONE_COUNT_VOTE_WORD") && k < e && (tok.plain[k] === "vote" || tok.plain[k] === "votes") && !tok.end[k]) k++;
+        if (k < e && (tok.plain[k] === "vote" || tok.plain[k] === "votes") && !tok.end[k]) k++;
         if (k < e && tok.plain[k] === "on") {
           k++;
           while (k < e && AFTER_ON.has(tok.plain[k])) k++;
