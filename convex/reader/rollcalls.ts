@@ -12,7 +12,6 @@ import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evide
 import { isTitle, nameIndex, type NameIndex } from "./names";
 import { readNotes, saidOtherwiseAfter, type NotesRead } from "./noted";
 import { clock, fingerprint, plain, sentenceEnd, spanOf, startsSentence, textOf, tokenize, type Tokens } from "./text";
-import { on } from "./switches";
 import { asksForTheRoll, findUnnamedRollCalls } from "./unnamed";
 
 /** How a speech model writes "aye" when it does not write "aye". */
@@ -788,23 +787,21 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
   // Member Brown? Aye. Council Member Fife? Aye. … Let's start the vote over. … Going to the vote.
   // Councilmember Brown? Aye." The motion was stated before the roll call that was broken off, and
   // the one that counts may be led by words that state none. Those earlier words are kept with it.
-  if (on("TAKE_ONE_STARTED_OVER")) {
-    for (let d = 0; d < drafts.length; d++) {
-      const draft = drafts[d];
-      if (draft.unnamed) continue;
-      const previous = d > 0 ? drafts[d - 1] : null;
-      const lower = previous ? (previous.ann ? Math.max(previous.end, previous.ann.announcement.span.to) : previous.end) : 0;
-      if (lower >= draft.firstAt) continue;
-      const over = lastPhrase(tok, lower, draft.firstAt, STARTS_OVER);
-      if (over < 0) continue;
-      // The roll call that was broken off: a member called and answering before those words, who is
-      // called again in this one.
-      const called = new Set(draft.calls.flatMap((call) => (call.memberId === null ? [] : [call.memberId])));
-      const brokenOff = pairs.filter((pair) => pair.nameAt >= lower && pair.answerAt < over && called.has(pair.memberId));
-      if (brokenOff.length === 0) continue;
-      const from = findLead(tok, brokenOff[0].nameAt, lower);
-      if (from < brokenOff[0].nameAt) draft.startedOver = { from, to: brokenOff[0].nameAt };
-    }
+  for (let d = 0; d < drafts.length; d++) {
+    const draft = drafts[d];
+    if (draft.unnamed) continue;
+    const previous = d > 0 ? drafts[d - 1] : null;
+    const lower = previous ? (previous.ann ? Math.max(previous.end, previous.ann.announcement.span.to) : previous.end) : 0;
+    if (lower >= draft.firstAt) continue;
+    const over = lastPhrase(tok, lower, draft.firstAt, STARTS_OVER);
+    if (over < 0) continue;
+    // The roll call that was broken off: a member called and answering before those words, who is
+    // called again in this one.
+    const called = new Set(draft.calls.flatMap((call) => (call.memberId === null ? [] : [call.memberId])));
+    const brokenOff = pairs.filter((pair) => pair.nameAt >= lower && pair.answerAt < over && called.has(pair.memberId));
+    if (brokenOff.length === 0) continue;
+    const from = findLead(tok, brokenOff[0].nameAt, lower);
+    if (from < brokenOff[0].nameAt) draft.startedOver = { from, to: brokenOff[0].nameAt };
   }
   // A roll call "on the postponement" of an item: its result is said as "has been postponed".
   for (let d = 0; d < drafts.length; d++) {
@@ -813,7 +810,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     const leadFrom = Math.min(drafts[d].leadFrom, drafts[d].start);
     const leadText = textOf(words, leadFrom, drafts[d].start);
     // A vote to withdraw or remove the item: its result is said as "Item 5.1 was withdrawn with 5 ayes".
-    if (on("TAKE_ONE_MOTION_TO_WITHDRAW") && /\bto (?:(?:remove|withdraw|pull),? )+(?:this |that |the )?(?:item|matter)\b/i.test(leadText)) {
+    if (/\bto (?:(?:remove|withdraw|pull),? )+(?:this |that |the )?(?:item|matter)\b/i.test(leadText)) {
       const said = /\b(?:was|is|has been|have been) (?:withdrawn|removed|pulled)\b/i.exec(read.announcement.text);
       if (said) read.announcement = { ...read.announcement, result: "passed", resultWords: said[0] };
       continue;
@@ -826,7 +823,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       // on approval only of Council Resolution 0562"). The result does, in the sentence straight after
       // the count, of the item those words name: "11 ayes. Council Resolution 0562 has been postponed".
       // The same sentence about another item is an item postponed with no vote, and is left alone.
-      if (!on("TAKE_ONE_ANNOUNCED_AS_POSTPONED") || tok.sentStart[outcome.to - 1] > read.announcement.span.to) continue;
+      if (tok.sentStart[outcome.to - 1] > read.announcement.span.to) continue;
       const numbersIn = (from: number, to: number) => {
         const found: string[] = [];
         for (let i = from; i < to; i++) {

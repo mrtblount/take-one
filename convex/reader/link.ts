@@ -11,7 +11,6 @@ import { countAt, resultIn } from "./announcement";
 import { isTitle, similarity, STRONG } from "./names";
 import { adoptsTheCalendar, announcesTheCalendar, consentHeading, isUrgencyFinding, readConsentMotion, supplementalLines, takenOutBefore, takesFromTheCalendar, urgencyNamesItems, type ConsentMotion } from "./consent";
 import { cleanNumber, readItemList } from "./noted";
-import { on } from "./switches";
 import { isNumeric, plain, sentenceEnd, smallNumber, spanOf, startsSentence, textOf, type Tokens } from "./text";
 
 export type LinkedItem = { lineId: string; fileNumber: string | null; how: LinkHow; evidence: Span };
@@ -243,7 +242,7 @@ const ANNOUNCED_AS_POSTPONED = /\bha(?:s|ve) been postponed\b/i;
 
 /** Where lower-case words say a motion puts the item off, with the verb first among what is caught. */
 function putsTheItemOff(text: string): RegExpExecArray | null {
-  return PUTS_THE_ITEM_OFF.exec(text) ?? (on("TAKE_ONE_BROKEN_OFF_IN_THE_MOTION") ? PUTS_THE_ITEM_OFF_SAID_AGAIN.exec(text) : null);
+  return PUTS_THE_ITEM_OFF.exec(text) ?? PUTS_THE_ITEM_OFF_SAID_AGAIN.exec(text);
 }
 
 /**
@@ -262,7 +261,7 @@ export function putOffBy(leadText: string, announcementText: string): PutOff | n
   const announced = putsTheItemOff(announcementText.toLowerCase());
   if (announced) return word(announced[1]);
   // "11 ayes. Council Resolution 0562 has been postponed to May 18th": the result says what was voted on.
-  return on("TAKE_ONE_ANNOUNCED_AS_POSTPONED") && ANNOUNCED_AS_POSTPONED.test(announcementText) ? "postponed" : null;
+  return ANNOUNCED_AS_POSTPONED.test(announcementText) ? "postponed" : null;
 }
 
 export function motionKind(leadText: string, announcementText: string): MotionKind {
@@ -301,7 +300,7 @@ export function motionKind(leadText: string, announcementText: string): MotionKi
   // The same with a word broken off and said again, and the same said when the result is announced:
   // "5 ayes … to schedule this item to the 12/16 agenda".
   if (putsTheItemOff(lead) !== null || putsTheItemOff(announced) !== null) return "procedural";
-  if (on("TAKE_ONE_ANNOUNCED_AS_POSTPONED") && ANNOUNCED_AS_POSTPONED.test(announced)) return "procedural";
+  if (ANNOUNCED_AS_POSTPONED.test(announced)) return "procedural";
   if (isUrgencyFinding(leadText, announcementText)) return "procedural";
   // Opening a hearing is a step on the way; closing it together with adopting the item is the decision.
   if (/\bopen(ing)? (the|a|this) (public )?hearing\b/.test(lead) && !/\b(close|adopt|approve|pass)\b/.test(lead.slice(lead.search(/\bopen(ing)? (the|a|this) (public )?hearing\b/)))) {
@@ -1178,11 +1177,11 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   state.urgencyBefore = urgency ? { endedAt: lead.to } : null;
   // A roll call taken again from the top whose own words state no motion ("Going to the vote."): its
   // motion is the one stated before the roll call it starts over.
-  const restated = on("TAKE_ONE_STARTED_OVER") && rollCall.startedOver !== undefined && !onConsent && !STATES_AN_ACTION.test(rollCall.leadText) ? rollCall.startedOver.leadText : null;
+  const restated = rollCall.startedOver !== undefined && !onConsent && !STATES_AN_ACTION.test(rollCall.leadText) ? rollCall.startedOver.leadText : null;
   const motionWords = restated ?? rollCall.leadText;
   // A vote to remove or withdraw the item on the floor ("So we will do a roll call vote to remove this
   // item", "a motion by …, seconded by …, to remove, withdraw item 5.1").
-  const voteToRemove = !onConsent && (VOTE_TO_REMOVE.test(motionWords) || (on("TAKE_ONE_MOTION_TO_WITHDRAW") && MOTION_TO_WITHDRAW.test(motionWords)));
+  const voteToRemove = !onConsent && (VOTE_TO_REMOVE.test(motionWords) || MOTION_TO_WITHDRAW.test(motionWords));
   const motion = onConsent && announcedAsCalendar ? "passage" : meetingBusiness || urgencyByPlace || voteToRemove ? "procedural" : motionKind(motionWords, announcement ? announcement.text : "");
   // A vote to continue, schedule, postpone or refer the item is a vote on the item, stated as what it
   // does: the item is continued, and nothing says it passed.
@@ -1756,7 +1755,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     }
     // The option the motion names, and the line that carries its mark. An unmarked line straight
     // before "B)" is the A.
-    const named = on("TAKE_ONE_OPTION_NAMED") && blocks.length > 0 ? optionNamed(`${motionWords} ${announcement ? announcement.text : ""}`) : null;
+    const named = blocks.length > 0 ? optionNamed(`${motionWords} ${announcement ? announcement.text : ""}`) : null;
     let chosen: LinkedItem | null = null;
     if (named !== null) {
       for (const block of blocks) {
@@ -1767,7 +1766,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     // A motion to reject or deny. It is the motion voted on when no later sentence states another, or
     // when the other names the option that this one adopts: "…a motion to reject the slate. Second. On
     // the motion to adopt item two", where item two is the resolution rejecting the slate.
-    const said = on("TAKE_ONE_MOTION_TO_REJECT") ? turnsDownIn(tok, motionSpan.from, motionSpan.to) : null;
+    const said = turnsDownIn(tok, motionSpan.from, motionSpan.to);
     if (said !== null) {
       // The item's own number as the words carry it: "5.6" is "56" there, "S8" is "s8" or "8".
       const ownNumbers = new Set(items.flatMap((one) => [plain(index.numberOf.get(one.lineId) ?? ""), plain(line(one.lineId)?.agendaNumber ?? "")]).filter((number) => number.length > 0));
