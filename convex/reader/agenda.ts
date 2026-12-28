@@ -384,6 +384,19 @@ function ownTitleFollows(tok: Tokens, index: AgendaIndex, lineId: string, after:
   return seen.size >= 2;
 }
 
+const RECOMMENDED = new Set(["affirmative", "negative", "positive", "favorable", "unfavorable"]);
+
+/**
+ * Where a sentence's own words begin when it opens with the tail of the clerk's formula for a
+ * committee's report: "...Report of the Committee on Innovation for October 21st, 2026. With an
+ * affirmative recommendation, Bill 975, Resolution authorizing..." The speech model put the full stop
+ * early; the bill still opens what is read next. Returns `start` when the sentence does not open so.
+ */
+function afterRecommendation(tok: Tokens, start: number, at: number): number {
+  if (at - start < 4 || tok.plain[start] !== "with" || (tok.plain[start + 1] !== "an" && tok.plain[start + 1] !== "a")) return start;
+  return RECOMMENDED.has(tok.plain[start + 2]) && tok.plain[start + 3] === "recommendation" ? start + 4 : start;
+}
+
 /** Find every place where an agenda item is taken up, in transcript order. */
 export function findHeadings(tok: Tokens, index: AgendaIndex, refs: Ref[], readings: TitleReading[]): Heading[] {
   const headings: Heading[] = [];
@@ -393,7 +406,7 @@ export function findHeadings(tok: Tokens, index: AgendaIndex, refs: Ref[], readi
     let opens = true;
     let moving = false;
     let notNow = false;
-    for (let i = start; i < ref.at; i++) {
+    for (let i = afterRecommendation(tok, start, ref.at); i < ref.at; i++) {
       const word = tok.plain[i];
       if (MOVING_WORDS.has(word) && ref.at - i <= 6) moving = true;
       if (NOT_NOW_WORDS.has(word) && ref.at - i <= 8) notNow = true;
