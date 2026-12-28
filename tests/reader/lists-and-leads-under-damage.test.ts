@@ -1,0 +1,196 @@
+// What the damage study of 2026-12-28 (eval/damage.ts) showed about the words that tie a roll call to
+// its items, tested on made-up words: the list read into a block motion, the item taken up before a
+// roll call, the number in the words that introduce it. The council and its agenda are invented; the
+// wording follows Denver's chair and clerk. Each rule has the cases it must refuse.
+
+import { describe, expect, it } from "vitest";
+import { readMeeting } from "../../convex/reader/index";
+import type { AgendaLine, Member, Reading, Word } from "../../convex/reader/index";
+import { filesOf } from "./helpers";
+
+const names = ["Abbott", "Brennan", "Castillo", "Dunmore", "Ellison", "Fairbanks", "Greer"];
+const roster: Member[] = names.map((name) => ({ id: name.toLowerCase(), name: `Pat ${name}`, lastName: name }));
+
+/** Words with made-up timings: one every 400 ms. */
+function say(text: string): Word[] {
+  return text
+    .split(/\s+/)
+    .filter((word) => word.length > 0)
+    .map((w, index) => ({ w, s: index * 400, e: index * 400 + 300 }));
+}
+
+const agenda: AgendaLine[] = [
+  { id: "h0", order: 0.5, agendaNumber: null, fileNumber: null, title: "COMMUNICATIONS", matterType: null },
+  { id: "c1", order: 0.6, agendaNumber: null, fileNumber: "31-0401", title: "A letter dated February 3 from the Manager of Finance advising the council of the intent to issue airport system revenue bonds", matterType: "Communication" },
+  { id: "h00", order: 0.7, agendaNumber: null, fileNumber: null, title: "PROCLAMATIONS", matterType: null },
+  { id: "p1", order: 0.8, agendaNumber: null, fileNumber: "31-0405", title: "A proclamation honoring the volunteers of the Harbor Library", matterType: "Proclamation" },
+  { id: "h1", order: 1, agendaNumber: null, fileNumber: null, title: "RESOLUTIONS", matterType: null },
+  { id: "r1", order: 2, agendaNumber: null, fileNumber: "31-0412", title: "A resolution approving a proposed agreement with Harbor Paving for street repairs", matterType: "Resolution" },
+  { id: "r2", order: 3, agendaNumber: null, fileNumber: "31-0413", title: "A resolution approving the appointment of Dana Whitlock to the Library Board", matterType: "Resolution" },
+  { id: "r3", order: 4, agendaNumber: null, fileNumber: "31-0414", title: "A resolution approving the appointment of Lee Okafor to the Library Board", matterType: "Resolution" },
+  { id: "r4", order: 5, agendaNumber: null, fileNumber: "31-0415", title: "A resolution approving the appointment of Ines Varga to the Library Board", matterType: "Resolution" },
+  { id: "r5", order: 6, agendaNumber: null, fileNumber: "31-0395", title: "A resolution approving a proposed contract with Tidewater Electric for signal upgrades", matterType: "Resolution" },
+  { id: "r6", order: 7, agendaNumber: null, fileNumber: "31-0396", title: "A resolution approving a proposed lease of the old depot to the Rail Museum", matterType: "Resolution" },
+  { id: "h2", order: 8, agendaNumber: null, fileNumber: null, title: "BILLS FOR FINAL CONSIDERATION", matterType: null },
+  { id: "b1", order: 9, agendaNumber: null, fileNumber: "31-0335", title: "A bill for an ordinance vacating the alley behind Mill Street", matterType: "Bill" },
+  { id: "b2", order: 10, agendaNumber: null, fileNumber: "31-0370", title: "A bill for an ordinance amending the zoning map for the Foundry District", matterType: "Bill" },
+];
+const everything = ["31-0412", "31-0413", "31-0414", "31-0415", "31-0395", "31-0396", "31-0335", "31-0370"];
+const firstFour = everything.slice(0, 4);
+const allButTheLast = everything.slice(0, 7);
+
+const welcome = "Good evening and welcome to this meeting of the council. We have a full agenda tonight and I thank everyone for their patience.";
+const opening = `${welcome} Madam Secretary, roll call. ${names.map((name, index) => `${index === 0 ? "Council members " : ""}${name}? Here.`).join(" ")} 7 members present. There are 7 members present. Thank you.`;
+const calls = names.map((name, index) => `${index === 0 ? "Council members " : ""}${name}? Aye.`).join(" ");
+// What the chair says between the motion and the roll call. In the real meetings the list itself is
+// long enough to stand clear of the roll call; here it is short, so these words do that.
+const reminder =
+  "Thank you. Council members, remember that this is a block vote and you will need to vote aye. Otherwise this is your last chance to call something out for a separate vote, and I see nobody in the queue, so we will go ahead. Thank you, Council Member Greer, for reading all of that into the record for us tonight.";
+const motion = "I move that the resolutions be adopted and the bills on final consideration do pass in a block for the following items:";
+const passed = "7 ayes. 7 ayes. The resolutions have been adopted and the bills do pass.";
+const read = (text: string): Reading => readMeeting(say(text), roster, agenda);
+/** A block motion with `list` read into it. `before` is said earlier in the meeting, `after` once the block has passed. */
+const block = (list: string, before = "", after = "", start = opening): Reading => read(`${start} ${before} ${motion} Series 31, ${list} ${reminder} It has been moved and seconded. Madam Secretary, roll call. ${calls} ${passed} ${after}`);
+const postponed = (file: string) => `Council Resolution ${file} has been called out for a postponement by Council Member Greer. No motion is required. Council Resolution ${file} has been postponed to Monday, March 3rd. Madam Secretary, please put the next item on our screens.`;
+// Long enough to stand between what a member moves and the roll call, as the comments on a proclamation do.
+const comments =
+  "Thank you, Madam President. I want to thank everyone who came out tonight for this. It means a great deal to the people in my district and to the families who have given their time over so many years, and I hope my colleagues will join me in supporting it. I also want to thank the staff who worked on it for months, and the neighbours who wrote to all of us about it. Thank you. Thank you, Council Member. Seeing nobody else in the queue, we will go ahead.";
+const notes = (reading: Reading) => reading.rollCalls.flatMap((rollCall) => rollCall.problems);
+const tied = (reading: Reading) => reading.decisions.flatMap((decision) => filesOf(decision));
+const hows = (reading: Reading) => [...new Set(reading.decisions.flatMap((decision) => decision.items.map((entry) => entry.how)))];
+
+describe("a list the motion announces, with its numbers written as the speech model writes them", () => {
+  it("reads two numbers run together as the two, when each is on the agenda", () => {
+    // "14041407" for "1404, 1407". On main the whole list was lost with it.
+    expect(tied(block("0412, 04130414, 0415, 0395, 0396, 0335 and 0370."))).toEqual(everything);
+    expect(tied(block("0412, 310413310414, 0415, 0395, 0396, 0335 and 0370."))).toEqual(everything);
+  });
+
+  it("refuses: digits run together that are not two numbers of the agenda end the list", () => {
+    // 0999 is on no agenda. Two numbers are no list, so nothing is tied, and the note says why.
+    const reading = block("0412, 0413, 04140999, 0415, 0395, 0396, 0335 and 0370.");
+    expect(tied(reading)).toEqual([]);
+    expect(notes(reading).some((note) => note.includes("The motion announces a list of items"))).toBe(true);
+  });
+
+  it("reads a file number with its dashes wherever they were put", () => {
+    // "26-14-74" and "2614-74" for 26-1474.
+    expect(tied(block("31-04-12, 3104-13, 0414, 0415, 0395, 0396, 0335 and 0370."))).toEqual(everything);
+  });
+
+  it("goes on past something said aside when a hesitation stands before it", () => {
+    // "1741. Uh see back of page. 1728": the sentence before the aside ended at 1741.
+    expect(tied(block("0412, 0413, 0414, 0415. Uh see back of page. 0395, 0396, 0335 and 0370."))).toEqual(everything);
+  });
+});
+
+describe("one or two words between two numbers of a list the motion announces", () => {
+  it("goes on to a number that nothing is said about and nothing else in the meeting names", () => {
+    // "1729, and hallelujah 1730." The number was read into the motion, last in its sentence.
+    expect(tied(block("0412, 0413, 0414, 0415, 0395, 0396, 0335 and hallelujah 0370."))).toEqual(everything);
+    // "1576, then 1497, 1531": the list goes straight on after it.
+    expect(tied(block("0412, 0413, then 0414, 0415, 0395, 0396, 0335 and 0370."))).toEqual(everything);
+    expect(tied(block("0412, 0413, 0414, finally 0415, 0395, 0396, 0335 and 0370."))).toEqual(everything);
+  });
+
+  it("refuses: the meeting names that item somewhere else", () => {
+    // An item taken out of a block is named where it is taken out: postponed before the block...
+    const before = block("0412, 0413, 0414, 0415, then 0395, 0396, 0335 and 0370.", postponed("31-0395"));
+    expect(tied(before)).toEqual(firstFour);
+    expect(notes(before).some((note) => note.includes("The list of items was read as far as “then…”. 4 more numbers that are on the agenda follow those words and are not listed"))).toBe(true);
+    // ...or taken up by itself after it.
+    const after = block(
+      "0412, 0413, 0414, 0415, 0395, 0396, 0335 and hallelujah 0370.",
+      "",
+      "Madam Secretary, please put the next item on our screens. Council Bill 31-0370. Council Member Greer, will you please put Council Bill 31-0370 on the floor for final passage?",
+    );
+    expect(tied(after)).toEqual(allButTheLast);
+  });
+
+  it("refuses: a word that takes the number out of the motion", () => {
+    expect(tied(block("0412, 0413, 0414, 0415, 0395, 0396, 0335, holding 0370."))).toEqual(allButTheLast);
+    expect(tied(block("0412, 0413, 0414, 0415, 0395, 0396, 0335, skip 0370."))).toEqual(allButTheLast);
+    // The words that say no end the list as they did.
+    expect(tied(block("0412, 0413, 0414, 0415, but not 0395, 0396, 0335 or 0370."))).toEqual(firstFour);
+  });
+
+  it("refuses: something is said about the number, or more than two words stand before it", () => {
+    expect(tied(block("0412, 0413, 0414, 0415, then 0395 is for next week, 0396, 0335 and 0370."))).toEqual(firstFour);
+    expect(tied(block("0412, 0413, 0414, 0415, well then finally 0395, 0396, 0335 and 0370."))).toEqual(firstFour);
+  });
+
+  it("refuses: words that do not hold the meeting from its opening roll call", () => {
+    // What the rest of the meeting names cannot be known from a part of it.
+    const reading = block("0412, 0413, 0414, 0415, 0395, 0396, 0335 and hallelujah 0370.", "", "", welcome);
+    expect(tied(reading)).toEqual(allButTheLast);
+    expect(notes(reading).some((note) => note.includes("One more number that is on the agenda follows those words and is not listed"))).toBe(true);
+  });
+});
+
+describe("a motion that announces a list which could not be read", () => {
+  it("is tied to nothing, not to what was read out before it", () => {
+    // Three resolutions read for introduction, then a block motion whose list the transcript lost. On
+    // main the block vote was stated on the three resolutions.
+    const reading = read(
+      `${opening} Madam Secretary, will you please read the resolutions for introduction? 31-0412, a resolution approving a proposed agreement with Harbor Paving for street repairs. 31-0413, a resolution approving the appointment of Dana Whitlock to the Library Board. 31-0414, a resolution approving the appointment of Lee Okafor to the Library Board. Thank you, Madam Secretary. ${motion} all of those on the sheet in front of you. ${reminder} It has been moved and seconded. Madam Secretary, roll call. ${calls} ${passed}`,
+    );
+    expect(tied(reading)).toEqual([]);
+    expect(notes(reading)).toContain("The motion announces a list of items (“for the following items”), and the list could not be read. The roll call is not tied to anything named before it.");
+  });
+
+  it("still reads a roll call after the same words that announces no list", () => {
+    // Three items taken up together and one motion on them: a batch, as before.
+    const reading = read(
+      `${opening} Madam Secretary, please put the first items on our screens. Council Resolution 31-0412. Council Resolution 31-0413. Council Resolution 31-0414. Council Member Greer, will you please put the resolutions on the floor for adoption? I move that the resolutions be adopted. Second. ${comments} It has been moved and seconded. Madam Secretary, roll call. ${calls} 7 ayes. 7 ayes.`,
+    );
+    expect(tied(reading)).toEqual(["31-0412", "31-0413", "31-0414"]);
+  });
+});
+
+describe("a short list the motion announces, inside the words that introduce the roll call", () => {
+  // Without the chair's reminder the numbers stand close enough to the roll call to be read as
+  // numbers named before it as well. The list is the reading, with what it leaves out.
+  it("leaves out a number that steps out of the agenda's order", () => {
+    const reading = read(`${opening} ${postponed("31-0395")} ${motion} Series 31, 0412, 0413, 0395, 0414, 0415, 0396, 0335 and 0370. It has been moved and seconded. Madam Secretary, roll call. ${calls} ${passed}`);
+    expect(tied(reading)).toEqual(["31-0412", "31-0413", "31-0414", "31-0415", "31-0396", "31-0335", "31-0370"]);
+    expect(hows(reading)).toEqual(["block-list"]);
+    expect(notes(reading).some((note) => note.includes("31-0395 was read in the list of items out of the agenda's order"))).toBe(true);
+  });
+
+  it("ends at words that say no", () => {
+    // On main the four numbers after "but not" were stated with the block.
+    const reading = read(`${opening} ${motion} Series 31, 0412, 0413, 0414, 0415, but not 0395, 0396, 0335 or 0370. It has been moved and seconded. Madam Secretary, roll call. ${calls} ${passed}`);
+    expect(tied(reading)).toEqual(firstFour);
+    expect(notes(reading).some((note) => note.includes("4 more numbers that are on the agenda follow those words and are not listed"))).toBe(true);
+  });
+});
+
+describe("the item taken up before a roll call whose own words name nothing", () => {
+  it("is the one taken up last, when the one before it was named twice and dealt with", () => {
+    // "Council Resolution 26-1708. ... Council Resolution 26-1708 has been postponed. ... Council
+    // Resolution 26-0502. ... roll call." Three headings close together, two items. On main both were
+    // stated with the vote.
+    const reading = read(
+      `${opening} Madam Secretary, please put the first item on our screens. Council Resolution 31-0412. Council Member Greer, go ahead with your comments. Thank you, Madam President. I only wanted to thank the staff. No motion is required. Council Resolution 31-0412 has been postponed to Monday, March 3rd. Madam Secretary, please put the next item on our screens. Council Resolution 31-0413. Council Member Greer, will you please put the resolution on the floor for adoption? I move that the resolution be adopted. Second. ${comments} It has been moved and seconded. Madam Secretary, roll call. ${calls} 7 ayes. 7 ayes.`,
+    );
+    expect(tied(reading)).toEqual(["31-0413"]);
+  });
+
+  it("refuses: another item was named by its number after the one taken up", () => {
+    // A letter read out under communications, then a proclamation read and moved by its number, a
+    // long round of comments, and a roll call whose result the transcript lost. On main the vote was
+    // stated on the letter.
+    const reading = read(
+      `${opening} Madam Secretary, will you please read the communications? Communication 31-0401, a letter dated February 3 from the Manager of Finance advising the council of the intent to issue airport system revenue bonds. Thank you. Communication 31-0401 has been received and filed. Council Member Greer, will you please read Proclamation 31-0405? Thank you, Madam President. Whereas the volunteers of the library have given their evenings and weekends for thirty years, and whereas the city is better for it, now therefore be it proclaimed that the council thanks them. I move that Proclamation 31-0405 be adopted. Second. ${comments} ${comments} Madam Secretary, roll call. ${calls} 7 ayes. 7 ayes.`,
+    );
+    expect(tied(reading)).toEqual([]);
+    expect(notes(reading)).toContain("Another item was named after the one taken up before this roll call, and the words do not say which the roll call is on.");
+  });
+
+  it("still reads the proclamation when the result names it", () => {
+    const reading = read(
+      `${opening} Madam Secretary, will you please read the communications? Communication 31-0401, a letter dated February 3 from the Manager of Finance advising the council of the intent to issue airport system revenue bonds. Thank you. Communication 31-0401 has been received and filed. Council Member Greer, will you please read Proclamation 31-0405? Thank you, Madam President. Whereas the volunteers of the library have given their evenings and weekends for thirty years, and whereas the city is better for it, now therefore be it proclaimed that the council thanks them. I move that Proclamation 31-0405 be adopted. Second. ${comments} ${comments} Madam Secretary, roll call. ${calls} 7 ayes. 7 ayes. Proclamation 31-0405 has been adopted.`,
+    );
+    expect(tied(reading)).toEqual(["31-0405"]);
+  });
+});
