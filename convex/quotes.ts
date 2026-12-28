@@ -27,23 +27,28 @@
 // Every difference is kept. A tab marks only the ones that matter: a difference with a word of
 // substance on either side. The first model tidies speech as it writes it down, and a mark for each
 // tidied word would teach a reader to ignore the mark. Kept, and not marked:
-//   a. Words on one side only that repeat or restart what is printed next to them: a phrase said
-//      twice ("what these, what these institutions"), a false start that ends in the same word ("that
-//      their, what their powers"), a word begun before the whole word ("what, whatever", and as the
-//      second model joins them, "de-department"), with or without "you know" or "I mean" between.
-//   b. A difference made only of small words (SMALL below): "a" for "an", an "in" or a "to" that one
-//      model wrote and the other did not.
-//   c. A quote's first word, when it is only "And", "So" or "But".
-// A number is always substance, and so is any word that turns a sentence round ("not", "no",
-// "never", "can't"): "can" against "can't" is marked, and "fifteen" against "fifty".
+//   a. Words that only one model wrote and that only repeat or restart what is printed next to
+//      them: a word or a phrase said twice ("what these, what these institutions"), a false start
+//      that ends in the same word ("that their, what their powers"), a word begun before the whole
+//      word ("what, whatever", and as the second model joins them, "de-department"), with or
+//      without "you know" or "I mean" between (FILLER_PHRASES below).
+//   b. A difference made only of small words (SMALL below): "a" for "an", an "in" or a "to" that
+//      one model wrote and the other did not.
+//   c. A quote's first word, when it is only "And", "So" or "But" (OPENERS below).
+// A number is never a small word, and neither is a word that turns a sentence round (NEGATIONS
+// below, and every contraction of "not"): "fifteen" against "fifty" is marked, and "can" against
+// "can't". A restart is marked too when it has a number or a "not" that the words after it do not.
+// Where a place has a word of substance the mark is on that word, and a small word beside it is a
+// difference of its own, kept and not marked: "the department" against "debarment" marks
+// "department".
 //
-// When more than a third of the words differ in a way that matters, or more than four separate places
-// do, the two hearings are not set side by side word for word. The tab then says once that a second
-// model heard the passage differently, and points at no word.
+// When more than a third of the words differ in a way that is marked, or more than four separate
+// places do, the two hearings are not set side by side word for word. The tab then says once that a
+// second model heard the passage differently, and points at no word.
 //
 // A difference also has to come back. Speech models do not always write the same words for the same
 // seconds, so a quote with a difference is heard once more, and a difference stands only where the
-// second model differed both times (cameBack).
+// second model differed both times (cameBack). A word of substance has to come back as one.
 //
 // Plain code: no Convex imports, no model.
 import { plain } from "./checks";
@@ -64,7 +69,7 @@ export type Difference = {
 export type Compared = {
   differences: Difference[];
   /**
-   * True when more than a third of the words differ in a way that matters, or more than four
+   * True when more than a third of the words differ in a way that is marked, or more than four
    * separate places do. The two hearings are then too far apart to set side by side word for word, so
    * no single word is pointed at and `differences` is empty.
    */
@@ -83,9 +88,15 @@ const MOST_PLACES = 4;
  * word like "if", "up" or "out", which can change what was said.
  */
 const SMALL = new Set(["a", "an", "the", "and", "or", "but", "so", "that", "to", "in", "of", "on", "at", "by", "for", "as", "with", "from"]);
-/** A quote often opens on one of these. Where a quote was cut is not what the member said. */
+/**
+ * A quote often opens on one of these, and where a quote was cut is not what the member said. Such a
+ * first word is not marked, whatever the second model wrote in its place, short of a number or a "not".
+ */
 const OPENERS = new Set(["and", "so", "but"]);
-/** Words that turn a sentence round. One of these on either side always matters. So does any contraction of "not". */
+/**
+ * Words that turn a sentence round. One of these, or any contraction of "not", is never a small
+ * word, a first word to pass over, or the beginning of another word.
+ */
 const NEGATIONS = new Set(["no", "not", "never", "none", "nor", "neither", "nothing", "nobody", "nowhere", "cannot", "without"]);
 /** What a speaker says while thinking, in two words. Between a word and its repeat they count for nothing. */
 const FILLER_PHRASES = [

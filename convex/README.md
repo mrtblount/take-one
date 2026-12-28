@@ -110,7 +110,7 @@ the command returns after the first meeting.
 
 ```sh
 npx convex run assemblyai:listenAgainToQuotes '{"limit": 3}'   # try it on three quotes first
-npx convex run tabs:secondHearings '{}'                         # where it stands, and every difference found
+npx convex run tabs:secondHearings '{}'                         # where it stands, and every difference found, marked or not
 npx convex run assemblyai:listenAgainToQuotes '{}'              # every meeting that is up
 ```
 
@@ -120,6 +120,13 @@ Add `--prod` for the live deployment. Two more, for afterwards:
 npx convex run tabs:compareAgain '{"meetingKey":"denver-13100"}'          # the rules in quotes.ts changed: compare again, no listening
 npx convex run tabs:forgetSecondHearings '{"meetingKey":"denver-13100"}'  # have a meeting's quotes heard afresh
 ```
+
+Every difference is kept, and each says whether a tab marks it (`marked`): only a different word of
+substance is marked. `differ` counts the quotes with any difference and `marked` the quotes with
+something a tab marks. A hearing kept before marks were weighed has no `marked` on its differences,
+and a page takes every one of them as marked until `tabs:compareAgain` has been run for its
+meeting. It works from what the second model wrote, which is on the tab, and brings the meeting's
+public log in step: run it once for each meeting that has second hearings.
 
 `listenAgainToQuotes` also takes `meetingKeys` (which meetings, in order), `pauseMs` (the wait
 between one few quotes and the next) and `listener` (the other of the two other speech models).
