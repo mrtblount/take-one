@@ -105,7 +105,7 @@ export type Announcement = {
   /** Counts announced item by item: "Bill 1123, aye 6, 3 nos. All other bills, 9 ayes." */
   byRef: { ref: string; ayes: number | null; noes: number | null }[];
   /** Members the clerk names straight after a count: "7 ayes, 1 no. Gallo." */
-  named?: { answer: Answer; memberIds: string[] }[];
+  named?: { answer: Answer; memberIds: string[]; complete?: boolean }[];
 };
 
 export type RollCall = {
@@ -141,6 +141,14 @@ export type RollCall = {
 
 /** "passage": the item itself. "amendment": a change to it. "procedural": anything else (open a hearing, reorder the agenda). */
 export type MotionKind = "passage" | "amendment" | "procedural";
+
+/**
+ * What a motion does to an item when it puts the item off to another day and does not decide it. A
+ * vote on such a motion is a vote on the item, and a clerk records it as one ("Continued"). When the
+ * motion carries, the item is continued, scheduled, rescheduled, postponed or referred. It has not
+ * passed.
+ */
+export type PutOff = "continued" | "scheduled" | "rescheduled" | "postponed" | "referred";
 
 /** How an agenda line was tied to a roll call. */
 export type LinkHow = "file-number" | "agenda-number" | "block-list" | "read-aloud" | "section" | "title";
@@ -179,6 +187,12 @@ export type Decision = {
   rollCall: number;
   kind: "decision" | "together";
   motion: MotionKind;
+  /**
+   * Set when the motion puts these items off to another day: what it does to them when it carries.
+   * `result` still says whether the motion carried, so a continuance that carried reads "passed"
+   * there. Whatever shows the outcome must say this word instead (`outcomeWord`).
+   */
+  putOff?: PutOff;
   /** The chair's or clerk's words for what is being voted on. */
   motionText: string;
   items: { lineId: string; fileNumber: string | null; how: LinkHow; evidence: Span }[];
@@ -237,6 +251,8 @@ export type DecisionsExport = {
     atMs: number;
     kind: "decision" | "together";
     motion: MotionKind;
+    /** Set when the motion puts the items off to another day. It decides which rows of the clerk's record the decision may be paired with (eval/scoring.md). */
+    putOff?: PutOff;
     fileNumbers: string[];
     lineIds: string[];
     result: "passed" | "failed" | null;

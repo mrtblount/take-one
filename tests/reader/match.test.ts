@@ -1,7 +1,7 @@
 // Pairing the clerk's rows with decisions, and turning the clerk's raw record into roster ids and answers.
 
 import { describe, expect, it } from "vitest";
-import { clerkAnswer, matchClerkRows, memberForClerkName, normaliseClerkRecord, sameVote } from "../../convex/reader/index";
+import { clerkAnswer, matchClerkRows, memberForClerkName, normaliseClerkRecord, putsOff, sameVote } from "../../convex/reader/index";
 import type { ClerkRow, DecisionsExport, Member } from "../../convex/reader/index";
 
 const roster: Member[] = [
@@ -128,5 +128,56 @@ describe("matchClerkRows", () => {
 
   it("compares file numbers without regard to spacing or capitals", () => {
     expect(matchClerkRows([row("a", "CB 26-17", 1)], [decision(100, "passage", ["cb26-17"])]).rows).toEqual([0]);
+  });
+});
+
+describe("a vote that puts an item off", () => {
+  const acted = (rowId: string, fileNumber: string, sequence: number, action: string): ClerkRow => ({ ...row(rowId, fileNumber, sequence), action });
+  const putOff = (atMs: number, fileNumbers: string[], word: "continued" | "scheduled" | "postponed" = "continued"): DecisionsExport["decisions"][number] => ({ ...decision(atMs, "procedural", fileNumbers), putOff: word });
+
+  it("knows a clerk's action of that kind by its first word", () => {
+    for (const action of ["Continued", "Scheduled", "Rescheduled", "postponed to a date certain", "Referred", "* Continued"]) expect(putsOff(action), action).toBe(true);
+    // A passage that also sets a date, a withdrawal, and everything else.
+    for (const action of ["Approved On Introduction and Scheduled for Final Passage", "Withdrawn with No New Date", "Adopted", "Read and referred", "Not Adopted", "", null, undefined]) expect(putsOff(action), String(action)).toBe(false);
+  });
+
+  it("is paired with the row the clerk gave an action of that kind, whatever its word", () => {
+    // "To schedule this item to the next agenda" is "Continued" in the clerk's record.
+    expect(matchClerkRows([acted("c", "26-28", 40, "Continued")], [putOff(900, ["26-28"], "scheduled")])).toEqual({ rows: [0], unmatchedDecisions: [] });
+  });
+
+  it("is paired even when another procedural vote was taken on the same item", () => {
+    // An urgency finding and then a continuance, and the clerk has a row for the continuance alone.
+    // Before, both were set aside as procedural when the counts differed, and the row was not found.
+    const rows = [acted("c", "26-28", 40, "Continued")];
+    expect(matchClerkRows(rows, [decision(100, "procedural", ["26-28"]), putOff(900, ["26-28"])])).toEqual({ rows: [1], unmatchedDecisions: [0] });
+  });
+
+  it("never stands for the item's passage", () => {
+    // The vote to continue was read and the later vote to adopt was not: the row for the adoption is not found.
+    expect(matchClerkRows([acted("a", "26-28", 41, "Adopted")], [putOff(900, ["26-28"])])).toEqual({ rows: [null], unmatchedDecisions: [0] });
+    // A motion to continue that lost, and then the item passed: each with its own row.
+    const rows = [acted("a", "26-28", 41, "Adopted"), acted("c", "26-28", 40, "Continued")];
+    expect(matchClerkRows(rows, [putOff(900, ["26-28"]), decision(1200, "passage", ["26-28"])]).rows).toEqual([1, 0]);
+    // The same with the continuance not read at all: the passage still finds its own row, and the row
+    // for the continuance is paired with nothing.
+    expect(matchClerkRows(rows, [decision(1200, "passage", ["26-28"])]).rows).toEqual([0, null]);
+  });
+
+  it("pairs from the end when there are more such votes than rows", () => {
+    // A motion to continue that lost and one that carried; the clerk recorded the one that carried.
+    expect(matchClerkRows([acted("c", "26-28", 40, "Continued")], [putOff(500, ["26-28"]), putOff(900, ["26-28"])])).toEqual({ rows: [1], unmatchedDecisions: [0] });
+  });
+
+  it("covers every item of a motion that continues several", () => {
+    const rows = [acted("a", "27-37", 20, "Continued"), acted("b", "27-41", 21, "Continued"), acted("c", "27-50", 22, "Adopted")];
+    const decisions = [{ ...putOff(900, ["27-37", "27-41"]), kind: "together" as const }, decision(900, "passage", ["27-50"])];
+    expect(matchClerkRows(rows, decisions)).toEqual({ rows: [0, 0, 1], unmatchedDecisions: [] });
+  });
+
+  it("leaves a row of that kind to the other decisions when no decision puts the item off", () => {
+    // As before: a decision that does not say it puts the item off is paired by the old rule.
+    expect(matchClerkRows([acted("c", "26-28", 40, "Continued")], [decision(900, "passage", ["26-28"])]).rows).toEqual([0]);
+    expect(matchClerkRows([acted("c", "26-28", 40, "postponed to a date certain")], [decision(900, "procedural", ["26-28"])]).rows).toEqual([0]);
   });
 });

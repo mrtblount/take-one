@@ -11,8 +11,8 @@
 // number is read by the clerk's formula for it. One that fits no formula puts that one item in doubt,
 // and that item is left out. It does not cost the calendar.
 
-import type { Span } from "./types";
-import { agendaNumber, sectionLines, type AgendaIndex } from "./agenda";
+import type { PutOff, Span } from "./types";
+import { agendaNumber, sectionLines, undotted, type AgendaIndex } from "./agenda";
 import { sentenceEnd, spanOf, type Tokens } from "./text";
 
 /** The agenda's consent section: the lines under the heading that says "consent" and has the most items, and that heading's own number. */
@@ -110,10 +110,17 @@ type Named = { at: number; to: number; number: string; lineIds: string[] };
  * The agenda number a word, or two, says: "6.5", "6.5,", "S6.28", "S.6.30", and "item 6. 5", which
  * is how a speech model sometimes writes "item 6.5". Null when the words there are not such a number.
  */
-function numberAt(tok: Tokens, at: number, limit: number): { number: string; length: number } | null {
+function numberAt(tok: Tokens, at: number, limit: number, index?: AgendaIndex, section?: Set<string>): { number: string; length: number } | null {
   const raw = tok.words[at].w;
   const whole = /^[A-Za-z]?\.?(\d{1,2})\.(\d{1,2})[.,;:?!)]*[—–-]*$/.exec(raw);
   if (whole) return { number: `${whole[1]}.${whole[2]}`, length: 1 };
+  // "item 525", "item S541": the dot left out. Read only as an item of this calendar, so that it can
+  // take that one item out of what is stated and can never make the motion unreadable.
+  const bare = index && section ? /^[A-Za-z]?(\d{2,4})[.,;:?!)]*[—–-]*$/.exec(raw) : null;
+  if (bare && index && section && at > 0 && (tok.plain[at - 1] === "item" || tok.plain[at - 1] === "items")) {
+    const number = undotted(index, bare[1]);
+    if (number !== null && (index.numbered.get(number) ?? []).some((lineId) => section.has(lineId))) return { number, length: 1 };
+  }
   const head = /^(\d{1,2})\.$/.exec(raw);
   if (head && at + 1 < limit && at > 0 && (tok.plain[at - 1] === "item" || tok.plain[at - 1] === "items")) {
     const rest = /^(\d{1,2})[.,;:?!)]*$/.exec(tok.words[at + 1].w);
@@ -147,7 +154,7 @@ function namedIn(tok: Tokens, index: AgendaIndex, section: Set<string>, from: nu
   const named: Named[] = [];
   const strangers: Named[] = [];
   for (let i = from; i < to; i++) {
-    const found = numberAt(tok, i, to);
+    const found = numberAt(tok, i, to, index, section);
     if (!found) continue;
     const end = i + found.length;
     const brokenOff = tok.dash[end - 1] && saidAgainAt(tok, end, to) !== null;
@@ -163,6 +170,20 @@ function namedIn(tok: Tokens, index: AgendaIndex, section: Set<string>, from: nu
 
 /** To take an item out: said before its number ("continuing item 6.5", "pull 6.21"). */
 const TAKING_OUT = new Set(["continue", "continuing", "withdraw", "withdrawing", "remove", "removing", "pull", "pulling", "postpone", "postponing", "table", "tabling", "reschedule", "rescheduling", "defer", "deferring"]);
+/**
+ * Of those verbs, the ones that put the item off to another day, with the word for what they do. A
+ * motion that says it does this ("which includes continuing item 6.5 to the next meeting") is voted
+ * on with the calendar, and the roll call is a vote on that too. To withdraw, remove or pull an item
+ * takes it off the calendar and decides nothing about it.
+ */
+const PUTTING_OFF = new Map<string, PutOff>([
+  ["continue", "continued"],
+  ["continuing", "continued"],
+  ["reschedule", "rescheduled"],
+  ["rescheduling", "rescheduled"],
+  ["postpone", "postponed"],
+  ["postponing", "postponed"],
+]);
 /** Taken out: said after its number with "is", "was", "be" and the like ("6.5 was removed", "be continued"). */
 const TAKEN_OUT = new Set(["continued", "withdrawn", "removed", "pulled", "postponed", "tabled", "rescheduled", "deferred"]);
 const IS_OR_BE = new Set(["is", "was", "are", "were", "be", "been", "being"]);
@@ -183,20 +204,25 @@ const AFTER = 20;
  * Whether the words say the item named at `at`..`to` is being taken out: "continuing item 6.5",
  * "6.5 was removed from the consent calendar", "item 6.40, the agreement for signage, be continued
  * until the next meeting", "6.5 … moved to non-consent". `floor` and `ceiling` bound its clause.
+ *
+ * Null when they do not. Otherwise `verb` is the verb said before the number that does it
+ * ("continuing"), or null when it is said of the number afterwards ("was removed", "be continued"):
+ * those words report that the item is out, and do not say this motion puts it out.
  */
-function takenOut(tok: Tokens, at: number, to: number, floor: number, ceiling: number): boolean {
+function takenOut(tok: Tokens, at: number, to: number, floor: number, ceiling: number): { verb: string | null } | null {
   for (let i = at - 1; i >= Math.max(floor, at - BEFORE); i--) {
-    if (TAKING_OUT.has(tok.plain[i])) return true;
+    if (TAKING_OUT.has(tok.plain[i])) return { verb: tok.plain[i] };
     if (!BEFORE_A_NUMBER.has(tok.plain[i]) && !TAKEN_OUT.has(tok.plain[i])) break;
   }
   for (let i = to; i < Math.min(ceiling, to + AFTER); i++) {
-    if (tok.plain[i] === "nonconsent") return true;
+    if (tok.plain[i] === "nonconsent") return { verb: null };
     if (!TAKEN_OUT.has(tok.plain[i])) continue;
-    // "6.7 continued to the next meeting": said straight after the number. Further on it needs "is", "was" or "be".
-    if (i - to < 3) return true;
-    for (let k = i - 1; k >= Math.max(to, i - 3); k--) if (IS_OR_BE.has(tok.plain[k])) return true;
+    // "6.7 continued to the next meeting": said straight after the number. Further on it needs "is", "was" or "be":
+    // "Item 5.4, declaring a continued homeless emergency" says nothing of the kind.
+    if (i === to) return { verb: null };
+    for (let k = i - 1; k >= Math.max(to, i - 3); k--) if (IS_OR_BE.has(tok.plain[k])) return { verb: null };
   }
-  return false;
+  return null;
 }
 
 /** What the numbers named in a consent motion do to it. */
@@ -205,6 +231,12 @@ export type ConsentMotion = {
   leaveOut: string[];
   /** Those of them the motion takes out in words that were read ("continuing item 6.5"). */
   takenOut: string[];
+  /**
+   * Those of them the motion itself puts off to another day, by a verb said before the number ("which
+   * includes continuing item 6.5, 6.6, and 6.7"), with the word for what it does and where the number
+   * is said. The roll call on the motion is the vote on that as well.
+   */
+  putOff: { lineId: string; word: PutOff; evidence: Span }[];
   /** Where the numbers are said: they qualify the motion and do not name it. */
   spans: Span[];
   /** What was done with each number that is left out, in plain words. */
@@ -224,15 +256,25 @@ export type ConsentMotion = {
  * agenda and not in the consent section is another matter: the motion is then on more than the
  * calendar, or on something else, and it is not read.
  */
-export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: string[], from: number, to: number, skip: Span[]): ConsentMotion {
+export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: string[], from: number, to: number, skip: Span[], adopted = false): ConsentMotion {
   const free = (at: number) => !skip.some((span) => at >= span.from && at < span.to);
   const all = namedIn(tok, index, new Set(section), from, to);
   const named = all.named.filter((one) => free(one.at));
   const strangers = all.strangers.filter((one) => free(one.at));
-  const out: ConsentMotion = { leaveOut: [], takenOut: [], spans: [], notes: [], refuse: null };
+  const out: ConsentMotion = { leaveOut: [], takenOut: [], putOff: [], spans: [], notes: [], refuse: null };
   if (strangers.length > 0) {
-    out.refuse = `The motion names ${strangers.map((one) => one.number).join(", ")}, which is not on the consent calendar.`;
-    return out;
+    // An item of another part of the agenda. When the roll call's own words adopt the calendar ("On
+    // roll for the consent calendar, moved by …", "to approve the consent calendar"), it is the
+    // calendar's vote whatever else it names: the calendar is decided and nothing is said of that
+    // item. When they do not, this may be a vote on that item and not on the calendar at all.
+    if (!adopted) {
+      out.refuse = `The motion names ${strangers.map((one) => one.number).join(", ")}, which is not on the consent calendar: this may be a vote on that item and not on the calendar, and then every vote in it would be printed on items it was not cast on.`;
+      return out;
+    }
+    for (const one of strangers) {
+      out.spans.push(spanOf(tok.words, one.at, one.to));
+      out.notes.push(`The motion names ${one.number}, which is in another part of the agenda; nothing is stated about it from this roll call.`);
+    }
   }
   // A number alone, or a run from one to another: "items 6.28 through 6.30".
   const groups: { first: Named; last: Named }[] = [];
@@ -246,32 +288,56 @@ export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: stri
   }
   const order = section.map((lineId) => index.numberOf.get(lineId) ?? "");
   let before: "out" | "amended" | "unread" | null = null;
+  // The verb that took the number before out, when one said before that number did.
+  let verbBefore: string | null = null;
+  const amended = new Set<string>();
+  const said: { lineIds: string[]; out: boolean; putOff: PutOff | null; evidence: Span; note: string }[] = [];
   for (let g = 0; g < groups.length; g++) {
     const { first, last } = groups[g];
     let lineIds = [...first.lineIds];
     if (last !== first) {
       const a = order.indexOf(first.number);
       const b = order.lastIndexOf(last.number);
-      if (a < 0 || b < a) {
+      // "Items 4.12 through 4.2": the two ends are items of the calendar, said the wrong way round.
+      // The run is the items between them.
+      const low = order.indexOf(last.number);
+      const high = order.lastIndexOf(first.number);
+      if (a >= 0 && b < a && low >= 0 && high >= low) {
+        lineIds = section.slice(low, high + 1);
+      } else if (a < 0 || b < a) {
         out.refuse = `The motion names items ${first.number} through ${last.number}, which is not a run of consent items.`;
         return out;
-      }
-      lineIds = section.slice(a, b + 1);
+      } else lineIds = section.slice(a, b + 1);
     }
     // What is said of a number runs from the number before it to the next one, inside its sentence.
     const floor = Math.max(from, tok.sentStart[first.at], g > 0 ? groups[g - 1].last.to : from);
     const ceiling = Math.min(to, sentenceEnd(tok, last.to - 1), g + 1 < groups.length ? groups[g + 1].first.at : to);
     out.spans.push(spanOf(tok.words, first.at, last.to));
     let status: "out" | "amended" | "unread" = "unread";
-    if (takenOut(tok, first.at, last.to, floor, ceiling)) status = "out";
-    else {
+    let verb: string | null = null;
+    const how = takenOut(tok, first.at, last.to, floor, ceiling);
+    // "Continuing item 6.5, 6.6, and 6.7": a number said straight after one that a verb takes out, with
+    // nothing between them but "and" or "or", is in that verb's list. Not when it is said to be amended
+    // ("continuing item 6.5 and 6.6 as amended" does not say which of the two is meant for 6.6).
+    const previous = g > 0 ? groups[g - 1].last : null;
+    const between = previous ? tok.plain.slice(previous.to, first.at) : [];
+    let amendedAfter = false;
+    for (let i = last.to; i < Math.min(ceiling, last.to + AFTER); i++) if (tok.plain[i] === "amended") amendedAfter = true;
+    const listed = how === null && verbBefore !== null && previous !== null && between.length <= 1 && between.every((word) => word === "and" || word === "or") && tok.sentStart[first.at] === tok.sentStart[previous.at] && !amendedAfter;
+    if (how !== null) {
+      status = "out";
+      verb = how.verb;
+    } else if (listed) {
+      status = "out";
+      verb = verbBefore;
+    } else {
       for (let i = last.to; i < Math.min(ceiling, last.to + AFTER); i++) if (AS_AMENDED.has(tok.plain[i])) status = "amended";
       // "the amendment to item 6.21", "the amendments made to item 6.5— I'm sorry, 6.12": said before
       // the number, with nothing between them but the words that lead to a number, a number broken
       // off and the words that put it right.
       for (let i = first.at - 1; i >= floor && status === "unread"; i--) {
         if (AS_AMENDED.has(tok.plain[i])) status = "amended";
-        else if (!BEFORE_A_NUMBER.has(tok.plain[i]) && !TO_AN_ITEM.has(tok.plain[i]) && !PUTTING_RIGHT.has(tok.plain[i]) && !(tok.dash[i] && numberAt(tok, i, to) !== null)) break;
+        else if (!BEFORE_A_NUMBER.has(tok.plain[i]) && !TO_AN_ITEM.has(tok.plain[i]) && tok.plain[i] !== "read" && !PUTTING_RIGHT.has(tok.plain[i]) && !(tok.dash[i] && numberAt(tok, i, to) !== null)) break;
       }
       // "…as amended, as well as items 6.28 through 6.30", "…and item 6.7": what was said of the
       // number before, in the same sentence, goes for this one.
@@ -280,11 +346,31 @@ export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: stri
       if (status === "unread" && before !== null && joined && g > 0 && tok.sentStart[first.at] === tok.sentStart[groups[g - 1].last.at]) status = before;
     }
     before = status;
-    if (status === "amended") continue;
+    verbBefore = status === "out" ? verb : null;
+    if (status === "amended") {
+      for (const lineId of lineIds) amended.add(lineId);
+      continue;
+    }
     const label = last === first ? first.number : `${first.number} through ${last.number}`;
+    const putOff = status === "out" && verb !== null ? (PUTTING_OFF.get(verb) ?? null) : null;
+    const note =
+      putOff !== null
+        ? `The motion puts ${label} off to another day (“${verb}”). It is not adopted by this roll call; the vote is stated for it as “${putOff}”.`
+        : status === "out"
+          ? `The motion takes ${label} out of the consent calendar; it is not decided by this roll call.`
+          : `The motion names ${label} in words that were not read; nothing is stated about it from this roll call.`;
+    said.push({ lineIds, out: status === "out", putOff, evidence: spanOf(tok.words, first.at, last.to), note });
+  }
+  for (const one of said) {
+    // An item named twice, once in words that were not read and once as amended ("the amendment read in
+    // for item 5.7. 5.5. Oh yes, the removal of 5.5 and the amendments made to item 5.7"), is adopted as
+    // amended. An item the motion takes out is out, whatever else is said of it.
+    const lineIds = one.out ? one.lineIds : one.lineIds.filter((lineId) => !amended.has(lineId));
+    if (lineIds.length === 0) continue;
     for (const lineId of lineIds) if (!out.leaveOut.includes(lineId)) out.leaveOut.push(lineId);
-    if (status === "out") for (const lineId of lineIds) if (!out.takenOut.includes(lineId)) out.takenOut.push(lineId);
-    out.notes.push(status === "out" ? `The motion takes ${label} out of the consent calendar; it is not decided by this roll call.` : `The motion names ${label} in words that were not read; nothing is stated about it from this roll call.`);
+    if (one.out) for (const lineId of lineIds) if (!out.takenOut.includes(lineId)) out.takenOut.push(lineId);
+    if (one.putOff !== null) for (const lineId of lineIds) if (!out.putOff.some((other) => other.lineId === lineId)) out.putOff.push({ lineId, word: one.putOff, evidence: one.evidence });
+    out.notes.push(one.note);
   }
   return out;
 }
@@ -303,7 +389,7 @@ export function takenOutBefore(tok: Tokens, index: AgendaIndex, section: string[
     const one = named[k];
     const floor = Math.max(from, tok.sentStart[one.at], k > 0 ? named[k - 1].to : from);
     const ceiling = Math.min(to, sentenceEnd(tok, one.to - 1), k + 1 < named.length ? named[k + 1].at : to);
-    if (!takenOut(tok, one.at, one.to, floor, ceiling)) continue;
+    if (takenOut(tok, one.at, one.to, floor, ceiling) === null) continue;
     let added = false;
     for (const lineId of one.lineIds) {
       if (lineIds.includes(lineId)) continue;
@@ -336,7 +422,10 @@ export function supplementalLines(index: AgendaIndex): Set<string> {
 
 /** Whether the roll call is on an urgency finding: the finding that lets a late item be taken up at all. */
 export function isUrgencyFinding(leadText: string, announcementText: string): boolean {
-  return /\b(urgency (motion|finding|findings|statement|vote)|urgencies)\b/i.test(leadText) || /\b(urgency (finding|findings)|urgencies)\b[^.]*\b(approved|adopted|passes|passed)\b/i.test(announcementText);
+  if (/\b(urgency (motion|finding|findings|statement|vote)|urgencies)\b/i.test(leadText) || /\b(urgency (finding|findings)|urgencies)\b[^.]*\b(approved|adopted|passes|passed)\b/i.test(announcementText)) return true;
+  // "…moved by …, seconded by …, with the urgency stated." "Urgency passes with a vote of six ayes."
+  // The finding is said without the word "finding". Not "the urgency ordinance", which is an item.
+  return /\b(with|for|on|of) the urgency\b(?! (ordinance|ordinances|measure|measures|item|items|legislation))/i.test(leadText) || /\burgency stated\b/i.test(leadText) || /\b(the )?urgency (is |was |has been )?(approved|adopted|passes|passed)\b/i.test(announcementText);
 }
 
 /** Whether the words of an urgency finding say which items it is for: "the urgencies for items S5.42, 5.43 and 5.44", "the urgency vote for item 6.15". */

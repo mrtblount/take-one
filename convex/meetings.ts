@@ -180,11 +180,14 @@ export const compareWithClerk = internalMutation({
         sequence: row.sequence,
         passed: row.passed,
         votes: row.votes.map(({ member, vote }) => ({ memberId: member, vote })),
+        // The clerk's action decides which rows a vote that puts an item off may be paired with.
+        action: row.action,
       })),
       reading.decisions.map((decision) => ({
         atMs: reading.rollCalls[decision.rollCall].span.startMs,
         kind: decision.kind,
         motion: decision.motion,
+        ...(decision.putOff ? { putOff: decision.putOff } : {}),
         fileNumbers: decision.items.flatMap((item) => (item.fileNumber ? [item.fileNumber] : [])),
         lineIds: decision.items.map((item) => item.lineId),
         result: decision.result,

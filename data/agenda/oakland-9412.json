@@ -1,0 +1,370 @@
+{
+ "client": "oakland",
+ "eventId": 9412,
+ "date": "2025-10-21",
+ "body": "* Concurrent Meeting of the Oakland Redevelopment Successor Agency and the City Council",
+ "mediaId": "7079",
+ "sourceUrl": "https://oakland.legistar.com/MeetingDetail.aspx?LEGID=9412&GID=134&G=15529D0E-EFE8-4C09-817E-CE554309072E",
+ "lines": [
+  {
+   "id": "230618",
+   "order": 1,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PUBLIC PARTICIPATION The Public May Observe And/Or Participate In This Meeting Many Ways. OBSERVE: • To observe, the public may view the televised video conference by viewing KTOP channel 10 on Xfinity (Comcast) or ATT Channel 99 and locating City of Oakland KTOP - Channel 10 • To observe the meeting online from the City’s Agenda Meeting Calendar, at the noticed meeting time, please click on https://oakland.legistar.com/calendar.aspx and click on the “In Progress” link under “Video” for the corresponding meeting. • To observe the meeting by video conference, please click on this link: https://us02web.zoom.us/j/83622090772 at the noticed meeting time. • To listen to the meeting by phone, please call the numbers below at the noticed meeting time: Dial (for higher quality, dial a number based on your current location):US: +1 669 900 6833 or +1 253 215 8782 or +1 346 248 7799 or +1 929 436 2866 or +1 301 715 8592 or +1 312 626 6799 or 833 548 0282 (Toll Free) or 877 853 5247 (Toll Free) or 888 788 0099 (Toll Free) or 833 548 0276 (Toll Free) Meeting ID: 836 2209 0772 If asked for a participant ID or code, press #. PUBLIC COMMENT WILL BE TAKEN ON EACH ACTION ITEM. ALL MEMBERS OF THE PUBLIC WISHING TO SPEAK MUST FILL OUT A SPEAKER CARD FOR EACH ITEM. SPEAKERS' CARDS MUST BE RECEIVED BY THE CITY CLERK BEFORE THE ITEM IS READ INTO THE RECORD. COMMENTS ON ITEMS NOT ON THE AGENDA WILL BE TAKEN DURING OPEN FORUM AT THE END OF THE MEETING. ELECTRONIC SPEAKER CARDS/PUBLIC COMMENTS: • eComment. To send your comment directly to Council members go to https://oakland.legistar.com/calendar.aspx and click on the “eComment” link for the corresponding meeting. Please note that eComment submission closes twenty-four (24) hours before meeting start time. • To Comment In Person Members Of The Public Must Submit A Separate Speaker Card For Each Item On The Agenda To The City Clerk Before The Item Is Called. • To Submit An Electronic Speaker Card, Members Of The Public Must (1) Visit The City Of Oakland Meeting Calendar Website At: https://oakland.legistar.com/Calendar.aspx (2) Click the hyperlink labeled ‘eComment’ in the far right column of the meeting you wish to participate, (You Will Be Redirected To The Specific Meeting Webpage); And (3) Register To ‘Sign In To Speak’ For Each Agenda Item(s) You Wish To Speak to. PLEASE NOTE, ELECTRONIC SPEAKER CARDS MUST BE SUBMITTED 24 HOURS BEFORE THE SCHEDULED MEETING START TIME. *To Be Recognized To Speak Via ZOOM, Speaker Cards Must Be Submitted and Received Before The City Clerk Reads the Item Into the Record. • Once You Have Submitted Your Speaker Card - Your Zoom Profile Name Will Be Acknowledged To Speak When Public Comment Is Taken.When your name is called please raise your hand in zoom (By Pressing “*9”) and Unmute Your Self By Pressing *6. You Will Be Permitted To Speak During Your Turn. Instructions On How To “Raise Your Hand” Is Available At: Https://Support.Zoom.Us/Hc/En-Us/Articles/205566129 - Raise-Hand-In-Webinar. Agenda Management Unit at cityclerk@oaklandca.gov - Office of the City Clerk",
+   "matterType": null
+  },
+  {
+   "id": "230622",
+   "order": 2,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "DEFINITION OF TERMS: • Action Item: shall mean any resolution, ordinance, public hearing, motion or recommendation requiring official vote and approval of the City Council to be effective. • Informational Item: shall mean an agenda item consisting only of an informational report that does not require or permit Council action. • Consent Item shall mean, for the purposes of the City Council agenda: 1) approval of Council minutes, and 2) any action or informational item placed on a Council agenda for a Regular Meeting or Special Meeting (i) as a Consent Item by the Rules and Legislation Committee, (ii) pursuant to Rule 28, or (iii) that a Standing Committee has forwarded to the full Council with unanimous recommendation for approval by the members who are present: Consent Item shall not include: 1) any item having a high level of public interest or controversy as determined by the Standing Committee Chair, or the Rules and Legislation Committee, or pursuant to Rule 28; 2) any item that requires a public hearing or that otherwise is ineligible by law as a Consent Item. • Non-Consent Item shall mean, for the purposes of a City Council agenda for a Regular Meeting or Special Meeting, any action or informational item that: 1) a Standing Committee has forwarded to the full Council without unanimous recommendation for approval; 2) has a high level of public interest or controversy as determined by a Standing Committee Chair, the Rules and Legislation Committee, or pursuant to Rule 28; or 3) requires a public hearing or is otherwise ineligible by law as a Consent Item.",
+   "matterType": null
+  },
+  {
+   "id": "230623",
+   "order": 3,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PAGE BREAK",
+   "matterType": null
+  },
+  {
+   "id": "230639",
+   "order": 4,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Councilmember Janani Ramachandran Was Noted Present By Teleconference At 5:01 p.m",
+   "matterType": null
+  },
+  {
+   "id": "230624",
+   "order": 5,
+   "agendaNumber": "1",
+   "fileNumber": null,
+   "title": "Call To Order",
+   "matterType": null
+  },
+  {
+   "id": "230625",
+   "order": 6,
+   "agendaNumber": "2",
+   "fileNumber": null,
+   "title": "ROLL CALL / CITY COUNCIL",
+   "matterType": null
+  },
+  {
+   "id": "230626",
+   "order": 7,
+   "agendaNumber": "3",
+   "fileNumber": null,
+   "title": "ACTIONS ON SPECIAL ORDERS OF THE DAY Ceremonial Items: Ceremonial Presentations, Including Proclamations, Individual Recognitions, etc.; and Reports Or Presentations From The Mayor, Other Public Officials, Or Special Guests)",
+   "matterType": null
+  },
+  {
+   "id": "230627",
+   "order": 8,
+   "agendaNumber": "4",
+   "fileNumber": null,
+   "title": "MODIFICATIONS TO THE AGENDA AND PROCEDURAL ITEMS (Requests To: Reschedule Items From Consent To Non-Consent To The Next Council Agenda, Speak On Consent Calendar, Register Votes, Change Order Of Items, Reconsiderations, Pull Items Held In Committee):",
+   "matterType": null
+  },
+  {
+   "id": "230628",
+   "order": 9,
+   "agendaNumber": "5",
+   "fileNumber": null,
+   "title": "CONSENT CALENDAR (CC) ITEMS:",
+   "matterType": null
+  },
+  {
+   "id": "230640",
+   "order": 10,
+   "agendaNumber": "5.1",
+   "fileNumber": "26-0127",
+   "title": "Approval Of The Draft Minutes From The Meeting Of October 7, 2025",
+   "matterType": "Report and Recommendation"
+  },
+  {
+   "id": "230641",
+   "order": 11,
+   "agendaNumber": "5.2",
+   "fileNumber": "26-0128",
+   "title": "Subject: Declaration Of A Local Emergency Due To AIDS Epidemic From: Office Of The Council President Recommendation: Adopt A Resolution Renewing And Continuing The City Council's Declaration Of A Local Emergency Due To The Existence Of A Critical Public Health Crisis With Regard To The Human Immunodeficiency Virus (\"HIV\")/Acquired Immunodeficiency Syndrome (\"AIDS\") Epidemic",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "230642",
+   "order": 12,
+   "agendaNumber": "5.3",
+   "fileNumber": "26-0129",
+   "title": "Subject: Declaration Of Medical Cannabis Health Emergency From: Office Of The Council President Recommendation: Adopt A Resolution Renewing The City Council's Declaration Of A Local Public Health Emergency With Respect To Safe, Affordable Access To Medical Cannabis In The City Of Oakland",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "230643",
+   "order": 13,
+   "agendaNumber": "5.4",
+   "fileNumber": "26-0130",
+   "title": "Subject: Declaration Of A Local Emergency On Homelessness From: Office Of The Council President Recommendation: Adopt A Resolution Renewing And Continuing The City Council's Declaration Of A Local Emergency Due To The Existence Of The City’s Homelessness Crisis",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "230758",
+   "order": 14,
+   "agendaNumber": "5.5",
+   "fileNumber": "26-0059",
+   "title": "Subject: Middle Income JPA Bond Financing Program From: Housing And Community Development Department Recommendation: Adopt An Ordinance Establishing A Middle Income Joint Powers Authority Bond Financing Program For The Purpose Of Financing The Acquisition, Construction And Improvement Of Oakland Middle Income Housing Projects; Authorizing The City Administrator To Join Joint Powers Authorities, Enter Into Joint Exercise Of Powers Agreements And Other Agreements With Municipal Finance Agencies Under The Program, And Approve The Issuance Of Revenue Bonds By Said Agencies For Oakland Projects Identified By The City Administrator, Without Returning To City Council; And Making Related CEQA Findings",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "230759",
+   "order": 15,
+   "agendaNumber": "5.6",
+   "fileNumber": "26-0071",
+   "title": "Subject: Sale Of 1226 73rd Avenue From: Economic And Workforce Development Department Recommendation: Adopt An Ordinance (1) Declaring The City-Owned Residential Real Property Located At 1226 73rd Ave (Property) Exempt Surplus Land And (2) Authorizing The City Administrator To: (A) List The Property On The Open Market, (B) Negotiate With Any Or All Interested Purchasers, And (C) Enter Into An Agreement To Dispose Of The Property To The Selected Purchaser For Its Fair Market Value As Determined By The City Administrator",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "230760",
+   "order": 16,
+   "agendaNumber": "5.7",
+   "fileNumber": "26-0139",
+   "title": "Subject: Retroactive Reimbursement For Councilmember Janani Ramchandran From: Councilmember Ramachandran Recommendation: Adopt A Resolution Authorizing Retroactive Reimbursement For Councilmember Janani Ramchandran From The City Council Contingency Fund For Travel To Washington, D.C. For Federal Advocacy From September 15-19, 2025",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "230762",
+   "order": 17,
+   "agendaNumber": "5.8",
+   "fileNumber": "26-0114",
+   "title": "Subject: Travel Authorization League Of Minority Voters From: Councilmember Houston Recommendation: Adopt A Resolution Authorizing Councilmember Ken Houston To Travel To Washington, D.C., As The City’s Representative From October 23 - 26, 2025, To Attend The League Of Minority Voters Inaugural Awards & Fundraising Gala And Authorizing Reimbursement Of Costs Not To Exceed $2,500",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "230761",
+   "order": 18,
+   "agendaNumber": "5.9",
+   "fileNumber": "25-0921",
+   "title": "Subject: Appropriations Limits For FY 2025-26 From: Finance Department Recommendation: Adopt A Resolution Establishing The Appropriations Limit For Fiscal Year 2025-26 Pursuant To Article XIIIB Of The California Constitution",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "230871",
+   "order": 19,
+   "agendaNumber": "5.10",
+   "fileNumber": "26-0142",
+   "title": "Subject: Appointment To Public Safety Planning And Oversight Commission From: Office Of The Mayor Recommendation: Adopt A Resolution Confirming The Mayor’s Appointment Of Rownee Winn As A Member Of The Oakland Public Safety Planning And Oversight Commission",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "230872",
+   "order": 20,
+   "agendaNumber": "5.11",
+   "fileNumber": "26-0149",
+   "title": "Subject: Reappointments To Commission On Aging From: Office Of The Mayor Recommendation: Adopt A Resolution Confirming The Mayor's Reappointments Of Brandon Hemphill, Robert Scott, Suzi Kalmus, Jacqueline Johnson, And Dennis Spears As A Member Of The Commission On Aging",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "230873",
+   "order": 21,
+   "agendaNumber": "5.12",
+   "fileNumber": "26-0150",
+   "title": "Subject: Appointment To Commission On Persons With Disabilities From: Office Of The Mayor Recommendation: Adopt A Resolution Confirming The Mayor’s Appointment Of Lauren Reed To The Commission On Persons With Disabilities",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "230876",
+   "order": 22,
+   "agendaNumber": "5.13",
+   "fileNumber": "26-0152",
+   "title": "Subject: Emilio Castellanos And Dinah Castellanos V. City Of Oakland, Eric Mcginity And DOES 1-50 From: Office Of The City Attorney Recommendation: Adopt A Resolution Authorizing And Directing The City Attorney To Compromise And Settle The Case Of Emilio Castellanos And Dinah Castellanos V. City Of Oakland, Eric Mcginity And DOES 1-50, Alameda County Superior Court Case No 23CV055346, City Attorney File No. 35252 In The Amount Of Three Hundred Fifty-Five Thousand Dollars And No Cents ($355,000.00) (Oakland Police Department - Vicarious Liability/Negligence)",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "230877",
+   "order": 23,
+   "agendaNumber": "5.14",
+   "fileNumber": "26-0153",
+   "title": "Subject: Samuel Melton V. City Of Oakland, Kaleo Albino, Darren Allison, And DOES 1-5 From: Office Of The City Attorney Recommendation: Adopt A Resolution Authorizing And Directing The City Attorney To Compromise And Settle The Case Of Samuel Melton V. City Of Oakland, Kaleo Albino, Darren Allison, And DOES 1-5, U.S. District Court For The Northern District Of California Case No. 3:24-CV-07783-JCS, City Attorney File No. 37117, In The Amount Of Eighty Thousand Dollars And Zero Cents ($80,000.00) (Oakland Police Department - Property Confiscation)",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "230878",
+   "order": 24,
+   "agendaNumber": "5.15",
+   "fileNumber": "26-0154",
+   "title": "Subject: Omar Rodriguez V. City Of Oakland Et. Al And DOES 4 Through 20, Inclusive From: Office Of The City Attorney Recommendation: Adopt A Resolution Authorizing And Directing The City Attorney To Compromise And Settle The Case Of Omar Rodriguez, An Individual V. City Of Oakland, A Government Entity; Starigh Morris, An Individual; The Hertz Corporation, A Corporation; Hertz Vehicles LLC, A Limited Liability Company; CRST Van Operations, A Corporation; California Department Of Transportation, A Government Entity; Alameda-Contra Costa Transit District, A Government Entity, And DOES 4 Through 20, Inclusive, Alameda County Superior Court Case No. 23CV031920, City Attorney File No. 35479, In The Sum Of One Hundred Thousand Dollars And Zero Cents ($100,000.00), Payable To “Dovel & Luner, LLP.” (Department Of Transportation - Dangerous Condition Of Public Property)",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "231138",
+   "order": 25,
+   "agendaNumber": "S5.16",
+   "fileNumber": "26-0113",
+   "title": "Subject: California Firesafe Council Grant From: Oakland Fire Department Recommendation: Adopt A Resolution Authorizing The City Administrator To: (A) Enter Into An Agreement With The California Firesafe Council To Accept Grant Funds In The Amount Of One Hundred And Seven Thousand Two Hundred And Seventy Five Dollars ($107,275); (B) Appropriate And Administer Said Funds; And (C) Expend Grant Funds In Accordance With The City’s Purchasing Requirements For The Purpose Of Fuel Mitigation And Goat Grazing Services In 2025",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "231128",
+   "order": 26,
+   "agendaNumber": "S5.17",
+   "fileNumber": "26-0050",
+   "title": "Subject: The W.W.Williams Company LLC, Contract For Allison Transmission Parts And Repair Services From: Oakland Public Works Department Recommendation: Adopt A Resolution Awarding A Contract To The W.W. Williams Company LLC, The Sole Responsive And Responsible Offer Obtained By Open Market Per OMC 2.04.050(J) To Formal Calls For Bids On Specification No. 25-928.00 To Provide Allison Transmission Parts And Repair Services In The Amount Not To Exceed Seven Hundred Fifty Thousand Dollars ($750,000) Per Year For A Five Year Term, November 15, 2025, To November 15, 2030, For A Total Not To Exceed Contract Amount Of Three Million Seven Hundred And Fifty Thousand Dollars ($3,750,000) Over A Five Year Term; And (2) Waiving The Local Business/Small Local Business Enterprise Program Utilization Requirement; (3) And Making Appropriate California Environmental Quality Act Findings",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "231139",
+   "order": 27,
+   "agendaNumber": "S5.18",
+   "fileNumber": "26-0063",
+   "title": "Subject: RAP Annual Report FY 2024-25 From: Housing And Community Development Department Recommendation: Receive And File The Annual Report Of The Rent Adjustment Program For Fiscal Year 2024-25",
+   "matterType": "Informational Report"
+  },
+  {
+   "id": "231129",
+   "order": 28,
+   "agendaNumber": "S5.19",
+   "fileNumber": "26-0058",
+   "title": "Subject: Contract Amendment For Tenant Representation At RAP Proceedings From: Housing And Community Development Department Recommendation: Adopt A Resolution (1) Authorizing The City Administrator To Extend The Professional Services Agreement With Centro Legal De La Raza For Provision Of Representation Services To Low- And Moderate-Income Tenants At Rent Adjustment Program Petition Proceedings For A One-Year Term From October 1, 2025 Through September 30, 2026, In The Amount Of $250,000, Renewable At The City Administrator’s Option For Up To Three Additional Years For A Total Contract Amount Not To Exceed $1,000,000; And (2) Waiving The Competitive RFP/Q And Small Local Business Enterprise Program Requirements",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "231130",
+   "order": 29,
+   "agendaNumber": "S5.20",
+   "fileNumber": "26-0074",
+   "title": "Subject: Contract Amendment For Small Property Owner Representation At RAP Proceedings From: Housing And Community Development Department Recommendation: Adopt A Resolution Authorizing: (1) The City Administrator To Enter Into A Professional Services Agreement With The East Bay Rental Housing Association For The Provision Of Representation Services At Rent Adjustment Program Petition Proceedings And Housing, Residential Rent And Relocation Board Appeal Proceedings And Provision Of Technical Assistance To Small Property Owners To Comply With The City’s Rent Adjustment And Eviction Laws For A One Year Term, From October 1, 2025 Through September 30, 2026, In The Amount Of $150,000, Renewable At The City Administrator’s Option For Up To Three Additional Years For A Total Contract Amount Not To Exceed $600,000; And (2) Waiving The Competitive RFP/Q Program Requirements",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "231131",
+   "order": 30,
+   "agendaNumber": "S5.21",
+   "fileNumber": "26-0136",
+   "title": "Subject: Centro Legal De La Raza Oakland Housing Secure Grant Agreement From: Councilmember Brown Recommendation: Adopt A Resolution (1) Authorizing The City Administrator To Extend The Term Of The Grant Agreement With Centro Legal De La Raza, Inc. For Eviction Prevention Services By Two Years To June 30, 2027; (2) Accepting And Appropriating Any Additional County, State, Federal And/Or Private Funding That Becomes Available For Eviction Prevention Services During The Extended Term Of The Grant Agreement; (3) Authorizing The City Administrator To Amend The Grant Agreement To Increase The Grant By The Amount Of Such Additional Funds Or By Any Additional City Funds That City Council Appropriates Specifically For This Purpose; And (4) Directing The City Administrator To Present An Annual Informational Report On Eviction Prevention Services No Later Than March 31 Of Each Calendar Year, Beginning In 2026",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "231132",
+   "order": 31,
+   "agendaNumber": "S5.22",
+   "fileNumber": "26-0126",
+   "title": "Subject: Early Childhood And Family Services Division Amended Agreement With Childcare Careers, LLC FY 22-27 From: Human Services Department Recommendation: Adopt A Resolution Waiving The Local/Small Local Business Enterprise Program Requirement And Waiving The Competitive Bidding Process And Authorizing The City Administrator To Execute A Second Amendment To A Professional Services Agreement With Childcare Careers, LLC To Increase The Amount Of The Previous Contract By An Additional $500,000 For A Total Amount Not To Exceed $1,250,000 For As-Needed Substitute Teacher Staffing Services For The Contract Period Fiscal Year 2022-2027",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "231133",
+   "order": 32,
+   "agendaNumber": "S5.23",
+   "fileNumber": "26-0131",
+   "title": "Subject: Head Start Grant Continuation Application FY 25-26 From: Human Services Department Recommendation: Adopt A Resolution (1) Authorizing The City Administrator To Accept And Appropriate Head Start Basic Training And Technical Assistance, Early Head Start Basic And Training And Technical Assistance Grants For Fiscal Year (FY) 2025-2026 From The Us Department Of Health And Human Services, Administration For Children And Families, Office Of Head Start (DHHS/ACF), In An Estimated Amount Of Thirteen Million Seven Hundred Ninety-Seven Thousand Fifty-Seven Dollars ($13,797,057), And Committing The Necessary Local Match; And (2) Authorizing An Estimated Offset Of Three Million Four Hundred Fourteen Thousand Nine Hundred Eight-One Dollars ($3,414,981) For FY 2025-2026 Central Services Overhead Charges; And (3) Awarding Grant Agreements To Fund Comprehensive Early Care, Education And Family Services To Community Service Providers Identified In Table 3 For FY 2025-2026 For A Total Amount Not To Exceed Two Million Seven Hundred Sixty Thousand One Hundred Twenty Dollars ($2,760,120); And (4) Authorizing The City Administrator To Accept And Appropriate Additional Federal Head Start/Early Head Start Funds If They Become Available Within FY 2025-2026 And Amend The Grant Agreements Within The Limits Of The Federal Award",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "231134",
+   "order": 33,
+   "agendaNumber": "S5.24",
+   "fileNumber": "26-0138",
+   "title": "Subject: Legal Defense Of City Officers And Employees In Criminal Proceedings From: Office Of The City Attorney Recommendation: Adopt A Resolution Delegating Authority To The City Attorney Or Their Designee To Facilitate And Authorize The Legal Defense Of City Officers And Employees In Criminal Proceedings For Acts Or Omissions Within The Scope Of Their Official Duties Upon Making The Findings Required By Government Code Section 995.8 And Subject To Ratification By The City Council As Soon As Practicable",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "231135",
+   "order": 34,
+   "agendaNumber": "S5.25",
+   "fileNumber": "26-0061",
+   "title": "Subject: 2026 Legislative Calendar From: Office Of The City Clerk Recommendation: Approve The Report And Recommendation Of The 2026 Legislative Calendar For The City Council Committee Meetings, Report And Distribution Schedule",
+   "matterType": "Report and Recommendation"
+  },
+  {
+   "id": "231136",
+   "order": 35,
+   "agendaNumber": "S5.26",
+   "fileNumber": "26-0167",
+   "title": "Subject: Agreement Between The City Of Oakland, The County Of Alameda, And The Oakland Alameda County Coliseum Authority From: Council President Jenkins Recommendation: Adopt A Resolution Authorizing The City Administrator To Enter Into A First Amendment To The Amended And Restated Management Agreement Between The City Of Oakland, The County Of Alameda, And The OaklandAlameda County Coliseum Authority (Authority) To Allow The Authority To Manage The Coliseum Complex (Complex) While The City And County Both Own The Complex",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "231137",
+   "order": 36,
+   "agendaNumber": "S5.27",
+   "fileNumber": "26-0151",
+   "title": "Subject: License Agreement Between The Oakland-Alameda County Joint Powers Authority And Oakland Pro Soccer LLC From: Council President Jenkins Recommendation: Adopt A Resolution Authorizing The City Administrator To Approve A License Agreement Between The Oakland Alameda County Joint Powers Authority And Oakland Pro Soccer LLC, Subject To Approval By The County Of Alameda, And Certain Other Contingencies, For A Term Ending The Earlier Of December 21, 2026 Or The Date When Either The City Or County Convey Its Ownership Interest In The Coliseum Complex, And For Flat Event Expense Fees Between $138,000 To $300,000 Per Game Day Event And A Base License Fee Of $1,500 Per Month For A Storage Area ﻿",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "230630",
+   "order": 37,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ACTION ON THE NON-CONSENT CALENDAR PORTION OF THE AGENDA WILL COMMENCE AT 5:00 P.M., OR AS SOON THEREAFTER AS REASONABLY PRACTICABLE:",
+   "matterType": null
+  },
+  {
+   "id": "230631",
+   "order": 38,
+   "agendaNumber": "6",
+   "fileNumber": null,
+   "title": "CONSIDERATION OF ITEMS WITH STATUTORY PUBLIC HEARING REQUIREMENTS:",
+   "matterType": null
+  },
+  {
+   "id": "230633",
+   "order": 39,
+   "agendaNumber": "7",
+   "fileNumber": null,
+   "title": "ACTION ON OTHER NON-CONSENT CALENDAR ITEMS:",
+   "matterType": null
+  },
+  {
+   "id": "231126",
+   "order": 40,
+   "agendaNumber": "S8",
+   "fileNumber": "26-0069",
+   "title": "Subject: Selection Panel Nominations For Police Commissioner Appointments From: Office Of The City Administrator Recommendation: Adopt A Resolution Accepting The Police Commission Selection Panel’s Slate Of Two Commissioners, Ricardo Garcia-Acosta And Omar Farmer, To Serve On The Oakland Police Commission",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "230634",
+   "order": 41,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "OPEN FORUM",
+   "matterType": null
+  },
+  {
+   "id": "230635",
+   "order": 42,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ADJOURNMENT OF COUNCIL SESSION (Meeting Shall Conclude No Later Than 9:30 P.M., Unless Extended By Majority Vote Of The Council)",
+   "matterType": null
+  },
+  {
+   "id": "230636",
+   "order": 43,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Americans With Disabilities Act If you need special assistance, including translation services to participate in Oakland City Council and Committee meetings please contact the Office of the City Clerk. When possible, please notify the City Clerk 5 days prior to the meeting so we can make reasonable arrangements to ensure accessibility. Also, in compliance with Oakland's policy for people with environmental illness or multiple chemical sensitivities, please refrain from wearing strongly scented products to meetings. Office of the City Clerk - Agenda Management Unit Phone: (510) 238-6406 Fax: (510) 238-6699 Recorded Agenda: (510) 238-2386 Telecommunications Relay Service: 711",
+   "matterType": null
+  },
+  {
+   "id": "230637",
+   "order": 44,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "THE HANGING OF BANNERS, POSTERS, SIGNS, OR ANY MATERIAL ON OR OVER THE GALLERY BANNISTERS IS STRICTLY PROHIBITED IN ORDER TO ENSURE THE SAFETY OF THOSE ATTENDING MEETINGS.",
+   "matterType": null
+  },
+  {
+   "id": "230638",
+   "order": 45,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "MATERIALS RELATED TO ITEMS ON THIS AGENDA SUBMITTED TO THE CITY COUNCIL AFTER DISTRIBUTION OF THE AGENDA PACKETS MAY BE VIEWED IN THE OFFICE OF THE CITY CLERK, 1 FRANK H. OGAWA PLAZA, 1ST AND 2ND FLOOR, OAKLAND, CA 94612 FROM 8:30 A.M. TO 5:00 P.M.",
+   "matterType": null
+  }
+ ]
+}

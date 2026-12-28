@@ -92,11 +92,32 @@ describe("a list of names that goes on to a word the reader does not know", () =
   });
 
   it("stops the whole roll call when its list of items runs on as well", () => {
-    for (const note of ["noting Councilmembers Quill and Ellis voting no on item 4.5 and the one after it.", "noting Councilmember Ellis's no on items 4.2 through 4.4.", "noting Councilmember Ellis voting no on item 4.2 as well as the towing contract."]) {
+    // A name that was not read and a list of items that goes on: the doubt has neither a member nor
+    // an item to rest on.
+    const { reading } = consent("noting Councilmembers Quill and Ellis voting no on item 4.5 and the one after it.");
+    expect(reading.decisions).toEqual([]);
+    expect(reading.unlinked).toEqual([0]);
+    expect(reading.rollCalls[0].unreadNotes?.length).toBeGreaterThan(0);
+    expect(reading.rollCalls[0].problems.some((problem) => problem.includes("nothing narrower than the whole roll call is safe to leave out"))).toBe(true);
+  });
+
+  it("costs the member, and nobody else, when the name is read and only the list of items runs on", () => {
+    // In the first, item 4.4 is named as the end of a run the reader does not follow: nothing is stated about it.
+    const cases: [string, string[]][] = [
+      ["noting Councilmember Ellis's no on items 4.2 through 4.4.", ["41-0201", "41-0203", "41-0205"]],
+      ["noting Councilmember Ellis voting no on item 4.2 as well as the towing contract.", ["41-0201", "41-0203", "41-0204", "41-0205"]],
+    ];
+    for (const [note, rest] of cases) {
       const { reading } = consent(note);
-      expect(reading.decisions, note).toEqual([]);
-      expect(reading.unlinked, note).toEqual([0]);
-      expect(reading.rollCalls[0].unreadNotes?.length, note).toBeGreaterThan(0);
+      expect(reading.unlinked, note).toEqual([]);
+      expect(reading.rollCalls[0].unreadNotes, note).toBeUndefined();
+      // The item that was read carries the noted vote; on every other item Ellis is blank.
+      expect(files(reading), note).toEqual([["41-0202"], rest]);
+      expect(votersOf(reading.decisions[0], "no"), note).toEqual(["ellis"]);
+      expect(votersOf(reading.decisions[0], "aye"), note).toEqual(everyone.filter((id) => id !== "ellis"));
+      expect(votersOf(reading.decisions[1], null), note).toEqual(["ellis"]);
+      expect(votersOf(reading.decisions[1], "aye"), note).toEqual(everyone.filter((id) => id !== "ellis"));
+      expect(reading.decisions[1].votes.find((vote) => vote.memberId === "ellis")?.blankReason, note).toMatch(/^A vote of “no” was noted for this member on items that could not all be read/);
     }
   });
 });
