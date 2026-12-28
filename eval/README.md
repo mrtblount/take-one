@@ -293,3 +293,96 @@ Nine more meetings of the same three councils, not yet heard by anything here, a
 take their place as the set that is scored and never studied (`held` in `eval/run.ts`; their keys
 are written there when they are scored). No recording or transcript of a locked meeting has been
 read.
+
+**2026-12-28, about 02:00 Eastern. Pittsburgh, second round: a roll call with no names, a bill number
+said without its zeros, and the first two names of the roll.** Two of the nine meetings opened in the
+note above are Pittsburgh's: 12131 (14 of the clerk's 21 rows found) and 12124 (9 of 19). Their
+failures were studied, with those of Pittsburgh 12138, and every change below was prompted by one of
+those three development meetings. Each is a rule about how this council's clerk and chair speak or how
+its agenda is laid out, is tested on made-up words (`tests/reader/pittsburgh-round-two.test.ts`) with
+the cases it must refuse, and is counted here by how many roll calls of the twenty-one development
+meetings it changes, because a rule that fires in one meeting is a patch until another meeting shows
+otherwise. The method was changed for every meeting from here on, after the lock, so it is written
+down here. No recording or transcript of a locked meeting has been read, and the locked set has still
+not been run. The nine meetings being fetched to be scored and never studied were not seen.
+
+*A roll call in which no name can be read.* The reader knows a roll call by its names. When the
+clerk's microphone is not picked up the transcript has only the chair and the answers: "Would the
+clerk please take the roll? Aye. Aye. Aye. 8 ayes. The bill, having received the legally required
+number of votes, is passed finally." No roll call was found there and its bills were lost: seven rows
+of 12131 and the one row of 12138 that was still missing. Now a sentence that ends by asking for the
+roll, followed by nothing but bare answers and then at once by an announced result, is a roll call
+with no calls. It gives the decision and its result. It states a member's vote only when the count
+announced needs every seated member ("9 ayes" of nine); with "8 ayes" of nine, or no count, every vote
+is blank, and nobody is printed absent for not being named. It is refused when no result is announced,
+when other talk stands between the answers and the result, when neither an answer nor a count is
+heard, and for attendance. Support: four roll calls in two meetings (12131 three, 12138 one), eight
+rows, all Pittsburgh. In the other eighteen meetings nothing is read differently.
+
+*A bill number said without its leading zeros.* The clerk says "Bill 975" for file 2026-0975, and a
+member says "No on 847". The reader matched "975" to nothing, and such a bill was found only when
+enough of its title was read out word for word. Now the last part of a file number, said without its
+zeros, names the file when exactly one line of the agenda has it, the word "bill" introduces it (or
+it continues such a list, or it stands in a member's own answer or in the count for that bill), no
+file number on the agenda ends in those very digits, and the agenda does not number its items (where
+"847" may be item 8.47 as the speech model wrote it; so the rule stays out of Oakland, whose file
+numbers all begin with a zero). "Resolution 834 of 2025" is how the clerk reads the number of a
+resolution already enacted, and is not read as a bill. Support: four roll calls in two meetings
+(12124: three roll calls, ten rows; 12131: one). Agendas with such file numbers: Pittsburgh 12124,
+12131 and 12150, Denver 13100 and 13112.
+
+*The tail of the report formula.* "…Report of the Committee on Innovation … for October 21st, 2026.
+With an affirmative recommendation, Bill 975, …": the speech model ended the sentence early, and the
+bill after the comma was taken for a bill named in passing. A sentence that opens with "with an
+affirmative (or negative) recommendation" is read from the words after it. Support: one roll call, one
+row (12124). It is a patch until another meeting has it; the formula itself is said for every
+committee at every meeting of this council.
+
+*Calls the spelling does not settle.* The first two names of Pittsburgh's roll are the two the speech
+model writes worst ("Mr. Chairman?" and "Mr. Buckler?" for Charland and Coghill; "Ronco?"), and the
+reader gave a place in the calling order only to one unreadable name at a time. Now two or more such
+calls in a row take the places of the members due there, when the calling order has exactly as many
+members due as there are calls and every roll call that covers the gap agrees. A call with a title
+and an answer is taken as a call; a name with no title, or an answer with no name, is given a place
+only when the member due there answered in the roll call before or after. Two smaller readings go
+with it: an honorific and an office word with an answer straight after ("Mr. Chairman? Aye.") is a
+call of somebody, and one bare answer between the request for the roll and the first name ("…take the
+roll? Aye. Ronco? Aye. Miss Gross?") is the answer to a first call whose name was lost. Support: two
+vote roll calls in one meeting (12131, 28 member votes) and one attendance roll call (Oakland 9538,
+two members now read as present, no vote changed); in three more roll calls (Pittsburgh 12200 twice,
+Oakland 9559 once) the rule arrives at the members the reader already had.
+
+*A count stated for a list of bills.* "So on Bill 847, 5 ayes, 4 nos. And on bills 982, 983, 984, 985,
+986, 987, and 994, 9 ayes." The second count was kept for the first bill of its list only. It is now
+the count of each bill listed, and of the bills decided together when every one of them was listed
+with it. Support: one roll call in one meeting (12124, fourteen member votes): a patch until another
+meeting has it.
+
+All twenty-one development meetings were read from files before and after (`npx tsx eval/local.ts`):
+468 of 655 rows found before and 486 after; 4,657 of 6,486 member votes right before and 4,768 after;
+15 wrong before and 15 after, the same fifteen, and wrong votes rise in no meeting; 216 blank before
+and 267 after, because 72 votes that were in rows not found are now in rows found with every vote
+blank. The three meetings studied: 12131 from 14 to 21 of 21 rows and from 71 to 99 of 189 votes
+right, with 90 blank; 12124 from 9 to 19 of 19 rows and from 81 to 164 of 171 votes right, with 7
+blank; 12138 from 9 to 10 of 10 rows, its votes as they were. The other eighteen meetings are scored
+exactly as before, and except for the attendance roll call named above are read the same, roll call
+for roll call.
+
+What stays blank, and why. In 12131, 63 votes are in the three roll calls with no names. 26 are two
+members who were called and not heard in a roll call with no count announced; the clerk has one of
+them aye and the other absent, so no rule could fill both. One is a member the clerk did not call,
+again with no count. In 12124 the first roll call is broken off after its first answer ("Mr. Charlan.
+No on 847.") by half a minute of talk, and when it is taken up again "No on 847. No on 847." is said
+by nobody the words name. The reader leaves every member blank on that one bill except the two who
+say their own no, and decides the other seven bills: one bill's votes lost where eight bills were.
+The clerk's count for the bill (5 ayes, 4 noes) does not settle the seven, because with the first
+call lost the fourth no could be the member not heard or any member who answered a bare aye. In 12138
+the 26 blanks are the roll call with no names (9) and members whose names are in none of three roll
+calls that each announce "8 ayes" with seven names heard (17). The five wrong votes of 12138 are still
+the one "Mr. Coghill? Aye." that the clerk's record contradicts; nothing in the words speaks against
+it.
+
+One thing to know about how this was done: a script that counted how file numbers are written read
+every file in `data/agenda/`, and two of them (Pittsburgh 12116 and Oakland 9548) are not among the
+twenty-one development meetings. It printed how many file numbers each has and how many begin with a
+zero. Their transcripts and records were not opened.

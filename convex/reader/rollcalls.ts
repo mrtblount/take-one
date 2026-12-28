@@ -9,7 +9,7 @@ import { answerOf, isAyeOrNo, soundsLike } from "./answers";
 import { countAt, readAnnouncement, resultIn, type ReadAnnouncement } from "./announcement";
 import { acceptable, blankCall, isAnswerSentence, parseCalls, tryCall, type ParsedCall } from "./calls";
 import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evidence, type Settled } from "./count";
-import { nameIndex, type NameIndex } from "./names";
+import { isTitle, nameIndex, type NameIndex } from "./names";
 import { readNotes, type NotesRead } from "./noted";
 import { clock, fingerprint, plain, sentenceEnd, spanOf, startsSentence, textOf, tokenize, type Tokens } from "./text";
 import { asksForTheRoll, findUnnamedRollCalls } from "./unnamed";
@@ -412,12 +412,9 @@ function resolveRuns(draft: Draft, references: string[][], identified: Set<strin
       const q = after === null ? reference.length : reference.indexOf(after);
       if ((before !== null && p < 0) || (after !== null && q < 0) || p >= q) continue;
       const between = reference.slice(p + 1, q).filter((id) => !identified.has(id));
-      if (due === null || (between.length > due.length && inOrderWithin(due, between))) {
-        if (due !== null && !inOrderWithin(due, between)) agreed = false;
-        due = between;
-      } else if (!inOrderWithin(between, due)) {
-        agreed = false;
-      }
+      // The longest list of members due there is the one to go by; a shorter one has to fit inside it.
+      if (due === null || (between.length > due.length && inOrderWithin(due, between))) due = between;
+      else if (!inOrderWithin(between, due)) agreed = false;
     }
     if (due === null || !agreed || due.length !== run.length) continue;
     const members: string[] = due;
@@ -584,6 +581,8 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     for (const call of draft.calls) {
       if (call.memberId === null || call.orphan || call.calledAs.length === 0) continue;
       const key = plain(call.calledAs);
+      // An office word in a name's place ("Mr. Chairman?") is not a spelling of anybody.
+      if (isTitle(key)) continue;
       const known = learned.get(key);
       learned.set(key, known === undefined || known === call.memberId ? call.memberId : null);
     }
