@@ -635,3 +635,19 @@ cut at the committee report, written in the first round, did not recognise the c
 development meetings it is 2 of 641. So Pittsburgh's 82 of 86 is true of the clerk's rows and hides
 sixty bills that a flyer would have called passed. The scorer is being changed to count these in
 every table.
+
+**2026-12-28, 03:45 Eastern. A fresh set showed 45 wrong votes in one meeting, and that meeting is
+opened.** Eight Oakland meetings of late 2025, whose members are today's, were fetched after the
+locked run to be scored and never studied. Read from files by the reader of the locked run, their
+total was 218 of 304 decisions found and 48 wrong votes, far more than anywhere else. Counted by
+member and by meeting without reading any of them: 45 of the 48 are in one meeting (9376, 15 July
+2025), and 44 of those are one member recorded "aye" where the reader says "no". That is too
+serious to leave unread, so 9376 is opened and is a development meeting from here; the other seven
+stay unstudied. The cause: at 0:11:18 the council votes on a motion "for item 5.21 to be withdrawn
+from the consent calendar", 5 ayes, 2 noes, 1 excused. The second round's rule ties a motion that
+speaks of the consent calendar to the agenda's whole consent section, so the reader took this roll
+call for the vote on the calendar and gave its two noes to 49 items. The rule that carried to the
+unseen sets is the same rule that does this. It is being changed so that a roll call decides the
+calendar only when its motion is to adopt it. The reader with this fault has been on the live site
+since 03:07; no meeting there was read by it but Denver's of 30 November, which has no consent
+calendar.
