@@ -185,9 +185,9 @@ export function Honest() {
   return (
     <div className="made">
       <p>
-        These are the House Clerk&rsquo;s and the Senate&rsquo;s own files,
-        copied every hour. No model reads or writes any of it, and there are no
-        voices here.
+        These are the House Clerk&rsquo;s and the Senate&rsquo;s own files, as
+        they stood on December 28, 2026. No model reads or writes any of it, and
+        there are no voices here.
       </p>
       {newest?.house && newest.senate && (
         <p>

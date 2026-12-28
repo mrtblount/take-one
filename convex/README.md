@@ -53,8 +53,8 @@ down, and the pole lists it with what the record says.
 | `presence.ts` | Who is standing at a pole right now. |
 | `http.ts` | A share page for each tab, AssemblyAI's callback, the record for agents, and the site itself. |
 | `mcp.ts`, `mcp/` | The record for agents: an open, read-only MCP server at `POST /mcp` with nine tools, limited per caller address. Written by hand, because Convex's own MCP component is for apps where people sign in. |
-| `legistar.ts`, `crons.ts` | Every night, new meetings on each clerk's public calendar are listed as waiting for a recording. |
-| `uscongress.ts`, `rollcall/` | Congress: every roll call of the House and the Senate, copied from the chambers' own files each hour and counted against their totals. No recording and no model. On the site it hangs on the Washington pole at the end of every state's street. |
+| `legistar.ts`, `crons.ts` | New meetings on each clerk's public calendar are listed as waiting for a recording. It ran every night until 2026-12-28; both scheduled jobs are switched off in `crons.ts`. |
+| `uscongress.ts`, `rollcall/` | Congress: every roll call of the House and the Senate, copied from the chambers' own files and counted against their totals. It looked every hour until 2026-12-28. No recording and no model. On the site it hangs on the Washington pole at the end of every state's street. |
 | `schema.ts`, `states.ts`, `views.ts` | The tables, the states a flyer can be in, and the shapes the pages receive. |
 
 ## Components, each with a job
