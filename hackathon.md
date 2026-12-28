@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** anthropic/claude-sonnet-5.6 (Convex AI Gateway, writes headlines and picks quotes); assemblyai/universal-3-6-pro, elevenlabs/scribe-v2 and openai/whisper-large-v3-turbo (speech to text, Convex AI Gateway); assemblyai-stt-3-7 (AssemblyAI's own API, off until a key is set)
 - **Started:** 2026-12-24T19:21:34Z
-- **Last updated:** 2026-12-27T23:13:40Z
+- **Last updated:** 2026-12-28T08:30:00Z
 
 ## Partner evidence
 
@@ -138,3 +138,17 @@ state is a street: its councils' poles, then Washington, where the state's senat
 representatives hang a flyer per roll call with their printed votes (`src/street/`,
 `src/congress/`). Pointing at a thing says what it is, moving between poles is animated, and torn
 tabs go back (`src/tip/`, `src/styles/going.css`). Front end only: the queries did not change.
+
+### 2026-12-28 - b702f41
+The real test was run, once. Twelve meetings chosen before the reader was written were read blind
+by the deployed pipeline and scored against the clerks' own records: 236 of 393 decisions found,
+2,358 of 3,995 member votes right, 5 wrong (`eval/results/locked.json`). It is published as it
+fell, with its causes and with sixty bills the score does not count (`README.md`, the how-it-works
+page). Two rehearsals on 39 other meetings came first, and the two unseen sets among them had said
+93 in 100; `eval/README.md` dates every step. The reader was revised nine times on the way
+(`convex/reader/consent.ts`, `unnamed.ts`, `count.ts`), and the recordings are fetched by the
+app's own script (`scripts/fetch-recording.mjs`). Also live: a torn tab's card fits any window and
+a long quote scrolls inside it, following the voice (`src/tear/Roll.tsx`, `src/tear/follow.ts`);
+a second speech model hears every printed quote and the tab marks a different word of substance
+(`convex/quotes.ts`); Sentry receives the nightly check-in and errors from both deployments
+(`convex/sentry.ts`).
