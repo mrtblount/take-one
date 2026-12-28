@@ -1160,3 +1160,18 @@ numbers (three accidents in 12124). The roll-call rules of the first, parked hal
 name out of the clerk's calling order; and five more) were written before Pittsburgh's third round
 and rosters by date changed the same lines; they are not in this change and stay in commit
 `2ee6dab`.
+
+**2026-12-28, 05:05 Eastern. Sixteen Denver meetings of April to August 2026: eight to study, eight
+kept unseen, and one of the unseen opened for 56 wrong votes.** With rosters by date, meetings from
+before a change of member can be read. Sixteen Denver meetings from 6 April to 3 August 2026 were
+fetched and transcribed: eight to be studied and eight, interleaved with them by date, to be scored
+in total only. Read from files by the reader as it stands on main, the eight to study give 215 of
+292 decisions found, 2,579 of 3,796 votes right, 6 wrong, 210 blank; the eight unseen 317 of 362
+found, 3,964 of 4,706 right and 58 wrong. Counted by member and by meeting without reading them,
+56 of the 58 are in one meeting (12714, 18 May 2026): two members exchanged, one recorded "aye"
+and read as absent, the other recorded absent and read as "aye", on the 28 bills of one block vote.
+That is opened here and is a development meeting from now; the other seven stay unseen. What the
+words have at 0:56:56: eleven names called and answered "aye", one member's name written as "I'll
+be the next." with no answer after it, one member not called, and "12 ayes" announced. The twelfth
+aye belongs to one of two members and the reader gave it to the wrong one. At the opening roll
+call of the same meeting the one it took for present had been called and had not answered.

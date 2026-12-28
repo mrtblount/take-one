@@ -1,0 +1,610 @@
+{
+ "client": "denver",
+ "eventId": 12817,
+ "date": "2026-07-20",
+ "body": "City Council",
+ "mediaId": "20296",
+ "sourceUrl": "https://denver.legistar.com/MeetingDetail.aspx?LEGID=12817&GID=655&G=928A1C29-26D7-4A5D-8DD4-947A533B1CC6",
+ "lines": [
+  {
+   "id": "235783",
+   "order": 1,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PLEDGE OF ALLEGIANCE",
+   "matterType": null
+  },
+  {
+   "id": "235784",
+   "order": 2,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "LAND ACKNOWLEDGEMENT",
+   "matterType": null
+  },
+  {
+   "id": "235785",
+   "order": 3,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ROLL CALL",
+   "matterType": null
+  },
+  {
+   "id": "235786",
+   "order": 4,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ELECTION OF COUNCIL PRESIDENT AND COUNCIL PRESIDENT PRO-TEM",
+   "matterType": null
+  },
+  {
+   "id": "235787",
+   "order": 5,
+   "agendaNumber": null,
+   "fileNumber": "26-1051",
+   "title": "Election of Council President",
+   "matterType": "Nomination"
+  },
+  {
+   "id": "235788",
+   "order": 6,
+   "agendaNumber": null,
+   "fileNumber": "26-1052",
+   "title": "Election of Council President Pro-Tem",
+   "matterType": "Nomination"
+  },
+  {
+   "id": "235789",
+   "order": 7,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "APPROVAL OF THE MINUTES",
+   "matterType": null
+  },
+  {
+   "id": "235790",
+   "order": 8,
+   "agendaNumber": null,
+   "fileNumber": "26-1046",
+   "title": "Minutes of Monday, July 13, 2026",
+   "matterType": "Approved Minutes"
+  },
+  {
+   "id": "235791",
+   "order": 9,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCIL ANNOUNCEMENTS",
+   "matterType": null
+  },
+  {
+   "id": "235792",
+   "order": 10,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRESENTATIONS",
+   "matterType": null
+  },
+  {
+   "id": "235793",
+   "order": 11,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COMMUNICATIONS",
+   "matterType": null
+  },
+  {
+   "id": "235794",
+   "order": 12,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS",
+   "matterType": null
+  },
+  {
+   "id": "235855",
+   "order": 13,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS - CONSENT",
+   "matterType": null
+  },
+  {
+   "id": "235795",
+   "order": 14,
+   "agendaNumber": null,
+   "fileNumber": "26-1050",
+   "title": "A Proclamation Honoring the Contributions of HBCU Alumni in Denver",
+   "matterType": "Proclamation"
+  },
+  {
+   "id": "235828",
+   "order": 15,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RECAP OF BILLS TO BE CALLED OUT",
+   "matterType": null
+  },
+  {
+   "id": "235856",
+   "order": 16,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "235796",
+   "order": 17,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RESOLUTIONS",
+   "matterType": null
+  },
+  {
+   "id": "235797",
+   "order": 18,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "235798",
+   "order": 19,
+   "agendaNumber": null,
+   "fileNumber": "26-0991",
+   "title": "A resolution approving a proposed License Agreement between the City and County of Denver and HEF-P Denver, LLC for access to install and maintain electric vehicle charging stations and provide electric vehicles at 7301 E. Jewell Avenue, Denver, CO, 80231, for the Department of Transportation and Infrastructure, in Indian Creek, in Council District 6. Approves a License Agreement with HEF-P Denver, LLC, for $0 with an end date of 9 years from mutual execution of the agreement for access to install and maintain electric vehicle charging stations and provide electric vehicles at 7301 E. Jewell Avenue, Denver, CO, 80231, for the Department of Transportation and Infrastructure, in Indian Creek, in Council District 6 (FINAN-202685011-00). The last regularly scheduled Council meeting within the 30-day review period is on 8-10-2026. The Committee approved filing this item at its meeting on 7-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "235799",
+   "order": 20,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Governance and Intergovernmental Relations Committee",
+   "matterType": null
+  },
+  {
+   "id": "235800",
+   "order": 21,
+   "agendaNumber": null,
+   "fileNumber": "26-0911",
+   "title": "A resolution approving the Mayor’s reappointment to the Denver Latino Commission (DLC). Approves the Mayor’s reappointment of Jose Aguilar to the Denver Latino Commission (DLC) for a term from 7-17-2026 through 7-17-2028 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 6-23-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "235801",
+   "order": 22,
+   "agendaNumber": null,
+   "fileNumber": "26-0989",
+   "title": "A resolution approving a proposed Amendatory Agreement between the City and County of Denver and Submittable Holdings Inc. to allow HOST and Arts & Venues access to the Citywide Grants Management software. Amends a contract with Submittable Holdings Inc. to add $845,557.62 for a new contract total of $2,531,437.62 to allow HOST and Arts & Venues access to the Citywide Grants Management software. No change in term, citywide (TECHS-202371318-01 / TECHS-202684579-01). The last regularly scheduled Council meeting within the 30-day review period is on 8-10-2026. The Committee approved filing this item at its meeting on 7-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "235857",
+   "order": 23,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "235802",
+   "order": 24,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Health and Safety Committee",
+   "matterType": null
+  },
+  {
+   "id": "235803",
+   "order": 25,
+   "agendaNumber": null,
+   "fileNumber": "26-0975",
+   "title": "A resolution approving a proposed Amendatory Agreement between the City and County of Denver and Waste Management Disposal Service of Colorado, Inc. for the operation of a concrete and asphalt recycling facility at the City-owned DADS landfill in Arapahoe County. Amends a contract with WASTE MANAGEMENT DISPOSAL SERVICES OF COLORADO, INC. to add two years for a new contract end date of 07-31-2028 for the operation of a concrete and asphalt recycling facility at the City-owned DADS landfill in Arapahoe County, which is operated by Waste Management Disposal Services of Colorado, Inc. No change to contract amount, citywide (ESEQD- 202368102-00/ESEQD-202684005-01). The last regularly scheduled Council meeting within the 30-day review period is on 8-10-2026. The Committee approved filing this item at its meeting on 7-8-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "235804",
+   "order": 26,
+   "agendaNumber": null,
+   "fileNumber": "26-0976",
+   "title": "A resolution approving a proposed Second Amendatory Agreement between the City and County of Denver and Waste Management of Colorado, Inc. to extend the term of the agreement establishing rates and payment structure of water usage by third parties. Amends a contract with WASTE MANAGEMENT OF COLORADO, INC. to add five years for a new end date of 06-03-2031 to establish rates for water usage by third parties and establish the payment split between the City and Waste Management. No change to contract amount, citywide (ESEQD-201309599-00/ESEQD-202684404-02). The last regularly scheduled Council meeting within the 30-day review period is on 8-10-2026. The Committee approved filing this item at its meeting on 7-8-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "235805",
+   "order": 27,
+   "agendaNumber": null,
+   "fileNumber": "26-0982",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Apex Companies, LLC for the management and project oversight of services involving the inspection, abatement, and mitigation of asbestos-containing materials, lead, indoor air quality matters, and related services. Approves a contract with Apex Companies LLC for up to $2,000,000.00 for a contract term of 1-1-2026 through 12-31-2030 to perform asbestos inspection and management, lead inspection and management, indoor air quality, radon, and industrial hygiene support, asbestos abatement and mitigation project oversight support, emergency response support, and environmental litigation support/expert technical analysis, citywide (ESEQD- 202582797-00). The last regularly scheduled Council meeting within the 30-day review period is on 8-10-2026. The Committee approved filing this item at its meeting on 7-8-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "235806",
+   "order": 28,
+   "agendaNumber": null,
+   "fileNumber": "26-0983",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Ayuda Companies for the management and project oversight of services involving the inspection, abatement, and mitigation of asbestos-containing materials, lead, indoor air quality matters, and related services. Approves a contract with Ayuda Companies for up to $2,000,000.00 for a contract term of 1-1-2026 through 12-31-2030 to perform asbestos inspection and management, lead inspection and management, indoor air quality, radon, and industrial hygiene support, asbestos abatement and mitigation project oversight support, emergency response support, and environmental litigation support/expert technical analysis, citywide (ESEQD-202582796-00). The last regularly scheduled Council meeting within the 30-day review period is on 8-10-2026. The Committee approved filing this item at its meeting on 7-8-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "235807",
+   "order": 29,
+   "agendaNumber": null,
+   "fileNumber": "26-0984",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Environmental Technical Solutions, LLC for the management and project oversight of services involving the inspection, abatement, and mitigation of asbestos-containing materials, lead, indoor air quality matters, and related services. Approves a contract with Environmental Technical Solutions LLC for up to $2,000,000.00 for a contract term of 1-1-2026 through 12-31-2030 to perform asbestos inspection and management, lead inspection and management, indoor air quality, radon, and industrial hygiene support, asbestos abatement and mitigation project oversight support, emergency response support, and environmental litigation support/expert technical analysis, citywide (ESEQD-202582794-00). The last regularly scheduled Council meeting within the 30-day review period is on 8-10-2026. The Committee approved filing this item at its meeting on 7-8-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "235808",
+   "order": 30,
+   "agendaNumber": null,
+   "fileNumber": "26-0985",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Schafer Environmental Consulting Inc. for the management and project oversight of services involving the inspection, abatement, and mitigation of asbestos-containing materials, lead, indoor air quality matters, and related services. Approves a contract with Schafer Environmental Consulting Inc. for up to $1,500,000.00 for a contract term of 1-1-2026 through 12-31-2030 to perform asbestos inspection and management, lead inspection and management, indoor air quality, radon, and industrial hygiene support, asbestos abatement and mitigation project oversight support, emergency response support, and environmental litigation support/expert technical analysis, citywide (ESEQD-202682965-00). The last regularly scheduled Council meeting within the 30-day review period is on 8-10-2026. The Committee approved filing this item at its meeting on 7-8-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "235809",
+   "order": 31,
+   "agendaNumber": null,
+   "fileNumber": "26-0986",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Set Environmental, Inc. for the management and project oversight of services involving the inspection, abatement, and mitigation of asbestos-containing materials, lead, indoor air quality matters, and related services. Approves a contract with Set Environmental Inc. dba Foothills Environmental for up to $1,500,000.00 for a contract term of 1-1-2026 through 12-31-2030 to perform asbestos inspection and management, lead inspection and management, indoor air quality, radon, and industrial hygiene support, asbestos abatement and mitigation project oversight support, emergency response support, and environmental litigation support/expert technical analysis, citywide (ESEQD-202682964-00). The last regularly scheduled Council meeting within the 30-day review period is on 8-10-2026. The Committee approved filing this item at its meeting on 7-8-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "235810",
+   "order": 32,
+   "agendaNumber": null,
+   "fileNumber": "26-0987",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and The Vertex Companies, LLC for the management and project oversight of services involving the inspection, abatement, and mitigation of asbestos-containing materials, lead, indoor air quality matters and related services. Approves a contract with The Vertex Companies for up to $1,500,000.00 for a contract term of 1-1-2026 through 12-31-2030 to perform asbestos inspection and management, lead inspection and management, indoor air quality, radon, and industrial hygiene support, asbestos abatement and mitigation project oversight support, emergency response support, and environmental litigation support/expert technical analysis, citywide (ESEQD-202682966-00). The last regularly scheduled Council meeting within the 30-day review period is on 8-10-2026. The Committee approved filing this item at its meeting on 7-8-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "235811",
+   "order": 33,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Transportation and Infrastructure Committee",
+   "matterType": null
+  },
+  {
+   "id": "235812",
+   "order": 34,
+   "agendaNumber": null,
+   "fileNumber": "26-0942",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and SSP America DEN C Center West, LLC to design, build, and manage a Broncos Mile High Grill concession, on Concourse B, at Denver International Airport. Approving a proposed Agreement between the City and County of Denver and SSP America DEN C Center West, LLC d/b/a Broncos Mile High Grill for guaranteed rent (i.e. Minimum Annual Guarantee (MAG)) of $2,388,755.00 plus the Percentage Fee of gross sales, 17% Food & Beverage Sales, 19% Alcohol Sales if the Percentage Fee exceeds MAG and for twelve (12) years to design, build, and manage a Food & Beverage location on Concourse B, Concourse level Southwest quadrant at Denver International Airport, in Council District 11 (PLANE-202474796). The last regularly scheduled Council meeting within the 30-day review period is on 8-3-2026. The Committee approved filing this item at its meeting on 7-1-2026. This item was called out at the 7-13-2026 meeting for a one-week postponement to the next regular Council meeting on 7-20-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "235813",
+   "order": 35,
+   "agendaNumber": null,
+   "fileNumber": "26-0949",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and SSP America DEN C Center West, LLC to design, build, and manage a JAX Seafood House concession, on Concourse C, at Denver International Airport. Approves a concession agreement with SSP America DEN C Center West, LLC d/b/a JAX Seafood House guaranteed rent (i.e. Minimum Annual Guarantee (MAG)) of $2,093,082.50 plus the Percentage Fee of gross sales, 16.5% Food & Beverage Sales, 18% Alcohol Sales if the Percentage Fee exceeds MAG and for twelve (12) years to design, build, and manage a Food & Beverage location on Concourse C Concourse level Northeast quadrant at Denver International Airport, in Council District 11 (PLANE-202475246). The last regularly scheduled Council meeting within the 30-day review period is on 8-3-2026. The Committee approved filing this item at its meeting on 7-1-2026. This item was called out at the 7-13-2026 meeting for a one-week postponement to the next regular Council meeting on 7-20-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "235814",
+   "order": 36,
+   "agendaNumber": null,
+   "fileNumber": "26-0977",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and FRANSEN-PITTMAN CONSTRUCTION CO., INC. for the construction of the renovation of the Loretto Heights Theater located at 3001 South Federal Boulevard, Denver, CO 80236, in Council District 2. Approves a contract with FRANSEN-PITTMAN CONSTRUCTION CO., INC. for $45,482,688.00 with a term of NTP + 567 Days for the construction of the renovation of the Loretto Heights Theater located at 3001 South Federal Boulevard, Denver, CO 80236, in Council District 2 (DOTI-202683619). The last regularly scheduled Council meeting within the 30-day review period is on 8-10-2026. The Committee approved filing this item at its meeting on 7-8-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "235815",
+   "order": 37,
+   "agendaNumber": null,
+   "fileNumber": "26-0979",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Gresham Smith for On-Call Wayfinding Design services to support signage and wayfinding at Denver International Airport. Approves a contract with Gresham Smith for $1,025,000.00 and for three years, with two one-year options to extend, for On-Call Wayfinding Design services to support signage and wayfinding at Denver International Airport, in Council District 11 (PLANE-202684055). The last regularly scheduled Council meeting within the 30-day review period is on 8-10-2026. The Committee approved filing this item at its meeting on 7-8-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "235816",
+   "order": 38,
+   "agendaNumber": null,
+   "fileNumber": "26-0980",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and M. ARTHUR GENSLER, JR. AND ASSOCIATES, INC. for On-Call Wayfinding Design services to support signage and wayfinding at Denver International Airport. Approves a contract with M. Arthur Gensler Jr. & Associates, Inc. for $1,025,000.00 and for three years, with two one-year options to extend, for On-Call Wayfinding Design services to support signage and wayfinding at Denver International Airport, in Council District 11 (PLANE-202579584). The last regularly scheduled Council meeting within the 30-day review period is on 8-10-2026. The Committee approved filing this item at its meeting on 7-8-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "235817",
+   "order": 39,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "BILLS FOR INTRODUCTION",
+   "matterType": null
+  },
+  {
+   "id": "235818",
+   "order": 40,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Governance and Intergovernmental Relations Committee",
+   "matterType": null
+  },
+  {
+   "id": "235819",
+   "order": 41,
+   "agendaNumber": null,
+   "fileNumber": "26-0970",
+   "title": "A bill for an ordinance submitting to a vote of registered electors of the City and County of Denver at the general election to be held on November 3, 2026 the question of the granting of a franchise to Public Service Company of Colorado, and approving a Franchise Agreement therefor. A bill for an ordinance submitting to a vote of the qualified and registered electors of the City and County of Denver at a special municipal election to be held in conjunction with the general election of November 3, 2026, a proposed public franchise agreement with the Public Service Company of Colorado, DBA Xcel Energy, for a term through December 31, 2046. The Committee approved filing this item at its meeting on 6-30-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "235820",
+   "order": 42,
+   "agendaNumber": null,
+   "fileNumber": "26-0973",
+   "title": "A bill for an ordinance approving a proposed Denver Energy Partnership Agreement between the City and County of Denver and Public Service Company of Colorado, to progress commitments to sustainable, reliable, and affordable energy and joint energy leadership in Denver. A bill for an ordinance approving the Denver Energy Partnership Agreement with the Public Service Company of Colorado, DBA Xcel Energy, for a term through December 31, 2046, to progress commitments to sustainable, reliable, and affordable energy and joint energy leadership in Denver. The last regularly scheduled Council meeting within the 30-day review period is on 8-10-2026. The Committee approved filing this item at its meeting on 6-30-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "235821",
+   "order": 43,
+   "agendaNumber": null,
+   "fileNumber": "26-0974",
+   "title": "A bill for an ordinance approving a proposed Operating Agreement between the City and County of Denver and PUBLIC SERVICE COMPANY OF COLORADO, an Xcel Energy company, to provide utility services at Denver International Airport. A bill for an ordinance approving a proposed Operating Agreement with Public Service Company of Colorado, an Xcel Energy company (Xcel Energy) for utility services at Denver International Airport, in Council District 11. The last regularly scheduled Council meeting within the 30-day review period is on 8-10-2026. The Committee approved filing this item at its meeting on 6-30-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "235822",
+   "order": 44,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Health and Safety Committee",
+   "matterType": null
+  },
+  {
+   "id": "235823",
+   "order": 45,
+   "agendaNumber": null,
+   "fileNumber": "26-0978",
+   "title": "A bill for an ordinance approving a proposed Amendatory Agreement between the City and County of Denver and School District No. 1, to provide reliable healthy food access for Denver's children, as funded by the Healthy Food for Denver's Kids Initiative, serving Districts 1, 3, 6, 8, 9 and 10. Amends a grant agreement with School District No. 1 in the City and County of Denver and The State of Colorado (Denver Public School The Village CLA) to amend Exhibit A and Exhibit B in the contract and add $37,819.82 for a new contract total of $611,999.34 to provide reliable healthy food access for Denver’s children, as funded by the Healthy Food for Denver’s Kids Initiative, serving Districts 1, 3, 6, 8, 9 and 10. (ENVHL- 202580270-00/ENVHL-202684724-01). The last regularly scheduled Council meeting within the 30-day review period is on 8-10-2026. The Committee approved filing this item at its meeting on 7-8-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "235824",
+   "order": 46,
+   "agendaNumber": null,
+   "fileNumber": "26-0988",
+   "title": "A bill for an ordinance approving a proposed Amendatory Agreement between the City and County of Denver and Denver Health and Hospital Authority, to continue supporting the creation of the Family Connects program. Amends an Intergovernmental Agreement (IGA) with Denver Health and Hospital Authority to add 16 months for a new end date of 12-31-2027 to continue supporting the creation of the Family Connects program within the City and County of Denver which will connect parents of newborns to vital community resources through postpartum nurse home visits. No change to contract amount, citywide (SOCSV-202368942 / SOCSV-202684477-01). The last regularly scheduled Council meeting within the 30-day review period is on 8-10-2026. The Committee approved filing this item at its meeting on 7-8-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "235825",
+   "order": 47,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "South Platte River Committee",
+   "matterType": null
+  },
+  {
+   "id": "235826",
+   "order": 48,
+   "agendaNumber": null,
+   "fileNumber": "26-0981",
+   "title": "A bill for an ordinance vacating a portion of the right of way adjacent to Interstate 25 and South Santa Fe Drive, with reservations. Vacates a portion of the right-of-way adjacent to Interstate 25 and Santa Fe Dr, with reservations, in Council District 7. The last regularly scheduled Council meeting within the 30-day review period is on 8-10-2026. The Committee approved filing this item at its meeting on 7-8-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "235827",
+   "order": 49,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "BILLS FOR FINAL CONSIDERATION",
+   "matterType": null
+  },
+  {
+   "id": "235851",
+   "order": 50,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "235843",
+   "order": 51,
+   "agendaNumber": null,
+   "fileNumber": "26-0921",
+   "title": "A bill for an ordinance amending Chapters 6, 7, 12, 28, 32, and 53 of the Denver Revised Municipal Code repealing outdated amusement and cabaret license types, modernizing licensing provisions relating to entertainment licenses, updating application and license fees, and making conforming amendments to the Code. A bill for an ordinance amending Chapters 6, 7, 12, and 32, and 53 of the Denver Revised Municipal Code repealing outdated amusement and cabaret license types, modernizing licensing provisions relating to entertainment licenses, updating application and license fees, and making conforming amendments to the Code. The Committee approved filing this item at its meeting on 6-23-2026. This item was postponed at the 7-20-2026 meeting until 8-3-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "235844",
+   "order": 52,
+   "agendaNumber": null,
+   "fileNumber": "26-0925",
+   "title": "A bill for a Land Acquisition Ordinance designating certain properties as being required for public use and granting the authority to acquire through negotiated purchase or condemnation all or any portion of any property interest as needed for the construction of the Smith and Sandown over Quebec Street Bridges Project. This includes fee title and easement interests, access rights, improvements, buildings, fixtures, licenses, and permits as part of the Project. The Project is located at Smith Road and Sandown Road over North Quebec Street. Approves a Land Acquisition Ordinance designating certain properties as being required for public use and granting the authority to acquire through negotiated purchase or condemnation all or any portion of any property interest as needed for the installation of the Smith and Sandown over Quebec Bridge Project. This includes fee title and easement interests, access rights, improvements, buildings, fixtures, licenses, and permits as part of the project. The Project is located at the intersection of Smith Road and Sandown Road over North Quebec Street. The last regularly scheduled Council meeting within the 30-day review period is on 7-27-2026. The Committee approved filing this item at its meeting on 6-24-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "235845",
+   "order": 53,
+   "agendaNumber": null,
+   "fileNumber": "26-0926",
+   "title": "A bill for an ordinance amending Ordinance No. 591, Series of 2021, as amended by Ordinance No. 706, Series of 2021, as amended by Ordinance No. 1145, Series of 2021, as amended by Ordinance No. 1192, Series of 2021, as amended by Ordinance No. 374, Series of 2022, as amended by Ordinance No. 969, Series of 2022, as amended by Ordinance No. 1450, Series of 2022, as amended by Ordinance No. 0548, Series of 2023, as amended by Ordinance No. 1326, Series of 2023 as amended by Ordinance No. 1683, Series of 2023 as amended by Ordinance No. 0802, Series of 2024, as amended by Ordinance No. 1561, Series of 2024, as amended by Ordinance No. 1712, Series of 2025, to transfer cash from the ARPA Operating Grant Fund (11011) to the ARPA Capital Grant Fund (38395) for HOST Micro Communities Projects and to allocate interest earnings in the Administration Category to support ARPA-related personnel and administrative expenses through 2027. Amends Ordinance No. 591, Series of 2021, as amended by Ordinance No. 706, Series of 2021, as amended by Ordinance No. 1145, Series of 2021, as amended by Ordinance No. 1192, Series of 2021, as amended by Ordinance No. 374, Series of 2022, as amended by Ordinance No. 969, Series of 2022, as amended by Ordinance No. 1450, Series of 2022, as amended by Ordinance No. 0548, Series of 2023, as amended by Ordinance No. 1326, Series of 2023, as amended by Ordinance No. 1683, Series of 2023, as amended by Ordinance No. 0802, Series of 2024, as amended by Ordinance No. 1561, Series of 2024, as amended by Ordinance No. 1712, Series of 2025, to transfer cash from the ARPA Operating Grant Fund (11011) to the ARPA Capital Grant Fund (38395) for HOST Micro Communities Projects and to allocate interest earnings in the Administration Category to support ARPA-related personnel and federal grant software and related subscriptions through 2027. The Committee approved filing this item at its meeting on 6-23-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "235852",
+   "order": 54,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "235858",
+   "order": 55,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Governance and Intergovernmental Relations Committee",
+   "matterType": null
+  },
+  {
+   "id": "235846",
+   "order": 56,
+   "agendaNumber": null,
+   "fileNumber": "26-0864",
+   "title": "A bill for an ordinance submitting to a vote of the qualified and registered electors of the City and County of Denver at a special municipal election to be conducted at the same time and in conjunction with the general election on November 3, 2026, a proposed amendment to the Charter of the City and County of Denver to adjust the City and County’s budget and appropriation process. For an ordinance submitting to a vote of the qualified and registered electors of the City and County of Denver at a special municipal election to be conducted at the same time and in conjunction with the general election on November 3, 2026, a proposed amendment to the Charter of the City and County of Denver to adjust the City and County’s budget and appropriation process. The Committee approved filing this item at its meeting on 6-30-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "235847",
+   "order": 57,
+   "agendaNumber": null,
+   "fileNumber": "26-0867",
+   "title": "A bill for an ordinance amending Article II of Chapter 20 of the Denver Revised Municipal Code by adding procedures for the Mayor and City Council to consider and address changes in the City’s budget and requiring a community engagement process for budget planning. For an ordinance amending Article II of Chapter 20 of the Denver Revised Municipal Code by adding procedures for the Mayor and City Council to consider and address changes in the City’s budget and requiring a community engagement process for budget planning in a two-year budget term. The Committee approved filing this item at its meeting on 6-30-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "235859",
+   "order": 58,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "235853",
+   "order": 59,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "South Platte River Committee",
+   "matterType": null
+  },
+  {
+   "id": "235848",
+   "order": 60,
+   "agendaNumber": null,
+   "fileNumber": "26-0923",
+   "title": "A bill for an ordinance approving a proposed Intergovernmental Agreement between the City and County of Denver and Kroenke Sports and Entertainment Metropolitan District No. 2 and Kroenke Sports and Entertainment Metropolitan District No. 3, for designing, financing, and building the Wynkoop Crossing bridge over Speer Boulevard. The IGA provides for the future conveyance of easement(s) by the City to the Districts for the bridge landing area, in Council District 3. Approves a non-financial IGA with Kroenke Sports and Entertainment Metropolitan District No. 2 and Kroenke Sports and Entertainment Metropolitan District No. 3 for $0.00 and a contract term from the effective date to the anticipated completion date of the bridge, on or around April 29, 2029. The Districts are designing, financing, and building the Wynkoop Crossing bridge over Speer Boulevard. The IGA provides for the future conveyance of easement(s) by the City to the Districts for the bridge landing area, in Council District 3 (DOTI-202684460). The last regularly scheduled Council meeting within the 30-day review period is on 8-3-2026. The Committee approved filing this item at its meeting on 6-24-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "235849",
+   "order": 61,
+   "agendaNumber": null,
+   "fileNumber": "26-0956",
+   "title": "A bill for an ordinance approving a proposed Agreement between the City and County of Denver and Delgany Bridge Restoration, Inc., for the restoration and rehabilitation of the Delgany Bridge to meet current safety and other applicable standards, open it to public access and use, and provide for the long-term ownership and maintenance of the Bridge, in Council Districts 3 and 10. Approves a non-financial agreement with Delgany Bridge Restoration, Inc. for $0.00 and an end date with no expiration. The Parties wish to provide for the restoration and rehabilitation of the Bridge to meet current safety and other applicable standards (the “Bridge Rehabilitation”), open it to public access and use, and provide for the long-term ownership and maintenance of the Bridge, citywide (DOTI-202685017). The last regularly scheduled Council meeting within the 30-day review period is on 8-3-2026. The Committee approved filing this item at its meeting on 7-1-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "235850",
+   "order": 62,
+   "agendaNumber": null,
+   "fileNumber": "26-0990",
+   "title": "A bill for an ordinance approving a proposed First Amendment to a License Agreement between the City and County of Denver and Denver Health and Hospital Authority, for temporary additional parking stalls at the Castro Parking Garage, located at 2885 W 11th Ave, Denver, CO, 80204, in Sun Valley, Council District 3. Approves the First Amendment to a License Agreement with Denver Health and Hospital Authority, to add $41,550.00 for a new total of $86,550.00 and to add 3 months for a new end date of November 30, 2028, for temporary additional parking stalls at the Castro Parking Garage. The licensed parking area is separate from the site of Licensee’s Sam Sandos Westside Family Health Center expansion and renovations, and is being used solely to support parking for Licensee’s clients, patients, and employees during their construction, located at 2885 W 11th Ave, Denver, CO, 80204, in Sun Valley, Council District 3 (FINAN-202369363-00/FINAN-202684715-01). The last regularly scheduled Council meeting within the 30-day review period is on 8-3-2026. The Committee approved filing this item at its meeting on 7-8-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "235829",
+   "order": 63,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRE-RECESS ANNOUNCEMENT",
+   "matterType": null
+  },
+  {
+   "id": "235831",
+   "order": 64,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RECESS",
+   "matterType": null
+  },
+  {
+   "id": "235832",
+   "order": 65,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCIL RECONVENES AND RESUMES ITS REGULAR SESSION",
+   "matterType": null
+  },
+  {
+   "id": "235833",
+   "order": 66,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "UNFINISHED BUSINESS",
+   "matterType": null
+  },
+  {
+   "id": "235834",
+   "order": 67,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS",
+   "matterType": null
+  },
+  {
+   "id": "235860",
+   "order": 68,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "235839",
+   "order": 69,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRE-ADJOURNMENT ANNOUNCEMENT",
+   "matterType": null
+  },
+  {
+   "id": "235840",
+   "order": 70,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Council President Romero Campbell announced that on Monday, July 27, 2026, Council will hold a combined courtesy public hearing on Council Bill 26-0970, submitting to a vote of registered electors of the City and County of Denver at the general election to be held on November 3, 2026 the question of the granting of a franchise to Public Service Company of Colorado, and approving a Franchise Agreement therefor; Council Bill 26-0973, approving a proposed Denver Energy Partnership Agreement between the City and County of Denver and Public Service Company of Colorado, to progress commitments to sustainable, reliable, and affordable energy and joint energy leadership in Denver; and Council Bill 26-0974, approving a proposed Operating Agreement between the City and County of Denver and PUBLIC SERVICE COMPANY OF COLORADO, an Xcel Energy company, to provide utility services at Denver International Airport.",
+   "matterType": null
+  },
+  {
+   "id": "235841",
+   "order": 71,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ADJOURN",
+   "matterType": null
+  },
+  {
+   "id": "235842",
+   "order": 72,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PENDING",
+   "matterType": null
+  },
+  {
+   "id": "235854",
+   "order": 73,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "FOR 7-27-2026",
+   "matterType": null
+  },
+  {
+   "id": "235837",
+   "order": 74,
+   "agendaNumber": null,
+   "fileNumber": "26-0776",
+   "title": "A bill for an ordinance changing the zoning classification for 406 South Quitman Street in Westwood. Approves a map amendment to rezone property from E-SU-Dx to E-SU-B, located at 406 South Quitman Street, in Council District 3. The Committee approved filing this item at its meeting on 6-9-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "235838",
+   "order": 75,
+   "agendaNumber": null,
+   "fileNumber": "26-0777",
+   "title": "A bill for an ordinance changing the zoning classification for 4901 South Monaco Street in Southmoor Park. Approves a map amendment to rezone property from B-4 with Waivers, UO-1, UO-2 to S-MX-5, located at 4901 South Monaco Street, in Council District 4. The Committee approved filing this item at its meeting on 6-9-2026.",
+   "matterType": "Bill"
+  }
+ ]
+}
