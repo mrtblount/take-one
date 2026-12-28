@@ -196,7 +196,7 @@ React 19 and Vite, served from Convex static hosting. Everything else is Convex.
 | Partner | Job | Works before its key arrives? |
 |---|---|---|
 | AssemblyAI | Hears the recording: words and timings for hours of many voices, speaker labels, member names as key terms. | Words and timings, yes, through the Convex AI Gateway. Speaker labels and key terms need the key. |
-| Firecrawl | Reads the agenda and minutes pages and PDFs, so a flyer can say what an item does in plain words. | Yes, at low volume. |
+| Firecrawl | Reads the document a clerk attaches to an item, so a flyer can say what the item does in plain words. | Not without a key: Firecrawl refuses unkeyed calls from Convex's addresses (429). Found on 2026-12-28, when no live flyer turned out to have its document. |
 | Sentry | One trace per meeting across every step and model call; "this tab is wrong" is filed as feedback tied to the trace that made the tab; a monitor on the nightly job. | No. |
 
 No other partner is claimed unless it is doing real work in the app by submission.
@@ -213,7 +213,7 @@ No other partner is claimed unless it is doing real work in the app by submissio
 | `convex/corrections.ts` | "This is wrong": stored, and filed with Sentry. |
 | `convex/crons.ts` | The nightly calendar look. |
 | `convex/extract.ts` | The model steps (headline, remark choice), traced (Node). |
-| `convex/firecrawl.ts` | Agenda and minutes pages. |
+| `convex/firecrawl.ts` | The document attached to an item, read once and kept. |
 | `convex/flyers.ts` | The flyer's rules (state machine) and its functions. |
 | `convex/http.ts` | Share pages, webhooks, the static site. |
 | `convex/legistar.ts` | The clerk's record. |
