@@ -2,6 +2,7 @@ import type { TimedWord } from "../../convex/views";
 import { useClip, useMoment } from "../audio/usePlayer";
 import { Stamp } from "../flyer/Stamp";
 import { voteWord, type VoicedTab } from "../flyer/votes";
+import { Roll } from "./Roll";
 
 const NO_WORDS: TimedWord[] = [];
 /** After the last word there is a short gap, and then the clerk calls the member's name. */
@@ -31,17 +32,19 @@ export function Said({ tab }: { tab: VoicedTab }) {
   return (
     <div className="said" data-live={live || undefined}>
       {remark ? (
-        <blockquote className="said-words">
-          {words.map((word, i) => (
-            <Spoken
-              key={i}
-              toCome={i >= spoken}
-              now={live && !called && i === spoken - 1}
-            >
-              {`${word.w} `}
-            </Spoken>
-          ))}
-        </blockquote>
+        <Roll id={id} says={`What ${lastName} said. Scroll for the rest.`}>
+          <blockquote className="said-words">
+            {words.map((word, i) => (
+              <Spoken
+                key={i}
+                toCome={i >= spoken}
+                now={live && !called && i === spoken - 1}
+              >
+                {`${word.w} `}
+              </Spoken>
+            ))}
+          </blockquote>
+        </Roll>
       ) : (
         answer.saidBy === "member" && (
           <p className="said-none">
