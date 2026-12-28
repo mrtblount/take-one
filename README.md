@@ -43,8 +43,9 @@ live. On a first visit a few handwritten notes name the parts. They leave at the
   the vote and link to the chamber's own file.
 - **The sign** across the top of every page says where you are: the state, who votes, the meeting (in
   Congress, the day), and how many decisions are on the pole. Each part opens a list.
-- **Point at something** on a far pole, or reach it with the keyboard, and it says what it is: which
-  decision and how it came out, what a meeting decided, or who votes there.
+- **Rest the pointer on something** on a far pole, or reach it with the keyboard, and it says what it
+  is: which decision and how it came out, what a meeting decided, or who votes there. A pointer that
+  is only passing over it is not asked anything.
 - **Every vote** (`/votes/denver`) is one sheet per council: every decision down the side, every
   member across the top, and how each voted. A name narrows it to one member. A state's members of
   Congress have a sheet too (`/congress/co/votes`).

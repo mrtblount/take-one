@@ -4,6 +4,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type PointerEvent,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -12,14 +13,27 @@ import { Link, type LinkProps } from "react-router";
 import type { Paper } from "../../convex/views";
 import { Staple } from "../scene/Staple";
 import { placeOfTip, type Side } from "./place";
+import { onePaper, paperFor, watchPointer } from "./rest";
 
-/** A pointer on its way across is not asking. This is how long it has to rest, in milliseconds. */
-const REST = 90;
-/** Long enough to get from the thing to the paper beside it without the paper going. */
-const LINGER = 180;
+/** The one that is up. There is never more than one. */
+const papers = onePaper();
+const pointer = watchPointer();
+// Every move is seen, wherever on the page it is made, so that it is always known where the pointer was.
+if (typeof document !== "undefined")
+  document.addEventListener(
+    "pointermove",
+    (event) => {
+      if (event.pointerType !== "touch") pointer.moved(event);
+    },
+    { capture: true, passive: true },
+  );
 
-/** Takes down the one that is up. There is never more than one. */
-let takeDown: (() => void) | null = null;
+/** Whether the pointer, where it was last seen, is on this. */
+function isUnder(thing: HTMLElement) {
+  const at = pointer.at();
+  const top = at && document.elementFromPoint(at.x, at.y);
+  return !!top && thing.contains(top);
+}
 
 type Props = LinkProps & {
   /** What the thing is and where it leads. It is not drawn, and asks for nothing, until it is wanted. */
@@ -29,7 +43,10 @@ type Props = LinkProps & {
   side?: Side;
 };
 
-/** A link that says what it is on a scrap of paper beside it, to a pointer resting on it and to the keyboard. */
+/**
+ * A link that says what it is on a scrap of paper beside it, to a pointer that has come to rest on it and
+ * to the keyboard. When exactly is in rest.ts.
+ */
 export function TipLink({
   says,
   paper = "white",
@@ -39,17 +56,25 @@ export function TipLink({
 }: Props) {
   const id = useId();
   const thing = useRef<HTMLAnchorElement>(null);
-  const timer = useRef<number>(undefined);
   const [up, setUp] = useState(false);
-  const soon = (then: boolean, ms: number) => {
-    clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setUp(then), ms);
+  const [rest] = useState(() =>
+    paperFor({
+      up: () => setUp(true),
+      down: () => setUp(false),
+      warm: papers.warm,
+    }),
+  );
+  useEffect(() => rest.stop, [rest]);
+  // A finger has no way to rest on a thing without pressing it. And what the page puts under a pointer that
+  // is lying still was not pointed at: `moved` says which it was.
+  const pointed = (
+    event: PointerEvent<HTMLElement>,
+    moved: (seen: globalThis.PointerEvent) => boolean,
+  ) => {
+    const link = event.currentTarget;
+    if (event.pointerType !== "touch" && moved(event.nativeEvent))
+      rest.pointed({ x: event.clientX, y: event.clientY }, () => isUnder(link));
   };
-  const now = (then: boolean) => {
-    clearTimeout(timer.current);
-    setUp(then);
-  };
-  useEffect(() => () => clearTimeout(timer.current), []);
   return (
     <>
       <Link
@@ -57,19 +82,17 @@ export function TipLink({
         {...link}
         ref={thing}
         aria-describedby={up ? id : undefined}
-        onPointerEnter={({ pointerType }) => {
-          // A finger has no way to rest on a thing without pressing it.
-          if (pointerType !== "touch") soon(true, takeDown ? 0 : REST);
-        }}
-        onPointerLeave={() => soon(false, LINGER)}
+        onPointerEnter={(event) => pointed(event, pointer.came)}
+        onPointerMove={(event) => pointed(event, pointer.moved)}
+        onPointerLeave={rest.left}
         onFocus={({ target }) => {
-          if (target.matches(":focus-visible")) now(true);
+          if (target.matches(":focus-visible")) rest.focused();
         }}
-        onBlur={() => now(false)}
+        onBlur={rest.blurred}
         onClick={() => {
-          now(false);
+          rest.putDown();
           // One beside something else may still be up, and would be in the picture of the page being left.
-          takeDown?.();
+          papers.clear();
         }}
       >
         {children}
@@ -80,9 +103,10 @@ export function TipLink({
           thing={thing}
           paper={paper}
           side={side}
-          onStay={() => now(true)}
-          onLeave={() => soon(false, LINGER)}
-          onDown={() => now(false)}
+          onStay={rest.onPaper}
+          onLeave={rest.left}
+          onTaken={rest.taken}
+          onEscape={rest.putDown}
         >
           {says}
         </Tip>
@@ -99,7 +123,9 @@ type TipProps = {
   children: ReactNode;
   onStay: () => void;
   onLeave: () => void;
-  onDown: () => void;
+  /** Another thing's paper went up in its place. */
+  onTaken: () => void;
+  onEscape: () => void;
 };
 
 function Tip({
@@ -110,16 +136,14 @@ function Tip({
   children,
   onStay,
   onLeave,
-  onDown,
+  onTaken,
+  onEscape,
 }: TipProps) {
   const tip = useRef<HTMLDivElement>(null);
-  const down = useRef(onDown);
   useLayoutEffect(() => {
     const sheet = tip.current;
     if (!sheet) return;
-    const takeThisDown = () => down.current();
-    takeDown?.();
-    takeDown = takeThisDown;
+    papers.put(onTaken);
     // Over everything, so that no edge of the street cuts it off.
     sheet.showPopover();
     const place = () => {
@@ -142,19 +166,19 @@ function Tip({
     const grown = new ResizeObserver(place);
     grown.observe(sheet);
     const onKey = ({ key }: KeyboardEvent) => {
-      if (key === "Escape") takeThisDown();
+      if (key === "Escape") onEscape();
     };
     window.addEventListener("scroll", place, { capture: true, passive: true });
     window.addEventListener("resize", place);
     document.addEventListener("keydown", onKey);
     return () => {
-      if (takeDown === takeThisDown) takeDown = null;
+      papers.gone(onTaken);
       grown.disconnect();
       window.removeEventListener("scroll", place, { capture: true });
       window.removeEventListener("resize", place);
       document.removeEventListener("keydown", onKey);
     };
-  }, [thing, side]);
+  }, [thing, side, onTaken, onEscape]);
   return createPortal(
     <div
       ref={tip}

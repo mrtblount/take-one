@@ -37,12 +37,26 @@
    still lasts the whole move, and holds "gone" for the second half (see the keyframes). When it ended at half
    way instead, the old page stood back in place at full strength until the move was over: a picture takes its
    fill mode from its group, and `animation: none` on a group (below) leaves it with none. Asking for a fill
-   mode here instead would also work in Chrome, but Safari then keeps the finished animations for good. */
+   mode here instead would also work in Chrome, but Safari then keeps the finished animations for good.
+   An old picture's own style is "gone" as well, so it is only ever seen through its animation. Chrome draws
+   one more frame after the animations of a move are over, before it takes the pictures away, and in that
+   frame the old pole, its paper and the street beyond stood back in place at full strength: they are the
+   ones with no fill mode. Safari computes the same for a tenth of a second and more. */
 ::view-transition-old(*) {
   animation-name: gone-early;
+  opacity: 0;
 }
 ::view-transition-new(root) {
   animation-duration: 220ms;
+}
+/* A browser that starts the clock of a move before it has drawn the move's first frame is held at that frame
+   until it is drawing again, so that the move is seen from its beginning (src/street/Going.tsx). */
+[data-held] {
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation-play-state: paused;
+  }
 }
 /* The browser puts what is new to the page over what was there before. This is the order they belong in. */
 ::view-transition-group(near) {
@@ -123,6 +137,17 @@
   --comes: 46vh;
 }
 :is([data-going="newer"], [data-going="older"]) {
+  /* The pole and the street beyond it are the same before and after. Faded from one picture of itself into
+     the other, the pole went pale half way: the old picture is gone by then and the new one is not all there
+     yet. So neither is faded. The old picture is not drawn, and the new one is there from the start. */
+  &::view-transition-old(near),
+  &::view-transition-old(further) {
+    display: none;
+  }
+  &::view-transition-new(near),
+  &::view-transition-new(further) {
+    animation: none;
+  }
   &::view-transition-old(paper) {
     animation-name: leave-along;
   }
@@ -144,14 +169,37 @@
   }
 }
 
-/* Each way of leaving is over at 50% and stays so to the end. */
+/* A move waits for the paper it is going to (src/data/ahead.ts), but not for ever. Paper that was still on
+   its way when its pole was arrived at comes on by itself when it gets here, the way it would have come. */
+.stack[data-late] {
+  animation-duration: 440ms;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+  animation-fill-mode: backwards;
+}
+:is([data-going="newer"], [data-going="older"]) .stack[data-late] {
+  animation-name: come-along;
+}
+:is([data-going="on"], [data-going="back"]) .stack[data-late] {
+  animation-name: come-across;
+}
+[data-going="in"] .stack[data-late] {
+  animation-name: come-up;
+}
+
+/* Each way of leaving starts from all there, is over at 50% and stays so to the end. */
 @keyframes gone-early {
+  from {
+    opacity: 1;
+  }
   50%,
   to {
     opacity: 0;
   }
 }
 @keyframes leave-across {
+  from {
+    opacity: 1;
+  }
   50%,
   to {
     opacity: 0;
@@ -168,6 +216,9 @@
   }
 }
 @keyframes leave-along {
+  from {
+    opacity: 1;
+  }
   50%,
   to {
     opacity: 0;
@@ -193,6 +244,9 @@
   }
 }
 @keyframes step-back {
+  from {
+    opacity: 1;
+  }
   50%,
   to {
     opacity: 0;
@@ -203,7 +257,8 @@
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
-  ::view-transition-new(*) {
+  ::view-transition-new(*),
+  .stack[data-late] {
     animation: none !important;
   }
 }
