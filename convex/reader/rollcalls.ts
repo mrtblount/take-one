@@ -12,6 +12,7 @@ import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evide
 import { nameIndex, type NameIndex } from "./names";
 import { readNotes, type NotesRead } from "./noted";
 import { clock, fingerprint, plain, sentenceEnd, spanOf, startsSentence, textOf, tokenize, type Tokens } from "./text";
+import { findUnnamedRollCalls } from "./unnamed";
 
 /** A name followed at once by an answer, where the spelling alone identifies the member. */
 type Pair = { nameAt: number; answerAt: number; memberId: string };
@@ -24,6 +25,9 @@ const MIN_PAIRS = 3;
 const UNANNOUNCED = 30;
 
 const STATED_WORDS = new Set(["excused", "absent", "present", "recused"]);
+
+/** What is noted on a roll call in which no name could be read (unnamed.ts). */
+export const NO_NAMES = "No name could be read in this roll call: the roll was asked for and a result was announced, and the answers between them have no names.";
 
 /** Why nothing is stated for a member the clerk never called, in any roll call of the meeting. */
 export const NEVER_CALLED = "This member's name was not heard in any roll call of this meeting, so nothing is stated for them.";
@@ -240,6 +244,8 @@ type Draft = {
   ann: ReadAnnouncement | null;
   leadFrom: number;
   notes: string[];
+  /** No name could be read: the roll was asked for, bare answers followed, and a result was announced. */
+  unnamed?: boolean;
 };
 
 /** The members a roll call names, in the order called, as far as they are identified. */
@@ -440,6 +446,11 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     drafts.push({ start, end, firstAt: start, calls: parsed.calls, strays: parsed.strays, ann: null, leadFrom: start, notes: [] });
     floor = end;
   }
+  // 1b. Roll calls with no names: the roll is asked for, bare answers follow, a result is announced.
+  for (const bare of findUnnamedRollCalls(tok, names, drafts)) {
+    drafts.push({ start: bare.from, end: bare.to, firstAt: bare.from, calls: [], strays: [], ann: null, leadFrom: bare.from, notes: [NO_NAMES], unnamed: true });
+  }
+  drafts.sort((x, y) => x.start - y.start);
 
   // 2. The announcement after each, and the words that introduce it.
   for (let d = 0; d < drafts.length; d++) {
@@ -461,8 +472,13 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
         .map((draft, index) => ({ index, order: orderOf(draft) }))
         .filter((other) => other.index !== d && other.order.length >= MIN_PAIRS)
         .sort((x, y) => Math.abs(x.index - d) - Math.abs(y.index - d) || x.index - y.index);
-      // Who answered in the roll call before this one (or, for the first, the one after).
-      const neighbour = d > 0 ? drafts[d - 1] : drafts.length > 1 ? drafts[1] : null;
+      // Who answered in the roll call before this one (or, for the first, the one after). A roll call
+      // with no names says nothing about who answered, so the one beyond it is asked.
+      const named = (index: number, step: number): Draft | null => {
+        for (let k = index; k >= 0 && k < drafts.length; k += step) if (!drafts[k].unnamed) return drafts[k];
+        return null;
+      };
+      const neighbour = named(d - 1, -1) ?? named(d + 1, 1);
       const answeredNearby = neighbour ? new Set(neighbour.calls.filter((call) => call.memberId !== null && call.answer !== null && call.answer !== "absent" && call.answer !== "excused").map((call) => call.memberId as string)) : null;
       resolveByOrder(
         drafts[d],
@@ -547,6 +563,10 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       const index = callOf[m];
       // Never called in the whole meeting: not somebody the count can be short of.
       if (index === null && !calledSomewhere.has(member.id)) return { kind: "not-called", expected: false, unowned };
+      // In a roll call with no names nobody was heard being called, so nobody's absence from it says
+      // anything: every seated member may have answered. The count then settles a vote only when it
+      // needs them all ("9 ayes" of nine seated), and nobody is printed absent for not being named.
+      if (index === null && draft.unnamed) return { kind: "not-called", expected: true, unowned };
       if (index === null) return { kind: "not-called", expected: tookPart(m), unowned };
       const call = draft.calls[index];
       if (call.answer !== null) return { kind: "heard", answer: call.answer, word: call.heard, source: "call" };
