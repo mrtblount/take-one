@@ -74,6 +74,7 @@ const LIMITS = [
   "It needs a roll call. A voice vote has no individual voices to find.",
   "Three cities so far: Denver, Pittsburgh and Oakland. Thirty-seven meetings are up.",
   "A second speech model hearing a quote shows a doubt. It does not settle it. The printed words stay the first model's, the tab marks a word of substance the second heard differently, and Take One never says which is right. A smaller difference is kept and not marked, and a word both mishear the same way is not marked. The voice is the record.",
+  "No flyer has been written with its item's staff report yet. Firecrawl is wired in to read it and needs a key this site does not have, so the line under a headline comes from the agenda and from what was said.",
   "Outside Denver most tabs play only the roll call. A member's reasons are quoted only when code can tell whose turn it was.",
   "A motion that adopts only some of the items put to it sounds the same as one that adopts them all, unless it names its choice by the agenda's own mark. Where a clerk publishes a record, that flyer comes down.",
   "It fetches recordings although the cities' video host asks robots to stay out. Someone still has to start each meeting: nothing watches a council's calendar yet.",

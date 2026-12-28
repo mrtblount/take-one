@@ -13,7 +13,7 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
 import type { Brief } from "./billposter";
-import { traced } from "./sentry";
+import { reporting, Sentry, traced } from "./sentry";
 
 /** The model that writes: a fair headline, and the passage that states a member's position. */
 export const WRITER = "anthropic/claude-sonnet-5.6";
@@ -71,8 +71,20 @@ export const write = internalAction({
     const brief: Brief | null = await ctx.runQuery(internal.billposter.brief, { flyerId });
     // Items passed together keep a headline written by code: there is nothing to summarise and no debate.
     if (!brief || brief.kind === "together") return { kept: 0, refused: null, tries: 0 };
-    const background: string | null =
-      brief.background && brief.background.length >= 400 ? brief.background : await ctx.runAction(internal.firecrawl.readItem, { flyerId });
+    const read: { text: string | null; why: string; failed?: true } =
+      brief.background && brief.background.length >= 400
+        ? { text: brief.background, why: "kept" }
+        : await ctx.runAction(internal.firecrawl.readItem, { flyerId });
+    const background = read.text;
+    // The flyer is written all the same, from the agenda and the debate. A refusal is said aloud, so that
+    // a whole site of flyers without their documents cannot go unnoticed again.
+    if (read.failed) {
+      console.warn(`${brief.meetingKey}: a flyer is written without its item's document: ${read.why}`);
+      if (reporting()) {
+        Sentry.captureMessage(`A flyer was written without its item's document: ${read.why.replace(/\d+ characters/, "N characters")}`, "warning");
+        await Sentry.flush(2000);
+      }
+    }
 
     const members = [...new Set(brief.turns.map((turn) => turn.member))];
     const material = [
