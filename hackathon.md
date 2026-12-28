@@ -144,8 +144,8 @@ The real test was run, once. Twelve meetings chosen before the reader was writte
 by the deployed pipeline and scored against the clerks' own records: 236 of 393 decisions found,
 2,358 of 3,995 member votes right, 5 wrong (`eval/results/locked.json`). It is published as it
 fell, with its causes and with sixty bills the score does not count (`README.md`, the how-it-works
-page). Two rehearsals on 39 other meetings came first, and the two unseen sets among them had said
-93 in 100; `eval/README.md` dates every step. The reader was revised nine times on the way
+page). Thirty-nine other meetings were read first, and the eighteen of them that nobody had studied
+had said 93 in 100; `eval/README.md` dates every step. The reader was revised nine times on the way
 (`convex/reader/consent.ts`, `unnamed.ts`, `count.ts`), and the recordings are fetched by the
 app's own script (`scripts/fetch-recording.mjs`). Also live: a torn tab's card fits any window and
 a long quote scrolls inside it, following the voice (`src/tear/Roll.tsx`, `src/tear/follow.ts`);
