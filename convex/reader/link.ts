@@ -7,9 +7,10 @@
 
 import type { AgendaLine, LinkHow, MotionKind, RollCall, Span } from "./types";
 import { findHeadings, findReadings, findRefs, presentsOthers, sectionLines, type AgendaIndex, type Heading, type Ref } from "./agenda";
-import { resultIn } from "./announcement";
+import { countAt, resultIn } from "./announcement";
+import { isTitle, similarity, STRONG } from "./names";
 import { cleanNumber, readItemList } from "./noted";
-import { isNumeric, sentenceEnd, spanOf, textOf, type Tokens } from "./text";
+import { isNumeric, plain, sentenceEnd, smallNumber, spanOf, startsSentence, textOf, type Tokens } from "./text";
 
 export type LinkedItem = { lineId: string; fileNumber: string | null; how: LinkHow; evidence: Span };
 
@@ -77,6 +78,9 @@ export function motionKind(leadText: string, announcementText: string): MotionKi
   return "passage";
 }
 
+/** Sounds a speaker makes while finding their place. They say nothing, so a list of numbers runs on through them. */
+const HESITATIONS = new Set(["uh", "um", "er", "ah", "erm", "hmm"]);
+
 /** A run of file numbers read into a motion: "...in a block for the following items: all of Series 26, 1830, 1785, ..." */
 function findBlockList(tok: Tokens, index: AgendaIndex, from: number, to: number): { items: { lineId: string; at: number }[]; from: number; to: number; unknown: string[] } | null {
   let best: { numbers: { at: number; digits: string }[]; prefix: string | null } | null = null;
@@ -101,6 +105,8 @@ function findBlockList(tok: Tokens, index: AgendaIndex, from: number, to: number
       }
     }
     if (run.length > 0 && (tok.plain[i] === "and" || tok.plain[i] === "or")) continue;
+    // A hesitation in the middle of the list does not end it: "...1606, 1575, uh, 1583, 1334...".
+    if (run.length > 0 && HESITATIONS.has(tok.plain[i])) continue;
     close();
   }
   close();
@@ -145,6 +151,199 @@ function leftOut(tok: Tokens, index: AgendaIndex, from: number, to: number): { l
     }
   }
   return { lineIds, spans };
+}
+
+/** A sentence that announces a count and nothing else: "8 ayes.", "Uh, 6 ayes, 6 nays." */
+function isCountSentence(tok: Tokens, at: number): boolean {
+  const end = sentenceEnd(tok, at);
+  if (end - at > 8) return false;
+  let counts = 0;
+  let i = at;
+  while (i < end) {
+    const count = countAt(tok, i, end);
+    if (count) {
+      counts++;
+      i += count.length;
+    } else if (HESITATIONS.has(tok.plain[i]) || tok.plain[i] === "and") {
+      i++;
+    } else {
+      return false;
+    }
+  }
+  return counts > 0;
+}
+
+const MOTION_OUTCOMES = new Set(["passes", "passed", "carries", "carried", "fails", "failed"]);
+
+/**
+ * Whether the sentence starting at `at` closes a vote the way a clerk does: a count and nothing else
+ * ("8 ayes."), or "Motion passes with a vote of 6 ayes, 1 excused". A count in the middle of somebody's
+ * remarks ("it left committee with 3 ayes") is neither.
+ */
+function closesVote(tok: Tokens, at: number): boolean {
+  if (isCountSentence(tok, at)) return true;
+  const end = sentenceEnd(tok, at);
+  let i = at;
+  while (i < end && (tok.plain[i] === "the" || tok.plain[i] === "and" || HESITATIONS.has(tok.plain[i]))) i++;
+  if (i + 1 >= end || tok.plain[i] !== "motion" || !MOTION_OUTCOMES.has(tok.plain[i + 1])) return false;
+  for (let k = i + 2; k < end; k++) if (countAt(tok, k, end)) return true;
+  return false;
+}
+
+/** Position just past the last sentence between `from` and `to` that closes a vote, or `from` when there is none. */
+function lastVoteClose(tok: Tokens, from: number, to: number): number {
+  let closed = from;
+  for (let i = from; i < to; i++) {
+    if (startsSentence(tok, i) && closesVote(tok, i)) closed = Math.min(sentenceEnd(tok, i), to);
+  }
+  return closed;
+}
+
+/** "Withdraw" and "pull" as something a member does, and as something that has been done. */
+const TAKES_BACK = new Set(["withdraw", "withdraws", "withdrew", "withdrawing", "pull", "pulls", "pulled", "pulling"]);
+const TAKEN_BACK = new Set(["withdrawn", "pulled"]);
+const WHOSE = new Set(["this", "that", "the", "my", "our", "your", "his", "her", "their"]);
+const ITEM_WORDS = new Set(["amendment", "motion", "item", "bill", "resolution", "ordinance", "proclamation"]);
+
+/** How many words at `at` name the item on the floor: "this amendment", "the motion", "that one" (2), or none (0). */
+function itemNamedAt(tok: Tokens, at: number, to: number): number {
+  if (at + 1 >= to) return 0;
+  if (WHOSE.has(tok.plain[at]) && ITEM_WORDS.has(tok.plain[at + 1])) return 2;
+  if ((tok.plain[at] === "this" || tok.plain[at] === "that") && tok.plain[at + 1] === "one") return 2;
+  return 0;
+}
+
+/**
+ * Where, between `from` and `to`, the item on the floor is taken back: "I'd like to withdraw this
+ * amendment", "I withdraw the motion", "we'll end up pulling this, correct?", "She can just pull it.",
+ * "We have that one pulled." Null when nobody does. The thing taken back has to be the item: money
+ * withdrawn from a fund ("withdraw $26,660", "pull it from an SRF") is not it, nor is a lawsuit.
+ */
+function withdrawnAt(tok: Tokens, from: number, to: number): number | null {
+  for (let i = from; i < to; i++) {
+    const word = tok.plain[i];
+    if (TAKES_BACK.has(word) && i + 1 < to) {
+      if (itemNamedAt(tok, i + 1, to) > 0) return i;
+      // "pull it.", "pulling this, correct?", "pulling this as well": a bare "it" or "this" only where the clause ends on it.
+      const next = tok.plain[i + 1];
+      if ((next === "it" || next === "this" || next === "that") && (tok.end[i + 1] || tok.comma[i + 1] || tok.dash[i + 1] || (i + 3 < to && tok.plain[i + 2] === "as" && tok.plain[i + 3] === "well"))) return i;
+    }
+    if (TAKEN_BACK.has(word)) {
+      // "that one pulled", "the amendment has been withdrawn", "it was withdrawn"
+      for (let k = Math.max(from, i - 5); k < i; k++) {
+        const length = itemNamedAt(tok, k, i);
+        if (length > 0 && i - (k + length) <= 3) return i;
+      }
+      if (i >= from + 2 && tok.plain[i - 2] === "it" && ["is", "was"].includes(tok.plain[i - 1])) return i;
+      if (i >= from + 3 && tok.plain[i - 3] === "it" && tok.plain[i - 2] === "has" && tok.plain[i - 1] === "been") return i;
+    }
+  }
+  return null;
+}
+
+/** What a title or a motion says of an amendment: its number, and the names in front of the word. */
+type AmendmentName = { number: number | null; sponsors: string[] };
+
+/**
+ * "Gonzales-Gutierrez, Lewis, and Alvidrez Amendment #2 to the Mayor's Proposed 2027 Budget" -> number
+ * 2 and the three names. Null when the title does not begin that way: names (or nothing), then
+ * "Amendment" and a number. "A bill ... approving Amendment 3 to a contract" is not such a title.
+ */
+export function amendmentOfTitle(title: string): AmendmentName | null {
+  const match = /^((?:[A-ZÀ-Ý][\p{L}'’-]*,?\s+(?:and\s+)?)*)Amendment\s+(?:#\s*|No\.?\s*|Number\s+)?(\d{1,3})\b/u.exec(title.trim());
+  if (!match) return null;
+  const sponsors = match[1]
+    .split(/[^\p{L}'’]+/u)
+    .map((word) => plain(word.replace(/['’]s$/i, "")))
+    .filter((word) => word.length > 1 && word !== "and");
+  return { number: Number(match[2]), sponsors };
+}
+
+/** Words of a motion that stand before a member's name and are not part of it. */
+function isOfficeWord(word: string): boolean {
+  return isTitle(word) || word === "and" || word === "the";
+}
+
+/**
+ * The amendment a roll call's own words name: "roll call on Council Member Watson and Alvidrez's
+ * Amendment Number 1 to the mayor's proposed 2027 budget" -> number 1, Watson and Alvidrez. Null when
+ * the words name no numbered amendment. The names are the capitalised words between "on" and
+ * "amendment"; when there is no "on" within twelve words, no names are taken.
+ */
+function amendmentSaid(tok: Tokens, from: number, to: number): AmendmentName | null {
+  for (let i = to - 1; i >= from; i--) {
+    if (tok.plain[i] !== "amendment") continue;
+    let k = i + 1;
+    if (k < to && (tok.plain[k] === "number" || tok.plain[k] === "no")) k++;
+    const number = k < to ? smallNumber(tok.plain[k]) : null;
+    if (number === null) continue;
+    const sponsors: string[] = [];
+    let reachedOn = false;
+    for (let j = i - 1; j >= Math.max(from, i - 12); j--) {
+      const word = tok.plain[j];
+      if (word === "on") {
+        reachedOn = true;
+        break;
+      }
+      if (word.length === 0 || isOfficeWord(word)) continue;
+      // Anything that is not a capitalised word ends the names.
+      if (!tok.cap[j]) break;
+      const possessive = /['’]s[.,;:?!]*$/i.test(tok.words[j].w);
+      sponsors.unshift(possessive ? word.replace(/s$/, "") : word);
+    }
+    return { number, sponsors: reachedOn ? sponsors : [] };
+  }
+  return null;
+}
+
+/** Whether what the motion says of an amendment fits what a line's title says: the same number, the same names. */
+function sameAmendment(said: AmendmentName, title: AmendmentName): boolean {
+  if (said.number !== null && title.number !== null && said.number !== title.number) return false;
+  if (said.sponsors.length === 0 || title.sponsors.length === 0) return true;
+  const near = (name: string, list: string[]) => list.some((other) => similarity(name, other) >= STRONG);
+  return said.sponsors.every((name) => near(name, title.sponsors)) && title.sponsors.every((name) => near(name, said.sponsors));
+}
+
+/** Words that may stand between "roll call on" and the title of what is voted on. */
+const BEFORE_A_TITLE = new Set(["the", "a", "motion", "to", "adopt", "approve", "pass", "on"]);
+
+/** A title as it is spoken: a possessive is one word ("Mayor's" is "mayors", not "mayor" and "s"). */
+function spokenTitle(index: AgendaIndex, lineId: string): string[] {
+  const out: string[] = [];
+  for (const word of index.titleWords.get(lineId) ?? []) {
+    if (word === "s" && out.length > 0) out[out.length - 1] += "s";
+    else out.push(word);
+  }
+  return out;
+}
+
+/**
+ * The lines whose whole title stands at `from`, after words like "the motion to adopt". Only titles of
+ * three to twelve words: a shorter one is a common word, and nobody says a longer one in full.
+ */
+function titledAt(tok: Tokens, index: AgendaIndex, from: number, to: number): string[] {
+  let at = from;
+  while (at < to && BEFORE_A_TITLE.has(tok.plain[at])) at++;
+  const found: string[] = [];
+  for (const candidate of index.lines) {
+    if (!candidate.fileNumber) continue;
+    const title = spokenTitle(index, candidate.id);
+    if (title.length < 3 || title.length > 12 || at + title.length > to) continue;
+    let k = 0;
+    while (k < title.length && tok.plain[at + k] === title[k]) k++;
+    if (k === title.length) found.push(candidate.id);
+  }
+  return found;
+}
+
+/** Whether the words before a roll call say what it is on: "roll call on ...", "vote on ...", with something after the "on". */
+function saysWhatItIsOn(tok: Tokens, from: number, to: number): boolean {
+  for (let i = from + 1; i + 1 < to; i++) {
+    if (tok.plain[i] !== "on" || tok.end[i]) continue;
+    const before = tok.plain[i - 1];
+    if (before === "call" || before === "vote" || before === "voting" || before === "roll") return true;
+  }
+  return false;
 }
 
 /** Headings further apart than this, in words, are not one reading of a list of items. */
@@ -206,11 +405,24 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   const leadRefs = onConsent
     ? []
     : refsBetween(lead.from, lead.to).filter((ref) => ref.lineIds.length > 0 && !inside(ref, notedSpans) && (ref.kind === "file" ? ref.whole || ref.cued || docWordBefore(tok, ref.at) : ref.cued));
+  // An item named in these words and then taken back in them ("Our next one is 26-1667 ... I'd like to
+  // withdraw this amendment ... roll call.") is not what the roll call is on.
+  const takenBackInLead = leadRefs.length > 0 ? withdrawnAt(tok, leadRefs[leadRefs.length - 1].to, lead.to) : null;
+  if (takenBackInLead !== null) {
+    why.push(`The item named before this roll call seems to have been taken back (“${textOf(words, Math.max(lead.from, takenBackInLead - 4), Math.min(lead.to, takenBackInLead + 5))}”).`);
+    leadRefs.length = 0;
+  }
   // In the announcement the item is the subject of the result: "Council Bill 26-1762 has been ordered
   // published". A number after the result words belongs to whatever comes next.
+  // The number may also end the sentence before the one with the result: "11 ayes, 26-16-62. Council
+  // Member Lewis, Amendment Number 3 to the mayor's proposed 2027 budget has passed."
   const subjectOfResult = (ref: Ref): boolean => {
-    const outcome = resultIn(tok, tok.sentStart[ref.at], Math.min(sentenceEnd(tok, ref.at), tok.words.length));
-    return outcome !== null && ref.at < outcome.at;
+    const stop = Math.min(sentenceEnd(tok, ref.at), tok.words.length);
+    const outcome = resultIn(tok, tok.sentStart[ref.at], stop);
+    if (outcome !== null) return ref.at < outcome.at;
+    if (ref.to !== stop || stop >= tok.words.length) return false;
+    const next = resultIn(tok, stop, Math.min(sentenceEnd(tok, stop), tok.words.length));
+    return next !== null && next.words.includes(" ");
   };
   const announcedRefs =
     announcement && announcement.byRef.length === 0
@@ -236,6 +448,22 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     for (const ref of use) add(ref.lineIds, ref.kind === "agenda" ? "agenda-number" : "file-number", spanOf(words, ref.at, ref.to));
   }
 
+  // 1b. No number, but the whole title of exactly one agenda line stands as what the roll call is on
+  //     ("roll call on the motion to adopt the mayor's proposed 2027 budget") or as the subject of the
+  //     result ("The mayor's proposed 2027 budget has been adopted."). A title that only ends such a
+  //     phrase ("...Amendment Number 4 to the mayor's proposed 2027 budget") is not what is voted on.
+  if (items.length === 0 && !onConsent) {
+    const titled = new Set<string>();
+    for (let i = lead.from; i + 2 < lead.to; i++) {
+      if (tok.plain[i] === "roll" && tok.plain[i + 1] === "call" && tok.plain[i + 2] === "on") for (const lineId of titledAt(tok, index, i + 3, lead.to)) titled.add(lineId);
+    }
+    if (announcement) {
+      const outcome = resultIn(tok, announcement.span.from, announcement.span.to);
+      if (outcome) for (const lineId of titledAt(tok, index, Math.max(announcement.span.from, tok.sentStart[outcome.at]), outcome.at)) titled.add(lineId);
+    }
+    if (titled.size === 1) add([...titled], "title", spanOf(words, lead.from, lead.to));
+  }
+
   // 2. A list of numbers read into the motion just before the roll call. Not the numbers of a note
   //    whose members could not be read: they say what somebody voted differently on, not what the motion is.
   if (items.length === 0) {
@@ -249,7 +477,12 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     }
   }
 
-  const window = traces.headings.filter((heading) => heading.at >= floorStart && heading.at < lead.from);
+  // A count announced since the last roll call ("8 ayes.") closed a vote that is not this one: a roll
+  // call whose names the transcript lost, or a vote by voice. What was taken up before it was decided
+  // there, by answers the words do not show, and is not tied to this roll call.
+  const closedAt = lastVoteClose(tok, floorStart, lead.from);
+  const window = traces.headings.filter((heading) => heading.at >= closedAt && heading.at < lead.from);
+  if (closedAt > floorStart && floorFrom === floorStart) floorFrom = closedAt;
 
   // 3. The consent calendar: every item under that heading of the agenda, as the clerk read them out.
   if (items.length === 0 && onConsent) {
@@ -301,16 +534,51 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       while (first > 0 && window[first].at - window[first - 1].at <= RUN_GAP && window[first - 1].lineIds.length > 0) first--;
       while (last + 1 < window.length && window[last + 1].at - window[last].at <= RUN_GAP && window[last + 1].lineIds.length > 0) last++;
       // Two headings close together may be two separate items; three or more are a list read as one batch.
-      const run = last - first + 1 >= 3 ? window.slice(first, last + 1) : [window[pick]];
-      for (const heading of run) if (!heading.dispensed) add(heading.lineIds, heading.how, spanOf(words, heading.at, heading.to));
-      floorFrom = Math.max(floorStart, run[0].at);
+      let run = last - first + 1 >= 3 ? window.slice(first, last + 1) : [window[pick]];
+      // A committee's report read out inside the run starts the batch that is voted on. What was read
+      // before it is other business: bills presented and referred, communications received and filed.
+      for (let j = run.length - 1; j > 0; j--) {
+        const report = run[j].lineIds.some((lineId) => {
+          const agendaLine = line(lineId);
+          return agendaLine !== undefined && presentsOthers(agendaLine);
+        });
+        if (report) {
+          run = run.slice(j);
+          break;
+        }
+      }
+      // The item was taken back before the vote ("I'd like to withdraw this amendment"), or another
+      // was taken up after it by a number that opens its sentence: the heading is not what this roll
+      // call is on, and the words do not show what is.
+      const picked = new Set(run.flatMap((heading) => heading.lineIds));
+      const takenBack = withdrawnAt(tok, run[0].to, lead.to);
+      const after = window.slice(window.indexOf(run[run.length - 1]) + 1).find((heading) => heading.opens && heading.lineIds.length > 0 && !heading.lineIds.some((lineId) => picked.has(lineId)));
+      if (takenBack !== null) {
+        why.push(`The item taken up before this roll call seems to have been taken back (“${textOf(words, Math.max(run[0].to, takenBack - 4), Math.min(lead.to, takenBack + 5))}”).`);
+      } else if (after) {
+        why.push("Another item was named after the one taken up before this roll call, and the words do not say which the roll call is on.");
+      } else {
+        for (const heading of run) if (!heading.dispensed) add(heading.lineIds, heading.how, spanOf(words, heading.at, heading.to));
+        floorFrom = Math.max(floorStart, run[0].at);
+      }
     }
   }
 
-  // 5. A step on the same item as the roll call just before: an amendment, then the bill; opening a hearing, then the vote.
+  // 5. A step on the same item as the roll call just before: an amendment, then the bill; opening a
+  //    hearing, then the vote. Only when nothing else has been named since that roll call, by any
+  //    number in any form, and this roll call's own words do not say what it is on ("roll call on
+  //    Council Member Watson Amendment Number 1" names something, and it is not a number).
   if (items.length === 0 && !onConsent && window.length === 0 && state.previous && state.previous.motion !== "passage") {
-    items = state.previous.items.map((existing) => ({ ...existing }));
-    notes.push("No item is named here; it is taken to be on the same item as the roll call before it.");
+    const previous = state.previous;
+    const otherNamed = refsBetween(floorStart, lead.to).some((ref) => ref.lineIds.length > 0 && !ref.lineIds.some((lineId) => previous.items.some((existing) => existing.lineId === lineId)));
+    if (otherNamed) {
+      why.push("Another item was named since the roll call before this one, so this is not taken to be on the same item.");
+    } else if (saysWhatItIsOn(tok, lead.from, lead.to)) {
+      why.push("This roll call says what it is on in words, not a number, and they could not be tied to an agenda line.");
+    } else {
+      items = previous.items.map((existing) => ({ ...existing }));
+      notes.push("No item is named here; it is taken to be on the same item as the roll call before it.");
+    }
   }
 
   // A committee report read out at the head of a list presents the bills after it; the vote is on them.
@@ -328,6 +596,21 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   }
 
   if (items.length === 0) return null;
+
+  // The roll call's own words name an amendment by its number or its sponsors ("roll call on Council
+  // Member Watson Amendment Number 1"), and the line found is another amendment: a different number,
+  // or different names. The roll call is not tied to it. A row left out can be put right; a vote
+  // printed under the wrong amendment cannot.
+  const said = amendmentSaid(tok, lead.from, lead.to);
+  if (said) {
+    for (const existing of items) {
+      const titled = amendmentOfTitle(line(existing.lineId)?.title ?? "");
+      if (titled && !sameAmendment(said, titled)) {
+        why.push(`The roll call names amendment ${said.number ?? "?"}${said.sponsors.length > 0 ? ` of ${said.sponsors.join(", ")}` : ""}, and ${existing.fileNumber ?? "the line found"} is titled “${line(existing.lineId)?.title ?? ""}”.`);
+        return null;
+      }
+    }
+  }
 
   // Where the item reached the floor, when the roll call itself named it. An item is often named
   // again during its own debate (the motion is restated before the vote), so the debate starts where

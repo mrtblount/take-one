@@ -286,6 +286,8 @@ export type Heading = {
   strength: 0 | 1 | 2;
   /** The clerk says this item is not up for a vote now: "Item 6.6 has already been dispensed with." */
   dispensed: boolean;
+  /** The number opens its sentence, with nothing before it but words like "and" or "Council Bill". */
+  opens: boolean;
 };
 
 const HEADING_FILLERS = new Set(["and", "then", "next", "now", "okay", "ok", "so", "also", "um", "uh", "on", "for", "agenda", "council", "the", "our", "your"]);
@@ -315,6 +317,26 @@ function titleFollows(tok: Tokens, index: AgendaIndex, lineIds: string[], after:
   return best > 0;
 }
 
+/** Small words of a title that say nothing about which item it is. */
+const TITLE_SMALL_WORDS = new Set(["to", "the", "a", "an", "of", "and", "for", "s", "in", "on", "by", "with", "at", "is", "or"]);
+/** How "the next one" is said when an item is taken up: "Our next one is 26-1658", "Next one up is 26-1665". */
+const WHICH_ONE = new Set(["next", "first", "last", "final"]);
+const AFTER_ONE = new Set(["is", "up"]);
+
+/**
+ * Whether the words straight after a whole file number are that line's own title, said in short:
+ * "26-1659, Lewis Amendment Number 4." for "Lewis Amendment #4 to the Mayor's Proposed 2027 Budget".
+ * Two different words of the title within eight words. `titleFollows` asks for words that are rare on
+ * the agenda, which a list of sixteen amendments does not have.
+ */
+function ownTitleFollows(tok: Tokens, index: AgendaIndex, lineId: string, after: number): boolean {
+  const title = new Set((index.titleWords.get(lineId) ?? []).filter((word) => !TITLE_SMALL_WORDS.has(word)));
+  const seen = new Set<string>();
+  const until = Math.min(tok.words.length, after + 8);
+  for (let i = after; i < until; i++) if (title.has(tok.plain[i])) seen.add(tok.plain[i]);
+  return seen.size >= 2;
+}
+
 /** Find every place where an agenda item is taken up, in transcript order. */
 export function findHeadings(tok: Tokens, index: AgendaIndex, refs: Ref[], readings: TitleReading[]): Heading[] {
   const headings: Heading[] = [];
@@ -335,6 +357,16 @@ export function findHeadings(tok: Tokens, index: AgendaIndex, refs: Ref[], readi
     for (let i = Math.max(0, ref.at - 12); i + 1 < ref.at; i++) {
       if (tok.plain[i] === "next" && tok.plain[i + 1] === "item") nextItem = true;
     }
+    // "Our next one is 26-1663, Watson Amendment Number 1." / "Okay, our next one, 26-1669, ...":
+    // "the next one" in the same sentence, with at most "is" or "up is" between it and the number.
+    for (let i = start; i + 1 < ref.at; i++) {
+      if (!WHICH_ONE.has(tok.plain[i]) || tok.plain[i + 1] !== "one") continue;
+      let between = true;
+      for (let k = i + 2; k < ref.at; k++) if (!AFTER_ONE.has(tok.plain[k]) && !DOC_WORDS.has(tok.plain[k]) && !HEADING_FILLERS.has(tok.plain[k])) between = false;
+      if (between && ref.at - (i + 2) <= 4) nextItem = true;
+    }
+    // "26-1659, Lewis Amendment Number 4.": a whole file number opens the sentence and the line's own title follows.
+    const named = opens && ref.kind === "file" && ref.whole && ref.lineIds.length === 1 && ownTitleFollows(tok, index, ref.lineIds[0], ref.to);
     if (ref.kind === "file" && !ref.whole && !ref.cued) continue;
     if (ref.kind === "agenda" && !ref.cued && !moving) continue;
     const titled = titleFollows(tok, index, ref.lineIds, ref.to) || readings.some((reading) => ref.lineIds.includes(reading.lineId) && reading.from >= ref.at && reading.from - ref.to <= 40);
@@ -344,20 +376,20 @@ export function findHeadings(tok: Tokens, index: AgendaIndex, refs: Ref[], readi
     let strength: 0 | 1 | 2 | null = null;
     if (notNow && !opens) strength = null;
     else if (titled && (opens || moving || nextItem || itemWord)) strength = 2;
-    else if (moving || nextItem) strength = 1;
+    else if (moving || nextItem || named) strength = 1;
     else if (opens || itemWord) strength = 0;
     if (strength === null) continue;
     let dispensed = false;
     const until = Math.min(sentenceEnd(tok, ref.at), ref.to + 10);
     for (let i = ref.to; i < until; i++) if (DISPENSED_WORDS.has(tok.plain[i])) dispensed = true;
-    headings.push({ at: ref.at, to: ref.to, lineIds: ref.lineIds, how: ref.kind === "agenda" ? "agenda-number" : "file-number", strength, dispensed });
+    headings.push({ at: ref.at, to: ref.to, lineIds: ref.lineIds, how: ref.kind === "agenda" ? "agenda-number" : "file-number", strength, dispensed, opens });
   }
   for (const reading of readings) {
     // A title read with no number before it: "I will now read the item into record. Conduct a public hearing..."
     const item = index.numberOf.get(reading.lineId);
     const lineIds = item !== undefined ? (index.numbered.get(item) ?? [reading.lineId]) : [reading.lineId];
     const covered = headings.some((heading) => heading.lineIds.some((id) => lineIds.includes(id)) && reading.from >= heading.at && reading.from - heading.to <= 40);
-    if (!covered && reading.score >= READING_ALONE_SCORE) headings.push({ at: reading.from, to: reading.to, lineIds, how: "read-aloud", strength: 2, dispensed: false });
+    if (!covered && reading.score >= READING_ALONE_SCORE) headings.push({ at: reading.from, to: reading.to, lineIds, how: "read-aloud", strength: 2, dispensed: false, opens: true });
   }
   headings.sort((a, b) => a.at - b.at);
   return headings;
