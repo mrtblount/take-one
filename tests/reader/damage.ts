@@ -332,6 +332,47 @@ export const KINDS: Kind[] = [
     },
   },
   {
+    name: "number broken off and said again",
+    seen: "denver-13049 0:44: “26-1621, 26-6— 26-1584, 26-1619”",
+    places: (words, marks) =>
+      listNumbers(words, marks).map((number) => () => {
+        const digits = core(words[number.at].w);
+        const piece = `${digits.slice(0, 2)}—`;
+        return [{ at: number.at, count: 0, inserted: [piece], what: `${at(words, number.at)}: “${piece}” before ${words[number.at].w}` }];
+      }),
+  },
+  {
+    name: "list started over",
+    seen: "denver-13060 1:37: “for the following items: 26-1685, a series of 26-1685, 1686”",
+    places: (words, marks) =>
+      listNumbers(words, marks).map((number) => (rng) => {
+        const raw = words[number.at].w;
+        const again = pick([["a", "series", "of"], ["sorry,"], ["excuse", "me,"], ["I'll", "start", "that", "again,"]], rng);
+        return [{ at: number.at + 1, count: 0, inserted: [...again, raw], what: `${at(words, number.at)}: “${again.join(" ")} ${raw}” after ${raw}` }];
+      }),
+  },
+  {
+    name: "aside inside a list",
+    seen: "denver-13094 1:40: “1798, 1741. See back of page. 1728, 1727”",
+    places: (words, marks) =>
+      listNumbers(words, marks)
+        .filter((number) => words[number.at + 1] !== undefined && /^\d/.test(words[number.at + 1].w))
+        .map((number) => (rng) => {
+          const raw = words[number.at].w;
+          const aside = pick([["See", "back", "of", "page."], ["Next", "page."], ["Bear", "with", "me."], ["Almost", "there."]], rng);
+          return [{ at: number.at, count: 1, inserted: [`${core(raw)}.`, ...aside], what: `${at(words, number.at)}: “${aside.join(" ")}” after ${raw}` }];
+        }),
+  },
+  {
+    name: "word between two numbers of a list",
+    seen: "denver-13094 1:40: “1729, and hallelujah 1730.”",
+    places: (words, marks) =>
+      listNumbers(words, marks).map((number) => (rng) => {
+        const word = pick(["hallelujah", "finally", "lastly", "also", "then"], rng);
+        return [{ at: number.at, count: 0, inserted: [word], what: `${at(words, number.at)}: “${word}” before ${words[number.at].w}` }];
+      }),
+  },
+  {
     name: "number loses a digit",
     seen: "one step past denver-13112 0:50, where “Council Bill 2017-62” for 26-1762 has a digit heard wrong",
     places: (words, marks) =>

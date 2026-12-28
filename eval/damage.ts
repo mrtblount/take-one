@@ -21,58 +21,44 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readMeeting, toExport } from "../convex/reader/index";
-import type { AgendaLine, Reading, Word } from "../convex/reader/types";
+import { readMeeting, rosterOn, toExport } from "../convex/reader/index";
+import type { AgendaLine, Member, Reading, Word } from "../convex/reader/types";
 import { damageAtRate, damageOnce, KINDS, marksOf, seeded, seedOf, type Marks } from "../tests/reader/damage";
 import { scoreMeeting, type City, type MeetingScore, type OfficialSnapshot } from "./score";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
+/** The development meetings: the same list as eval/local.ts (tests/reader/damage.test.ts holds the two together). */
 export const DEVELOPMENT = [
-  "denver-13100",
-  "denver-13112",
-  "pittsburgh-12187",
-  "oakland-9622",
-  "pittsburgh-12200",
-  "pittsburgh-12150",
-  "pittsburgh-12138",
-  "oakland-9632",
-  "oakland-9636",
-  "oakland-9634",
-  "denver-13041",
-  "denver-13025",
-  "denver-13014",
-  "denver-13009",
-  "denver-12987",
-  "pittsburgh-12131",
-  "pittsburgh-12124",
-  "oakland-9560",
-  "oakland-9559",
-  "oakland-9540",
-  "oakland-9538",
+  "denver-13100", "denver-13112", "pittsburgh-12187", "oakland-9622", "pittsburgh-12200", "pittsburgh-12150", "pittsburgh-12138",
+  "oakland-9632", "oakland-9636", "oakland-9634", "denver-13041", "denver-13025", "denver-13014", "denver-13009", "denver-12987",
+  "pittsburgh-12131", "pittsburgh-12124", "oakland-9560", "oakland-9559", "oakland-9540", "oakland-9538",
+  "denver-13049", "denver-13060", "denver-13077", "denver-13094", "pittsburgh-12160", "pittsburgh-12167", "pittsburgh-12183", "pittsburgh-12192",
+  "oakland-9578", "oakland-9589", "oakland-9597", "oakland-9609", "oakland-9376",
 ];
 
 function json<T>(...parts: string[]): T {
   return JSON.parse(readFileSync(resolve(root, ...parts), "utf8")) as T;
 }
 
-/** One meeting ready to be damaged and scored. */
-export type Loaded = { key: string; words: Word[]; agenda: AgendaLine[]; city: City; official: OfficialSnapshot; cities: City[] };
+/** One meeting ready to be damaged and scored. `roster`: the members seated on the meeting's own day. */
+export type Loaded = { key: string; words: Word[]; agenda: AgendaLine[]; roster: Member[]; official: OfficialSnapshot; cities: City[] };
 
 export function load(key: string): Loaded {
   const cities = json<City[]>("data/cities.json");
   const city = cities.find((candidate) => key.startsWith(`${candidate.slug}-`));
   if (!city) throw new Error(`No city in data/cities.json matches ${key}.`);
   const { words } = json<{ words: Word[] }>("data/transcripts", `${key}.words.json`);
-  const { lines } = json<{ lines: AgendaLine[] }>("data/agenda", `${key}.json`);
-  return { key, words, agenda: lines, city, official: json<OfficialSnapshot>("data/official", `${key}.json`), cities };
+  const { lines, date } = json<{ lines: AgendaLine[]; date?: string }>("data/agenda", `${key}.json`);
+  const official = json<OfficialSnapshot>("data/official", `${key}.json`);
+  return { key, words, agenda: lines, roster: rosterOn(city, date ?? official.event?.EventDate), official, cities };
 }
 
 /** A reading and its score against the clerk's record. */
 export type Read = { reading: Reading; score: MeetingScore };
 
 export function readAndScore(meeting: Loaded, words: Word[]): Read {
-  const reading = readMeeting(words, meeting.city.members, meeting.agenda);
+  const reading = readMeeting(words, meeting.roster, meeting.agenda);
   return { reading, score: scoreMeeting(toExport(meeting.key, reading), meeting.official, meeting.cities) };
 }
 
@@ -88,6 +74,8 @@ export type Change = {
   wrong: string[];
   /** Items now tied to a roll call that did not have them before, each as "file at h:mm:ss". */
   misplaced: string[];
+  /** Bills now stated that the clerk's record of the meeting has no vote for, and that were not stated before. */
+  notRecorded: string[];
 };
 
 type Outcome = "correct" | "wrong" | "blank" | "not-found";
@@ -129,7 +117,8 @@ function placed(reading: Reading): { startMs: number; endMs: number; items: Set<
 }
 
 export function changeBetween(before: Read, after: Read): Change {
-  const change: Change = { rowsLost: 0, blanked: 0, gained: 0, wrong: [], misplaced: [] };
+  const stated = new Set(before.score.statedNotRecordedFiles);
+  const change: Change = { rowsLost: 0, blanked: 0, gained: 0, wrong: [], misplaced: [], notRecorded: after.score.statedNotRecordedFiles.filter((file) => !stated.has(file)) };
   for (const row of before.score.rowScores) {
     const now = after.score.rowScores.find((candidate) => candidate.row.rowId === row.row.rowId);
     if (row.decision !== null && now?.decision === null) change.rowsLost++;
@@ -164,20 +153,21 @@ export type Tally = {
   gained: number;
   wrong: number;
   misplaced: number;
-  /** Trials that made a vote wrong or misplaced an item. */
-  examples: { what: string; wrong: string[]; misplaced: string[] }[];
+  notRecorded: number;
+  /** Trials that made a vote wrong, misplaced an item, or stated a bill the record has no vote for. */
+  examples: { what: string; wrong: string[]; misplaced: string[]; notRecorded: string[] }[];
   /** Trials that lost a row or blanked a vote, largest first. */
   losses: { what: string; rowsLost: number; blanked: number }[];
 };
 
 export function study(meeting: Loaded, kinds: string[], trials: number, rate: number | null, marks?: Marks, before?: Read): Tally[] {
   const clean = before ?? readAndScore(meeting, meeting.words);
-  const where = marks ?? marksOf(meeting.words, meeting.city.members, meeting.agenda);
+  const where = marks ?? marksOf(meeting.words, meeting.roster, meeting.agenda);
   const tallies: Tally[] = [];
   for (const kind of KINDS) {
     if (kinds.length > 0 && !kinds.includes(kind.name)) continue;
     const places = kind.places(meeting.words, where).length;
-    const tally: Tally = { kind: kind.name, meeting: meeting.key, places, trials: 0, accidents: 0, rowsLost: 0, blanked: 0, gained: 0, wrong: 0, misplaced: 0, examples: [], losses: [] };
+    const tally: Tally = { kind: kind.name, meeting: meeting.key, places, trials: 0, accidents: 0, rowsLost: 0, blanked: 0, gained: 0, wrong: 0, misplaced: 0, notRecorded: 0, examples: [], losses: [] };
     for (let trial = 0; trial < trials && places > 0; trial++) {
       const rng = seeded(seedOf(`${meeting.key}|${kind.name}|${trial}`));
       const damaged = rate === null ? damageOnce(kind, meeting.words, where, rng) : damageAtRate(kind, meeting.words, where, rng, rate);
@@ -191,7 +181,8 @@ export function study(meeting: Loaded, kinds: string[], trials: number, rate: nu
       tally.gained += change.gained;
       tally.wrong += change.wrong.length;
       tally.misplaced += change.misplaced.length;
-      if (change.wrong.length > 0 || change.misplaced.length > 0) tally.examples.push({ what, wrong: change.wrong, misplaced: change.misplaced });
+      tally.notRecorded += change.notRecorded.length;
+      if (change.wrong.length > 0 || change.misplaced.length > 0 || change.notRecorded.length > 0) tally.examples.push({ what, wrong: change.wrong, misplaced: change.misplaced, notRecorded: change.notRecorded });
       if (change.rowsLost > 0 || change.blanked > 0) tally.losses.push({ what, rowsLost: change.rowsLost, blanked: change.blanked });
     }
     tally.losses.sort((a, b) => b.blanked + 12 * b.rowsLost - (a.blanked + 12 * a.rowsLost));
@@ -200,16 +191,16 @@ export function study(meeting: Loaded, kinds: string[], trials: number, rate: nu
   return tallies;
 }
 
-const COLUMNS = ["kind of accident", "meetings", "places", "trials", "accidents", "rows lost", "votes blanked", "votes made wrong", "items misplaced"];
+const COLUMNS = ["kind of accident", "meetings", "places", "trials", "accidents", "rows lost", "votes blanked", "votes made wrong", "items misplaced", "bills stated, no vote in the record"];
 
 export function table(tallies: Tally[]): string {
   const rows: string[][] = [];
-  const total = [0, 0, 0, 0, 0, 0, 0];
+  const total = [0, 0, 0, 0, 0, 0, 0, 0];
   for (const kind of KINDS) {
     const of = tallies.filter((tally) => tally.kind === kind.name && tally.places > 0);
     if (of.length === 0) continue;
     const sum = (pick: (tally: Tally) => number) => of.reduce((all, tally) => all + pick(tally), 0);
-    const cells = [sum((t) => t.places), sum((t) => t.trials), sum((t) => t.accidents), sum((t) => t.rowsLost), sum((t) => t.blanked), sum((t) => t.wrong), sum((t) => t.misplaced)];
+    const cells = [sum((t) => t.places), sum((t) => t.trials), sum((t) => t.accidents), sum((t) => t.rowsLost), sum((t) => t.blanked), sum((t) => t.wrong), sum((t) => t.misplaced), sum((t) => t.notRecorded)];
     cells.forEach((cell, column) => (total[column] += cell));
     rows.push([kind.name, String(of.length), ...cells.map(String)]);
   }
@@ -264,6 +255,7 @@ function main(argv: string[]): number {
         console.log(`\n${tally.meeting} · ${tally.kind} · ${example.what}`);
         for (const wrong of example.wrong) console.log(`  wrong: ${wrong}`);
         for (const misplaced of example.misplaced) console.log(`  misplaced: ${misplaced}`);
+        for (const file of example.notRecorded) console.log(`  stated, no vote in the record: ${file}`);
       }
     }
   }
