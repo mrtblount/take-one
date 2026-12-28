@@ -4,6 +4,7 @@
 // The rule throughout: a vote is stated only when the words settle it. Where the count and the words
 // disagree, or more than one reading fits, the member is left blank with the reason.
 
+import { on } from "./switches";
 import type { Answer } from "./types";
 
 /** What the words alone show for one member in one roll call. */
@@ -21,9 +22,13 @@ export type Evidence =
   /**
    * The name was not heard at all. `expected`: the member voted in the roll call just before.
    * `unowned`: this roll call has an answer that could not be given to anyone (no name before it, or a
-   * name that matched nobody), so the member may have answered after all.
+   * name that matched nobody), so the member may have answered after all. `gone`: the words have
+   * established that the member was away: in the last roll call that says anything about them they
+   * said so, or the clerk counted them away, or their name was not heard, or was called with nothing
+   * coming back, while the count was complete without them. A member who is neither expected nor gone
+   * is one the words leave open: the name may be one the transcript lost.
    */
-  | { kind: "not-called"; expected: boolean; unowned?: boolean; never?: boolean };
+  | { kind: "not-called"; expected: boolean; unowned?: boolean; never?: boolean; gone?: boolean };
 
 export type Counts = {
   ayes: number | null;
@@ -94,6 +99,11 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
   const silent: number[] = [];
   const expected: number[] = [];
   const away: number[] = [];
+  // Members whose names were not heard, who had not been taking part, and whom the words have not
+  // established as away either. They may own a vote the count is short of: the transcript loses a name
+  // as easily as an answer.
+  const leftOpen: number[] = [];
+  const everyOwner = on("TAKE_ONE_EVERY_OWNER");
   evidence.forEach((e, i) => {
     if (e.kind === "heard") {
       if (e.answer === "aye") heardAye.push(i);
@@ -102,8 +112,20 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
     else if (e.kind === "silent") silent.push(i);
     else if (e.unowned) silent.push(i);
     else if (e.expected) expected.push(i);
+    else if (everyOwner && e.gone !== true && e.never !== true) leftOpen.push(i);
     else away.push(i);
   });
+  // A count that is short of the answers heard has a remainder: votes somebody cast whom the words do
+  // not show. Every member the words leave open could own one, so each is asked like a member who had
+  // been taking part. Where nothing is missing they are away, as before.
+  {
+    const A = (announced ?? NO_COUNTS).ayes;
+    const N = (announced ?? NO_COUNTS).noes;
+    const over = (A !== null && heardAye.length > A) || (N !== null && heardNo.length > N);
+    const short = (A !== null && heardAye.length < A) || (N !== null && heardNo.length < N);
+    if (short && !over) expected.push(...leftOpen);
+    else away.push(...leftOpen);
+  }
   const uncertain = [...unclear, ...silent, ...expected];
 
   const give = (i: number, vote: Answer, by: "count" | "not-called") => {
@@ -349,8 +371,14 @@ export function settleAttendance(evidence: Evidence[], present: number | null): 
   const here = evidence.filter((e) => e.kind === "heard" && e.answer === "present").length;
   const uncertain: number[] = [];
   const notCalled: number[] = [];
+  // When the count of members present is short of the answers heard, a member whose name was not
+  // heard could be one of those missing as well as a member who was called and not heard answering,
+  // unless the words have established that they were away. (Denver 12714, 0:03:08: "12 members
+  // present", ten heard, two called with no answer written, and "Herdy. Here." for the thirteenth.)
+  const everyOwner = on("TAKE_ONE_EVERY_OWNER") && present !== null && present > here;
   evidence.forEach((e, i) => {
     if (e.kind === "unclear" || e.kind === "silent") uncertain.push(i);
+    else if (e.kind === "not-called" && everyOwner && e.gone !== true && e.never !== true) uncertain.push(i);
     else if (e.kind === "not-called") notCalled.push(i);
   });
   const blank = (i: number, rest: string) => {
