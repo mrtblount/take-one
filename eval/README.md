@@ -2010,17 +2010,18 @@ meetings nobody studied (1, 4, 5 and 10) and six are each one studied meeting's 
 11970; 6 and 7 in 11931; 8 in 12000; 9 in none now). One bill is still stated with no vote on the
 unseen twins.
 
-All fifty-four studied meetings read from files before and after (`npx tsx eval/local.ts`): 1,618 of
-1,643 rows found before and 1,626 after; 1,606 results before and 1,619 after; 16,226 of 16,993 votes
-right before and 16,320 after; 28 wrong before and 23 after; 482 blank before and 465 after; 8 bills
-stated with no vote before and 6 after. Three meetings change (Pittsburgh 11970, 11931 and 12000) and
-fifty-one are read the same, roll call for roll call. Wrong votes rise in none, and bills stated with
-no vote rise in none. The eight: 119 of 127 rows before and 127 after; 114 results and 127; 1,035 of
-1,143 votes right and 1,129; 19 wrong and 14; 17 blank and none; 2 bills stated with no vote and none.
-The fourteen wrong votes that remain are the thirteen of 11944 and one in 11970, where one roll call
-decides two bills, the member is called and does not answer, the clerk says "Aye seven no zero", and
-her record has him out of the room on one of the two bills and aye on the other. With both counts now
-read, the reader states him absent on both.
+All fifty-four studied meetings read from files before and after (`npx tsx eval/local.ts`), on top of
+the change of the note of 07:10: 1,615 of 1,643 rows found before and 1,623 after; 1,606 results
+before and 1,619 after; 16,202 of 16,993 votes right before and 16,296 after; 28 wrong before and 23
+after; 482 blank before and 465 after; 8 bills stated with no vote before and 6 after; none stated as
+passed that the record says was not, before or after. Three meetings change (Pittsburgh 11970, 11931
+and 12000) and fifty-one are read the same, roll call for roll call. Wrong votes rise in none, and
+bills stated with no vote rise in none. The eight: 119 of 127 rows before and 127 after; 114 results
+and 127; 1,035 of 1,143 votes right and 1,129; 19 wrong and 14; 17 blank and none; 2 bills stated with
+no vote and none. The fourteen wrong votes that remain are the thirteen of 11944 and one in 11970,
+where one roll call decides two bills, the member is called and does not answer, the clerk says "Aye
+seven no zero", and her record has him out of the room on one of the two bills and aye on the other.
+With both counts now read, the reader states him absent on both.
 
 Known, and not fixed here, each with a made-up test under that name
 (`tests/reader/pittsburgh-first-half.test.ts`). The words that introduce a roll call reach back some
