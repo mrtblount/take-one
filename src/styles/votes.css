@@ -138,9 +138,6 @@
   .ledger .tally-day h2 {
     scroll-margin-top: calc(var(--heads) + 8px);
   }
-  .tally-headline {
-    text-wrap: pretty;
-  }
   .tally-why {
     font-size: 14px;
   }

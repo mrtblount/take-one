@@ -187,10 +187,11 @@
     gap: 3cqi 4.6cqi;
     padding-top: 3.2cqi;
   }
+  /* Not `text-wrap: pretty`, here or on any other typed words: when Chrome (159) moves a line break to
+     just after a hyphen, it prints a second one, and the flyer reads "the 60--" over "unit". */
   .flyer-gist {
     font-size: clamp(15px, 2.75cqi, 21px);
     line-height: 1.28;
-    text-wrap: pretty;
   }
   .flyer-file {
     margin-top: 0.6em;
@@ -543,9 +544,6 @@
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.18em;
-  }
-  .together-short {
-    text-wrap: pretty;
   }
   /* Opened, the short form steps aside for the title as the clerk wrote it. */
   .together li details[open] .together-short {
