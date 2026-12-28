@@ -11,7 +11,6 @@ import { acceptable, answerRemark, blankCall, isAnswerSentence, ownCarveAt, ownS
 import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import { isTitle, nameIndex, type NameIndex } from "./names";
 import { readNotes, saidOtherwiseAfter, type NotesRead } from "./noted";
-import { on } from "./switches";
 import { clock, fingerprint, plain, sentenceEnd, spanOf, startsSentence, textOf, tokenize, type Tokens } from "./text";
 import { asksForTheRoll, findUnnamedRollCalls } from "./unnamed";
 
@@ -157,7 +156,7 @@ const LEFT_HANGING = 300;
  * pair on both sides is still a call with what came back.
  */
 function leftHanging(tok: Tokens, names: NameIndex, group: Pair[], last: Pair, pair: Pair): boolean {
-  if (!on("TAKE_ONE_HANGING_ROLL_CALL") || pair.nameAt - last.answerAt > LEFT_HANGING) return false;
+  if (pair.nameAt - last.answerAt > LEFT_HANGING) return false;
   const at = sentenceEnd(tok, last.answerAt);
   if (at >= pair.nameAt) return false;
   const shape = tryCall(tok, names, at, pair.nameAt);
@@ -198,7 +197,7 @@ function extendBack(tok: Tokens, names: NameIndex, first: number, floor: number)
     // "…council members: Brown, aye. Pfeiff, aye. Gallo, aye.": a name the spelling does not settle,
     // with its answer in one sentence, when a member's call written the same way ends the sentence
     // before it. The calling order says who it is.
-    if (on("TAKE_ONE_COMMA_CALLS") && shape && shape.shape === "answer" && shape.answerAt === start - 1 && firstCallInTail(tok, names, s, floor) !== s) {
+    if (shape && shape.shape === "answer" && shape.answerAt === start - 1 && firstCallInTail(tok, names, s, floor) !== s) {
       start = s;
       continue;
     }
@@ -917,7 +916,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     // "Councilmember Ramachandran is also excused" in the roll call, and then "…7 ayes, 1 excused,
     // Houston": with her count the clerk names every member who is excused, and this one is not among
     // them. Two things have been said of that member; neither is taken.
-    if (kind === "vote" && on("TAKE_ONE_NAMED_WITH_THE_COUNT")) {
+    if (kind === "vote") {
       for (const naming of draft.ann?.named ?? []) {
         if (!naming.complete || (naming.answer !== "excused" && naming.answer !== "absent")) continue;
         for (const call of draft.calls) {
@@ -1072,7 +1071,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       for (const stray of draft.strays) {
         // Somebody states a vote on particular items and it is not clear who. When the items were read,
         // the doubt lies on those items: they are blank for everyone, like a note with no name.
-        const named = on("TAKE_ONE_NARROW_STRAY") ? strayItems(tok, stray.from, stray.to) : null;
+        const named = strayItems(tok, stray.from, stray.to);
         if (named) {
           partial.push({ answer: named.answer, refs: named.refs, named: [], evidence: spanOf(words, stray.from, stray.to), why: "no-name" });
           problems.push(`A vote on ${named.refs.join(", ")} is stated at ${clock(words[stray.from].s)}, and it is not clear which member is speaking: “${textOf(words, stray.from, stray.to)}”.`);

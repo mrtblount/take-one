@@ -8,7 +8,6 @@ import type { Answer } from "./types";
 import type { NotesRead } from "./noted";
 import { answerOf, spokenAnswerOf } from "./answers";
 import { isTitle, matchName, soundOfDigits, type NameIndex, type NameMatch } from "./names";
-import { on } from "./switches";
 import { bare, isNumeric, sentenceEnd, startsSentence, type Tokens } from "./text";
 
 /** A name the clerk called, as far as the words alone show it. */
@@ -254,7 +253,7 @@ export function tryCall(tok: Tokens, names: NameIndex, at: number, limit: number
     if (tok.plain[next] === "is" || tok.plain[next] === "was") {
       let k = next + 1;
       // "…is now present": said of a member the clerk had called excused a moment before.
-      if (k < count && (tok.plain[k] === "also" || tok.plain[k] === "still" || tok.plain[k] === "currently" || (tok.plain[k] === "now" && on("TAKE_ONE_IS_NOW_PRESENT")))) k++;
+      if (k < count && (tok.plain[k] === "also" || tok.plain[k] === "still" || tok.plain[k] === "currently" || tok.plain[k] === "now")) k++;
       if (k < count) {
         const stated = STATED[tok.plain[k]];
         if (stated) return { ...shape, shape: "stated", answerAt: k, answer: stated };
@@ -328,7 +327,7 @@ function readExceptionClause(tok: Tokens, at: number): { answer: Answer; refs: s
       continue;
     }
     // An item added late, said with its letter: "no on S5.41". The letter is not part of the number.
-    const lettered = on("TAKE_ONE_LETTERED_IN_NOTES") ? /^[A-Za-z]\.?(\d[\d.]*\d|\d)[.,;:?!)]*$/.exec(tok.words[i].w) : null;
+    const lettered = /^[A-Za-z]\.?(\d[\d.]*\d|\d)[.,;:?!)]*$/.exec(tok.words[i].w);
     if (lettered) {
       refs.push(lettered[1]);
       continue;
@@ -400,7 +399,7 @@ export function strayItems(tok: Tokens, from: number, to: number): { answer: Ans
  * to be numbers that were read, and the clause may not speak of "the rest".
  */
 export function ownCarveAt(tok: Tokens, at: number, limit: number): SpokenException | null {
-  if (!on("TAKE_ONE_ANSWER_THEN_EXCEPTION") || at <= 0 || tok.end[at - 1]) return null;
+  if (at <= 0 || tok.end[at - 1]) return null;
   let k = at;
   if (k < limit && ["but", "except", "with", "and"].includes(tok.plain[k]) && !tok.end[k]) k++;
   if (k < limit && (tok.plain[k] === "a" || tok.plain[k] === "an") && !tok.end[k]) k++;
@@ -605,7 +604,7 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
       const shape = tryCall(tok, names, i, look);
       // "Brown, aye. Pfeiff, aye. Gallo, aye.": a name the spelling does not settle, with its answer in
       // one sentence, straight after a member's call written the same way. Who it is, the calling order says.
-      const sameWay = shape !== null && shape.shape === "answer" && !shape.match && !shape.hasTitle && on("TAKE_ONE_COMMA_CALLS") && current !== null && !current.orphan && current.memberId !== null && current.answerTo === i && current.answerFrom === current.nameTo;
+      const sameWay = shape !== null && shape.shape === "answer" && !shape.match && !shape.hasTitle && current !== null && !current.orphan && current.memberId !== null && current.answerTo === i && current.answerFrom === current.nameTo;
       if (shape && within(shape) && (acceptable(tok, shape, look) || sameWay)) {
         const call = blankCall(shape.nameFrom, shape.nameTo, shape.calledAs);
         call.hasTitle = shape.hasTitle;
@@ -685,7 +684,7 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
       // after a member's answer, or after their name when nothing came back, the clerk asks what the
       // answer is, and one word comes back. The reply is the member's answer. When the question names
       // one answer, "yes" or that same answer says it; anything else leaves the answer unclear.
-      if (on("TAKE_ONE_ASKED_AGAIN") && current !== null && !current.orphan && (current.answerTo === i || (waiting === current && gap === 0))) {
+      if (current !== null && !current.orphan && (current.answerTo === i || (waiting === current && gap === 0))) {
         const asked = askedAgain(tok, names, i, to, look);
         if (asked) {
           const before = (current.heard ?? "").replace(/[.,;:?!]+$/, "");
@@ -844,7 +843,7 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
     // "Oh, all right, Council Member Fife is now present.": the clerk states the standing of a member
     // she has already called, in the middle of a sentence. It is a second call of that member; when
     // the two differ, neither is taken (rollcalls.ts, mergeRepeats).
-    if (!fresh && on("TAKE_ONE_IS_NOW_PRESENT") && i > from && tok.comma[i - 1]) {
+    if (!fresh && i > from && tok.comma[i - 1]) {
       const again = tryCall(tok, names, i, look);
       if (again && again.shape === "stated" && again.match && again.match.strong && again.answerAt !== null && again.answer !== null && again.answerAt < to) {
         const memberId = again.match.memberId;
@@ -886,7 +885,7 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
       const stated = answerOf(tok.words[i].w);
       const carves = tok.plain[i] === "except" || tok.plain[i] === "excepting";
       // A question states no vote: "How are we saying aye on something we didn't even see?"
-      const asks = on("TAKE_ONE_A_QUESTION_IS_NOT_A_VOTE") && /\?["'”’)]*$/.test(tok.words[Math.min(sentenceEnd(tok, i), to) - 1].w);
+      const asks = /\?["'”’)]*$/.test(tok.words[Math.min(sentenceEnd(tok, i), to) - 1].w);
       if (!asks && (carves || (stated !== null && tok.plain[i + 1] === "on" && !tok.end[i]))) {
         const until = Math.min(sentenceEnd(tok, i), to);
         if (gap > 0 && !gapIsFiller) strays.push({ from: i, to: until });

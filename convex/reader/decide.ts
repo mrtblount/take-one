@@ -17,7 +17,6 @@ import { settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import type { Link, LinkedItem } from "./link";
 import { sameKind } from "./noted";
 import { namedInNoRollCall, type Analysis } from "./rollcalls";
-import { on } from "./switches";
 import { clock, spanOf, textOf } from "./text";
 
 type Unit = { key: string; items: LinkedItem[] };
@@ -66,7 +65,7 @@ export function resolveRef(index: AgendaIndex, units: Unit[], ref: string): { un
   }
   if (index.fullDigits.has(digits) || index.suffix.has(digits)) return "outside";
   // "541" for item 5.41: an agenda number said with its dot left out (agenda.ts, undotted).
-  const number = on("TAKE_ONE_UNDOTTED_IN_NOTES") && /^\d{2,4}$/.test(ref) ? undotted(index, ref) : null;
+  const number = /^\d{2,4}$/.test(ref) ? undotted(index, ref) : null;
   if (number !== null) {
     const unit = units.find((candidate) => candidate.key === number);
     return unit ? { unit } : "outside";

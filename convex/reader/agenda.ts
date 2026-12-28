@@ -3,7 +3,6 @@
 
 import type { AgendaLine, LinkHow } from "./types";
 import { cleanNumber } from "./noted";
-import { on } from "./switches";
 import { isNumeric, plain, sentenceEnd, type Tokens } from "./text";
 
 export type AgendaIndex = {
@@ -229,7 +228,7 @@ export function findRefs(tok: Tokens, index: AgendaIndex, from: number, to: numb
         refs.push({ at: i, to: i + 1, kind: "agenda", lineIds: index.numbered.get(lettered[1]) ?? [], key: lettered[1], whole: true, cued });
       }
       // The same with its dot left out: "items S542, 543 and 544".
-      const bare = lettered || !on("TAKE_ONE_UNDOTTED_OWN_WORDS") ? null : /^[A-Za-z](\d{2,4})[.,;:?!)]*$/.exec(tok.words[i].w);
+      const bare = lettered ? null : /^[A-Za-z](\d{2,4})[.,;:?!)]*$/.exec(tok.words[i].w);
       const number = bare && i > 0 && (tok.plain[i - 1] === "item" || tok.plain[i - 1] === "items") ? undotted(index, bare[1]) : null;
       if (number !== null) refs.push({ at: i, to: i + 1, kind: "agenda", lineIds: index.numbered.get(number) ?? [], key: number, whole: true, cued: true, undotted: true });
       i++;
@@ -287,7 +286,7 @@ export function findRefs(tok: Tokens, index: AgendaIndex, from: number, to: numb
     // or going on a list of such numbers: "items S542, 543, 544, and 545".
     const afterItem = i > 0 && (tok.plain[i - 1] === "item" || (i > 1 && tok.plain[i - 1] === "number" && tok.plain[i - 2] === "item"));
     const last = refs.length > 0 ? refs[refs.length - 1] : null;
-    const goesOn = on("TAKE_ONE_UNDOTTED_OWN_WORDS") && last !== null && last.undotted === true && (i - last.to <= 0 || (i - last.to === 1 && (tok.plain[i - 1] === "and" || tok.plain[i - 1] === "or")));
+    const goesOn = last !== null && last.undotted === true && (i - last.to <= 0 || (i - last.to === 1 && (tok.plain[i - 1] === "and" || tok.plain[i - 1] === "or")));
     if (!found && ((/^\d{2,4}$/.test(single) && afterItem) || (/^\d{3,4}$/.test(single) && goesOn))) {
       const number = undotted(index, single);
       if (number !== null) found = { at: i, to: i + 1, kind: "agenda", lineIds: index.numbered.get(number) ?? [], key: number, whole: true, cued: true, undotted: true };

@@ -13,7 +13,6 @@
 
 import type { Span } from "./types";
 import { agendaNumber, sectionLines, undotted, type AgendaIndex } from "./agenda";
-import { on } from "./switches";
 import { sentenceEnd, spanOf, type Tokens } from "./text";
 
 /** The agenda's consent section: the lines under the heading that says "consent" and has the most items, and that heading's own number. */
@@ -117,7 +116,7 @@ function numberAt(tok: Tokens, at: number, limit: number, index?: AgendaIndex, s
   if (whole) return { number: `${whole[1]}.${whole[2]}`, length: 1 };
   // "item 525", "item S541": the dot left out. Read only as an item of this calendar, so that it can
   // take that one item out of what is stated and can never make the motion unreadable.
-  const bare = index && section && on("TAKE_ONE_UNDOTTED_IN_MOTION") ? /^[A-Za-z]?(\d{2,4})[.,;:?!)]*[—–-]*$/.exec(raw) : null;
+  const bare = index && section ? /^[A-Za-z]?(\d{2,4})[.,;:?!)]*[—–-]*$/.exec(raw) : null;
   if (bare && index && section && at > 0 && (tok.plain[at - 1] === "item" || tok.plain[at - 1] === "items")) {
     const number = undotted(index, bare[1]);
     if (number !== null && (index.numbered.get(number) ?? []).some((lineId) => section.has(lineId))) return { number, length: 1 };
@@ -202,7 +201,7 @@ function takenOut(tok: Tokens, at: number, to: number, floor: number, ceiling: n
     if (!TAKEN_OUT.has(tok.plain[i])) continue;
     // "6.7 continued to the next meeting": said straight after the number. Further on it needs "is", "was" or "be":
     // "Item 5.4, declaring a continued homeless emergency" says nothing of the kind.
-    if (on("TAKE_ONE_CONTINUED_STRAIGHT_AFTER") ? i === to : i - to < 3) return true;
+    if (i === to) return true;
     for (let k = i - 1; k >= Math.max(to, i - 3); k--) if (IS_OR_BE.has(tok.plain[k])) return true;
   }
   return false;
@@ -244,8 +243,8 @@ export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: stri
     // roll for the consent calendar, moved by …", "to approve the consent calendar"), it is the
     // calendar's vote whatever else it names: the calendar is decided and nothing is said of that
     // item. When they do not, this may be a vote on that item and not on the calendar at all.
-    if (!adopted || !on("TAKE_ONE_NARROW_STRANGER")) {
-      out.refuse = `The motion names ${strangers.map((one) => one.number).join(", ")}, which is not on the consent calendar${on("TAKE_ONE_NARROW_STRANGER") ? ": this may be a vote on that item and not on the calendar, and then every vote in it would be printed on items it was not cast on" : ""}.`;
+    if (!adopted) {
+      out.refuse = `The motion names ${strangers.map((one) => one.number).join(", ")}, which is not on the consent calendar: this may be a vote on that item and not on the calendar, and then every vote in it would be printed on items it was not cast on.`;
       return out;
     }
     for (const one of strangers) {
@@ -277,7 +276,7 @@ export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: stri
       // The run is the items between them.
       const low = order.indexOf(last.number);
       const high = order.lastIndexOf(first.number);
-      if (a >= 0 && b < a && low >= 0 && high >= low && on("TAKE_ONE_NARROW_RANGE")) {
+      if (a >= 0 && b < a && low >= 0 && high >= low) {
         lineIds = section.slice(low, high + 1);
       } else if (a < 0 || b < a) {
         out.refuse = `The motion names items ${first.number} through ${last.number}, which is not a run of consent items.`;
@@ -297,7 +296,7 @@ export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: stri
       // off and the words that put it right.
       for (let i = first.at - 1; i >= floor && status === "unread"; i--) {
         if (AS_AMENDED.has(tok.plain[i])) status = "amended";
-        else if (!BEFORE_A_NUMBER.has(tok.plain[i]) && !TO_AN_ITEM.has(tok.plain[i]) && !(tok.plain[i] === "read" && on("TAKE_ONE_AMENDED_WINS")) && !PUTTING_RIGHT.has(tok.plain[i]) && !(tok.dash[i] && numberAt(tok, i, to) !== null)) break;
+        else if (!BEFORE_A_NUMBER.has(tok.plain[i]) && !TO_AN_ITEM.has(tok.plain[i]) && tok.plain[i] !== "read" && !PUTTING_RIGHT.has(tok.plain[i]) && !(tok.dash[i] && numberAt(tok, i, to) !== null)) break;
       }
       // "…as amended, as well as items 6.28 through 6.30", "…and item 6.7": what was said of the
       // number before, in the same sentence, goes for this one.
@@ -317,7 +316,7 @@ export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: stri
     // An item named twice, once in words that were not read and once as amended ("the amendment read in
     // for item 5.7. 5.5. Oh yes, the removal of 5.5 and the amendments made to item 5.7"), is adopted as
     // amended. An item the motion takes out is out, whatever else is said of it.
-    const lineIds = one.out || !on("TAKE_ONE_AMENDED_WINS") ? one.lineIds : one.lineIds.filter((lineId) => !amended.has(lineId));
+    const lineIds = one.out ? one.lineIds : one.lineIds.filter((lineId) => !amended.has(lineId));
     if (lineIds.length === 0) continue;
     for (const lineId of lineIds) if (!out.leaveOut.includes(lineId)) out.leaveOut.push(lineId);
     if (one.out) for (const lineId of lineIds) if (!out.takenOut.includes(lineId)) out.takenOut.push(lineId);
@@ -374,7 +373,6 @@ export function supplementalLines(index: AgendaIndex): Set<string> {
 /** Whether the roll call is on an urgency finding: the finding that lets a late item be taken up at all. */
 export function isUrgencyFinding(leadText: string, announcementText: string): boolean {
   if (/\b(urgency (motion|finding|findings|statement|vote)|urgencies)\b/i.test(leadText) || /\b(urgency (finding|findings)|urgencies)\b[^.]*\b(approved|adopted|passes|passed)\b/i.test(announcementText)) return true;
-  if (!on("TAKE_ONE_URGENCY_WORD")) return false;
   // "…moved by …, seconded by …, with the urgency stated." "Urgency passes with a vote of six ayes."
   // The finding is said without the word "finding". Not "the urgency ordinance", which is an item.
   return /\b(with|for|on|of) the urgency\b(?! (ordinance|ordinances|measure|measures|item|items|legislation))/i.test(leadText) || /\burgency stated\b/i.test(leadText) || /\b(the )?urgency (is |was |has been )?(approved|adopted|passes|passed)\b/i.test(announcementText);

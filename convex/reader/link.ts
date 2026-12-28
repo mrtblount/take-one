@@ -7,7 +7,6 @@
 
 import type { AgendaLine, LinkHow, MotionKind, RollCall, Span } from "./types";
 import { committeeSection, findHeadings, findReadings, findRefs, presentsOthers, undotted, type AgendaIndex, type Heading, type Ref } from "./agenda";
-import { on } from "./switches";
 import { countAt, resultIn } from "./announcement";
 import { isTitle, similarity, STRONG } from "./names";
 import { adoptsTheCalendar, announcesTheCalendar, consentHeading, isUrgencyFinding, readConsentMotion, supplementalLines, takenOutBefore, takesFromTheCalendar, urgencyNamesItems, type ConsentMotion } from "./consent";
@@ -80,7 +79,7 @@ export function aboutTheMeeting(leadText: string): boolean {
     /\b(motion|move|moves|moved|moving) to (adjourn|recess)\b/.test(lead) ||
     /\b(enter|go|move|adjourn) into (closed|executive) session\b/.test(lead) ||
     // "On roll to suspend a portion of Rule 29 so we can further discuss this item."
-    (on("TAKE_ONE_SUSPEND_A_RULE") && /\bsuspend(ed|ing|s)? (a |the |this )?((portion|part) of )?(the |our )?rules?\b/.test(lead))
+    /\bsuspend(ed|ing|s)? (a |the |this )?((portion|part) of )?(the |our )?rules?\b/.test(lead)
   );
 }
 
@@ -117,15 +116,15 @@ export function motionKind(leadText: string, announcementText: string): MotionKi
     /\bto (be )?(withdraw|withdrawn|remove|removed|pull|pulled|take|taken) ([a-z0-9.]+ ){0,4}(from|off) (the |this |our |tonight's |today's )?(consent )?(calendar|agenda)\b/,
     /\b(approve|adopt|amend|modify|reorder) the agenda\b/,
     // "…to schedule this item to the 12/16 agenda on non-consent": the item is put off, not passed.
-    ...(on("TAKE_ONE_SCHEDULE_THIS_ITEM") ? [/\bto (schedule|reschedule|continue|postpone|refer) (this|that|the) (item|matter)\b/] : []),
+    /\bto (schedule|reschedule|continue|postpone|refer) (this|that|the) (item|matter)\b/,
     /\bmodifications? to the agenda\b/,
     /\b(enter|go|move|adjourn) into (closed|executive) session\b/,
     /\bexcus(e|ing) (the )?(absence|absences)\b/,
   ];
   if (procedural.some((pattern) => pattern.test(lead))) return "procedural";
   // The same said when the result is announced: "5 ayes … to schedule this item to the 12/16 agenda".
-  if (on("TAKE_ONE_SCHEDULE_THIS_ITEM") && /\bto (schedule|reschedule|continue|postpone|refer) (this|that|the) (item|matter)\b/.test(announced)) return "procedural";
-  if (on("TAKE_ONE_URGENCY_WORD") && isUrgencyFinding(leadText, announcementText)) return "procedural";
+  if (/\bto (schedule|reschedule|continue|postpone|refer) (this|that|the) (item|matter)\b/.test(announced)) return "procedural";
+  if (isUrgencyFinding(leadText, announcementText)) return "procedural";
   // Opening a hearing is a step on the way; closing it together with adopting the item is the decision.
   if (/\bopen(ing)? (the|a|this) (public )?hearing\b/.test(lead) && !/\b(close|adopt|approve|pass)\b/.test(lead.slice(lead.search(/\bopen(ing)? (the|a|this) (public )?hearing\b/)))) {
     return "procedural";
@@ -816,11 +815,11 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // state no action ("Urgency passes with a vote of six ayes going to item 5.27. Moved by …, second
   // by …"). The clerk is taking the same vote on the next late item.
   const urgencyInWords = isUrgencyFinding(rollCall.leadText, announcement ? announcement.text : "");
-  const urgencyByPlace = on("TAKE_ONE_SAME_MOTION_AS_BEFORE") && !urgencyInWords && !onConsent && !meetingBusiness && state.urgencyBefore !== null && lead.from - floorStart <= 12 && !STATES_AN_ACTION.test(rollCall.leadText);
+  const urgencyByPlace = !urgencyInWords && !onConsent && !meetingBusiness && state.urgencyBefore !== null && lead.from - floorStart <= 12 && !STATES_AN_ACTION.test(rollCall.leadText);
   const urgency = urgencyInWords || urgencyByPlace;
   state.urgencyBefore = urgency ? { endedAt: lead.to } : null;
   // A vote to remove or withdraw the item on the floor ("So we will do a roll call vote to remove this item").
-  const voteToRemove = on("TAKE_ONE_VOTE_TO_REMOVE") && !onConsent && VOTE_TO_REMOVE.test(rollCall.leadText);
+  const voteToRemove = !onConsent && VOTE_TO_REMOVE.test(rollCall.leadText);
   const motion = onConsent && announcedAsCalendar ? "passage" : meetingBusiness || urgencyByPlace || voteToRemove ? "procedural" : motionKind(rollCall.leadText, announcement ? announcement.text : "");
 
   let items: LinkedItem[] = [];
@@ -878,7 +877,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     // about that item: it is set aside and the rest is decided. When it is an item of another part of
     // the agenda, it is as a number of another part always is: nothing is said of it when the roll
     // call's own words adopt the calendar, and otherwise this may not be the calendar's vote.
-    const unplaced = on("TAKE_ONE_NARROW_LOOSE") ? loose.filter((ref) => !ref.lineIds.every((lineId) => section.includes(lineId)) && !(adopts !== null && on("TAKE_ONE_NARROW_STRANGER"))) : loose;
+    const unplaced = loose.filter((ref) => !ref.lineIds.every((lineId) => section.includes(lineId)) && adopts === null);
     if (unplaced.length > 0) {
       why.push(`The motion names ${unplaced.map((ref) => textOf(words, ref.at, ref.to)).join(", ")} in words that could not be read as a noted vote or an item left out.`);
       if (countsAsTheCalendarsVote) state.calendarVotes.push(rollCall.index);
@@ -930,7 +929,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // bills 982, 983 and 994, 9 ayes.") does not name the motion by them: they are read with the list.
   // Nor does a number in the announcement of a vote on the consent calendar name the motion ("…for
   // item S5.41, but the consent calendar is approved"): the calendar is the motion.
-  const announcedRefs = announcement && announcement.byRef.length === 0 && !(onConsent && on("TAKE_ONE_CALENDAR_ANNOUNCED_NUMBERS")) ? namedInAnnouncement : [];
+  const announcedRefs = announcement && announcement.byRef.length === 0 && !onConsent ? namedInAnnouncement : [];
   // The announcement gives its count with the item it names ("Item 5.2 … approved with 7 ayes, 1 no"),
   // and the words before the roll call name only other items: one of the two was misheard, or the
   // item before the roll call was named in passing, and the words do not say which.
@@ -1032,10 +1031,10 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // The lines of the calendar on which this roll call's own words note a named member's vote: in the
   // motion, in a member's answer, or after the roll call ("Ramachandran, aye, but no on 5.41").
   const votedOn = new Set<string>();
-  if (onConsent && on("TAKE_ONE_NOTED_ITEM_IS_ON_THE_CALENDAR")) {
+  if (onConsent) {
     const linesOf = (ref: string): string[] => {
       if (/^\d{1,3}\.\d{1,3}$/.test(ref)) return index.numbered.get(ref) ?? [];
-      const number = /^\d{2,4}$/.test(ref) && on("TAKE_ONE_UNDOTTED_IN_NOTES") ? undotted(index, ref) : null;
+      const number = /^\d{2,4}$/.test(ref) ? undotted(index, ref) : null;
       return number === null ? [] : (index.numbered.get(number) ?? []);
     };
     for (const exception of [...rollCall.exceptions, ...rollCall.calls.flatMap((call) => call.exceptions)]) {
@@ -1265,7 +1264,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       items = named.length > 0 ? named : several || unreadNames ? [] : kept;
       // Its own words name its items without their dots ("the urgencies for items S542, 543, 544, and
       // 545"): those of them that were added late are what it is on.
-      if (items.length === 0 && unreadNames && on("TAKE_ONE_UNDOTTED_OWN_WORDS")) {
+      if (items.length === 0 && unreadNames) {
         for (const ref of traces.refs) {
           if (!ref.undotted || ref.at < lead.from || ref.at >= lead.to) continue;
           for (const lineId of ref.lineIds) if (late.has(lineId) && !items.some((existing) => existing.lineId === lineId)) items.push(item(lineId, "agenda-number", spanOf(words, ref.at, ref.to)));
@@ -1293,7 +1292,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // Tied to nothing so far, and refused by nothing: its own words name an item without its dot ("For
   // item 521 to be withdrawn from the consent calendar, moved by …"). Such a number adds a tie where
   // there was none; it never takes one away or changes one.
-  if (items.length === 0 && !onConsent && why.length === 0 && on("TAKE_ONE_UNDOTTED_OWN_WORDS")) {
+  if (items.length === 0 && !onConsent && why.length === 0) {
     for (const ref of traces.refs) {
       if (!ref.undotted || !ref.cued || ref.at < lead.from || ref.at >= lead.to || inside(ref, notedSpans)) continue;
       add(ref.lineIds, "agenda-number", spanOf(words, ref.at, ref.to));

@@ -8,7 +8,6 @@ import { countAt } from "./announcement";
 import { answerOf, notedAnswer } from "./answers";
 import { NOT_A_NAME } from "./calls";
 import { isTitle, matchName, type NameIndex } from "./names";
-import { on as isOn } from "./switches";
 import { isNumeric, spanOf, type Tokens } from "./text";
 
 /** A number as spoken, without the punctuation around it: "6.5", "2026-1123". */
@@ -29,7 +28,7 @@ export function readItemList(tok: Tokens, at: number, limit: number): { refs: st
   while (i < limit) {
     const word = tok.plain[i];
     // An item added late is said with its letter: "item S5.41", "S541". The letter is not part of the number.
-    const lettered = isOn("TAKE_ONE_LETTERED_IN_NOTES") ? /^[A-Za-z]\.?(\d[\d.]*\d|\d)[.,;:?!)]*$/.exec(tok.words[i].w) : null;
+    const lettered = /^[A-Za-z]\.?(\d[\d.]*\d|\d)[.,;:?!)]*$/.exec(tok.words[i].w);
     if (isNumeric(tok.words[i].w) || lettered) {
       // After a full stop, a number that counts votes is the count: "…on item 6.33. 7 ayes, 1 excused."
       if (i > at && tok.end[i - 1] && countAt(tok, i, limit)) break;
@@ -301,7 +300,7 @@ function listGoesOn(tok: Tokens, at: number, to: number): boolean {
   if ((word === "and" || word === "or" || word === "plus") && MORE_OF_THEM.has(next)) {
     // "…and the one after it" goes on. "…and the amendment read in for item 5.7" is the next clause of
     // the motion: after "the", only a word that speaks of items carries the list on.
-    if (next !== "the" || !isOn("TAKE_ONE_AND_THE_NEXT_CLAUSE")) return true;
+    if (next !== "the") return true;
     return at + 2 < to && OF_ITEMS.has(tok.plain[at + 2]);
   }
   return word === "as" && next === "well" && at + 2 < to && tok.plain[at + 2] === "as";
@@ -334,7 +333,7 @@ function scan(tok: Tokens, names: NameIndex, from: number, to: number): { noted:
     // "the no vote for Ramachandran for item 5.41": the same three things in another order, the
     // names before the items.
     let namedFirst: NameList | null = null;
-    if (items.refs.length === 0 && isOn("TAKE_ONE_NAMES_BEFORE_ITEMS") && ["for", "from", "by"].includes(tok.plain[on])) {
+    if (items.refs.length === 0 && ["for", "from", "by"].includes(tok.plain[on])) {
       const who = readNames(tok, names, on + 1, to);
       if (who.memberIds.length > 0 && who.to < to && ["on", "for"].includes(tok.plain[who.to])) {
         const after = readItemList(tok, who.to + 1, to);
@@ -442,10 +441,6 @@ function scan(tok: Tokens, names: NameIndex, from: number, to: number): { noted:
     // other items it covers, so the note is kept a second time with no item, which leaves that
     // member's vote on everything else unstated (decide.ts) and takes nothing from anybody else.
     if (listGoesOn(tok, items.to, to)) {
-      if (!isOn("TAKE_ONE_NARROW_NAMED_LIST")) {
-        broken.push(a);
-        continue;
-      }
       for (const memberId of memberIds) noted.push({ memberId, answer, refs: [], evidence: spanOf(tok.words, start, end), saidBy: "clerk" });
     }
     for (const memberId of memberIds) {
@@ -521,7 +516,7 @@ function saidOf(tok: Tokens, names: NameIndex, from: number, a: number, to: numb
   } else if (a + 1 < to && ["from", "by"].includes(tok.plain[a + 1])) {
     who = readNames(tok, names, a + 2, to);
     if (who.plural && who.memberIds.length === 1) who.open = true;
-  } else if (isOn("TAKE_ONE_NARROW_NAMED_NO_ITEM") && a + 2 < to && (tok.plain[a + 1] === "vote" || tok.plain[a + 1] === "votes") && ["from", "by", "for"].includes(tok.plain[a + 2]) && readNames(tok, names, a + 3, to).memberIds.length > 0) {
+  } else if (a + 2 < to && (tok.plain[a + 1] === "vote" || tok.plain[a + 1] === "votes") && ["from", "by", "for"].includes(tok.plain[a + 2]) && readNames(tok, names, a + 3, to).memberIds.length > 0) {
     // "the no vote for Ramachandran"
     who = readNames(tok, names, a + 3, to);
     if (who.plural && who.memberIds.length === 1) who.open = true;
@@ -643,7 +638,7 @@ export function readNotes(tok: Tokens, names: NameIndex, from: number, to: numbe
     // No item could be read. When the words name whose vote it is ("noting Council Member Fife's
     // abstention", "the no vote for Ramachandran for item …"), the doubt is about that member: the note
     // is kept with no item, which leaves that member's votes unstated and nobody else's.
-    const whose = isOn("TAKE_ONE_NARROW_NAMED_NO_ITEM") ? saidOf(tok, names, from, a, to) : null;
+    const whose = saidOf(tok, names, from, a, to);
     const answer = notedAnswer(tok.plain[a]);
     // Not when the words speak of more members than they name ("abstentions from Council Member Frost"):
     // then somebody who is not named is in doubt as well.
@@ -672,10 +667,6 @@ export function readNotes(tok: Tokens, names: NameIndex, from: number, to: numbe
   const tangled = noted.filter((exception) => exception.refs.length === 0 && sharesWords(exception));
   for (const exception of tangled) unread.push(exception.evidence);
   const halfRead: PartialNote[] = partial.map(({ answer, refs, named, evidence, why }) => ({ answer, refs, named, evidence, why }));
-  if (isOn("TAKE_ONE_NARROW_SHARED_WORDS")) {
-    for (const exception of shared) halfRead.push({ answer: exception.answer, refs: exception.refs, named: [exception.memberId], evidence: exception.evidence, why: "name-not-read" });
-    return { noted: noted.filter((exception) => !shared.includes(exception) && !tangled.includes(exception)), partial: halfRead, unread };
-  }
-  for (const exception of shared) unread.push(exception.evidence);
-  return { noted: noted.filter((exception) => !tangled.includes(exception)), partial: halfRead, unread };
+  for (const exception of shared) halfRead.push({ answer: exception.answer, refs: exception.refs, named: [exception.memberId], evidence: exception.evidence, why: "name-not-read" });
+  return { noted: noted.filter((exception) => !shared.includes(exception) && !tangled.includes(exception)), partial: halfRead, unread };
 }
