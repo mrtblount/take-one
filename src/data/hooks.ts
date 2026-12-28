@@ -6,12 +6,13 @@
 // turns the page. Going back to a long pole shows it at once, at the flyer they left, and still live.
 import usePresence from "@convex-dev/presence/react";
 import { useQueries as useKeptQueries, useQuery as useKeptQuery } from "convex-helpers/react/cache";
-import { useMutation, useQuery } from "convex/react";
-import { useCallback, useMemo } from "react";
+import { useConvex, useMutation, useQuery } from "convex/react";
+import { useCallback, useEffect, useMemo } from "react";
 import { api } from "../../convex/_generated/api";
 import type { FoundFlyer, PoleSummary, PoleView, Rulebook, Score, TabPage, TornCounts, WaitingMeeting } from "../../convex/views";
 import { announcedOn } from "../flyer/votes";
 import { persisted } from "../lib/persisted";
+import { askAhead } from "./ahead";
 import { townsOn, type Town } from "./towns";
 import type { Flag, FlagReply } from "./types";
 
@@ -36,6 +37,24 @@ export function useTowns(): Town[] | undefined {
 /** One meeting and all of its flyers. Without a key there is nothing to look for, and it stays undefined. */
 export function usePole(key: string | undefined): PoleView | null | undefined {
   return useKeptQuery(api.poles.pole, key === undefined ? "skip" : { key });
+}
+
+/**
+ * A press on the way to a pole asks for what hangs there before the press is over, so that the move that
+ * follows seldom has to wait for it (ahead.ts). Every link on the page is listened to at once.
+ */
+export function useAskAhead() {
+  const convex = useConvex();
+  useEffect(() => {
+    const ask = (event: PointerEvent) => {
+      // A finger that comes down may only be about to scroll.
+      if (event.pointerType === "touch" || event.button !== 0) return;
+      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (link instanceof HTMLAnchorElement && link.origin === location.origin) askAhead(convex, link.pathname);
+    };
+    document.addEventListener("pointerdown", ask, { capture: true, passive: true });
+    return () => document.removeEventListener("pointerdown", ask, { capture: true });
+  }, [convex]);
 }
 
 /** Several meetings with all of their flyers: the ones that are here so far, and whether that is all of them. */
