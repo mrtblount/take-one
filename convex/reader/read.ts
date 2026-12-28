@@ -1,6 +1,6 @@
 // Reading a whole meeting: every roll call, and for each vote the decisions it made.
 
-import type { AgendaLine, Decision, DecisionsExport, Member, Reading, RollCall, Word } from "./types";
+import type { AgendaLine, Answer, Decision, DecisionsExport, Member, Reading, RollCall, Word } from "./types";
 import { indexAgenda, type AgendaIndex } from "./agenda";
 import { consentHeading } from "./consent";
 import { buildDecisions, partialNoteRefusals, tallyOf } from "./decide";
@@ -14,6 +14,38 @@ export function floorStartOf(rollCalls: RollCall[], index: number): number {
   if (index === 0) return 0;
   const previous = rollCalls[index - 1];
   return previous.announcement ? Math.max(previous.span.to, previous.announcement.span.to) : previous.span.to;
+}
+
+/** Why a roll call is read although somebody said beforehand, naming nobody, that they would abstain. */
+export const ABSTENTION_HEARD =
+  "Before this roll call somebody said they would abstain, in words that name nobody. The roll call is on one item, an abstention was heard in it, and the clerk's count is met by the answers heard, so the votes are stated as they were answered.";
+
+const ABSTAINS = /\b(abstain|abstains|abstaining|abstention|abstentions|recuse|recused|recusing|recusal)\b/i;
+
+/**
+ * Whether the only notes of a vote that could not be read are remarks that somebody will abstain,
+ * and the roll call carries the abstention itself. A member says, in the debate, "I'm going to have
+ * to abstain", naming nobody and no item (Denver 12639, 0:20:10); then answers "abstain" to her name.
+ * That holds when the roll call is on one item, so that the remark cannot be about one of several;
+ * the remark has no number in it; an abstention or a recusal is heard in the roll call; and the count
+ * the clerk announced is met exactly by the answers heard, so that no vote is left for the count to
+ * place and none is one too many.
+ */
+function abstentionHeard(words: Word[], rollCall: RollCall, items: number): boolean {
+  const notes = rollCall.unreadNotes ?? [];
+  if (notes.length === 0 || items !== 1) return false;
+  for (const span of notes) {
+    const text = words
+      .slice(span.from, span.to)
+      .map((word) => word.w)
+      .join(" ");
+    if (!ABSTAINS.test(text) || /\d/.test(text)) return false;
+  }
+  const heard = (answer: Answer) => rollCall.calls.filter((call) => call.answer === answer && call.settledBy === "heard").length;
+  if (heard("abstain") + heard("recused") === 0) return false;
+  const announced = rollCall.announcement;
+  if (!announced || (announced.ayes === null && announced.noes === null)) return false;
+  return (announced.ayes === null ? heard("aye") === 0 : announced.ayes === heard("aye")) && (announced.noes === null ? heard("no") === 0 : announced.noes === heard("no"));
 }
 
 /** Why a tied roll call is refused whole over a note that names neither a member nor an item that could be read. */
@@ -68,9 +100,13 @@ export function workOn(words: Word[], roster: Member[], agenda: AgendaLine[]): M
     // A note that names its items and not its members is carried on those items alone (decide.ts), as
     // long as each of them is an item of this vote. Otherwise it stops the roll call like any other
     // note that could not be read.
-    const unread = (rollCall.unreadNotes ?? []).length > 0;
+    // Not when all the note says is that somebody will abstain, and the roll call itself carries it
+    // (abstentionHeard).
+    const carried = linked !== null && abstentionHeard(words, rollCall, linked.items.length);
+    const unread = (rollCall.unreadNotes ?? []).length > 0 && !carried;
     const refusals = linked && !unread ? partialNoteRefusals(index, words, rollCall, linked.items, linked.setAside ?? []) : [];
     const refused = unread || refusals.length > 0;
+    if (carried && !refused) extra[rollCall.index].push(ABSTENTION_HEARD);
     const link = refused ? null : linked;
     links.push(link);
     if (!link) {

@@ -1589,9 +1589,13 @@ for next week" is about 0395), there are no more than twelve of them, and the wo
 meeting from its opening roll call. A number after such words whose item the meeting names
 somewhere else is in doubt, because an item taken out of a block is named where it is taken out and
 the words before its number may be what does it here. Until now that ended the list. Now it costs
-that number, and what follows is judged by itself: Denver's items called out for comments are
-named before the block and voted in it, and one of those after a stray word had been costing every
-number after it.
+that number, and the list goes on: Denver's items called out for comments are named before the
+block and voted in it, and one of those after a stray word had been costing every number after it.
+(Corrected at 06:45. This paragraph said that what follows the number in doubt "is judged by
+itself", and the pull request said that each number an exclusion covers is left out if the meeting
+names it elsewhere. Neither was true of the code as merged: only the first number after the words
+was asked, and the numbers after it were read without being asked. "Setting aside 0395 and 0396",
+with both postponed before the block, left 0395 out and stated 0396. The note of 06:45 closes it.)
 
 *"The list is the whole reading", in one place.*
 
@@ -1647,3 +1651,162 @@ consideration. Two in 12817 and one in 12761 are elections, voted with no file n
 each in 12691 and 12639 are single roll calls. The tests on made-up words are in
 `tests/reader/lists-and-leads-under-damage.test.ts` and `tests/reader/every-owner.test.ts`; the
 three meetings are pinned in `tests/reader/meetings.test.ts`.
+
+**2026-12-28, 06:25 Eastern. Three single roll calls, and the decisions of the eight that stay
+unread.** After the two block lists, eleven decisions of the eight Denver meetings of April to
+August were not found. Three are read now, each by a rule built from the one meeting that has it:
+
+| rule | the words | the meeting |
+| --- | --- | --- |
+| a number of an announced list that steps out of the agenda's order is still listed when it is said with what it is and the agenda agrees | "0601, 0563, 0564. And the proclamation, 0643. 0643." The proclamation stands before the resolutions on the agenda; out of order had meant misheard | 12691: 17 to 18 of 18 |
+| a remark before a roll call that somebody will abstain, naming nobody and no item, does not stop it when the roll call is on one item, an abstention is heard in it and the clerk's count is met exactly by the answers heard | "sorry that I'm going to have to abstain because I'm incredibly supportive of this", then "Sawyer, abstain." and "11 ayes" with eleven heard. No decision had been made from the roll call | 12639: 48 to 49 of 49 |
+| a roll call that nothing else ties is on the agenda's nomination or election when its office is named on the floor by whoever nominates, and no item has been named by number since the roll call before | "I nominate Councilmember Gonzalez Gutierrez to serve as acting president pro tem. … It has been moved and seconded. Roll call." for the line "Nomination of Acting President Pro-Tem" | 12761: 28 to 29 of 29 |
+
+Each was measured behind a switch on every unseen set, on and off: nothing moves anywhere. They
+fire in no meeting that nobody has studied, so those meetings cannot speak for or against them.
+That is where the step called room-counted stood (05:40), and it was left out. These three are in,
+and the difference is what each rests on. Room-counted filled a vote from something the words do
+not say: that nobody left the room while another came in between two counts. Each of these states
+only what words in the meeting say: a number heard in the motion with its kind; an abstention heard
+in the roll call, with the count met exactly; an office named by whoever nominates, matched to the
+agenda's line. They are still one meeting's case each, and the note of 06:10 calls four other rules
+patches for the same reason.
+
+*What each refuses,* tested on made-up words in `tests/reader/denver-single-roll-calls.test.ts`: a
+number out of the agenda's order with no kind said, or with a kind the agenda does not agree with,
+is left out as before; a remark about abstaining with no abstention heard in the roll call, or with
+a count the answers do not meet, or before a roll call on more than one item, still stops it; a
+nomination whose office is not said, or with an item named by number in between, ties nothing, and
+of two offices where one's words begin the other's ("Council President", "Council President
+Pro-Tem") the longer is taken.
+
+*On the 46 meetings that are studied,* main at `4c12908` against the three: 1,496 to 1,499 of 1,516
+decisions found, 15,159 to 15,191 votes right, 9 wrong before and after, 458 blank to 465, and the
+same 6 bills stated with no vote in the record. The other 43 meetings read the same.
+
+*Eight decisions of the eight stay not found, and were looked at:*
+
+- **The two elections of Denver 12817** (Council President at 0:14:45, President Pro-Tem at
+  0:39:22). "When called upon, please respond with the last name of the member whom you are voting
+  for." Every answer is "Romero Campbell", or "Gonzalez Gutierrez", which is also the name of a
+  member being called; several names are lost among them; and "12 ayes, 12 votes for Romero
+  Campbell" cannot place twelve ayes among thirteen members by a count. The reader does not see a
+  roll call there. Reading one would take a parser of its own for a vote that happens once a year.
+  Left unread.
+- **Four of Denver 12718's block** (26-0676 and the bills 26-0597, 26-0633, 26-0590). The motion is
+  on the resolutions and on the bills on final consideration. The list as spoken ends "0672, 0674,
+  0675, Oh my gosh, that's it": one resolution short, and with none of the bills. The clerk has all
+  four in the block. Nobody was heard to read their numbers into the motion, so no decision is
+  stated on them, as on 26-1771 in Denver 13094. The roll call's note now names all four: until
+  now it named only the resolution, because a part of the agenda of which the list read nothing was
+  not looked at. It is, when the motion names that part in its own words.
+- **Two of Denver 12667's block** (26-0463, 26-0265), written "260436" and "0625", each with two
+  digits changed places. Those numbers are on no agenda. Not stated; the roll call's notes name the
+  numbers as written and the two items of the part that the list did not name.
+
+*Blanks in the nine* (the eight and 12714), 179 in all: 97 are a name not heard while the count was
+short and more than one member could own the rest (56 of them 12714's block, which room-counted
+would fill); 20 are a member named in no roll call of her meeting, 18 of them the president of
+12691, called "Madam President" throughout; 19 are one roll call of 12780 where ten ayes were heard
+and nine announced. The president's 18 could be read if "President Sandoval", said twice in that
+meeting, were taken to say who "Madam President" is. That was not built: a member who answers her
+own name with "Madam President, aye" would then have her vote given to the president.
+
+*The two wrong votes left in the nine* are not the reader's to fix from one transcript: in 12639 at
+2:05:03 the transcript has "Flynn? Aye." where the clerk has a no, and in 12780 at 2:24:33 thirteen
+ayes are heard and announced and the clerk's record has one of the thirteen absent.
+
+**2026-12-28, 06:30 Eastern. Where it stands at the end of the night.** Read from files by the
+reader on main: the 38 meetings that nobody has opened give 978 of 1,056 decisions found (Denver
+542 of 559, Pittsburgh 196 of 220, Oakland 240 of 277), 10,256 of 11,233 member votes right, 8
+wrong, and 6 of 973 bills stated with no vote in the clerk's record. The twelve that were the
+locked test, read again, give 390 of 393, which tests nothing. Both faults that showed a block of
+wrong votes in a fresh meeting are fixed (Oakland 9376 at 04:35, Denver 12714 at 05:40), each
+measured on the unseen sets before it merged. One change was merged at 04:59 and reverted at 05:13
+when a new unseen set showed it losing thirty decisions; ten of its eleven parts went back in at
+05:55 after each was measured alone, and the eleventh at 06:10, narrowed. Since 04:15 every rule
+that can refuse a vote or state a new one has been built behind a switch, measured switch by switch
+on frozen copies against every unseen set, and only then fixed in code.
+
+On the live site 33 meetings were put up or read again this night, and each was scored against
+the clerk's record as the site itself read it: 1,046 of 1,054 decisions found, no wrong vote but the
+five of Pittsburgh 12138 where the record and the recording differ, and six calendar items stated
+that the record lists without votes. The four meetings that were up before have not been read
+again: a re-read deletes a meeting's tabs and the tears visitors made on them.
+
+Known and not fixed: flyers that say an item passed when the motion that carried was to reject it,
+or when the vote that counted was to continue it and was taken after a roll call was started over
+(Oakland 9540, 9597, 9412, 9578, 9622). These are not wrong votes and no figure shows them. They
+are being worked on.
+
+**2026-12-28, 06:45 Eastern. Three guards on the list rules of this morning; a fourth measured and
+left out; and the risks that are known and not closed.** Looking back over what had been merged in
+the night, four ways were found, on made-up words, for a roll call to state an item the words leave
+in doubt. Two came in with this morning's changes, one is older, and one is in the nomination rule
+of 06:25. A guard was built for each, behind a switch, and each was measured by itself on every
+set of meetings nobody has opened:
+
+| the guard | what was stated without it | on unseen meetings |
+| --- | --- | --- |
+| doubt runs on | "0415, setting aside 0395 and 0396, 0335", both items postponed before the block: 0395 was left out as in doubt and **0396 was stated with the block**. Only the first number after the words was asked whether the meeting names it elsewhere. New with "the list reads on" (06:10) | nothing moves. In. |
+| a number with words about it is in doubt | "0396, 0335 is held for now, 0370" and "0396. 0335 has a hearing next week.": **0335 was stated with the block**, and the list ended after it. Older than this morning: a number already read stayed read | nothing moves. In. |
+| a nomination is the last motion | a nomination, then "I move that we excuse Council Member Evans", then a roll call: **the roll call was tied to the nomination** | nothing moves. In. |
+| a number named one by one goes on down the agenda | a list that stops at words it does not read past, then numbers named one by one, one of which stands earlier on the agenda than where the list stopped: **it was tied beside the list**. Wider since "the list and the numbers named one by one" (06:10) | the seven Denver meetings go from 322 to 316 of 329 decisions found and from 4,043 to 3,965 votes right, with 2 wrong and 0 bills stated with no vote either way. Out. |
+
+The three that are in now read as follows. The numbers said straight after a number in doubt are in
+doubt with it for as long as the meeting names their items elsewhere too; the first that nothing
+else names is the list again. A number of an announced list with words straight after it that
+carry on its own clause, with no comma, no full stop and no "and" between, is not listed, and the
+roll call says so. And a roll call is on the agenda's nomination or election only when nothing else
+is moved on the floor after the sentence that nominates.
+
+*The fourth, and why it is out.* It refused six decisions on unseen Denver meetings that are found
+and right without it, and no wrong vote or unrecorded bill went away for the refusal. It is "the
+list is the whole reading" again in small (06:10). As built it took "where the list stopped" to be
+the last place on the agenda the list reads, so it also refused a number named one by one that
+stands between two of the list's own numbers: one the list reader could not make out and the
+number reader could. Those six are probably that; the meetings are unseen, so this is the guard's
+logic speaking and not a finding. A guard that asked the agenda's order of the two readings
+together, by where each number stands in the words, would refuse only a number that breaks the
+order of its neighbours. It has not been built or measured. Until it is, the hole stays written
+down: `known, not fixed` at the end of `tests/reader/lists-and-leads-under-damage.test.ts`.
+
+*What the three cost.* On the 46 studied meetings nothing: the table is the same row for row with
+and without them (1,499 of 1,516 decisions found, 15,191 of 15,850 votes right, 9 wrong, 465
+blank). On every unseen set nothing. Under damage they are not free: on the twenty Denver meetings,
+7,150 accidents to a list or a lead, rows lost go from 571 to 595, with no vote made wrong and the
+same 6 bills stated with no vote before and after. The twenty-four are a filler or a stray word put
+after a number with no comma, which now takes that number with it. A speech model that left the
+comma out after a list number would do the same; on the unseen meetings none has.
+
+*Risks that are known and not closed.* For whoever reads this code next:
+
+1. **Reading on rests on two lists of words.** An announced list goes on past words when none of
+   them is in `SAYS_NO` or `TAKES_OUT`. An exclusion said in words that are on neither list, before
+   numbers the meeting names nowhere else, is read as part of the block. No meeting read so far
+   does this.
+2. **"Named somewhere else" is only as good as the number reader.** An item that was taken out of a
+   block and is named only by its title, or by a number the transcript garbled, counts as not
+   named, and its number after a stray word is read into the block.
+3. **A member established as away is not a possible owner of a vote a count is short of.** If she
+   comes back and her name is then lost, and exactly one other member's vote is open, that member is
+   given the vote. This is as it was before the night; the rule of 05:40 made the set of members so
+   excluded smaller, not empty.
+4. **A president called only by her title** is covered when "President? Aye." is read as a call in
+   two roll calls or more (06:10). If her calls are never read as calls ("Madam President, aye." in
+   one sentence, every time), the member named in no roll call is again not a possible owner, and
+   the exchange of Denver 12691 can happen again. Where she is covered she is blank all meeting: 18
+   decisions in 12691. Giving her those votes was not built, because a member who answers her own
+   name with "Madam President, aye" would then have her vote given to the president.
+5. **Seven of the night's rules are one meeting's case each:** the series said again, many numbers
+   run together, a series said with its number, a member named in no roll call (06:10), and the
+   three single roll calls (06:25). Each fires in no meeting that nobody has studied, so nothing
+   has yet said they are rules and not patches.
+6. **The hole of the fourth guard above:** a number named one by one, out of the agenda's order, is
+   tied beside the list.
+7. **A step that fills votes from the size of the room** is parked, not merged (05:40, branch
+   `cvx-9-room-counted-parked`). It rests on nobody leaving while another arrives.
+
+The tests on made-up words are in `tests/reader/lists-and-leads-under-damage.test.ts` and
+`tests/reader/denver-single-roll-calls.test.ts`. The note about a block's part no longer names a
+number that was heard and left out for a reason, or heard after the place where the list stopped.

@@ -158,6 +158,26 @@ describe("an item of the block's part of the agenda that the list, as it could b
     expect(noted(reading)[0]).toContain("No decision is stated on them");
   });
 
+  it("names the items of a part the motion names in its own words and the list read nothing of", () => {
+    // Denver 12718, 1:18:12: "I move that resolutions be adopted and bills on final consideration be
+    // placed upon final consideration and do pass in a block for the following items." Then the
+    // resolutions, "0674, 0675, Oh my gosh, that's it", and none of the bills. The clerk has the bills
+    // in the block. Nobody was heard to read their numbers, so they are not stated, and the note says so.
+    const reading = block("0412, 0413, 0414, 0415, 0395 and 0396. Oh my gosh, that is it.");
+    expect(filesOf(reading.decisions[0])).toEqual(["31-0412", "31-0413", "31-0414", "31-0415", "31-0395", "31-0396"]);
+    expect(noted(reading)).toEqual([
+      "The part of the agenda this block covers has 2 items the list did not name as it could be read: 31-0335, 31-0370. Nothing else in the meeting names them either. No decision is stated on them, because nobody was heard to read their numbers into the motion.",
+    ]);
+  });
+
+  it("refuses: a part the list read nothing of, when the motion does not name it", () => {
+    // "I move that the resolutions be adopted in a block": the bills are not what this motion is on.
+    const text = `${opening} I move that the resolutions be adopted in a block for the following items: Series 31, 0412, 0413, 0414, 0415, 0395 and 0396. ${reminder} It has been moved and seconded. Madam Secretary, roll call. ${calls()} 7 ayes. 7 ayes. The resolutions have been adopted.`;
+    const reading = readMeeting(say(text), roster, agenda);
+    expect(filesOf(reading.decisions[0])).toEqual(["31-0412", "31-0413", "31-0414", "31-0415", "31-0395", "31-0396"]);
+    expect(noted(reading)).toEqual([]);
+  });
+
   it("refuses: an item the meeting names by number anywhere else, before the block or after it", () => {
     // Postponed before the block, with no roll call: the list leaves it out on purpose.
     const before = block(withoutOne, postponed("31-0414"));
