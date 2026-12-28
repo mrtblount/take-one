@@ -31,11 +31,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 /** The development meetings: the same list as eval/local.ts (tests/reader/damage.test.ts holds the two together). */
 export const DEVELOPMENT = [
   "denver-13100", "denver-13112", "pittsburgh-12187", "oakland-9622", "pittsburgh-12200", "pittsburgh-12150", "pittsburgh-12138",
-  "oakland-9632", "oakland-9636", "oakland-9634", "denver-13041", "denver-13025", "denver-13014", "denver-13009", "denver-12987",
-  "pittsburgh-12131", "pittsburgh-12124", "oakland-9560", "oakland-9559", "oakland-9540", "oakland-9538",
-  "denver-13049", "denver-13060", "denver-13077", "denver-13094", "pittsburgh-12160", "pittsburgh-12167", "pittsburgh-12183", "pittsburgh-12192",
-  "oakland-9578", "oakland-9589", "oakland-9597", "oakland-9609", "oakland-9376", "oakland-9433", "oakland-9412", "oakland-9391",
-  "denver-12842", "denver-12817", "denver-12780", "denver-12761", "denver-12718", "denver-12691", "denver-12667", "denver-12639", "denver-12714",
+  "oakland-9632", "oakland-9636", "oakland-9634", "denver-13041", "denver-13025", "denver-13014", "denver-13009",
+  "denver-12987", "pittsburgh-12131", "pittsburgh-12124", "oakland-9560", "oakland-9559", "oakland-9540", "oakland-9538",
+  "denver-13049", "denver-13060", "denver-13077", "denver-13094", "pittsburgh-12160", "pittsburgh-12167", "pittsburgh-12183",
+  "pittsburgh-12192", "oakland-9578", "oakland-9589", "oakland-9597", "oakland-9609", "oakland-9376", "oakland-9433",
+  "oakland-9412", "oakland-9391", "denver-12842", "denver-12817", "denver-12780", "denver-12761", "denver-12718",
+  "denver-12691", "denver-12667", "denver-12639", "denver-12714",
 ];
 
 function json<T>(...parts: string[]): T {
