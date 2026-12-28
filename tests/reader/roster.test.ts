@@ -4,7 +4,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { dayOf, normaliseClerkRecord, rosterOn, seatedOn } from "../../convex/reader/index";
+import { dayOf, memberForClerkName, normaliseClerkRecord, rosterOn, seatedOn } from "../../convex/reader/index";
 import type { ClerkItem, ClerkVote, Member } from "../../convex/reader/index";
 import { repoRoot } from "./helpers";
 
@@ -120,13 +120,19 @@ describe.skipIf(councils.length === 0)("the councils' lists, by day", () => {
   });
 });
 
-// Every meeting on disk: the roster of its day against the names in the clerk's roll of that meeting.
-// Names only. How anybody voted is not looked at.
+// Every meeting that is studied (the list in eval/local.ts): the roster of its day against the names in the
+// clerk's roll of that meeting. Names only. How anybody voted is not looked at. Records that happen to lie
+// in the folder and are not on that list are left alone: they belong to meetings that are scored and never
+// opened, and a test must not read them.
 const officialDir = resolve(repoRoot, "data/official");
+const studied = existsSync(resolve(repoRoot, "eval/local.ts"))
+  ? [...readFileSync(resolve(repoRoot, "eval/local.ts"), "utf8").matchAll(/^\s+"([a-z]+-\d+)",$/gm)].map((match) => match[1])
+  : [];
 const keys = existsSync(officialDir)
   ? readdirSync(officialDir)
       .filter((file) => /^[a-z]+-\d+\.json$/.test(file))
       .map((file) => file.replace(/\.json$/, ""))
+      .filter((key) => studied.includes(key))
   : [];
 
 describe.skipIf(councils.length === 0 || keys.length === 0)("the roster of each meeting's day, against the clerk's roll of that meeting", () => {
@@ -143,7 +149,9 @@ describe.skipIf(councils.length === 0 || keys.length === 0)("the roster of each 
       const roster = rosterOn(council, record.event?.EventDate);
       const rows = normaliseClerkRecord(record.items, record.votesByEventItemId, roster);
       // Somebody in the clerk's roll whom the roster of that day does not have.
-      const strangers = [...new Set(rows.flatMap((row) => (row.strangers ?? []).map((stranger) => stranger.name)))];
+      // (A member of the day whose recorded value is one the scorer does not know, such as "NO VOTE", is listed
+      // with the strangers too. That is a value to learn, not somebody missing from the roster.)
+      const strangers = [...new Set(rows.flatMap((row) => (row.strangers ?? []).map((stranger) => stranger.name)))].filter((name) => memberForClerkName(name, roster) === null);
       expect(strangers, `${key}: in the clerk's roll and not on the roster of ${record.event?.EventDate}`).toEqual([]);
       // Somebody on the roster of that day who is in none of the clerk's rolls of the meeting.
       const inARoll = new Set(rows.flatMap((row) => row.votes.map((vote) => vote.memberId)));
