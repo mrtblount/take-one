@@ -174,25 +174,44 @@ const printedAt = (remark: Remark, at: number, words: number) =>
     .map((word) => word.w)
     .join(" ");
 
-/** What a second speech model made of a quote: each place it differs, as the quote's own words there and what it wrote instead. */
+/**
+ * What a second speech model made of a quote: every place it differs, as the quote's own words there
+ * and what it wrote instead, with whether the site marks the place.
+ */
 function heardAgainOf(remark: Remark | null) {
   if (!remark?.heardAgain) return null;
   const { differences, apart } = remark.heardAgain;
-  return { same: !apart && differences.length === 0, apart, differences: differences.map(({ at, words, heard }) => ({ at, printed: printedAt(remark, at, words), heard })) };
+  return {
+    same: !apart && differences.length === 0,
+    apart,
+    differences: differences.map(({ at, words, heard, marked }) => ({ at, printed: printedAt(remark, at, words), heard, marked })),
+  };
 }
 
-/** The same in sentences. Neither hearing is called the right one. */
+/**
+ * The same in sentences. Neither hearing is called the right one. A difference the site marks gets a
+ * sentence of its own. The smaller ones, which it keeps and does not mark, are given together.
+ */
 function heardAgainInWords(remark: Remark | null): string[] {
   const second = heardAgainOf(remark);
   if (!remark || !second) return ["No second speech model has heard these words yet."];
-  if (second.apart) return ["A second speech model wrote this passage differently, in more than a third of its words. Neither is picked: the audio is the record."];
+  if (second.apart) return ["A second speech model wrote this passage differently, in too many places to set side by side. Neither is picked: the audio is the record."];
   if (second.same) return ["A second speech model wrote the same words."];
+  const marked = second.differences.filter((one) => one.marked);
+  const smaller = second.differences.filter((one) => !one.marked);
   return [
-    ...second.differences.map(({ at, printed, heard }) => {
+    ...marked.map(({ at, printed, heard }) => {
       if (printed === "") return `After “${printedAt(remark, at - 1, 1)}”, a second speech model also wrote “${heard}”.`;
       return heard === "" ? `A second speech model wrote nothing for “${printed}”.` : `Where these words have “${printed}”, a second speech model wrote “${heard}”.`;
     }),
-    "The words given are the first model's. Neither is picked: the audio is the record.",
+    ...when(marked.length === 0, "A second speech model wrote no different word of substance."),
+    ...when(
+      smaller.length > 0,
+      `Smaller differences are kept and not marked on the site (a word said twice, a false start, a small word such as “a” for “an”): ${smaller
+        .map(({ at, printed, heard }) => (printed === "" ? `“${heard}” also written after “${printedAt(remark, at - 1, 1)}”` : heard === "" ? `nothing written for “${printed}”` : `“${heard}” written for “${printed}”`))
+        .join("; ")}.`,
+    ),
+    ...when(marked.length > 0, "The words given are the first model's. Neither is picked: the audio is the record."),
   ];
 }
 
@@ -510,7 +529,7 @@ export const COUNCIL: Tool[] = [
       "One tab: one member's vote on one decision, with everything behind it. The vote, how it was settled (heard in the roll call, by the clerk's announced count, and so on), " +
       "what the member said about the item word for word, the audio clip cut from the official recording, the same moment in the full recording, and a share page for a person to open. " +
       "Give either a tab id, or a decision id and the member's name or id. The printed words are one speech model's hearing and a word can be wrong. " +
-      "A second model hears each quote, and `quoteHeardAgain` gives every place where it wrote another word. Neither is picked: the audio is the record.",
+      "A second model hears each quote, and `quoteHeardAgain` gives every place where it wrote something else, each saying whether it is a word of substance, which the site marks. Neither is picked: the audio is the record.",
     inputSchema: takes({
       tab: text("A tab's id, from get_member_votes or the end of a share link.", { minLength: 1, maxLength: 80 }),
       decision: text("A decision's id, from get_meeting or find_decisions. Give it together with `member`.", { minLength: 1, maxLength: 80 }),
@@ -549,15 +568,19 @@ export const COUNCIL: Tool[] = [
       quoteHeardAgain: orNull(
         shape(
           {
-            same: yesNo("True when the second model wrote the same words."),
-            apart: yesNo("True when more than a third of the words differ. No single word is then pointed at, and `differences` is empty."),
+            same: yesNo("True when the second model wrote the same words, with no difference of any size."),
+            apart: yesNo("True when more than a third of the words differ in a way that matters, or more than four places do. No single word is then pointed at, and `differences` is empty."),
             differences: list(
               shape({
                 at: whole("Which word of the quote it starts at, counting the first word as 0."),
                 printed: text("The word or words of the quote there. Empty when the second model wrote something between two words of the quote, just before this one."),
-                heard: text("What the second model wrote there. Empty when it wrote nothing for those words."),
+                heard: text("What the second model wrote there, without its fillers and stumbles. Empty when it wrote nothing for those words."),
+                marked: yesNo(
+                  "True when a word of substance differs, which is when the site marks the place on the tab. False for a smaller difference, kept and not marked: " +
+                    "a word or phrase said twice, a false start, or small words only, such as “a” for “an”.",
+                ),
               }),
-              "Each place where the second model wrote something other than the quote, in order.",
+              "Every place where the second model wrote something other than the quote, in order, marked on the site or not.",
             ),
           },
           "What a second speech model made of the same seconds as the quote, compared with it by code. The quote stays the first model's words and nothing in it is replaced. " +

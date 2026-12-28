@@ -13,7 +13,7 @@ type Street = Awaited<ReturnType<typeof seeded>>;
 type Sent = { status: number; headers: Headers; body: any };
 
 const NAMES = ["list_poles", "get_meeting", "find_decisions", "get_member_votes", "get_tab", "congress_votes", "congress_roll_call", "congress_member_votes", "congress_members"];
-const SERVER = { name: "take-one", title: "Take One", version: "1.2.0", websiteUrl: SITE };
+const SERVER = { name: "take-one", title: "Take One", version: "1.3.0", websiteUrl: SITE };
 const META = {
   "io.modelcontextprotocol/protocolVersion": NEWEST,
   "io.modelcontextprotocol/clientInfo": { name: "test", version: "1" },

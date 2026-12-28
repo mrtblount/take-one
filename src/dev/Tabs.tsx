@@ -1,4 +1,6 @@
-import type { TabPage, TabView } from "../../convex/views";
+import { secondHearing } from "../../convex/quotes";
+import type { PoleView, TabPage, TabView } from "../../convex/views";
+import live from "../../tests/fixtures/second-hearings-live.json";
 import { usePole } from "../data/hooks";
 import { pageOf } from "../data/pages";
 import { hasVoice } from "../flyer/votes";
@@ -120,7 +122,9 @@ const VARIANTS: [string, (tab: TabView) => Partial<TabView>][] = [
   [
     "A second speech model heard one word differently",
     heardAgain((at) => ({
-      differences: [{ at: at(0.25), words: 1, heard: "debarment" }],
+      differences: [
+        { at: at(0.25), words: 1, heard: "debarment", marked: true },
+      ],
       apart: false,
     })),
   ],
@@ -128,8 +132,8 @@ const VARIANTS: [string, (tab: TabView) => Partial<TabView>][] = [
     "A second speech model heard the same word differently in two places",
     heardAgain((at) => ({
       differences: [
-        { at: at(0.25), words: 1, heard: "debarment" },
-        { at: at(0.7), words: 1, heard: "debarment" },
+        { at: at(0.25), words: 1, heard: "debarment", marked: true },
+        { at: at(0.7), words: 1, heard: "debarment", marked: true },
       ],
       apart: false,
     })),
@@ -138,10 +142,32 @@ const VARIANTS: [string, (tab: TabView) => Partial<TabView>][] = [
     "A second speech model heard four places differently",
     heardAgain((at) => ({
       differences: [
-        { at: at(0.1), words: 2, heard: "15 million dollars" },
-        { at: at(0.35), words: 1, heard: "" },
-        { at: at(0.6), words: 0, heard: "really" },
-        { at: at(0.85), words: 1, heard: "counsel" },
+        { at: at(0.1), words: 2, heard: "15 million dollars", marked: true },
+        { at: at(0.35), words: 1, heard: "", marked: true },
+        { at: at(0.6), words: 0, heard: "really", marked: true },
+        { at: at(0.85), words: 1, heard: "counsel", marked: true },
+      ],
+      apart: false,
+    })),
+  ],
+  [
+    "A second speech model heard only smaller differences",
+    heardAgain((at) => ({
+      differences: [
+        { at: at(0.1), words: 1, heard: "a", marked: false },
+        { at: at(0.5), words: 0, heard: "what these", marked: false },
+        { at: at(0.8), words: 1, heard: "", marked: false },
+      ],
+      apart: false,
+    })),
+  ],
+  [
+    "A second speech model heard one word of substance and two smaller differences",
+    heardAgain((at) => ({
+      differences: [
+        { at: at(0.1), words: 1, heard: "a", marked: false },
+        { at: at(0.25), words: 1, heard: "debarment", marked: true },
+        { at: at(0.8), words: 0, heard: "in, you know", marked: false },
       ],
       apart: false,
     })),
@@ -152,13 +178,68 @@ const VARIANTS: [string, (tab: TabView) => Partial<TabView>][] = [
   ],
 ];
 
+/**
+ * Nine quotes a second speech model really heard differently, with what it wrote each time it
+ * listened (tests/fixtures/second-hearings-live.json), compared here by the rules as they now stand.
+ * The tab and its printed words are the real ones. What is marked is worked out on this page, not
+ * read from what is stored.
+ */
+function asHeard(poles: (PoleView | null | undefined)[]): [string, TabPage][] {
+  return live.flatMap((one, i): [string, TabPage][] => {
+    for (const pole of poles) {
+      if (pole?.meeting.key !== one.meeting) continue;
+      for (const flyer of pole.flyers) {
+        for (const tab of flyer.tabs) {
+          const printed = tab.remark?.words.map((word) => word.w) ?? [];
+          if (!tab.remark || printed.join(" ") !== one.printed) continue;
+          const remark = {
+            ...tab.remark,
+            heardAgain: secondHearing(printed, one.wrote),
+          };
+          return [
+            [
+              `Really heard ${i + 1}: ${one.member}`,
+              pageOf(pole, flyer, { ...tab, id: `heard-${i}`, remark }),
+            ],
+          ];
+        }
+      }
+    }
+    return [];
+  });
+}
+
 export function Component() {
   const pole = usePole("denver-13112");
+  const others = [
+    usePole("denver-13100"),
+    usePole("pittsburgh-12187"),
+    usePole("oakland-9622"),
+  ];
   const { hold } = useTearing();
   const [flyer] = pole?.flyers ?? [];
   const tab = flyer?.tabs.find((candidate) => candidate.remark);
   return (
     <Scene beside={<p>Layout test. One tab, altered. Not real records.</p>}>
+      {asHeard([pole, ...others]).map(([name, page]) => (
+        <section
+          key={name}
+          id={page.tab.id}
+          aria-label={name}
+          className="mb-24"
+        >
+          {hasVoice(page) && (
+            <button
+              type="button"
+              className="mx-auto mb-2 block bg-toner p-2 text-chalk"
+              onClick={() => hold(page)}
+            >
+              Hold: {name}
+            </button>
+          )}
+          <TabSheets page={page} />
+        </section>
+      ))}
       {pole &&
         tab &&
         VARIANTS.map(([name, change], i) => {
