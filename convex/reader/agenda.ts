@@ -168,6 +168,12 @@ export type Ref = {
   whole: boolean;
   /** A word before it says it is a reference ("Council Bill 1843", "item 6.5"), or it continues a list of them. */
   cued: boolean;
+  /**
+   * An agenda number said with its dot left out ("Item 615" for 6.15). Such a reading may add to what
+   * is read and may never take away: it is not used where a number can refuse a roll call or change
+   * what one is tied to (link.ts).
+   */
+  undotted?: boolean;
 };
 
 const DOC_WORDS = new Set(["bill", "bills", "resolution", "resolutions", "ordinance", "ordinances", "proclamation", "proclamations", "item", "items", "number", "numbers", "file", "files", "series", "matter", "report"]);
@@ -217,14 +223,14 @@ export function findRefs(tok: Tokens, index: AgendaIndex, from: number, to: numb
       // A supplemental item said with its letter: "item S5.6", "S.6.30". The agenda prints it so.
       const lettered = /^[A-Za-z]\.?(\d{1,3}\.\d{1,3})[.,;:?!)]*$/.exec(tok.words[i].w);
       if (lettered && index.numbers.has(lettered[1])) {
-        const previous = refs.length > 0 ? refs[refs.length - 1] : null;
+        const previous = lastPlain(refs);
         const cued = (i > 0 && (tok.plain[i - 1] === "item" || tok.plain[i - 1] === "items")) || cuedAt(tok, i, previous);
         refs.push({ at: i, to: i + 1, kind: "agenda", lineIds: index.numbered.get(lettered[1]) ?? [], key: lettered[1], whole: true, cued });
       }
       i++;
       continue;
     }
-    const previous = refs.length > 0 ? refs[refs.length - 1] : null;
+    const previous = lastPlain(refs);
     let found: Ref | null = null;
     // A whole file number, possibly split by the speech model into two or three words: "26, 1941", "2615/40".
     let digits = "";
@@ -271,6 +277,12 @@ export function findRefs(tok: Tokens, index: AgendaIndex, from: number, to: numb
         found = { at: i, to: i + 1, kind: "file", lineIds: lines, key: (index.byId.get(lines[0])?.fileNumber ?? "").replace(/\D/g, ""), whole: false, cued: true };
       }
     }
+    if (!found && /^\d{2,4}$/.test(single) && i > 0 && (tok.plain[i - 1] === "item" || (i > 1 && tok.plain[i - 1] === "number" && tok.plain[i - 2] === "item"))) {
+      // "Item 615" for item 6.15: the speech model left the dot out. Only where the digits can be cut
+      // into an agenda number in exactly one way, and are nothing else on the agenda.
+      const number = undotted(index, single);
+      if (number !== null) found = { at: i, to: i + 1, kind: "agenda", lineIds: index.numbered.get(number) ?? [], key: number, whole: true, cued: true, undotted: true };
+    }
     if (found) {
       refs.push(found);
       i = found.to;
@@ -279,6 +291,27 @@ export function findRefs(tok: Tokens, index: AgendaIndex, from: number, to: numb
     }
   }
   return refs;
+}
+
+/**
+ * The agenda number that digits said after "item" stand for when its dot was left out: "615" for
+ * 6.15, "65" for 6.5. Null unless exactly one cut of the digits is a number on the agenda.
+ */
+/** The last reference found that was said in full: one with its dot left out does not introduce the number after it. */
+function lastPlain(refs: Ref[]): Ref | null {
+  for (let k = refs.length - 1; k >= 0; k--) if (!refs[k].undotted) return refs[k];
+  return null;
+}
+
+function undotted(index: AgendaIndex, digits: string): string | null {
+  let only: string | null = null;
+  for (let cut = 1; cut < digits.length; cut++) {
+    const number = `${digits.slice(0, cut)}.${digits.slice(cut)}`;
+    if (!index.numbers.has(number)) continue;
+    if (only !== null) return null;
+    only = number;
+  }
+  return only;
 }
 
 /** A place where an agenda line's title is read aloud. */
@@ -359,6 +392,8 @@ export type Heading = {
   dispensed: boolean;
   /** The number opens its sentence, with nothing before it but words like "and" or "Council Bill". */
   opens: boolean;
+  /** Made from an agenda number said with its dot left out (Ref.undotted): only ever adds to a reading. */
+  undotted?: boolean;
 };
 
 const HEADING_FILLERS = new Set(["and", "then", "next", "now", "okay", "ok", "so", "also", "um", "uh", "on", "for", "agenda", "council", "the", "our", "your"]);

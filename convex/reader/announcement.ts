@@ -197,6 +197,8 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
       // "and" are that item's: in "8 ayes, noting 1 no on item 6.9" the ayes are the whole vote's.
       if (ref === null && found.length > 0) {
         let k = lastMark;
+        // "…noting the 1 no vote on item 6.9": "vote" or "votes" may stand between the count and the item.
+        if (k < e && (tok.plain[k] === "vote" || tok.plain[k] === "votes") && !tok.end[k]) k++;
         if (k < e && tok.plain[k] === "on") {
           k++;
           while (k < e && AFTER_ON.has(tok.plain[k])) k++;
