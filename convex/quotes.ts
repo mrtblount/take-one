@@ -10,8 +10,8 @@
 //   2. Where the spaces and hyphens fall: "council member" is "councilmember", "non-profit" is
 //      "nonprofit", "26-1540" is "261540".
 //   3. A number in digits or in words, with its dollar or percent sign: "$52,000" is "fifty-two
-//      thousand dollars", "10%" is "ten percent", "7" is "seven", "1st" is "first", "5:30" is "five
-//      thirty". "15" is not "50", and "1.5" is not "15".
+//      thousand dollars", "10%" is "ten percent", "7" is "seven", "1st" is "first", "2023" is "twenty
+//      twenty-three", "5:30" is "five thirty". "15" is not "50", and "1.5" is not "15".
 //   4. One word spelled two ways (SPELLINGS and SHORT below): "ok" is "okay", "alright" is "all
 //      right", "gonna" is "going to", "'cause" is "because", "Mr." is "mister".
 //   5. A contraction and its long form: "I'm" is "I am", "don't" is "do not", "it's" is "it is" or
@@ -241,9 +241,12 @@ function take(run: Run, { value, kind, ordinal = false }: NumberWord): boolean {
   const empty = run.group === null;
   if (kind === "unit" || kind === "teen" || kind === "tens") {
     if (value === 0 || run.places > 0) return false;
+    // A year said as two numbers: "twenty twenty-three", "nineteen ninety".
+    const year = kind !== "unit" && !empty && !run.inDigits && run.total === 0 && !run.hundreds && run.group! >= 10 && run.group! <= 99;
     // After "thousand" a new group starts.
-    if (empty ? run.total === 0 : kind === "unit" ? run.ones : run.tens || run.ones) return false;
-    run.group = (run.group ?? 0) + value;
+    if (!year && (empty ? run.total === 0 : kind === "unit" ? run.ones : run.tens || run.ones)) return false;
+    run.group = (run.group ?? 0) * (year ? 100 : 1) + value;
+    run.hundreds = run.hundreds || year;
     run.tens = true;
     run.ones = kind !== "tens";
   } else if (kind === "hundred") {
@@ -573,6 +576,34 @@ export function compareHearings(printed: string[], heard: string): Compared {
     return { at: from, words: to - from, heard: tokens.length === 0 ? "" : bare(theirWords.slice(first, end).join(" ")) };
   });
   return { differences, apart: false };
+}
+
+/** How far outside a quote's own seconds the middle of a word may fall and still be part of it. Two models rarely put a word's edges at the same millisecond. */
+const EDGE_MS = 60;
+
+/**
+ * A second model's words for a piece of audio that starts a little before a quote and ends a little
+ * after it, without what it heard outside the quote's own seconds. `fromMs` and `toMs` are where the
+ * quote's first word starts and its last word ends, counted like the words' own times from the start
+ * of that audio. At most two words go at each end, and none when the times cannot be trusted (fewer
+ * than half the words fall inside the quote): the comparison ignores words before and after anyway.
+ */
+export function withinQuote(words: { w: string; s: number; e: number }[], fromMs: number, toMs: number): string {
+  const middle = ({ s, e }: { s: number; e: number }) => (s + e) / 2;
+  const before = (word: { s: number; e: number }) => middle(word) < fromMs - EDGE_MS;
+  const after = (word: { s: number; e: number }) => middle(word) > toMs + EDGE_MS;
+  const inside = words.filter((word) => !before(word) && !after(word)).length;
+  let first = 0;
+  let end = words.length;
+  if (inside * 2 >= words.length) {
+    while (first < 2 && first < end && before(words[first])) first++;
+    while (words.length - end < 2 && end > first && after(words[end - 1])) end--;
+  }
+  return words
+    .slice(first, end)
+    .map((word) => word.w.trim())
+    .filter(Boolean)
+    .join(" ");
 }
 
 /** Whether two differences are at the same place in the printed words. */

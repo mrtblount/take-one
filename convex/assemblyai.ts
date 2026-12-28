@@ -12,13 +12,18 @@
 //
 // "Aye" and "nay" are one syllable each, so every roll call is then heard again by two other speech
 // models (listenAgainTo, below), and code compares the three hearings member by member (hearing.ts).
+// The words printed on a tab are heard again too, by one other model, once the tab's clip is cut
+// (listenAgainToQuotes, below), and code compares the two hearings word by word (quotes.ts).
 import { AssemblyAI } from "assemblyai";
 import { createHash } from "node:crypto";
 import { getServiceToken } from "convex/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
 import { env, internalAction } from "./_generated/server";
+import { indexFrames, upTo } from "./mp3";
 import { openRecording, type Piece } from "./pieces";
+import { compareHearings, differs, withinQuote } from "./quotes";
 import { traced } from "./sentry";
 
 const GATEWAY_URL = "https://ai-gateway.convex.dev/v1/audio/transcriptions";
@@ -157,6 +162,124 @@ export const listenAgainTo = internalAction({
   },
 });
 
+/** How many quotes are heard at a time, and the wait before the next few, so that a long list never reaches the gateway all at once. */
+const QUOTES_AT_ONCE = 3;
+const PAUSE_MS = 1000;
+/** The most quotes one run of the action hears, to finish well inside the time an action is given. The rest go to the next run. */
+const QUOTES_A_RUN = 30;
+/** A listener that has not answered in this long is not waited for. */
+const PATIENCE_MS = 60_000;
+
+/** What one run of listenAgainToQuotes did. */
+type QuotesHeard = {
+  /** The meeting it went through, or null when there was none to go through. */
+  meeting: string | null;
+  /** Quotes that now have a second hearing, and how many of those differ from the printed words. */
+  heard: number;
+  differ: number;
+  /** Quotes it tried and has no second hearing for: the listener could not be reached, or wrote nothing. They are tried again next time. */
+  noOpinion: number;
+  /** The meeting's line in its public log, as it now reads. */
+  said: string | null;
+  /** The meetings a later run has been scheduled to go through. */
+  next: string[];
+};
+
+/**
+ * A second opinion on every quote. The words printed on a tab are one speech model's hearing, and a
+ * word can be wrong ("department" where the member says "debarment"). So one of the other listeners
+ * hears the same seconds: the start of the tab's own clip, up to where the words end and the roll call
+ * begins. What it wrote goes back to code (quotes.ts, tabs.ts), which compares the two hearings word by
+ * word and keeps the places where they differ. Nothing is decided here, and the printed words stay.
+ *
+ * A difference has to come back, as with a roll call: a quote the listener heard differently is heard
+ * once more, and both hearings are kept. A listener that cannot be reached, or writes nothing, has no
+ * opinion: that tab is left as it was, and is heard the next time this runs.
+ *
+ * A meeting's run schedules this when the meeting is posted. Run by hand with no meetings named, it
+ * goes through every meeting that is up, one after another, and hears only the quotes that have no
+ * second hearing yet, so it is safe to run again.
+ */
+export const listenAgainToQuotes = internalAction({
+  args: {
+    // The meetings to go through, in order. Left out: every meeting that is up and has a quote still to hear.
+    meetingKeys: v.optional(v.array(v.string())),
+    // Stop after trying this many quotes. For trying it on a few first.
+    limit: v.optional(v.number()),
+    // The wait between one few quotes and the next, in milliseconds.
+    pauseMs: v.optional(v.number()),
+    // Which of the other listeners hears them. Left out: the first.
+    listener: v.optional(v.string()),
+  },
+  handler: async (ctx, { meetingKeys, limit, pauseMs = PAUSE_MS, listener = OTHER_LISTENERS[0] }): Promise<QuotesHeard> => {
+    if (!OTHER_LISTENERS.some((model) => model === listener)) throw new Error(`"${listener}" is not one of the other listeners: ${OTHER_LISTENERS.join(", ")}.`);
+    const waiting = async () => (await ctx.runQuery(internal.tabs.secondHearings, {})).meetings.filter((meeting) => meeting.waiting > 0).map((meeting) => meeting.meeting);
+    const queue: string[] = meetingKeys ?? (await waiting());
+    const [meetingKey, ...later] = queue;
+    if (meetingKey === undefined || (limit !== undefined && limit <= 0)) return { meeting: null, heard: 0, differ: 0, noOpinion: 0, said: null, next: [] };
+
+    const { trace, quotes } = await ctx.runQuery(internal.tabs.quotesToHear, { meetingKey });
+    const todo = quotes.slice(0, Math.min(QUOTES_A_RUN, limit ?? QUOTES_A_RUN));
+    type Quote = (typeof quotes)[number];
+    type Heard = { tabId: Id<"tabs">; of: Quote["of"]; model: string; listens: string[] };
+
+    const hearQuote = async (quote: Quote): Promise<Heard | null> => {
+      const blob = await ctx.storage.get(quote.storageId);
+      if (!blob) return null;
+      const clip = new Uint8Array(await blob.arrayBuffer());
+      let audio: string;
+      try {
+        // The clip is the member's words and then the roll call. Only the words are sent.
+        audio = Buffer.from(upTo(clip, indexFrames(clip), quote.untilMs)).toString("base64");
+      } catch {
+        // Not audio that can be cut, so there is nothing to send.
+        return null;
+      }
+      const listen = async (): Promise<string | null> => {
+        try {
+          const body = await hear(audio, "mp3", listener, AbortSignal.timeout(PATIENCE_MS));
+          const words = (body.words ?? []).map((word) => ({ w: word.word, s: word.start * 1000, e: word.end * 1000 }));
+          // The audio starts a little before the words and ends a little after. What was heard there is left out.
+          const said = words.length > 0 ? withinQuote(words, quote.fromMs, quote.toMs) : (body.text ?? "").trim();
+          // A listener that wrote nothing has no opinion.
+          return said === "" ? null : said;
+        } catch {
+          // A listener that cannot be reached has no opinion.
+          return null;
+        }
+      };
+      const first = await listen();
+      if (first === null) return null;
+      const heard = { tabId: quote.tabId, of: quote.of, model: listener };
+      if (!differs(compareHearings(quote.words, first))) return { ...heard, listens: [first] };
+      // A difference has to come back, so the same seconds are heard once more.
+      const again = await listen();
+      return again === null ? null : { ...heard, listens: [first, again] };
+    };
+
+    const started = Date.now();
+    const heard: Heard[] = [];
+    if (todo.length > 0) {
+      await traced(`listen again to ${todo.length} quotes`, { trace, meetingKey }, async () => {
+        for (let at = 0; at < todo.length; at += QUOTES_AT_ONCE) {
+          if (at > 0 && pauseMs > 0) await new Promise((resolve) => setTimeout(resolve, pauseMs));
+          const few = await Promise.all(todo.slice(at, at + QUOTES_AT_ONCE).map(hearQuote));
+          heard.push(...few.filter((one) => one !== null));
+        }
+      });
+    }
+    const kept = heard.length > 0 ? await ctx.runMutation(internal.tabs.keepSecondHearings, { meetingKey, heard, ms: Date.now() - started }) : { kept: 0, differ: 0, said: null };
+
+    // What comes next: more of this meeting, if some of it was heard and more is waiting, and then the
+    // meetings after it. A meeting where nothing could be heard is not gone round again.
+    const left = limit === undefined ? undefined : limit - todo.length;
+    const next = quotes.length > todo.length && kept.kept > 0 ? queue : later;
+    const goOn = next.length > 0 && (left === undefined || left > 0);
+    if (goOn) await ctx.scheduler.runAfter(pauseMs, internal.assemblyai.listenAgainToQuotes, { meetingKeys: next, limit: left, pauseMs, listener });
+    return { meeting: meetingKey, heard: kept.kept, differ: kept.differ, noOpinion: todo.length - kept.kept, said: kept.said, next: goOn ? next : [] };
+  },
+});
+
 /**
  * Hears a short piece of audio and returns the words with their timings. For checking a cut clip, or
  * anything else made from the recordings, when nobody is there to listen to it.
@@ -169,8 +292,8 @@ export const hearThis = internalAction({
   },
 });
 
-/** One request to the gateway's transcription endpoint, asking for a timing on every word. */
-async function hear(audio: string, format: string, model: string) {
+/** One request to the gateway's transcription endpoint, asking for a timing on every word. `signal` gives up on it. */
+async function hear(audio: string, format: string, model: string, signal?: AbortSignal) {
   const response = await fetch(GATEWAY_URL, {
     method: "POST",
     headers: { Authorization: `Bearer ${await getServiceToken("ai-gateway")}`, "Content-Type": "application/json" },
@@ -180,6 +303,7 @@ async function hear(audio: string, format: string, model: string) {
       response_format: "verbose_json",
       timestamp_granularities: ["word"],
     }),
+    signal,
   });
   const raw = await response.text();
   if (!response.ok) throw new Error(`Transcription failed (${response.status}): ${raw.slice(0, 300)}`);

@@ -102,6 +102,19 @@ export function cut(bytes: Uint8Array, mp3: Mp3, fromMs: number, toMs: number): 
   };
 }
 
+/**
+ * The start of a file, up to a moment: every byte through the frame that holds that moment. A frame
+ * only ever borrows from the frames before it, so the start of any MP3 plays on its own, whether or
+ * not its frames stand alone.
+ */
+export function upTo(bytes: Uint8Array, mp3: Mp3, toMs: number): Uint8Array {
+  if (mp3.frames.length === 0) return bytes;
+  const frameMs = (mp3.samplesPerFrame / mp3.sampleRate) * 1000;
+  const delayMs = (mp3.delay / mp3.sampleRate) * 1000;
+  const last = mp3.frames[Math.max(0, Math.min(mp3.frames.length - 1, Math.floor((toMs + delayMs) / frameMs)))];
+  return bytes.slice(0, last.at + last.size);
+}
+
 /** Joins cuts into one playable file. Frames stand alone, so putting them end to end is all it takes. */
 export function join(parts: Uint8Array[]): Uint8Array {
   const whole = new Uint8Array(parts.reduce((length, part) => length + part.length, 0));

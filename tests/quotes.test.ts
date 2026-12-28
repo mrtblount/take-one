@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cameBack, compareHearings, differs, secondHearing, type Compared } from "../convex/quotes";
+import { cameBack, compareHearings, differs, secondHearing, withinQuote, type Compared } from "../convex/quotes";
 
 /** The printed words of a quote against what a second model wrote for the same seconds. */
 const compare = (printed: string, heard: string) => compareHearings(printed.split(" "), heard);
@@ -37,6 +37,9 @@ describe("two hearings of the same words", () => {
     expect(compare("it cost 1,309 to repair 305 of them", "It cost one thousand three hundred and nine to repair three hundred five of them.")).toEqual(SAME);
     expect(compare("two thousand and twenty six was hard", "2026 was hard.")).toEqual(SAME);
     expect(compare("nineteen hundred people and 2,500 more", "1900 people and twenty-five hundred more")).toEqual(SAME);
+    // A year said as two numbers.
+    expect(compare("who came in in 2023 and left in 1999", "who came in in twenty twenty-three and left in nineteen ninety-nine")).toEqual(SAME);
+    expect(compare("since 2010 or 1990", "since twenty ten or nineteen ninety")).toEqual(SAME);
   });
 
   it("takes a dollar or percent sign as the word", () => {
@@ -51,6 +54,7 @@ describe("two hearings of the same words", () => {
   it("takes first and 1st, and a time of day said aloud, as the same", () => {
     expect(compare("on the 1st of January and the 21st of March", "on the first of January and the twenty-first of March")).toEqual(SAME);
     expect(compare("the 5th district at 5:30", "the fifth district at five thirty")).toEqual(SAME);
+    expect(compare("we met at 10:15 and again at 12:30", "We met at ten fifteen and again at twelve thirty.")).toEqual(SAME);
     expect(compare("we start at 4:00 sharp", "We start at four o'clock sharp.")).toEqual(SAME);
     expect(compare("a 20-second delay", "a twenty-second delay")).toEqual(SAME);
   });
@@ -147,6 +151,7 @@ describe("a word the second model heard differently", () => {
     expect(compare("it rose 1.5 points in a year", "It rose 15 points in a year.").differences).toEqual([{ at: 2, words: 1, heard: "15" }]);
     expect(compare("the items 20, 5 and 7 all failed", "The items 205 and 7 all failed.").differences).toEqual([{ at: 2, words: 2, heard: "205" }]);
     expect(compare("there were twenty five people in the room", "There were 205 people in the room.").differences).toEqual([{ at: 2, words: 2, heard: "205" }]);
+    expect(compare("that was back in 2023 I think", "That was back in twenty thirty-two, I think.").differences).toEqual([{ at: 4, words: 1, heard: "twenty thirty-two" }]);
   });
 
   it("says when the second model wrote nothing for a printed word", () => {
@@ -164,15 +169,17 @@ describe("a word the second model heard differently", () => {
 });
 
 describe("a passage the second model heard differently", () => {
+  const FIFTEEN = "alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar";
+
   it("is said once, with no word pointed at, when more than a third of the words differ", () => {
     expect(compare(GILMORE, "Four score and seven years ago our fathers brought forth on this continent a new nation.")).toEqual({ differences: [], apart: true });
     // Six of fifteen words.
-    expect(compare("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen", "one two three four five six seven eight nine red blue green black white grey")).toEqual({ differences: [], apart: true });
+    expect(compare(FIFTEEN, "alpha bravo charlie delta echo foxtrot golf hotel india red blue green black white grey")).toEqual({ differences: [], apart: true });
   });
 
   it("still points at the words when a third of them differ, or fewer", () => {
     // Five of fifteen words.
-    const third = compare("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen", "one two three four five six seven eight nine ten red blue green black white");
+    const third = compare(FIFTEEN, "alpha bravo charlie delta echo foxtrot golf hotel india juliet red blue green black white");
     expect(third.apart).toBe(false);
     expect(third.differences).toEqual([{ at: 10, words: 5, heard: "red blue green black white" }]);
   });
@@ -222,5 +229,39 @@ describe("a difference has to come back", () => {
     expect(differs(SAME)).toBe(false);
     expect(differs({ differences: [], apart: true })).toBe(true);
     expect(differs({ differences: [{ at: 8, words: 1, heard: "debarment" }], apart: false })).toBe(true);
+  });
+});
+
+describe("the words a second model heard inside a quote's own seconds", () => {
+  // A listen to the start of a clip: a word from before the quote, the quote from 150 to 2150 ms, then the roll call.
+  const timed = [
+    { w: " and", s: 10, e: 70 },
+    { w: " it", s: 160, e: 400 },
+    { w: " is", s: 420, e: 800 },
+    { w: " my", s: 820, e: 1300 },
+    { w: " vote.", s: 1320, e: 2140 },
+    { w: " Gilmore?", s: 2250, e: 2330 },
+    { w: " No.", s: 2340, e: 2420 },
+  ];
+
+  it("leaves out what was heard before the first word and after the last", () => {
+    expect(withinQuote(timed, 150, 2150)).toBe("it is my vote.");
+  });
+
+  it("keeps a word whose edges another model put a little outside", () => {
+    const early = [{ w: "it", s: 40, e: 330 }, ...timed.slice(2, 4), { w: "vote.", s: 1320, e: 2260 }];
+    expect(withinQuote(early, 150, 2150)).toBe("it is my vote.");
+  });
+
+  it("takes at most two words off each end", () => {
+    const inside = "it is my vote and I am here to say no".split(" ").map((w, i) => ({ w, s: 160 + i * 190, e: 320 + i * 190 }));
+    const more = [{ w: "so", s: 0, e: 20 }, { w: "well", s: 20, e: 40 }, { w: "then", s: 40, e: 60 }, ...inside, { w: "Clerk.", s: 2240, e: 2260 }, ...timed.slice(5)];
+    expect(withinQuote(more, 150, 2150)).toBe("then it is my vote and I am here to say no Clerk.");
+  });
+
+  it("keeps every word when the times cannot be trusted", () => {
+    const untimed = timed.map(({ w }) => ({ w, s: 0, e: 0 }));
+    expect(withinQuote(untimed, 150, 2150)).toBe("and it is my vote. Gilmore? No.");
+    expect(withinQuote([], 150, 2150)).toBe("");
   });
 });
