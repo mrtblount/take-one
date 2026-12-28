@@ -167,7 +167,9 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
     let lastCount: { label: CountLabel; value: number; at: number } | null = null;
     while (s < windowEnd) {
       const e = Math.min(sentenceEnd(tok, s), windowEnd);
-      const found: { label: CountLabel; value: number; at: number }[] = [];
+      const found: { label: CountLabel; value: number; at: number; to: number }[] = [];
+      // How many of the counts, from the first, are not for the item named: see below.
+      let ofTheWhole = 0;
       let ref: string | null = null;
       // Every item the count is stated for: "And on bills 982, 983, 984 and 994, 9 ayes."
       const listed: string[] = [];
@@ -177,7 +179,7 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
       for (let i = s; i < e; i++) {
         const count = countAt(tok, i, e);
         if (count) {
-          found.push({ label: count.label, value: count.value, at: i });
+          found.push({ label: count.label, value: count.value, at: i, to: i + count.length });
           lastMark = i + count.length;
           i += count.length - 1;
           continue;
@@ -191,7 +193,8 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
         }
       }
       // "8 ayes and 1 no on 1117": the item the counts are for may be named after them. "9 ayes on all
-      // other bills" names none, and stays the count of the rest.
+      // other bills" names none, and stays the count of the rest. Only the counts joined to the last by
+      // "and" are that item's: in "8 ayes, noting 1 no on item 6.9" the ayes are the whole vote's.
       if (ref === null && found.length > 0) {
         let k = lastMark;
         if (k < e && tok.plain[k] === "on") {
@@ -202,6 +205,8 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
             ref = item;
             listed.push(item);
             lastMark = k + 1;
+            ofTheWhole = found.length - 1;
+            while (ofTheWhole > 0 && tok.plain.slice(found[ofTheWhole - 1].to, found[ofTheWhole].at).every((word) => word === "and")) ofTheWhole--;
           }
         }
       }
@@ -235,17 +240,19 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
       }
       skipped = 0;
       if (found.length > 0) {
+        const forTheItem = ref !== null && !others;
         if (ref !== null && !others) {
           const entry = { ref, ayes: null as number | null, noes: null as number | null };
-          for (const count of found) {
+          for (const count of found.slice(ofTheWhole)) {
             if (count.label === "ayes" && entry.ayes === null) entry.ayes = count.value;
             if (count.label === "noes" && entry.noes === null) entry.noes = count.value;
           }
           byRef.push(entry);
           // The same count for each of the other items listed with it.
           for (const other of listed) if (other !== ref) byRef.push({ ...entry, ref: other });
-        } else {
-          for (const count of found) {
+        }
+        if (!forTheItem || ofTheWhole > 0) {
+          for (const count of forTheItem ? found.slice(0, ofTheWhole) : found) {
             const seen = heardValues[count.label];
             if (!seen.includes(count.value)) seen.push(count.value);
             if (disputed.has(count.label)) continue;
