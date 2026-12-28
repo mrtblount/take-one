@@ -4,7 +4,7 @@
 // when the meeting went through the pipeline, from the recording, the public agenda and the roster.
 // The clerk's record is opened here, by the scorer, and nowhere else.
 //
-// Usage: npx tsx eval/run.ts <development|fresh|held|locked> [--publish] [--details]
+// Usage: npx tsx eval/run.ts <development|fresh|second|held|locked> [--publish] [--details]
 //   --publish   put the result on the app's "how it works" page
 //   --details   list every failure (always on for the development meetings)
 //
@@ -28,11 +28,18 @@ const SETS = {
     records: "data/official",
     keys: ["pittsburgh-12200", "pittsburgh-12150", "pittsburgh-12138", "oakland-9632", "oakland-9636", "oakland-9634", "denver-13041", "denver-13025"],
   },
-  // Nine more development meetings, kept aside: read and scored, but never opened to find out why the reader
-  // failed on them. They say whether what was fixed after the rehearsal holds on meetings nobody studied.
-  held: {
+  // Nine more, set aside on 2026-12-27 and only ever scored in total, to say whether what was fixed after the
+  // rehearsal held on meetings nobody had studied. It did not (145 of 330 decisions found, against 187 of 188 on
+  // the eight above), so on 2026-12-28 they were opened and are development meetings from then on.
+  second: {
     records: "data/official",
     keys: ["denver-13014", "denver-13009", "denver-12987", "pittsburgh-12131", "pittsburgh-12124", "oakland-9560", "oakland-9559", "oakland-9540", "oakland-9538"],
+  },
+  // The meetings set aside now: read and scored in total, never opened to find out why the reader failed on
+  // them. Their keys are written here when they are scored, and their records are not in the repository before.
+  held: {
+    records: "data/official",
+    keys: [] as string[],
   },
   // Chosen and committed before the reader was written (eval/README.md).
   locked: {
@@ -46,12 +53,12 @@ const SETS = {
 } as const;
 
 const [name, ...flags] = process.argv.slice(2);
-if (name !== "development" && name !== "fresh" && name !== "held" && name !== "locked") {
-  console.error("usage: npx tsx eval/run.ts <development|fresh|held|locked> [--publish] [--details]");
+if (name !== "development" && name !== "fresh" && name !== "second" && name !== "held" && name !== "locked") {
+  console.error("usage: npx tsx eval/run.ts <development|fresh|second|held|locked> [--publish] [--details]");
   process.exit(2);
 }
 const set = SETS[name];
-const details = name === "development" || name === "fresh" || flags.includes("--details");
+const details = name === "development" || name === "fresh" || name === "second" || flags.includes("--details");
 
 const cities = JSON.parse(readFileSync("data/cities.json", "utf8")) as City[];
 const scores: MeetingScore[] = [];

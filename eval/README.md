@@ -272,3 +272,24 @@ meetings set aside were not opened. All twelve development meetings were read fr
 after, on top of the changes in the note above (`npx tsx eval/local.ts`): every figure is the same
 before and after, and eleven of the twelve read the same byte for byte. On Oakland 9632 item 6.33
 stays blank for everyone, now with both notes given as the reason.
+
+**2026-12-28, about 01:45 Eastern. The nine meetings set aside did not hold, and are opened.**
+After the three changes above, the eight rehearsal meetings read from files stood at 187 of 188
+decisions found and 1,823 of 1,906 member votes right. The nine meetings set aside, which nobody had
+studied, were then read from files by the same reader, and only their totals were looked at: 145 of
+330 decisions found (149 with the reader as it stood before any of those changes), 1,386 of 3,100
+member votes right (1,428 before), 8 wrong (8 before), 125 blank (119 before). By council: Denver 84
+of 105 decisions, Pittsburgh 23 of 40, Oakland 38 of 185. So what was fixed after the rehearsal was
+fixed for those eight meetings, and did not carry to nine others. The mark written down before
+looking was 85 in 100 decisions found and at most one wrong vote in two hundred stated. This is far
+from it, and the locked set has therefore not been run. The totals of the nine were looked at three
+times in all: once as first read by the deployed app, and twice from files, before and after the
+last change above.
+
+From this note on, the nine are development meetings: their transcripts are in `data/transcripts/`,
+they are listed in `eval/local.ts` and as `second` in `eval/run.ts`, and they will be studied to find
+out why. Their first reading by the deployed app is kept in `eval/results/first-reading/second.json`.
+Nine more meetings of the same three councils, not yet heard by anything here, are being fetched to
+take their place as the set that is scored and never studied (`held` in `eval/run.ts`; their keys
+are written there when they are scored). No recording or transcript of a locked meeting has been
+read.

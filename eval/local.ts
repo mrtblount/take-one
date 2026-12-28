@@ -1,4 +1,4 @@
-// Score what the reader makes of the twelve development meetings, read from files on this machine.
+// Score what the reader makes of the development meetings (twenty-one of them), read from files on this machine.
 //
 //   npx tsx eval/local.ts [--details] [meetingKey ...]
 //
@@ -24,7 +24,10 @@ import { addScores, formatScore, scoreMeeting, type City, type MeetingScore, typ
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** The four the reader was shaped on, then the eight it first met in the rehearsal of 2026-12-27. */
+/**
+ * The four the reader was shaped on, the eight it first met in the rehearsal of 2026-12-27, and the nine that
+ * were set aside that night and opened on 2026-12-28 when what had been fixed did not hold on them.
+ */
 const DEVELOPMENT = [
   "denver-13100",
   "denver-13112",
@@ -38,6 +41,15 @@ const DEVELOPMENT = [
   "oakland-9634",
   "denver-13041",
   "denver-13025",
+  "denver-13014",
+  "denver-13009",
+  "denver-12987",
+  "pittsburgh-12131",
+  "pittsburgh-12124",
+  "oakland-9560",
+  "oakland-9559",
+  "oakland-9540",
+  "oakland-9538",
 ];
 
 function json<T>(...parts: string[]): T {
