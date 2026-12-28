@@ -32,8 +32,7 @@
     /* What there is no room for over the first flyer. The sign that stays up has the same two lists,
        under "Meeting" (or "Day") and "On pole", and its "Pick your state" is the same as the one here. */
     .meeting > :is(.days, .decisions),
-    .welcome > .pick-state,
-    .unless-small {
+    .welcome > .pick-state {
       display: none;
     }
     .pole-name {
@@ -125,7 +124,7 @@
     }
   }
 
-  /* The narrowest phones. The first flyer leaves out how many of its tabs are torn. */
+  /* The narrowest phones. The first flyer also leaves out how many of its tabs are torn (Flyer.tsx). */
   @media (width < 22.5rem) {
     .beside {
       font-size: 14px;
@@ -141,9 +140,6 @@
     .sign-value {
       font-size: 12px;
       letter-spacing: 0;
-    }
-    .hung:not([data-tucked]) .flyer-torn {
-      display: none;
     }
   }
 
