@@ -334,6 +334,33 @@ function ownAnswerAt(tok: Tokens, from: number, to: number): number | null {
   return found;
 }
 
+/** Small words a member says around an answer when saying it twice or putting it right: "Aye, or present, excuse me." */
+const AROUND_AN_ANSWER = new Set(["or", "i", "mean", "sorry", "excuse", "me", "um", "uh", "oh", "rather", "pardon", "and"]);
+
+/**
+ * A short sentence that is an answer said twice or put right: "Aye, here.", "Aye, or present, excuse
+ * me.", "Here, present." Two to six words, each an answer word or a small word around one, with at
+ * least two answer words. Returns the answer and where its word is: the answer all of them give, or
+ * "present" when the member ends on "here" or "present" after another word (the opening roll call asks
+ * who is here, and a member who says "aye" first has put it right). Null for anything else, and when
+ * the words end on a vote after something different: "Here, aye." and "Aye, no." are left unread.
+ */
+export function answerRemark(tok: Tokens, at: number, limit: number): { answer: Answer; at: number; to: number } | null {
+  if (!startsSentence(tok, at)) return null;
+  const to = sentenceEnd(tok, at);
+  if (to > limit || to - at < 2 || to - at > 6) return null;
+  const found: { answer: Answer; at: number }[] = [];
+  for (let i = at; i < to; i++) {
+    const answer = answerOf(tok.words[i].w);
+    if (answer !== null) found.push({ answer, at: i });
+    else if (!AROUND_AN_ANSWER.has(tok.plain[i])) return null;
+  }
+  if (found.length < 2 || found.some((entry) => tok.words[entry.at].unsure)) return null;
+  const last = found[found.length - 1];
+  if (found.every((entry) => entry.answer === last.answer) || last.answer === "present") return { answer: last.answer, at: last.at, to };
+  return null;
+}
+
 /** How many words of other talk may sit between a name and the answer that belongs to it. */
 const ATTACH_WITHIN = 3;
 
@@ -483,6 +510,20 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
           continue;
         }
         addressed = null;
+      }
+
+      // "Sawyer? Aye, here.": an answer said twice or put right, in one short sentence after the name.
+      if (waiting !== null && gap === 0 && !waiting.falseStart && waiting.unclear === null) {
+        const remark = answerRemark(tok, i, to);
+        if (remark) {
+          giveAnswer(waiting, remark.answer, remark.at, remark.at + 1);
+          waiting = null;
+          gap = 0;
+          gapIsFiller = true;
+          i = remark.to;
+          fresh = true;
+          continue;
+        }
       }
 
       // "Council Member Gallo? My answer is no.": the same, straight after the member's own call.
