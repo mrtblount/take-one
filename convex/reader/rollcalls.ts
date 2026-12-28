@@ -510,6 +510,28 @@ export const NOT_CALLED_AGAIN = "The clerk called this member and no answer came
  * vote nobody was heard to give, since there a name may have been lost and "not called" is not the
  * clerk's doing.
  */
+/** Why a member is taken as absent when the clerk counted both sides aloud and the count is complete without them. */
+export const BOTH_SIDES_COUNTED = "The clerk called this member and no answer came. The clerk counted both the ayes and the noes aloud, and the answers heard make up both counts, so this member cast neither.";
+
+/**
+ * A member who was called and from whom nothing came back, in a roll call where the clerk counted the
+ * ayes and the noes aloud and the answers heard meet both counts (count.ts marks them): absent. It
+ * comes after the rule for a member never called again, which says more where it applies.
+ */
+function absentWhenBothSidesCounted(words: Word[], roster: Member[], rollCalls: RollCall[], settledAll: Settled[][], callOfAll: (number | null)[][]): void {
+  rollCalls.forEach((rollCall, d) => {
+    if (rollCall.kind !== "vote") return;
+    roster.forEach((member, m) => {
+      const settled = settledAll[d][m];
+      const index = callOfAll[d][m];
+      if (index === null || settled.vote !== null || settled.neitherSide !== true) return;
+      settledAll[d][m] = { vote: "absent", settledBy: "count", blank: null, why: BOTH_SIDES_COUNTED };
+      const call = rollCall.calls[index];
+      rollCall.problems.push(`${member.lastName} was called at ${clock(words[Math.min(call.name.from, words.length - 1)].s)} and did not answer. The clerk counted the ayes and the noes aloud and both counts are complete without them, so they are taken as absent.`);
+    });
+  });
+}
+
 function absentWhenNotCalledAgain(words: Word[], roster: Member[], rollCalls: RollCall[], evidenceAll: Evidence[][], settledAll: Settled[][], callOfAll: (number | null)[][]): void {
   for (let d = 0; d + 1 < rollCalls.length; d++) {
     if (rollCalls[d].kind !== "vote") continue;
@@ -887,6 +909,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
   }
 
   absentWhenNotCalledAgain(words, roster, rollCalls, evidenceAll, settledAll, callOfAll);
+  absentWhenBothSidesCounted(words, roster, rollCalls, settledAll, callOfAll);
 
   const analysis: Analysis = { tok, names, roster, rollCalls, evidence: evidenceAll, settled: settledAll, callOf: callOfAll };
   analysisCache.set(words, { signature, analysis });
