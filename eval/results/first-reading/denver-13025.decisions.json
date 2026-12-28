@@ -1,0 +1,443 @@
+{
+  "decisions": [
+    {
+      "atMs": 10699020,
+      "fileNumbers": [
+        "26-1668"
+      ],
+      "kind": "decision",
+      "lineIds": [
+        "240037"
+      ],
+      "motion": "amendment",
+      "result": "failed",
+      "votes": [
+        {
+          "memberId": "alvidrez",
+          "vote": "aye"
+        },
+        {
+          "memberId": "flynn",
+          "vote": "no"
+        },
+        {
+          "memberId": "gilmore",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gonzales-gutierrez",
+          "vote": "aye"
+        },
+        {
+          "memberId": "hinds",
+          "vote": "no"
+        },
+        {
+          "memberId": "kashmann",
+          "vote": "aye"
+        },
+        {
+          "memberId": "lewis",
+          "vote": "aye"
+        },
+        {
+          "memberId": "mejia",
+          "vote": "absent"
+        },
+        {
+          "memberId": "romero-campbell",
+          "vote": "no"
+        },
+        {
+          "memberId": "sandoval",
+          "vote": "no"
+        },
+        {
+          "memberId": "sawyer",
+          "vote": "no"
+        },
+        {
+          "memberId": "torres",
+          "vote": "no"
+        },
+        {
+          "memberId": "watson",
+          "vote": "no"
+        }
+      ]
+    },
+    {
+      "atMs": 11533910,
+      "fileNumbers": [
+        "26-1669"
+      ],
+      "kind": "decision",
+      "lineIds": [
+        "240038"
+      ],
+      "motion": "amendment",
+      "result": "failed",
+      "votes": [
+        {
+          "memberId": "alvidrez",
+          "vote": "no"
+        },
+        {
+          "memberId": "flynn",
+          "vote": "no"
+        },
+        {
+          "memberId": "gilmore",
+          "vote": null
+        },
+        {
+          "memberId": "gonzales-gutierrez",
+          "vote": null
+        },
+        {
+          "memberId": "hinds",
+          "vote": null
+        },
+        {
+          "memberId": "kashmann",
+          "vote": null
+        },
+        {
+          "memberId": "lewis",
+          "vote": null
+        },
+        {
+          "memberId": "mejia",
+          "vote": null
+        },
+        {
+          "memberId": "romero-campbell",
+          "vote": null
+        },
+        {
+          "memberId": "sandoval",
+          "vote": "no"
+        },
+        {
+          "memberId": "sawyer",
+          "vote": "no"
+        },
+        {
+          "memberId": "torres",
+          "vote": null
+        },
+        {
+          "memberId": "watson",
+          "vote": "no"
+        }
+      ]
+    },
+    {
+      "atMs": 13584773,
+      "fileNumbers": [
+        "26-1671"
+      ],
+      "kind": "decision",
+      "lineIds": [
+        "240040"
+      ],
+      "motion": "amendment",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "alvidrez",
+          "vote": null
+        },
+        {
+          "memberId": "flynn",
+          "vote": null
+        },
+        {
+          "memberId": "gilmore",
+          "vote": null
+        },
+        {
+          "memberId": "gonzales-gutierrez",
+          "vote": null
+        },
+        {
+          "memberId": "hinds",
+          "vote": null
+        },
+        {
+          "memberId": "kashmann",
+          "vote": null
+        },
+        {
+          "memberId": "lewis",
+          "vote": null
+        },
+        {
+          "memberId": "mejia",
+          "vote": null
+        },
+        {
+          "memberId": "romero-campbell",
+          "vote": null
+        },
+        {
+          "memberId": "sandoval",
+          "vote": null
+        },
+        {
+          "memberId": "sawyer",
+          "vote": null
+        },
+        {
+          "memberId": "torres",
+          "vote": null
+        },
+        {
+          "memberId": "watson",
+          "vote": null
+        }
+      ]
+    },
+    {
+      "atMs": 15781280,
+      "fileNumbers": [
+        "26-1671"
+      ],
+      "kind": "decision",
+      "lineIds": [
+        "240040"
+      ],
+      "motion": "amendment",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "alvidrez",
+          "vote": "aye"
+        },
+        {
+          "memberId": "flynn",
+          "vote": "no"
+        },
+        {
+          "memberId": "gilmore",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gonzales-gutierrez",
+          "vote": "aye"
+        },
+        {
+          "memberId": "hinds",
+          "vote": "aye"
+        },
+        {
+          "memberId": "kashmann",
+          "vote": "aye"
+        },
+        {
+          "memberId": "lewis",
+          "vote": "aye"
+        },
+        {
+          "memberId": "mejia",
+          "vote": "absent"
+        },
+        {
+          "memberId": "romero-campbell",
+          "vote": "no"
+        },
+        {
+          "memberId": "sandoval",
+          "vote": "no"
+        },
+        {
+          "memberId": "sawyer",
+          "vote": "no"
+        },
+        {
+          "memberId": "torres",
+          "vote": "no"
+        },
+        {
+          "memberId": "watson",
+          "vote": "aye"
+        }
+      ]
+    },
+    {
+      "atMs": 19435547,
+      "fileNumbers": [
+        "26-1673"
+      ],
+      "kind": "decision",
+      "lineIds": [
+        "240120"
+      ],
+      "motion": "amendment",
+      "result": null,
+      "votes": [
+        {
+          "memberId": "alvidrez",
+          "vote": "aye"
+        },
+        {
+          "memberId": "flynn",
+          "vote": "no"
+        },
+        {
+          "memberId": "gilmore",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gonzales-gutierrez",
+          "vote": "aye"
+        },
+        {
+          "memberId": "hinds",
+          "vote": "aye"
+        },
+        {
+          "memberId": "kashmann",
+          "vote": "aye"
+        },
+        {
+          "memberId": "lewis",
+          "vote": "aye"
+        },
+        {
+          "memberId": "mejia",
+          "vote": "absent"
+        },
+        {
+          "memberId": "romero-campbell",
+          "vote": "aye"
+        },
+        {
+          "memberId": "sandoval",
+          "vote": "aye"
+        },
+        {
+          "memberId": "sawyer",
+          "vote": "no"
+        },
+        {
+          "memberId": "torres",
+          "vote": "aye"
+        },
+        {
+          "memberId": "watson",
+          "vote": "aye"
+        }
+      ]
+    },
+    {
+      "atMs": 20544580,
+      "fileNumbers": [
+        "26-1576",
+        "26-1577",
+        "26-1497",
+        "26-1531",
+        "26-1532",
+        "26-1533",
+        "26-1534",
+        "26-1535",
+        "26-1507",
+        "26-1510",
+        "26-1513",
+        "26-1655",
+        "26-1480",
+        "26-1514",
+        "26-1515",
+        "26-1509",
+        "26-1516",
+        "26-1517",
+        "26-1518",
+        "26-1519",
+        "26-1522",
+        "26-1485"
+      ],
+      "kind": "together",
+      "lineIds": [
+        "239923",
+        "239924",
+        "239926",
+        "239927",
+        "239928",
+        "239929",
+        "239930",
+        "239931",
+        "239934",
+        "239936",
+        "239937",
+        "239988",
+        "239939",
+        "239940",
+        "239941",
+        "239943",
+        "239944",
+        "239945",
+        "239946",
+        "239947",
+        "239948",
+        "239972"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "alvidrez",
+          "vote": null
+        },
+        {
+          "memberId": "flynn",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gilmore",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gonzales-gutierrez",
+          "vote": "aye"
+        },
+        {
+          "memberId": "hinds",
+          "vote": "aye"
+        },
+        {
+          "memberId": "kashmann",
+          "vote": "aye"
+        },
+        {
+          "memberId": "lewis",
+          "vote": "aye"
+        },
+        {
+          "memberId": "mejia",
+          "vote": "absent"
+        },
+        {
+          "memberId": "romero-campbell",
+          "vote": "aye"
+        },
+        {
+          "memberId": "sandoval",
+          "vote": "aye"
+        },
+        {
+          "memberId": "sawyer",
+          "vote": "aye"
+        },
+        {
+          "memberId": "torres",
+          "vote": "aye"
+        },
+        {
+          "memberId": "watson",
+          "vote": "aye"
+        }
+      ]
+    }
+  ],
+  "meetingKey": "denver-13025"
+}

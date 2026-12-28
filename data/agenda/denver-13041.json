@@ -1,0 +1,994 @@
+{
+ "client": "denver",
+ "eventId": 13041,
+ "date": "2026-11-09",
+ "body": "City Council",
+ "mediaId": "20540",
+ "sourceUrl": "https://denver.legistar.com/MeetingDetail.aspx?LEGID=13041&GID=655&G=928A1C29-26D7-4A5D-8DD4-947A533B1CC6",
+ "lines": [
+  {
+   "id": "240218",
+   "order": 1,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PLEDGE OF ALLEGIANCE",
+   "matterType": null
+  },
+  {
+   "id": "240219",
+   "order": 2,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "LAND ACKNOWLEDGEMENT",
+   "matterType": null
+  },
+  {
+   "id": "240220",
+   "order": 3,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ROLL CALL",
+   "matterType": null
+  },
+  {
+   "id": "240335",
+   "order": 4,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "MAYOR'S PROPOSED 2027 BUDGET",
+   "matterType": null
+  },
+  {
+   "id": "240233",
+   "order": 5,
+   "agendaNumber": null,
+   "fileNumber": "26-1547",
+   "title": "Mayor’s Proposed 2027 Budget",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240221",
+   "order": 6,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "APPROVAL OF THE MINUTES",
+   "matterType": null
+  },
+  {
+   "id": "240222",
+   "order": 7,
+   "agendaNumber": null,
+   "fileNumber": "26-1714",
+   "title": "Minutes of Monday, November 2, 2026",
+   "matterType": "Approved Minutes"
+  },
+  {
+   "id": "240223",
+   "order": 8,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCIL ANNOUNCEMENTS",
+   "matterType": null
+  },
+  {
+   "id": "240224",
+   "order": 9,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRESENTATIONS",
+   "matterType": null
+  },
+  {
+   "id": "240225",
+   "order": 10,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COMMUNICATIONS",
+   "matterType": null
+  },
+  {
+   "id": "240342",
+   "order": 11,
+   "agendaNumber": null,
+   "fileNumber": "26-1722",
+   "title": "A letter dated November 9, 2026, from Nicole C. Doheny, Manager of Finance, notifying the City Council of the Department of Finance’s intent to issue an Airport System Tax-Exempt Bond Anticipation Note Subordinate Obligation (the Note) in an amount not to exceed $500 million for the purpose of providing funding for ongoing projects in the Airports current 2023-2027 Capital Improvement Plan. The 2026A Note will be issued as a subordinate lien obligation.",
+   "matterType": "Communication"
+  },
+  {
+   "id": "240226",
+   "order": 12,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS",
+   "matterType": null
+  },
+  {
+   "id": "240227",
+   "order": 13,
+   "agendaNumber": null,
+   "fileNumber": "26-1715",
+   "title": "A Proclamation Recognizing November as National Family Caregivers Month",
+   "matterType": "Proclamation"
+  },
+  {
+   "id": "240228",
+   "order": 14,
+   "agendaNumber": null,
+   "fileNumber": "26-1716",
+   "title": "A Proclamation Recognizing the City’s Contracted Janitorial and Security Workers",
+   "matterType": "Proclamation"
+  },
+  {
+   "id": "240319",
+   "order": 15,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RECAP OF BILLS TO BE CALLED OUT",
+   "matterType": null
+  },
+  {
+   "id": "240336",
+   "order": 16,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "240231",
+   "order": 17,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RESOLUTIONS",
+   "matterType": null
+  },
+  {
+   "id": "240234",
+   "order": 18,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "240235",
+   "order": 19,
+   "agendaNumber": null,
+   "fileNumber": "26-1585",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Eckerd Youth Alternatives, Inc. to provide comprehensive workforce development services specific to employment and training as required under Denver’s Workforce Innovation and Opportunity Act funding and other special federal and state revenue or grant-funded workforce initiatives, citywide. Approves a contract with Eckerd Youth Alternatives, Inc. doing business as Eckerd Connects for $5,266,409.00 with an end date of 6-30-2027 to provide comprehensive workforce development services specific to employment and training as required under Denver’s Workforce Innovation and Opportunity Act funding and other special federal and state revenue or grant-funded workforce initiatives, citywide (OEDEV-202686133). The last regularly scheduled Council meeting within the 30-day review period is on 11-30-2026. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240237",
+   "order": 20,
+   "agendaNumber": null,
+   "fileNumber": "26-1610",
+   "title": "A resolution approving a proposed Revocable License Agreement between the City and County of Denver and The Gathering Place to operate a micro-community shelter for those experiencing homelessness located at 1375 N. Elati Street in the Civic Center Neighborhood, in Council District 10. Approves the Revocable License Agreement with The Gathering Place for a Maximum Contract Amount of $20 beginning approximately October 1, 2026, to December 31, 2026, to operate a micro-community shelter for those experiencing homelessness located at 1375 N. Elati Street in the Civic Center Neighborhood, in Council District 10 (FINAN-202685970). The last regularly scheduled Council meeting within the 30-day review period is on 11-30-2026. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240337",
+   "order": 21,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "240238",
+   "order": 22,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Governance and Intergovernmental Relations Committee",
+   "matterType": null
+  },
+  {
+   "id": "240239",
+   "order": 23,
+   "agendaNumber": null,
+   "fileNumber": "26-1337",
+   "title": "A resolution approving a proposed Lease Agreement between the City and County of Denver and Alterra Mountain Company U.S. Inc. to lease space located at 101 W. Colfax Avenue, Denver, Colorado, in Council District 10. Approves a Lease Agreement between the City and County of Denver, as landlord, and Alterra Mountain Company, U.S. INC, as tenant, to lease approximately 64,654 square feet of space located at 101 W. Colfax Avenue, Denver, Colorado, in Council District 10 (FINAN-202686040). The last regularly scheduled Council meeting within the 30-day review period is on 11-23-2026. The Committee approved filing this item at its meeting on 10-20-2026. This item was called out at the 11-2-2026 meeting for a one-week postponement to the next regular Council meeting on 11-9-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240240",
+   "order": 24,
+   "agendaNumber": null,
+   "fileNumber": "26-1550",
+   "title": "A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment of Alan Castillo to the Denver Latino Commission (DLC) for a term from 9-30-2026 through 9-30-2029 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240241",
+   "order": 25,
+   "agendaNumber": null,
+   "fileNumber": "26-1551",
+   "title": "A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment of Andres Mora Rondon to the Denver Latino Commission (DLC) for a term from 9-30-2026 through 9-30-2029 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240242",
+   "order": 26,
+   "agendaNumber": null,
+   "fileNumber": "26-1552",
+   "title": "A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment of Christo Luna to the Denver Latino Commission (DLC) for a term from 9-30-2026 through 9-30-2029 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240243",
+   "order": 27,
+   "agendaNumber": null,
+   "fileNumber": "26-1553",
+   "title": "A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment of Daniela Garcia to the Denver Latino Commission (DLC) for a term from 9-30-2026 through 9-30-2029 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240244",
+   "order": 28,
+   "agendaNumber": null,
+   "fileNumber": "26-1554",
+   "title": "A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment of Eduardo Gonzalez Dorta to the Denver Latino Commission (DLC) for a term from 9-30-2026 through 9-30-2029 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240245",
+   "order": 29,
+   "agendaNumber": null,
+   "fileNumber": "26-1555",
+   "title": "A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment of Elizabeth Muñoz to the Denver Latino Commission (DLC) for a term from 9-30-2026 through 9-30-2029 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240246",
+   "order": 30,
+   "agendaNumber": null,
+   "fileNumber": "26-1556",
+   "title": "A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment of Joe Barela to the Denver Latino Commission (DLC) for a term from 9-30-2026 through 9-30-2029 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240247",
+   "order": 31,
+   "agendaNumber": null,
+   "fileNumber": "26-1557",
+   "title": "A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment of Lynette Garcia to the Denver Latino Commission (DLC) for a term from 9-30-2026 through 9-30-2029 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240248",
+   "order": 32,
+   "agendaNumber": null,
+   "fileNumber": "26-1558",
+   "title": "A resolution approving the Mayor’s reappointment to the Denver Latino Commission (DLC). Approves the Mayor’s reappointment to the Denver Latino Commission (DLC). Approves the Mayor’s reappointment of Marlene de la Rosa to the Denver Latino Commission (DLC) for a term from 1-2-2026 through 1-2-2029 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240249",
+   "order": 33,
+   "agendaNumber": null,
+   "fileNumber": "26-1559",
+   "title": "A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment of Nicole Cervera Loy to the Denver Latino Commission (DLC) for a term from 9-30-2026 through 9-30-2029 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240250",
+   "order": 34,
+   "agendaNumber": null,
+   "fileNumber": "26-1560",
+   "title": "A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment of Paola Ramirez to the Denver Latino Commission (DLC) for a term from 9-30-2026 through 9-30-2029 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240251",
+   "order": 35,
+   "agendaNumber": null,
+   "fileNumber": "26-1561",
+   "title": "A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment of Ron Cazares to the Denver Latino Commission (DLC) for a term from 9-30-2026 through 9-30-2029 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240252",
+   "order": 36,
+   "agendaNumber": null,
+   "fileNumber": "26-1562",
+   "title": "A resolution approving the Mayor’s reappointment to the Denver Latino Commission (DLC). Approves the Mayor’s reappointment to the Denver Latino Commission (DLC). Approves the Mayor’s reappointment of Solicia Lopez to the Denver Latino Commission (DLC) for a term from 1-2-2026 through 1-2-2029 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240253",
+   "order": 37,
+   "agendaNumber": null,
+   "fileNumber": "26-1563",
+   "title": "A resolution approving the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment to the Denver Latino Commission (DLC). Approves the Mayor’s appointment of Yazmin Castillo to the Denver Latino Commission (DLC) for a term from 9-30-2026 through 9-30-2029 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240254",
+   "order": 38,
+   "agendaNumber": null,
+   "fileNumber": "26-1564",
+   "title": "A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment of Alemitu Passerini to the Mayor's Youth Commission (MYC) for a term from 9-1-2026 through 8-31-2028 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240255",
+   "order": 39,
+   "agendaNumber": null,
+   "fileNumber": "26-1565",
+   "title": "A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment of Alfi Zuka to the Mayor's Youth Commission (MYC) for a term from 9-1-2026 through 8-31-2028 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240256",
+   "order": 40,
+   "agendaNumber": null,
+   "fileNumber": "26-1566",
+   "title": "A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment of Amelia Paschall-Johnson to the Mayor's Youth Commission (MYC) for a term from 9-1-2026 through 8-31-2028 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240257",
+   "order": 41,
+   "agendaNumber": null,
+   "fileNumber": "26-1567",
+   "title": "A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment of Didi Ekiko to the Mayor's Youth Commission (MYC) for a term from 9-1-2026 through 8-31-2028 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240258",
+   "order": 42,
+   "agendaNumber": null,
+   "fileNumber": "26-1568",
+   "title": "A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment of Edna Abel to the Mayor's Youth Commission (MYC) for a term from 9-1-2026 through 8-31-2028 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240259",
+   "order": 43,
+   "agendaNumber": null,
+   "fileNumber": "26-1569",
+   "title": "A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment of Imani Jones to the Mayor's Youth Commission (MYC) for a term from 9-1-2026 through 8-31-2028 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240260",
+   "order": 44,
+   "agendaNumber": null,
+   "fileNumber": "26-1570",
+   "title": "A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment of Lamar Almrabet to the Mayor's Youth Commission (MYC) for a term from 9-1-2026 through 8-31-2028 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240261",
+   "order": 45,
+   "agendaNumber": null,
+   "fileNumber": "26-1571",
+   "title": "A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment of Lexi Perkins to the Mayor's Youth Commission (MYC) for a term from 9-1-2026 through 8-31-2028 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240262",
+   "order": 46,
+   "agendaNumber": null,
+   "fileNumber": "26-1572",
+   "title": "A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment of London Lee to the Mayor's Youth Commission (MYC) for a term from 9-1-2026 through 8-31-2028 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240263",
+   "order": 47,
+   "agendaNumber": null,
+   "fileNumber": "26-1573",
+   "title": "A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment of Maisie Miller to the Mayor's Youth Commission (MYC) for a term from 9-1-2026 through 8-31-2028 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240264",
+   "order": 48,
+   "agendaNumber": null,
+   "fileNumber": "26-1574",
+   "title": "A resolution approving the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment to the Mayor's Youth Commission (MYC). Approves the Mayor’s appointment of Rafael Fierro-Reyes to the Mayor's Youth Commission (MYC) for a term from 9-1-2026 through 8-31-2028 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240265",
+   "order": 49,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Health and Safety Committee",
+   "matterType": null
+  },
+  {
+   "id": "240266",
+   "order": 50,
+   "agendaNumber": null,
+   "fileNumber": "26-1579",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Peak Environmental, Inc. to support asbestos removal and regulated building material abatement, indoor air quality and mold remediation, emergency response support, and environmental litigation support/expert technical analysis. Approves a contract with Peak Environmental, Inc. for $5,000,000.00 for a term of execution for five years to support asbestos removal and regulated building material abatement, indoor air quality and mold remediation, emergency response support, and environmental litigation support/expert technical analysis, citywide. (ESEQD-202682968). The last regularly scheduled Council meeting within the 30-day review period is on 11-30-2026. The Committee approved filing this item at its meeting on 10-28-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240267",
+   "order": 51,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "240338",
+   "order": 52,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Parks, Art, and Culture Committee",
+   "matterType": null
+  },
+  {
+   "id": "240268",
+   "order": 53,
+   "agendaNumber": null,
+   "fileNumber": "26-1580",
+   "title": "A resolution approving a proposed Fourth Amendatory Agreement between the City and County of Denver and New Cingular Wireless PCS, LLC for continuing to provide and maintain Distributed Antenna System (DAS) allowing for mobile cellular service for patrons of Red Rocks Amphitheatre, in Mountain Parks. Amends a contract with New Cingular Wireless PCS, LLC (AT&T) to add $814,019.51 for a new total of $2,375,859.35 and to add 15 years for a new end date of 3-31-2041 for continuing to provide and maintain Distributed Antenna System (DAS) allowing for mobile cellular service for patrons of Red Rocks Amphitheatre, in Mountain Parks (RC01006/THTRS-202684385-04). The last regularly scheduled Council meeting within the 30-day review period is on 11-30-2026. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240269",
+   "order": 54,
+   "agendaNumber": null,
+   "fileNumber": "26-1606",
+   "title": "A resolution approving a proposed Amendatory Agreement between the City and County of Denver and Rocky Mountain Officials LLC to provide sport official and referees for adult and youth sports. No change to contract capacity, citywide. Amends a contract with Rocky Mountain Officials LLC to add one year for a new end date of 12-31-2027 to provide sport official and referees for adult and youth sports. No change to contract capacity, citywide (PARKS-202371450/PARKS-202685797-01). The last regularly scheduled Council meeting within the 30-day review period is on 11-30-2026. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240339",
+   "order": 55,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "240270",
+   "order": 56,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Transportation and Infrastructure Committee",
+   "matterType": null
+  },
+  {
+   "id": "240271",
+   "order": 57,
+   "agendaNumber": null,
+   "fileNumber": "26-1575",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and FCI CONSTRUCTORS, INC. for integrated construction services for the Denver Performing Arts Complex from the Denver Arts and Venues Capital Improvement Fund to provide comprehensive project administrative support, preconstruction, and construction services for campus-wide needs and improvements, in Council District 10. Approves a contract with FCI CONSTRUCTORS, INC. for $25,000,000.00 with a term of three years for integrated construction services for the Denver Performing Arts Complex from the Denver Arts and Venues Capital Improvement Fund to provide comprehensive project administrative support, preconstruction, and construction services for campus-wide needs and improvements, in Council District 10 (DOTI-202685108). The last regularly scheduled Council meeting within the 30-day review period is on 11-30-2026. The Committee approved filing this item at its meeting on 10-28-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240272",
+   "order": 58,
+   "agendaNumber": null,
+   "fileNumber": "26-1583",
+   "title": "A resolution approving a proposed Purchase Order between the City and County of Denver and Oracle America, Inc. for a one-time purchase of 2027 Oracle software licensing at Denver International Airport. Approves a purchase order with Oracle America Inc for $1,119,631.76 for the one-time purchase of 2027 Oracle software licensing at Denver International Airport, in Council District 11 (PO-00189495). The last regularly scheduled Council meeting within the 30-day review period is on 11-30-2026. The Committee approved filing this item at its meeting on 10-28-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "240273",
+   "order": 59,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "BILLS FOR INTRODUCTION",
+   "matterType": null
+  },
+  {
+   "id": "240274",
+   "order": 60,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "240275",
+   "order": 61,
+   "agendaNumber": null,
+   "fileNumber": "26-1587",
+   "title": "A bill for an ordinance approving the 2027 Operating Plan and Budget and amending the 2026 Budget for the Bluebird Business Improvement District. A bill for an ordinance approving the 2027 Operating Plan and Budget and amending the 2026 Budget for the Bluebird Business Improvement District. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240276",
+   "order": 62,
+   "agendaNumber": null,
+   "fileNumber": "26-1589",
+   "title": "A bill for an ordinance approving the 2027 Operating Plan and Budget for the Cherry Creek North Business Improvement District. A bill for an ordinance approving the 2027 Operating Plan and Budget for the Cherry Creek North Business Improvement District. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240277",
+   "order": 63,
+   "agendaNumber": null,
+   "fileNumber": "26-1590",
+   "title": "A bill for an ordinance approving the 2027 Operating Plan and Budget and amending the 2026 Budget for the Cherry Creek Subarea Business Improvement District. A bill for an ordinance approving the 2027 Operating Plan and Budget and amending the 2026 Budget for the Cherry Creek Subarea Business Improvement District. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240278",
+   "order": 64,
+   "agendaNumber": null,
+   "fileNumber": "26-1591",
+   "title": "A bill for an ordinance approving the 2027 Operating Plan and Budget and amending the 2026 Budget for the Colfax Business Improvement District. A bill for an ordinance approving the 2027 Operating Plan and Budget and amending the 2026 Budget for the Colfax Business Improvement District. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240279",
+   "order": 65,
+   "agendaNumber": null,
+   "fileNumber": "26-1592",
+   "title": "A bill for an ordinance approving the 2027 Operating Plan and Budget and amending the 2026 Budget for the Colfax-Mayfair Business Improvement District. A bill for an ordinance approving the 2027 Operating Plan and Budget and amending the 2026 Budget for the Colfax Mayfair Business Improvement District. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240280",
+   "order": 66,
+   "agendaNumber": null,
+   "fileNumber": "26-1593",
+   "title": "A bill for an ordinance approving the 2027 Operating Plan and Budget for the Downtown Denver Business Improvement District. A bill for an ordinance approving the 2027 Operating Plan and Budget for the Downtown Denver Business Improvement District. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240281",
+   "order": 67,
+   "agendaNumber": null,
+   "fileNumber": "26-1595",
+   "title": "A bill for an ordinance approving the 2027 Annual Plan and Operating Budget and amending the 2026 Operating Budget for the Denver Tourism Improvement District. A bill for an ordinance approving the 2027 Annual Plan and Operating Budget and amending the 2026 Operating Budget for the Denver Tourism Improvement District. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240282",
+   "order": 68,
+   "agendaNumber": null,
+   "fileNumber": "26-1596",
+   "title": "A bill for an ordinance approving the 2027 Operating Plan and Budget and amending the 2026 Budget for the Federal Boulevard Business Improvement District. A bill for an ordinance approving the 2027 Operating Plan and Budget and amending the 2026 Budget for the Federal Boulevard Business Improvement District. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240283",
+   "order": 69,
+   "agendaNumber": null,
+   "fileNumber": "26-1597",
+   "title": "A bill for an ordinance approving the 2027 Operating Plan and Budget and amending the 2026 Budget for the Five Points Business Improvement District. A bill for an ordinance approving the 2027 Operating Plan and Budget and amending the 2026 Budget for the Five Points Business Improvement District. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240284",
+   "order": 70,
+   "agendaNumber": null,
+   "fileNumber": "26-1599",
+   "title": "A bill for an ordinance approving the 2027 Operating Plan and Budget and amending the 2026 Budget for the Old South Gaylord Business Improvement District. A bill for an ordinance approving the 2027 Operating Plan and Budget and amending the 2026 Budget for the Old South Gaylord Business Improvement District. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240236",
+   "order": 71,
+   "agendaNumber": null,
+   "fileNumber": "26-1600",
+   "title": "A bill for an ordinance approving the 2027 Operating Plan and Budget for the RiNo Business Improvement District. A bill for an ordinance approving the 2027 Operating Plan and Budget for the RiNo Business Improvement District. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240285",
+   "order": 72,
+   "agendaNumber": null,
+   "fileNumber": "26-1602",
+   "title": "A bill for an ordinance approving the 2027 Operating Plan and Budget for the Santa Fe Business Improvement District. A bill for an ordinance approving the 2027 Operating Plan and Budget for the Santa Fe Business Improvement District. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240286",
+   "order": 73,
+   "agendaNumber": null,
+   "fileNumber": "26-1604",
+   "title": "A bill for an ordinance approving the 2027 Operating Plan and Budget for the West Colfax Business Improvement District. A bill for an ordinance approving the 2027 Operating Plan and Budget for the West Colfax Business Improvement District. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240287",
+   "order": 74,
+   "agendaNumber": null,
+   "fileNumber": "26-1605",
+   "title": "A bill for an ordinance authorizing the issuance and sale of an aggregate amount not to exceed $27,000,000 of the City and County of Denver, Colorado Multifamily Housing Revenue Bonds (Link and Pin Apartments), Series 2027A and the City and County of Denver, Colorado Multifamily Housing Revenue Bonds (Link and Pin Apartments), Series 2027B (Taxable), including an award of not-to-exceed $19,400,000 of the private activity bond volume cap allocation of the City and County of Denver, Colorado, for the purpose of financing the acquisition, construction, and equipping of an affordable multifamily rental housing facility located in the City and County of Denver, Colorado and to pay certain expenses of such Bonds (as defined below) issue; approving and authorizing execution of an Indenture, a Financing Agreement, a Tax Regulatory Agreement, and a Bond Purchase Agreement (each as defined below) with respect to the Bonds; making findings and determinations with respect to the Project (as defined below) and the Bonds; authorizing the execution and delivery of related documents; and repealing all action heretofore taken in conflict herewith. For an ordinance authorizing the issuance and sale of an aggregate amount not to exceed $27,000,000 of the City and County of Denver, Colorado Multifamily Housing Revenue Bonds (Link and Pin Apartments), Series 2027A and the City and County of Denver, Colorado Multifamily Housing Revenue Bonds (Link and Pin Apartments), Series 2027B (Taxable), including an award of not-to-exceed $19,400,000 of the private activity bond volume cap allocation of the City and County of Denver, Colorado, for the purpose of financing the acquisition, construction, and equipping of an affordable multifamily rental housing facility located in the City and County of Denver, Colorado and to pay certain expenses of such Bonds (as defined below) issue; approving and authorizing execution of an Indenture, a Financing Agreement, a Tax Regulatory Agreement, and a Bond Purchase Agreement (each as defined below) with respect to the Bonds; making findings and determinations with respect to the Project (as defined below) and the Bonds; authorizing the execution and delivery of related documents; and repealing all action heretofore taken in conflict herewith. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240288",
+   "order": 75,
+   "agendaNumber": null,
+   "fileNumber": "26-1609",
+   "title": "A bill for an ordinance approving a proposed Contract between the City and County of Denver and Nii Yemofio and Breanna Tomlin-Yemofio, to purchase 3940 S. Narcissus Way for $710,000.00 in the Hampden South Neighborhood, in Council District 4. Approves a contract to buy and sell real estate (Residential) and a buyer counterproposal with Nii Yemofio and Breanna Tomlin-Yemofio to purchase 3940 S. Narcissus Way for $710,000.00 in the Hampden South Neighborhood, in Council District 4. (FINAN 202686437). The last regularly scheduled Council meeting within the 30-day review period is on 11-30-2026. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240289",
+   "order": 76,
+   "agendaNumber": null,
+   "fileNumber": "26-1611",
+   "title": "A bill for an ordinance making a supplemental appropriation in the Denver Arts and Venues Special Revenue Fund. Approves a supplemental appropriation of $7,670,500 in the Denver Arts and Venues Special Revenue Fund (15815). The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240290",
+   "order": 77,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Governance and Intergovernmental Relations Committee",
+   "matterType": null
+  },
+  {
+   "id": "240291",
+   "order": 78,
+   "agendaNumber": null,
+   "fileNumber": "26-1548",
+   "title": "A bill for an ordinance approving the Mayor’s nomination and confirming the appointment of Kirsten Decker to the Board of Ethics. Approves the Mayoral nomination of Kirsten Decker to the Board of Ethics for a term effective immediately and expiring on 12-1-2029, or until a successor is duly appointed. The Committee approved filing this item at its meeting on 10-27-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240292",
+   "order": 79,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Health and Safety Committee",
+   "matterType": null
+  },
+  {
+   "id": "240293",
+   "order": 80,
+   "agendaNumber": null,
+   "fileNumber": "26-1435",
+   "title": "A bill for an ordinance amending articles I, III, VI, VII and XV of chapter 54 regarding automated vehicle identification systems. Amends the ordinance under the Denver Municipal Revised Code in articles I, III, VI, VII, and XV of chapter 54 regarding the Automated Vehicle Identification System (AVIS) and becomes effective upon adoption by council. The Committee approved filing this item at its meeting on 10-7-2026. This item was postponed at the 10-26-2026 meeting until 11-9-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240294",
+   "order": 81,
+   "agendaNumber": null,
+   "fileNumber": "26-1581",
+   "title": "A bill for an ordinance approving a proposed Amendatory Agreement between the City and County of Denver and Colorado Department of Health Care Policy and Financing (HCPF), to continue receiving payments from HCPF as incentives for providing Medicaid eligibility-related work within the City and County of Denver. Amends a revenue intergovernmental agreement (IGA) with Colorado Department of Health Care Policy and Financing (HCPF) to add $1,370,255.08 for a new total of $2,665,043.48 and to add one year for a new end date of 6-30-2027 to continue receiving payments from HCPF as incentives for providing Medicaid eligibility-related work within the City and County of Denver, citywide (SOCSV-202580557/SOCSV-202580557-01). The last regularly scheduled Council meeting within the 30-day review period is on 11-30-2026. The Committee approved filing this item at its meeting on 10-28-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240295",
+   "order": 82,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "South Platte River Committee",
+   "matterType": null
+  },
+  {
+   "id": "240296",
+   "order": 83,
+   "agendaNumber": null,
+   "fileNumber": "26-1578",
+   "title": "A bill for an ordinance changing the zoning classification for 515 West Mississippi Avenue, 1050 South Fox Street and 500 West Tennessee Avenue in Athmar Park. Approves a map amendment to rezone property from I-A, UO-2 to I-MX-5 with waivers, located at 515 West Mississippi Avenue, 1050 South Fox Street & 500 West Tennessee Avenue, in Council District 7. The Committee approved filing this item at its meeting on 10-28-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240297",
+   "order": 84,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Transportation and Infrastructure Committee",
+   "matterType": null
+  },
+  {
+   "id": "240298",
+   "order": 85,
+   "agendaNumber": null,
+   "fileNumber": "26-1410",
+   "title": "A bill for an ordinance approving a proposed Amendatory Agreement between the City and County of Denver and Denver Public Schools to support the current and future DPS sustainability-related programs that benefit DPS students. Amends an intergovernmental agreement with Denver Public Schools to add $3,700,000.00 for a new total of $4,180,000.00 and to add five years for a new end date of 2-6-2032 to support the current and future DPS sustainability-related programs that benefit DPS students, citywide (CASR-202582382/202685382-01). The last regularly scheduled Council meeting within the 30-day review period is on 11-30-2026. The Committee approved filing this item at its meeting on 11-4-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240299",
+   "order": 86,
+   "agendaNumber": null,
+   "fileNumber": "26-1549",
+   "title": "A bill for an ordinance vacating a portion of right-of-way at 555 North Josephine Street, without reservations. Vacates a portion of right-of-way at 555 North Josephine Street, without reservations, in Council District 5. The Committee approved filing this item at its meeting on 10-28-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240300",
+   "order": 87,
+   "agendaNumber": null,
+   "fileNumber": "26-1582",
+   "title": "A bill for an ordinance approving a proposed Agreement between the City and County of Denver and Housing Authority of the City and County of Denver for the planting of approximately 128 trees and the installation of a permanent shade structure in Phase 1 of the Sun Valley Riverfront Park. Approves a contract with the Housing Authority of the City and County of Denver for $820,000.00 with an end date of 12-31-2027 for the planting of approximately 128 trees and the installation of a permanent shade structure in Phase 1 of the Sun Valley Riverfront Park, in Council District 3 (CASR-202685369). The last regularly scheduled Council meeting within the 30-day review period is on 11-30-2026. The Committee approved filing this item at its meeting on 10-28-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240301",
+   "order": 88,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "BILLS FOR FINAL CONSIDERATION",
+   "matterType": null
+  },
+  {
+   "id": "240317",
+   "order": 89,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Governance and Intergovernmental Relations Committee",
+   "matterType": null
+  },
+  {
+   "id": "240318",
+   "order": 90,
+   "agendaNumber": null,
+   "fileNumber": "26-1334",
+   "title": "A bill for an ordinance approving a proposed Development Project Funding Agreement between the City and County of Denver and Denver Downtown Development Authority, for 101 West Colfax Avenue, Denver, Colorado 80202. For an ordinance approving a DDDA Development Project Funding Agreement (101 West Colfax Avenue, Denver, Colorado 80202) between the City and County of Denver and the Denver Downtown Development Authority, in Council District 10. The last regularly scheduled Council meeting within the 30-day review period is on 11-23-2026. The Committee approved filing this item at its meeting on 10-20-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240304",
+   "order": 91,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "240340",
+   "order": 92,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Health and Safety Committee",
+   "matterType": null
+  },
+  {
+   "id": "240305",
+   "order": 93,
+   "agendaNumber": null,
+   "fileNumber": "26-1512",
+   "title": "A bill for an ordinance approving a proposed Contract between the City and County of Denver and Denver Health & Hospital Authority, to renovate and expand the Denver CARES facility to establish a coordinated recovery and stabilization hub that meets upcoming Level 3.5 Residential Treatment standards, citywide. Approves a contract with Denver Health & Hospital Authority for $675,000.00 with an end date of 5-15-2028 to renovate and expand the Denver CARES facility to establish a coordinated recovery and stabilization hub that meets upcoming Level 3.5 Residential Treatment standards, citywide (ENVHL-202684931). The last regularly scheduled Council meeting within the 30-day review period is on 11-23-2026. The Committee approved filing this item at its meeting on 10-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240302",
+   "order": 94,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "South Platte River Committee",
+   "matterType": null
+  },
+  {
+   "id": "240303",
+   "order": 95,
+   "agendaNumber": null,
+   "fileNumber": "26-1508",
+   "title": "A bill for an ordinance relinquishing the Public Access Easement, in its entirety, reserved in Broadway Station Filing No. 4, Plat Note 19, and the Access Easement for Municipal Services, in its entirety, reserved in Broadway Station Filing No. 4, Plat Note 21, recorded with the Denver Clerk & Recorder at Reception No. 2024026313, located at 809 South Delaware Way. Relinquishes the entirety of the type of two (2) access easements established by Broadway Station Filing No. 4, Reception No.2024026313. Located at 809 South Delaware Way, in Council District 7. The last regularly scheduled Council meeting within the 30-day review period is on 11-23-2026. The Committee approved filing this item at its meeting on 10-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240341",
+   "order": 96,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "240306",
+   "order": 97,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Transportation and Infrastructure Committee",
+   "matterType": null
+  },
+  {
+   "id": "240307",
+   "order": 98,
+   "agendaNumber": null,
+   "fileNumber": "26-1520",
+   "title": "A bill for an ordinance approving a proposed Cooperative Service Agreement between the City and County of Denver and UNITED STATES DEPARTMENT OF AGRICULTURE ANIMAL AND PLANT HEALTH INSPECTION SERVICE WILDLIFE SERVICES, regarding services of supporting, maintaining, and implementing the Wildlife Hazard Management Plan and to enhance compliance with the requirements of Federal Air Regulation Part 139.337 at Denver International Airport. Approves a contract with United States Department of Agriculture - Wildlife Services for $4,158,987.75 with an end date of 12-31-2031 for the service of supporting, maintaining, and implementing the Wildlife Hazard Management Plan and to also enhance compliance with the requirements of Federal Air Regulation Part 139.337 at Denver International Airport in Council District 11 (27-7308-5358-RA). The last regularly scheduled Council meeting within the 30-day review period is on 11-23-2026. The Committee approved filing this item at its meeting on 10-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240308",
+   "order": 99,
+   "agendaNumber": null,
+   "fileNumber": "26-1521",
+   "title": "A bill for an ordinance approving a proposed Fourth Amendatory Agreement between the City and County of Denver and Urban Drainage and Flood Control District, to design and construct drainage and flood control improvements for Harvard Gulch. No change to IGA term, in Council District 6. Amends an IGA with Urban Drainage and Flood Control District dba Mile High Flood District (MHFD) to add $4,685,000.00 for a new total of $15,404,205.00 to design and construct drainage and flood control improvements for Harvard Gulch. No change to IGA term, in Council District 6 (DOTI-202159003/DOTI-202685654-04). The last regularly scheduled Council meeting within the 30-day review period is on 11-23-2026. The Committee approved filing this item at its meeting on 10-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240309",
+   "order": 100,
+   "agendaNumber": null,
+   "fileNumber": "26-1523",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the Skyline Park Local Maintenance District, in Council District 10. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the Skyline Park Local Maintenance District. The Committee approved filing this item at its meeting on 10-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240310",
+   "order": 101,
+   "agendaNumber": null,
+   "fileNumber": "26-1524",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the Tennyson Streetscape (Portions of West 38th Avenue to West 44th Avenue) Local Maintenance District, in Council District 1. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of Tennyson (Portions of 38th to 44th) Local Maintenance District. The Committee approved filing this item at its meeting on 10-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240311",
+   "order": 102,
+   "agendaNumber": null,
+   "fileNumber": "26-1525",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the Tennyson Street II Pedestrian Mall Local Maintenance District, in Council District 1. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the Tennyson Street II Pedestrian Mall Local Maintenance District. The Committee approved filing this item at its meeting on 10-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240312",
+   "order": 103,
+   "agendaNumber": null,
+   "fileNumber": "26-1526",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the West 38th Avenue Phase I Pedestrian Mall Local Maintenance District, in Council District 1. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the West 38th Avenue Phase I Pedestrian Mall Local Maintenance District. The Committee approved filing this item at its meeting on 10-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240313",
+   "order": 104,
+   "agendaNumber": null,
+   "fileNumber": "26-1527",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance, and replacement of the Golden Triangle Pedestrian Mall Local Maintenance District, in Council District 10. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the Golden Triangle Pedestrian Mall Local Maintenance District, in Council District 10. The Committee approved filing this item at its meeting on 10-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240314",
+   "order": 105,
+   "agendaNumber": null,
+   "fileNumber": "26-1528",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the Phase II West 38th Avenue Pedestrian Mall Local Maintenance District, in Council District 1. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the Phase II West 38th Avenue Pedestrian Mall Local Maintenance District. The Committee approved filing this item at its meeting on 10-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240315",
+   "order": 106,
+   "agendaNumber": null,
+   "fileNumber": "26-1529",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the 32nd and Lowell Pedestrian Mall Local Maintenance District, in Council District 1. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the 32nd and Lowell Pedestrian Mall Local Maintenance District. The Committee approved filing this item at its meeting on 10-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240316",
+   "order": 107,
+   "agendaNumber": null,
+   "fileNumber": "26-1530",
+   "title": "A bill for an ordinance approving the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the West 44th Avenue and Eliot Street Pedestrian Mall Local Maintenance District, in Council District 1. Approves the 2027 annual costs of the continuing care, operation, repair, maintenance and replacement of the West 44th Avenue & Eliot Street Pedestrian Mall Local Maintenance District. The Committee approved filing this item at its meeting on 10-21-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240320",
+   "order": 108,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRE-RECESS ANNOUNCEMENT",
+   "matterType": null
+  },
+  {
+   "id": "240321",
+   "order": 109,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Council President Romero Campbell announced that tonight, there will be a required public hearing on Council Bill 26-1406, changing the zoning classification for 3343, 3345, and 3351 North Mariposa Street in Highland; and a required public hearing on Council Bill 26-1536, granting a petition to include property into the Colfax Mayfair Business Improvement District, in the City and County of Denver.",
+   "matterType": null
+  },
+  {
+   "id": "240322",
+   "order": 110,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RECESS",
+   "matterType": null
+  },
+  {
+   "id": "240323",
+   "order": 111,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCIL RECONVENES AND RESUMES ITS REGULAR SESSION",
+   "matterType": null
+  },
+  {
+   "id": "240324",
+   "order": 112,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "UNFINISHED BUSINESS",
+   "matterType": null
+  },
+  {
+   "id": "240325",
+   "order": 113,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS",
+   "matterType": null
+  },
+  {
+   "id": "240230",
+   "order": 114,
+   "agendaNumber": null,
+   "fileNumber": "26-1718",
+   "title": "A Proclamation Honoring the Life and Legacy of Dolores Huerta",
+   "matterType": "Proclamation"
+  },
+  {
+   "id": "240326",
+   "order": 115,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PUBLIC HEARINGS - BILLS FOR FINAL CONSIDERATION",
+   "matterType": null
+  },
+  {
+   "id": "240327",
+   "order": 116,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Community Planning and Housing Committee",
+   "matterType": null
+  },
+  {
+   "id": "240328",
+   "order": 117,
+   "agendaNumber": null,
+   "fileNumber": "26-1406",
+   "title": "A bill for an ordinance changing the zoning classification for 3343, 3345, and 3351 North Mariposa Street in Highland. Approves a map amendment to rezone property from C-MX-5 & U-TU-B2, DO-4 to U-RX-3, located 3343, 3345, and 3351 North Mariposa Street, in Council District 1. The Committee approved filing this item at its meeting on 9-29-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240329",
+   "order": 118,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "240330",
+   "order": 119,
+   "agendaNumber": null,
+   "fileNumber": "26-1536",
+   "title": "A bill for an ordinance granting a petition to include property into the Colfax Mayfair Business Improvement District, in the City and County of Denver. For an ordinance granting a petition to include property into the Colfax Mayfair Business Improvement District, in the City and County of Denver. The Committee approved filing this item at its meeting on 10-20-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "240331",
+   "order": 120,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRE-ADJOURNMENT ANNOUNCEMENT",
+   "matterType": null
+  },
+  {
+   "id": "240332",
+   "order": 121,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Council President Romero Campbell announced that on Monday, December 7, 2026, Council will hold a required public hearing on Council Bill 26-1578, changing the zoning classification for 515 West Mississippi Avenue, 1050 South Fox Street and 500 West Tennessee Avenue in Athmar Park. Any protests against Council Bill 26-1578 must be filed with the Council Offices no later than noon on Monday, November 30, 2026.",
+   "matterType": null
+  },
+  {
+   "id": "240333",
+   "order": 122,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ADJOURN",
+   "matterType": null
+  },
+  {
+   "id": "240334",
+   "order": 123,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PENDING",
+   "matterType": null
+  }
+ ]
+}

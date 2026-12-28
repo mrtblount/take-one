@@ -1,0 +1,281 @@
+{
+  "decisions": [
+    {
+      "atMs": 1397070,
+      "fileNumbers": [
+        "27-0305"
+      ],
+      "kind": "decision",
+      "lineIds": [
+        "241268"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "brown",
+          "vote": null
+        },
+        {
+          "memberId": "fife",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gallo",
+          "vote": "aye"
+        },
+        {
+          "memberId": "houston",
+          "vote": "aye"
+        },
+        {
+          "memberId": "jenkins",
+          "vote": "aye"
+        },
+        {
+          "memberId": "ramachandran",
+          "vote": "aye"
+        },
+        {
+          "memberId": "unger",
+          "vote": "aye"
+        },
+        {
+          "memberId": "wang",
+          "vote": "aye"
+        }
+      ]
+    },
+    {
+      "atMs": 2676954,
+      "fileNumbers": [
+        "27-0302"
+      ],
+      "kind": "decision",
+      "lineIds": [
+        "241269"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "brown",
+          "vote": "aye"
+        },
+        {
+          "memberId": "fife",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gallo",
+          "vote": "no"
+        },
+        {
+          "memberId": "houston",
+          "vote": "aye"
+        },
+        {
+          "memberId": "jenkins",
+          "vote": "aye"
+        },
+        {
+          "memberId": "ramachandran",
+          "vote": "aye"
+        },
+        {
+          "memberId": "unger",
+          "vote": "aye"
+        },
+        {
+          "memberId": "wang",
+          "vote": "no"
+        }
+      ]
+    },
+    {
+      "atMs": 5654355,
+      "fileNumbers": [
+        "27-0315"
+      ],
+      "kind": "decision",
+      "lineIds": [
+        "241276"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "brown",
+          "vote": "aye"
+        },
+        {
+          "memberId": "fife",
+          "vote": null
+        },
+        {
+          "memberId": "gallo",
+          "vote": null
+        },
+        {
+          "memberId": "houston",
+          "vote": "aye"
+        },
+        {
+          "memberId": "jenkins",
+          "vote": "aye"
+        },
+        {
+          "memberId": "ramachandran",
+          "vote": "aye"
+        },
+        {
+          "memberId": "unger",
+          "vote": "aye"
+        },
+        {
+          "memberId": "wang",
+          "vote": "aye"
+        }
+      ]
+    },
+    {
+      "atMs": 6966631,
+      "fileNumbers": [
+        "27-0314"
+      ],
+      "kind": "decision",
+      "lineIds": [
+        "241275"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "brown",
+          "vote": "aye"
+        },
+        {
+          "memberId": "fife",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gallo",
+          "vote": "absent"
+        },
+        {
+          "memberId": "houston",
+          "vote": "aye"
+        },
+        {
+          "memberId": "jenkins",
+          "vote": "aye"
+        },
+        {
+          "memberId": "ramachandran",
+          "vote": "aye"
+        },
+        {
+          "memberId": "unger",
+          "vote": "aye"
+        },
+        {
+          "memberId": "wang",
+          "vote": "aye"
+        }
+      ]
+    },
+    {
+      "atMs": 8143821,
+      "fileNumbers": [
+        "27-0317"
+      ],
+      "kind": "decision",
+      "lineIds": [
+        "241270"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "brown",
+          "vote": "aye"
+        },
+        {
+          "memberId": "fife",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gallo",
+          "vote": "excused"
+        },
+        {
+          "memberId": "houston",
+          "vote": "aye"
+        },
+        {
+          "memberId": "jenkins",
+          "vote": "aye"
+        },
+        {
+          "memberId": "ramachandran",
+          "vote": "aye"
+        },
+        {
+          "memberId": "unger",
+          "vote": "aye"
+        },
+        {
+          "memberId": "wang",
+          "vote": "aye"
+        }
+      ]
+    },
+    {
+      "atMs": 9325191,
+      "fileNumbers": [
+        "27-0199"
+      ],
+      "kind": "decision",
+      "lineIds": [
+        "241271"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "brown",
+          "vote": "aye"
+        },
+        {
+          "memberId": "fife",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gallo",
+          "vote": "absent"
+        },
+        {
+          "memberId": "houston",
+          "vote": "aye"
+        },
+        {
+          "memberId": "jenkins",
+          "vote": "aye"
+        },
+        {
+          "memberId": "ramachandran",
+          "vote": "aye"
+        },
+        {
+          "memberId": "unger",
+          "vote": "aye"
+        },
+        {
+          "memberId": "wang",
+          "vote": "aye"
+        }
+      ]
+    }
+  ],
+  "meetingKey": "oakland-9636"
+}

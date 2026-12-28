@@ -1,26 +1,37 @@
 {
  "set": "fresh",
- "scoredAt": "2026-12-28T04:55:48.867Z",
+ "scoredAt": "2026-12-28T05:15:19.386Z",
  "notRead": [],
  "rows": [
   {
-   "city": "Pittsburgh",
+   "city": "Denver",
    "meetings": 2,
-   "decisions": 44,
-   "found": 44,
-   "votes": 396,
-   "right": 396,
-   "wrong": 0,
-   "blank": 0,
+   "decisions": 87,
+   "found": 47,
+   "votes": 1044,
+   "right": 531,
+   "wrong": 2,
+   "blank": 31,
+   "missed": 480
+  },
+  {
+   "city": "Pittsburgh",
+   "meetings": 3,
+   "decisions": 54,
+   "found": 54,
+   "votes": 486,
+   "right": 466,
+   "wrong": 5,
+   "blank": 15,
    "missed": 0
   },
   {
    "city": "Oakland",
-   "meetings": 2,
-   "decisions": 46,
-   "found": 9,
-   "votes": 368,
-   "right": 69,
+   "meetings": 3,
+   "decisions": 47,
+   "found": 10,
+   "votes": 376,
+   "right": 77,
    "wrong": 0,
    "blank": 3,
    "missed": 296
@@ -62,6 +73,23 @@
    "extraDecisions": []
   },
   {
+   "meetingKey": "pittsburgh-12138",
+   "city": "Pittsburgh",
+   "rows": 10,
+   "found": 10,
+   "resultRows": 10,
+   "resultCorrect": 10,
+   "resultWrong": 0,
+   "resultNone": 0,
+   "resultNotFound": 0,
+   "votes": 90,
+   "correct": 70,
+   "wrong": 5,
+   "blank": 15,
+   "votesNotFound": 0,
+   "extraDecisions": []
+  },
+  {
    "meetingKey": "oakland-9632",
    "city": "Oakland",
    "rows": 40,
@@ -94,6 +122,59 @@
    "blank": 3,
    "votesNotFound": 0,
    "extraDecisions": []
+  },
+  {
+   "meetingKey": "oakland-9634",
+   "city": "Oakland",
+   "rows": 1,
+   "found": 1,
+   "resultRows": 1,
+   "resultCorrect": 1,
+   "resultWrong": 0,
+   "resultNone": 0,
+   "resultNotFound": 0,
+   "votes": 8,
+   "correct": 8,
+   "wrong": 0,
+   "blank": 0,
+   "votesNotFound": 0,
+   "extraDecisions": []
+  },
+  {
+   "meetingKey": "denver-13041",
+   "city": "Denver",
+   "rows": 53,
+   "found": 21,
+   "resultRows": 53,
+   "resultCorrect": 21,
+   "resultWrong": 0,
+   "resultNone": 0,
+   "resultNotFound": 32,
+   "votes": 636,
+   "correct": 250,
+   "wrong": 0,
+   "blank": 2,
+   "votesNotFound": 384,
+   "extraDecisions": []
+  },
+  {
+   "meetingKey": "denver-13025",
+   "city": "Denver",
+   "rows": 34,
+   "found": 26,
+   "resultRows": 34,
+   "resultCorrect": 25,
+   "resultWrong": 0,
+   "resultNone": 1,
+   "resultNotFound": 8,
+   "votes": 408,
+   "correct": 281,
+   "wrong": 2,
+   "blank": 29,
+   "votesNotFound": 96,
+   "extraDecisions": [
+    2
+   ]
   }
  ]
 }

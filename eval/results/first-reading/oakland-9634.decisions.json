@@ -1,0 +1,51 @@
+{
+  "decisions": [
+    {
+      "atMs": 7255988,
+      "fileNumbers": [
+        "27-0064"
+      ],
+      "kind": "decision",
+      "lineIds": [
+        "241174"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "brown",
+          "vote": "aye"
+        },
+        {
+          "memberId": "fife",
+          "vote": "excused"
+        },
+        {
+          "memberId": "gallo",
+          "vote": "aye"
+        },
+        {
+          "memberId": "houston",
+          "vote": "aye"
+        },
+        {
+          "memberId": "jenkins",
+          "vote": "aye"
+        },
+        {
+          "memberId": "ramachandran",
+          "vote": "aye"
+        },
+        {
+          "memberId": "unger",
+          "vote": "aye"
+        },
+        {
+          "memberId": "wang",
+          "vote": "aye"
+        }
+      ]
+    }
+  ],
+  "meetingKey": "oakland-9634"
+}

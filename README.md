@@ -79,7 +79,11 @@ subject), `congress_roll_call`, `congress_member_votes` and `congress_members`.
 
 ## How a meeting goes up
 
-1. **Someone brings the recording.** A person downloads it from the city's public player.
+1. **Fetch the recording.** A script takes the meeting's sound from the city's public player
+   (`scripts/fetch-recording.mjs`). The video host's `robots.txt` asks programs to stay out, and its
+   media server turns away anything that does not say it is a browser. These are public meetings of
+   public bodies, and on 2026-12-27 the project's owner decided that Take One fetches them all the
+   same: saying it is a browser, one file at a time, one copy of each.
 2. **Listen.** AssemblyAI transcribes it with the millisecond each word starts and ends.
 3. **Find the roll calls.** Plain code. A roll call is a run of names, each followed by an answer.
    The code matches each name to the roster, reads each answer and the count the clerk announces,
@@ -186,8 +190,10 @@ work, HTTP, and the site itself.
   where the member says "debarment". The clip is the record.
 - Outside Denver most tabs play only the roll-call moment. A member's reasons are quoted only when
   code can tell whose turn it was, and that is harder where the chair does not name each speaker.
-- Someone has to bring each recording. The video host these cities use asks robots to stay out
-  (its `robots.txt` disallows automated clients), so Take One does not fetch recordings by itself.
+- It fetches recordings against the wishes of the cities' video host, whose `robots.txt` asks
+  programs to stay out (see "How a meeting goes up"). That is the owner's decision, made knowingly,
+  and it is said here so that nobody has to find it out. Someone still has to start each meeting:
+  nothing watches a council's calendar yet.
 - Nobody outside the project has checked the voices by ear yet.
 
 ## How it was built
