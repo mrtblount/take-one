@@ -42,7 +42,10 @@ and whose vote (one member). A state legislature would use the same line.
    a fringe of tabs, one per member, printed with the name and AYE, NAY or ABSENT. Items passed
    together on a consent agenda share one flyer. A flyer reached by a link is pointed out ("this
    one"). At the foot of the pole there is a search. The other poles in sight are the ones on the
-   same street, and a signpost points to the whole street and to other states.
+   same street, and a signpost points to the whole street and to other states. On a wide screen it
+   always ends above the pocket. In a low window it moves up, and signs there is still no room for
+   are folded into one ("And 3 more") that opens the list of every state. A pole with no room under
+   it for the signpost has a sign on it instead.
 5. **Washington's pole** (`/congress/<state>`, and `/congress/<state>/<day>`). One day in Congress.
    Each flyer is one roll call, and each tab is one of that state's own senators or representatives,
    printed YEA, NAY, NOT VOTING or PRESENT. Votes on procedure wait behind a button. A torn tab has no
