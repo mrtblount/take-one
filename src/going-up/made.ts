@@ -21,7 +21,10 @@ export const doing = (step: string) => DOING[step] ?? "Working on it.";
  */
 export const hasSheet = ({ step }: Step) => step in DOING;
 
-/** How the log puts the second hearing: "8 quotes, 1 with a difference", or "5 of 8 quotes, 0 with a difference" while some still wait. */
+/**
+ * How the log puts the second hearing: "8 quotes, 1 with a difference", or "5 of 8 quotes, 0 with a
+ * difference" while some still wait. The step's name and its words are written in convex/tabs.ts.
+ */
 const HEARD_AGAIN = /^(?:(\d+) of )?(\d+) quotes?, (\d+) with a difference$/;
 const heardAgain = ({ step, detail }: Step) =>
   step === "hearing again" ? HEARD_AGAIN.exec(detail ?? "") : null;

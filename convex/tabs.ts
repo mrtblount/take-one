@@ -406,7 +406,8 @@ export const forgetSecondHearings = internalMutation({
 /**
  * Where the second hearing stands, for whoever runs it by hand: for each meeting that is up and prints
  * anybody's words, how many quotes there are, how many a second model has heard, how many still wait,
- * and each place where it wrote something else. Give a meeting's key to look at one meeting.
+ * and each place where it wrote something else. Give a meeting's key to look at one meeting. Without
+ * one it looks at the forty newest meetings that are up, which is every meeting there is today.
  */
 export const secondHearings = internalQuery({
   args: { meetingKey: v.optional(v.string()) },
