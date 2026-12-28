@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useParams } from "react-router";
 import type { PoleView } from "../../convex/views";
 import { usePole, useTornCounts, useTowns } from "../data/hooks";
@@ -30,6 +30,11 @@ export function PolePage() {
   const { key = "" } = useParams();
   const pole = usePole(key);
   const towns = useTowns();
+  // The meeting the pole stood bare for before it got here, for as long as it is the one up. Its paper
+  // comes on by itself when it arrives (going.css). One that was here as the pole was reached was not late.
+  const [late, setLate] = useState<string>();
+  const stillLate = pole === undefined || late === key ? key : undefined;
+  if (late !== stillLate) setLate(stillLate);
   if (pole === null) return <Nothing title="There is no pole here." />;
   if (!pole) {
     // The street usually knows whose meeting this is before the meeting itself is here.
@@ -52,10 +57,16 @@ export function PolePage() {
     );
   }
   // Keyed, because what has gone up while the visitor watched belongs to one pole.
-  return <Pole key={key} pole={pole} />;
+  return <Pole key={key} pole={pole} late={late === key} />;
 }
 
-export function Pole({ pole }: { pole: PoleView }) {
+type PoleProps = {
+  pole: PoleView;
+  /** The pole was already standing, bare, when this meeting got here. */
+  late?: boolean;
+};
+
+export function Pole({ pole, late }: PoleProps) {
   const up = useGoingUp(pole);
   const { slug } = pole.city;
   const town = useTowns()?.find(({ city }) => city.slug === slug);
@@ -65,7 +76,7 @@ export function Pole({ pole }: { pole: PoleView }) {
         <Meeting pole={pole} town={town} flyers={up.flyers} busy={up.busy} />
       }
     >
-      <Flyers pole={pole} up={up} />
+      <Flyers pole={pole} up={up} late={late} />
     </Scene>
   );
 }
@@ -106,7 +117,9 @@ export function Meeting({ pole, town, flyers, busy }: MeetingProps) {
   );
 }
 
-export function Flyers({ pole, up }: { pole: PoleView; up: GoingUp }) {
+type FlyersProps = PoleProps & { up: GoingUp };
+
+export function Flyers({ pole, up, late }: FlyersProps) {
   const { held, made, meeting } = pole;
   const { flyers, arrived, busy } = up;
   const lead = busy ? null : leadFlyer(pole);
@@ -116,7 +129,7 @@ export function Flyers({ pole, up }: { pole: PoleView; up: GoingUp }) {
 
   return (
     <>
-      <div ref={stack} className="stack">
+      <div ref={stack} className="stack" data-late={late || undefined}>
         {busy && <JobSheets pole={pole} />}
         {flyers.map((flyer) => (
           <Flyer

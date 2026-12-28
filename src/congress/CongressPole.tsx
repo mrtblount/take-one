@@ -52,6 +52,9 @@ function LastVoted({ place }: { place: Place }) {
 
 function Pole({ place, day }: { place: Place; day: string | undefined }) {
   const { date, rollCalls, before, here } = useDay(place, day);
+  // Whether the pole stood bare before the day got here. Its paper then comes on by itself (going.css).
+  const [late, setLate] = useState(false);
+  if (!here && !late) setLate(true);
   const inTheirOrder = asHung(rollCalls);
   const decisions = inTheirOrder.filter((rollCall) => !isProcedure(rollCall));
   const steps = inTheirOrder.filter(isProcedure);
@@ -74,7 +77,12 @@ function Pole({ place, day }: { place: Place; day: string | undefined }) {
     >
       {here &&
         (rollCalls.length ? (
-          <Flyers place={place} decisions={decisions} steps={steps} />
+          <Flyers
+            place={place}
+            decisions={decisions}
+            steps={steps}
+            late={late}
+          />
         ) : (
           <NoVotes place={place} day={date} before={before} />
         ))}
@@ -116,8 +124,9 @@ function HowTheyVoted({ place, date, rollCalls }: HowProps) {
 }
 
 type SplitProps = { decisions: RollCall[]; steps: RollCall[] };
+type FlyersProps = SplitProps & { place: Place; late: boolean };
 
-function Flyers({ place, decisions, steps }: SplitProps & { place: Place }) {
+function Flyers({ place, decisions, steps, late }: FlyersProps) {
   const { hash } = useLocation();
   // Somebody sent here for one of the steps finds it up. So does anyone on a day that had nothing else.
   const wanted = steps.some(({ key }) => hash === `#${key}`);
@@ -136,7 +145,9 @@ function Flyers({ place, decisions, steps }: SplitProps & { place: Place }) {
   );
   return (
     <>
-      <div className="stack">{hanging.map(flyer)}</div>
+      <div className="stack" data-late={late || undefined}>
+        {hanging.map(flyer)}
+      </div>
       <Notice name={`${place.code} foot`} torn="bottom">
         {!up && steps.length > 0 && (
           <div>
