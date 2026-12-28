@@ -7,7 +7,7 @@
 import type { Answer, Call, Exception, Member, RollCall, Word } from "./types";
 import { answerOf, isAyeOrNo, soundsLike } from "./answers";
 import { countAt, postponementResult, readAnnouncement, resultIn, type ReadAnnouncement } from "./announcement";
-import { acceptable, answerRemark, blankCall, isAnswerSentence, ownCarveAt, ownStatement, parseCalls, strayItems, tryCall, type ParsedCall } from "./calls";
+import { acceptable, answerRemark, blankCall, firstPersonClauseAt, isAnswerSentence, ownCarveAt, ownStatement, parseCalls, strayItems, tryCall, type ParsedCall } from "./calls";
 import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import { isTitle, nameIndex, type NameIndex } from "./names";
 import { readNotes, saidOtherwiseAfter, type NotesRead } from "./noted";
@@ -275,16 +275,24 @@ function firstAnswerAfterTheRoll(tok: Tokens, start: number, floor: number): num
 /** Walk forward from the last clear pair over calls that follow it. Returns the position just past the last one. */
 function extendForward(tok: Tokens, names: NameIndex, from: number, ceiling: number): number {
   let end = from;
+  // The call before this place was joined to the next by "and", so the next begins inside its sentence.
+  let joined = false;
   while (end < ceiling) {
     // "No on 1123 and 1124. Aye on all other bills."
     if (answerOf(tok.words[end].w) !== null && startsSentence(tok, end) && !tok.end[end] && end + 1 < ceiling && tok.plain[end + 1] === "on") {
       end = Math.min(sentenceEnd(tok, end), ceiling);
       continue;
     }
-    if (!startsSentence(tok, end)) break;
+    if (!startsSentence(tok, end) && !joined) break;
+    joined = false;
     const shape = tryCall(tok, names, end, ceiling);
     if (shape && acceptable(tok, shape, ceiling)) {
       if (shape.shape === "address") return shape.next;
+      if (shape.joined) {
+        end = shape.next;
+        joined = true;
+        continue;
+      }
       if (shape.shape === "stated" && shape.answerAt !== null) {
         end = Math.min(sentenceEnd(tok, shape.answerAt), ceiling);
         continue;
@@ -301,6 +309,12 @@ function extendForward(tok: Tokens, names: NameIndex, from: number, ceiling: num
         continue;
       }
       if (end < ceiling && isAnswerSentence(tok, end)) end++;
+      else if (end < ceiling) {
+        // "Mr. Lavelle, President. I have to abstain on Bill 260. Aye on all other bills.": the last
+        // member called answers in the first person about a named bill; what follows is read above.
+        const own = firstPersonClauseAt(tok, end, ceiling);
+        if (own) end = own.to;
+      }
       continue;
     }
     if (isAnswerSentence(tok, end)) {
@@ -333,6 +347,16 @@ function lastLeadCue(tok: Tokens, from: number, to: number): number {
   return last;
 }
 
+/** Whether the words from `from` to `to` name people and say nothing else: "Council Member Brown and Council Member Gallo." */
+function onlyNames(tok: Tokens, from: number, to: number): boolean {
+  if (to <= from) return false;
+  for (let i = from; i < to; i++) {
+    if (isTitle(tok.plain[i]) || tok.plain[i] === "and") continue;
+    if (!tok.cap[i] || answerOf(tok.words[i].w) !== null) return false;
+  }
+  return true;
+}
+
 /**
  * Where the words that introduce a roll call begin: the nearest sentence before the first name that
  * says "roll call" or states a motion. When that sentence says nothing more ("Madam Secretary, roll
@@ -355,7 +379,9 @@ function findLead(tok: Tokens, firstAt: number, floor: number): number {
   }
   let start = cue < 0 ? firstAt : cue;
   // How much the cue sentence says after the cue itself: "roll call on Council Bill 26-1762" says what the vote is on.
-  const bareCue = cue >= 0 && firstAt - cueEnd <= 3 && firstAt - cue < 25;
+  // "And I believe that was a motion by Council Member Brown and Council Member Gallo." says who made
+  // the motion and nothing of what it is, however many words their names and offices take.
+  const bareCue = cue >= 0 && firstAt - cue < 25 && (firstAt - cueEnd <= 3 || (tok.plain[cueEnd - 1] === "by" && onlyNames(tok, cueEnd, firstAt)));
   if (cue < 0 || bareCue) {
     const reach = cue < 0 ? 40 : 60;
     while (start > floor) {
@@ -673,6 +699,99 @@ function absentWhenNotCalledAgain(words: Word[], roster: Member[], rollCalls: Ro
   }
 }
 
+/**
+ * "Mr. Lavelle, present. Aye." in a vote. The clerk calls this member with his office after the name
+ * ("Mr. Lavelle, President."), and here the speech model wrote the office as "present", which reads as
+ * an answer. It is taken as the office, and the answer is the one that follows, when two things hold
+ * in the meeting's own words: the roll call is a vote (more ayes and noes in it than "present"), and
+ * the same member is called "…, President" in another roll call of this meeting. With no answer after
+ * it the call is left unanswered, for the count to settle or not.
+ */
+function officeHeardAsPresent(tok: Tokens, drafts: Draft[], roster: Member[]): void {
+  // Who is called with "President" after the name, and in which roll calls.
+  const calledPresident = new Map<string, Set<Draft>>();
+  for (const draft of drafts) {
+    for (const call of draft.calls) {
+      if (call.memberId === null || !call.sure || call.nameTo >= tok.words.length || tok.plain[call.nameTo] !== "president") continue;
+      const list = calledPresident.get(call.memberId) ?? new Set<Draft>();
+      list.add(draft);
+      calledPresident.set(call.memberId, list);
+    }
+  }
+  for (const draft of drafts) {
+    const votes = draft.calls.filter((call) => call.answer !== null && call.answer !== "present").length;
+    const present = draft.calls.filter((call) => call.answer === "present").length;
+    if (votes <= present) continue;
+    for (let c = 0; c < draft.calls.length; c++) {
+      const call = draft.calls[c];
+      if (call.memberId === null || !call.sure || call.answer !== "present" || call.answerFrom !== call.nameTo || tok.plain[call.nameTo] !== "present") continue;
+      const elsewhere = calledPresident.get(call.memberId);
+      if (!elsewhere || ![...elsewhere].some((other) => other !== draft)) continue;
+      const after = call.answerTo ?? call.nameTo + 1;
+      call.answer = null;
+      call.heard = null;
+      call.answerFrom = null;
+      call.answerTo = null;
+      const next = c + 1 < draft.calls.length ? draft.calls[c + 1] : null;
+      const name = roster.find((member) => member.id === call.memberId)?.lastName ?? call.memberId;
+      if (next && next.orphan && next.memberId === null && next.answer !== null && next.answerFrom === after) {
+        call.answer = next.answer;
+        call.heard = next.heard;
+        call.answerFrom = next.answerFrom;
+        call.answerTo = next.answerTo;
+        draft.calls.splice(c + 1, 1);
+      }
+      draft.notes.push(`“present” after ${name}'s name at ${clock(tok.words[call.nameFrom].s)} is taken as the office in the clerk's call (“…, President”, as it is said in another roll call of this meeting), not as an answer.`);
+    }
+  }
+}
+
+/**
+ * "Mr. Lavelle, present. Aye." in a vote, in a meeting where no roll call writes the office ("…,
+ * President") for him, so that officeHeardAsPresent has nothing to go on. Nobody answers a vote
+ * "present, aye": the vote is the answer. It is taken only where it can be nobody else's: it stands
+ * straight after "present", the member is the last one called, the count the clerk announced has
+ * room for it, and nobody called before him in this roll call is still owed an answer (a member from
+ * whom nothing came back could be answering late). Where any of that fails the word is left to the
+ * rule that "present" is no vote (below, where the roll call is known to be a vote), and the vote
+ * after it stays an answer with no name before it.
+ *
+ * It runs once the calling order has placed the names the spelling did not settle, so it also reads
+ * a call officeHeardAsPresent passes over for its spelling.
+ */
+function presentThenAVote(tok: Tokens, drafts: Draft[], roster: Member[]): void {
+  for (const draft of drafts) {
+    const votes = draft.calls.filter((call) => call.answer !== null && call.answer !== "present").length;
+    const present = draft.calls.filter((call) => call.answer === "present").length;
+    if (votes <= present) continue;
+    for (let c = 0; c + 1 < draft.calls.length; c++) {
+      const call = draft.calls[c];
+      if (call.memberId === null || call.orphan || call.answer !== "present" || call.answerTo === null || call.putRight || call.stated) continue;
+      const next = draft.calls[c + 1];
+      if (!next.orphan || next.memberId !== null || next.answerFrom !== call.answerTo) continue;
+      if (next.answer !== "aye" && next.answer !== "no" && next.answer !== "abstain") continue;
+      // The last member called: nobody is due after him to whom the vote could belong.
+      if (!draft.calls.slice(c + 1).every((other) => other.orphan && other.memberId === null)) continue;
+      // The count the clerk announced has room for it: with as many answers of that kind heard from
+      // the others as she counted, this is not one more.
+      const counts = countsOf(draft.ann);
+      const told = counts === null ? null : next.answer === "aye" ? counts.ayes : next.answer === "no" ? counts.noes : counts.abstain;
+      const fromOthers = draft.calls.filter((other) => !other.orphan && other.memberId !== null && other.answer === next.answer).length;
+      if (told !== null && fromOthers + 1 > told) continue;
+      // Nobody called before him is still owed an answer.
+      if (draft.calls.slice(0, c).some((other) => !other.orphan && other.answer === null && other.unclear === null)) continue;
+      const name = roster.find((member) => member.id === call.memberId)?.lastName ?? call.memberId;
+      const was = (call.heard ?? "present").replace(/[.,;:?!]+$/, "");
+      call.answer = next.answer;
+      call.heard = next.heard;
+      call.answerFrom = next.answerFrom;
+      call.answerTo = next.answerTo;
+      draft.calls.splice(c + 1, 1);
+      draft.notes.push(`“${was}” after ${name}'s name at ${clock(tok.words[call.nameFrom].s)} is followed at once by a vote, and ${name} is the last member called: the vote is taken as the answer.`);
+    }
+  }
+}
+
 /** The whole reading of a meeting's roll calls, with what is needed to turn them into decisions. */
 export type Analysis = {
   tok: Tokens;
@@ -840,6 +959,8 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     read.announcement = { ...read.announcement, result: outcome.result, resultWords: outcome.words, span, text: textOf(words, span.from, span.to) };
   }
 
+  officeHeardAsPresent(tok, drafts, roster);
+
   // 3. Names the spelling did not settle: use the calling order, nearest roll call first. Two passes,
   //    so a name settled late in the meeting can help an earlier roll call.
   for (let pass = 0; pass < 2; pass++) {
@@ -894,6 +1015,8 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     }
   }
 
+  presentThenAVote(tok, drafts, roster);
+
   // Who the clerk called at least once, in any roll call of the meeting. A member she names in none
   // is absent where the count shows it, and otherwise nothing is stated for them (namedInNoRollCall).
   const calledSomewhere = new Set<string>();
@@ -934,6 +1057,22 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
         if (!call.putRight || call.answer === null) continue;
         call.unclear = (call.heard ?? "").replace(/[.,;:?!]+$/, "");
         call.unclearAt = call.answerFrom;
+        call.answer = null;
+        call.heard = null;
+        call.answerFrom = null;
+        call.answerTo = null;
+      }
+      // "Present" and "here" answer the opening roll call. In a vote they are no vote: no clerk of the
+      // councils read here records one, and the one time it was heard in the meetings studied it was
+      // the clerk's "President" (officeHeardAsPresent). The word stays as what was heard and shows
+      // that the member was there. Whether a vote was cast is as open as for a member from whom
+      // nothing was heard: the announced count gives one only when it needs every such member, and
+      // the member is not called absent for it (count.ts, `notAVote`).
+      for (const call of draft.calls) {
+        if (call.memberId === null || call.answer !== "present") continue;
+        call.unclear = (call.heard ?? "present").replace(/[.,;:?!]+$/, "");
+        call.unclearAt = call.answerFrom;
+        call.notAVote = true;
         call.answer = null;
         call.heard = null;
         call.answerFrom = null;
@@ -1034,6 +1173,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       const call = draft.calls[index];
       if (call.answer !== null && contested.has(member.id)) return { kind: "unclear", word: (call.heard ?? "").replace(/[.,;:?!]+$/, ""), lean: null };
       if (call.answer !== null) return { kind: "heard", answer: call.answer, word: call.heard, source: "call" };
+      if (call.unclear !== null && call.notAVote) return { kind: "unclear", word: call.unclear, lean: null, notAVote: true };
       if (call.unclear !== null) return { kind: "unclear", word: call.unclear, lean: call.unsure ? answerOf(call.unclear) : soundsLike(call.unclear), unsure: call.unsure };
       return { kind: "silent" };
     });

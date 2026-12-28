@@ -87,6 +87,17 @@ export type MeetingScore = {
   passedNotSo: number;
   /** Their file numbers with the clerk's action. Empty in a total. */
   passedNotSoFiles: string[];
+  /**
+   * Files the reader states as passed in a decision that is paired with none of the file's rows, where
+   * every row the clerk's record has for the file says it was not adopted at that vote. It happens
+   * when a file is stated more than once in a meeting: the clerk's one row is paired with the
+   * statement that agrees with it ("continued"), and the other, which says the item passed with the
+   * consent calendar, is paired with nothing. `passedNotSo` counts paired rows, so it cannot see it,
+   * and no other number does.
+   */
+  passedBeside: number;
+  /** Their file numbers with the clerk's actions. Empty in a total. */
+  passedBesideFiles: string[];
   rowScores: RowScore[];
 };
 
@@ -162,8 +173,33 @@ export function scoreMeeting(exported: DecisionsExport, official: OfficialSnapsh
     statedNotRecordedFiles: bills.notRecorded,
     passedNotSo: 0,
     passedNotSoFiles: [],
+    passedBeside: 0,
+    passedBesideFiles: [],
     rowScores: [],
   };
+
+  // A file stated as passed by a decision that none of its rows is paired with, when all its rows
+  // say it was not adopted at that vote. One count for each such file.
+  const actionsOf = new Map<string, (string | null | undefined)[]>();
+  const pairedWith = new Map<string, Set<number>>();
+  rows.forEach((row, index) => {
+    const key = billKey(row.fileNumber as string);
+    actionsOf.set(key, [...(actionsOf.get(key) ?? []), row.action]);
+    const decisionIndex = match.rows[index];
+    if (decisionIndex !== null) pairedWith.set(key, (pairedWith.get(key) ?? new Set<number>()).add(decisionIndex));
+  });
+  const beside = new Map<string, string>();
+  exported.decisions.forEach((decision, index) => {
+    if (!saysPassed(decision)) return;
+    for (const fileNumber of decision.fileNumbers) {
+      const key = billKey(fileNumber);
+      const actions = actionsOf.get(key);
+      if (actions === undefined || beside.has(key) || pairedWith.get(key)?.has(index)) continue;
+      if (actions.every((action) => notAdoptedThere(action))) beside.set(key, `${fileNumber} (${actions.map((action) => action ?? "no action").join(", ")})`);
+    }
+  });
+  score.passedBeside = beside.size;
+  score.passedBesideFiles = [...beside.values()];
 
   rows.forEach((row, index) => {
     const decisionIndex = match.rows[index];
@@ -240,6 +276,8 @@ export function addScores(scores: MeetingScore[], label = "total"): MeetingScore
     statedNotRecordedFiles: [],
     passedNotSo: 0,
     passedNotSoFiles: [],
+    passedBeside: 0,
+    passedBesideFiles: [],
     rowScores: [],
   };
   for (const score of scores) {
@@ -258,6 +296,7 @@ export function addScores(scores: MeetingScore[], label = "total"): MeetingScore
     total.stated += score.stated;
     total.statedNotRecorded += score.statedNotRecorded;
     total.passedNotSo += score.passedNotSo;
+    total.passedBeside += score.passedBeside;
   }
   return total;
 }
@@ -274,8 +313,10 @@ function clock(ms: number | null): string {
 }
 
 /**
- * The four scored lines for a meeting or a total, with the counts behind every percentage, and a
- * fifth that no percentage contains: the bills the reader calls decided that the clerk has no vote for.
+ * The four scored lines for a meeting or a total, with the counts behind every percentage, and three
+ * that no percentage contains: the bills the reader calls decided that the clerk has no vote for, the
+ * rows stated as passed that were not adopted at that vote, and the files stated as passed beside
+ * such a row.
  */
 export function summaryLines(score: MeetingScore): string[] {
   return [
@@ -285,6 +326,7 @@ export function summaryLines(score: MeetingScore): string[] {
     `blanks        ${score.blank} of ${score.votes} (${percent(score.blank, score.votes)}), never counted as correct`,
     `not recorded  ${score.statedNotRecorded} of the ${score.stated} bills the reader states a decision on have no vote in the clerk's record (${percent(score.statedNotRecorded, score.stated)}); in none of the figures above`,
     `passed, not   ${score.passedNotSo} of the ${score.found} rows found are stated as passed where the clerk's record says the item was not adopted at that vote; in none of the figures above`,
+    `passed beside ${score.passedBeside} files are stated as passed by a decision paired with none of their rows, where every row the clerk's record has for the file says it was not adopted at that vote; in none of the figures above`,
   ];
 }
 
@@ -310,6 +352,8 @@ export function formatScore(score: MeetingScore): string {
   for (let at = 0; at < score.statedNotRecordedFiles.length; at += 12) lines.push(`    ${score.statedNotRecordedFiles.slice(at, at + 12).join(", ")}`);
   lines.push(`  rows stated as passed where the clerk's record says the item was not adopted at that vote (do not affect the percentages): ${score.passedNotSo}`);
   for (const file of score.passedNotSoFiles) lines.push(`    ${file}`);
+  lines.push(`  files stated as passed beside a row that says the item was not adopted at that vote (do not affect the percentages): ${score.passedBeside}`);
+  for (const file of score.passedBesideFiles) lines.push(`    ${file}`);
 
   const notFound = score.rowScores.filter((row) => row.decision === null);
   lines.push(`  rows not found: ${notFound.length}`);

@@ -31,6 +31,8 @@ export type CallShape = {
   answer: Answer | null;
   /** The member's answer on named items follows in the same sentence: "Miss Warwick, no on 1117, …". */
   clauseFollows?: boolean;
+  /** Another call follows in the same sentence after "and": "Mr. Wilson and Mr. Lavelle, President." */
+  joined?: boolean;
   /**
    * The "name" is an office word after an honorific: "Mr. Chairman?", "Madam President?". Either the
    * clerk calls the presiding member by office, or the speech model wrote a surname as a word it knows
@@ -75,6 +77,11 @@ export type ParsedCall = {
   putRight?: boolean;
   /** The clerk said the member's standing herself ("Councilmember Fife is excused"); the member did not answer. */
   stated?: boolean;
+  /**
+   * The word kept in `unclear` is "present" or "here", heard in a vote. It says the member was in the
+   * room and not how they voted: it is no vote, and no reason to think one was cast.
+   */
+  notAVote?: boolean;
   exceptions: SpokenException[];
 };
 
@@ -264,6 +271,9 @@ export function tryCall(tok: Tokens, names: NameIndex, at: number, limit: number
     // sentence of the call. The call is the name; the answer is read after it, as when it stands alone.
     if (tok.comma[next - 1] && match && match.strong && answerOf(tok.words[next].w) !== null && next + 1 < count && tok.plain[next + 1] === "on") return { ...shape, clauseFollows: true };
     if (tok.comma[next - 1] && match) return { ...shape, shape: "address" };
+    // "Mr. Wilson and Mr. Lavelle, President. Aye.": two calls the speech model joined with "and". The
+    // first is a call with nothing after it; the second is read from the "and" on.
+    if (match && match.strong && tok.plain[next] === "and" && !tok.end[next] && next + 2 < count && HONORIFICS.has(tok.plain[next + 1])) return { ...shape, joined: true };
     return null;
   };
 
@@ -407,6 +417,26 @@ export function ownCarveAt(tok: Tokens, at: number, limit: number): SpokenExcept
   const clause = readExceptionClause(tok, k);
   if (!clause || clause.unreadable || clause.isDefault || clause.refs.length === 0 || clause.to > limit) return null;
   return { answer: clause.answer, refs: clause.refs, from: k, to: clause.to };
+}
+
+/** How a member begins a sentence about their own vote. */
+const FIRST_PERSON = new Set(["i", "im", "ill", "id"]);
+/** Words that may stand between that beginning and the answer: "I have to abstain", "I will be voting no", "I'd like to vote no". */
+const BEFORE_OWN_ANSWER = new Set(["have", "to", "will", "am", "going", "would", "like", "be", "voting", "vote", "need", "must", "wish", "want", "also", "just"]);
+
+/**
+ * A member's answer on named items said in the first person, as a sentence of its own: "I have to
+ * abstain on Bill 260.", "I will be voting no on 1123 and 1124." Read like "No on 1123 and 1124." once
+ * the words before the answer are passed over. Null when the sentence is not that.
+ */
+export function firstPersonClauseAt(tok: Tokens, at: number, limit: number): { answer: Answer; refs: string[]; isDefault: boolean; to: number } | null {
+  if (at >= limit || !startsSentence(tok, at) || !FIRST_PERSON.has(tok.plain[at]) || tok.end[at]) return null;
+  let k = at + 1;
+  while (k < limit && k - at <= 6 && BEFORE_OWN_ANSWER.has(tok.plain[k]) && !tok.end[k]) k++;
+  if (k === at + 1 || k >= limit) return null;
+  const clause = readExceptionClause(tok, k);
+  if (!clause || clause.unreadable || clause.isDefault || clause.refs.length === 0 || clause.to > limit) return null;
+  return { answer: clause.answer, refs: clause.refs, isDefault: false, to: clause.to };
 }
 
 /**
@@ -761,7 +791,9 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
         }
       }
 
-      const clause = readExceptionClause(tok, i);
+      // "Mr. Lavelle, President. I have to abstain on Bill 260.": said straight after the member's name.
+      const firstPerson = current !== null && !current.orphan && gap === 0 ? firstPersonClauseAt(tok, i, to) : null;
+      const clause = firstPerson ? { ...firstPerson, unreadable: false } : readExceptionClause(tok, i);
       // The member just called answers in sentences that note their own vote on particular items.
       if (!clause && notesIn && waiting !== null && waiting === current && gap === 0 && !waiting.falseStart && waiting.unclear === null && waiting.exceptions.length === 0 && !tok.end[i]) {
         const own = ownStatement(tok, names, notesIn, i, to, look);

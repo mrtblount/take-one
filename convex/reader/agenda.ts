@@ -291,6 +291,15 @@ export function findRefs(tok: Tokens, index: AgendaIndex, from: number, to: numb
       const number = undotted(index, single);
       if (number !== null) found = { at: i, to: i + 1, kind: "agenda", lineIds: index.numbered.get(number) ?? [], key: number, whole: true, cued: true, undotted: true };
     }
+    // "…as well as 519, resolution regarding the senior companion program foster grandparent program":
+    // no "item" before it, and the title of item 5.19 after it. The title says which item the digits are.
+    if (!found && /^\d{3,4}$/.test(single)) {
+      const number = undotted(index, single);
+      const lines = number === null ? [] : (index.numbered.get(number) ?? []);
+      if (number !== null && lines.length > 0 && titleFollows(tok, index, lines, i + 1)) {
+        found = { at: i, to: i + 1, kind: "agenda", lineIds: lines, key: number, whole: true, cued: true, undotted: true };
+      }
+    }
     if (found) {
       refs.push(found);
       i = found.to;

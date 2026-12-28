@@ -72,3 +72,57 @@ describe("rows stated as passed where the record says the item was not adopted",
     expect(summaryLines(total)[5]).toBe("passed, not   1 of the 2 rows found are stated as passed where the clerk's record says the item was not adopted at that vote; in none of the figures above");
   });
 });
+
+// The seventh number: a file stated as passed by a decision that none of its rows is paired with. The
+// sixth counts paired rows, so it cannot see a file that is stated twice.
+describe("files stated as passed beside a row that says the item was not adopted", () => {
+  const continued = decision("2031-0101", { atMs: 1000, motion: "procedural", putOff: "continued" });
+  // Hours later the consent calendar is read out with the continued item still in it.
+  const calendar = decision("2031-0102", { atMs: 9000, kind: "together", fileNumbers: ["2031-0102", "2031-0101", "2031-0103"], lineIds: ["2031-0102", "2031-0101", "2031-0103"] });
+  const official = record([["2031-0101", "Continued"], ["2031-0102", "Adopted"], ["2031-0103", "Adopted"]]);
+
+  it("counts the file, which every other number has as found and right, the sixth included", () => {
+    const result = score([continued, calendar], official);
+    // The clerk's one row for the file is paired with the vote that continued it.
+    expect(result).toMatchObject({ rows: 3, found: 3, resultCorrect: 3, resultWrong: 0, correct: 9, wrong: 0, blank: 0, passedNotSo: 0 });
+    expect(result).toMatchObject({ passedBeside: 1, passedBesideFiles: ["2031-0101 (Continued)"] });
+  });
+
+  it("counts a file once, however many decisions say it passed", () => {
+    const again = decision("2031-0101", { atMs: 12000 });
+    expect(score([continued, calendar, again], official)).toMatchObject({ passedBeside: 1, passedNotSo: 0 });
+  });
+
+  it("counts nothing when the calendar does not list the file, or the other statement does not say it passed", () => {
+    const without = { ...calendar, fileNumbers: ["2031-0102", "2031-0103"], lineIds: ["2031-0102", "2031-0103"] };
+    expect(score([continued, without], official)).toMatchObject({ passedBeside: 0, passedBesideFiles: [] });
+    // A second step on the way, and a vote that failed: neither says the item passed.
+    expect(score([continued, decision("2031-0101", { atMs: 9000, motion: "procedural" }), decision("2031-0101", { atMs: 9500, result: "failed" })], official).passedBeside).toBe(0);
+  });
+
+  it("counts nothing when some row of the record does adopt the file at this meeting", () => {
+    // Continued, taken up again and adopted: two rows, and a third statement that it passed.
+    const twoRows = record([["2031-0101", "Continued"], ["2031-0101", "Adopted"]]);
+    const adopted = decision("2031-0101", { atMs: 5000 });
+    const restated = decision("2031-0101", { atMs: 9000 });
+    expect(score([continued, adopted, restated], twoRows)).toMatchObject({ found: 2, passedBeside: 0, passedNotSo: 0 });
+  });
+
+  it("counts nothing for a bill with no row at all: that is the fifth number's", () => {
+    const result = score([decision("2031-0109")], official);
+    expect(result).toMatchObject({ passedBeside: 0, statedNotRecorded: 1 });
+  });
+
+  it("is beside the sixth when one statement is paired and says passed and another is not paired", () => {
+    // The vote to continue is read as the item passing, and the calendar says it passed as well.
+    const misread = decision("2031-0101", { atMs: 1000 });
+    expect(score([misread, calendar], official)).toMatchObject({ passedNotSo: 1, passedBeside: 1 });
+  });
+
+  it("adds up across meetings, and is the seventh line of every summary", () => {
+    const total = addScores([score([continued, calendar], official), score([decision("2031-0102")], record([["2031-0102", "Adopted"]]))]);
+    expect(total).toMatchObject({ passedBeside: 1, passedBesideFiles: [] });
+    expect(summaryLines(total)).toHaveLength(7);
+    expect(summaryLines(total)[6]).toBe("passed beside 1 files are stated as passed by a decision paired with none of their rows, where every row the clerk's record has for the file says it was not adopted at that vote; in none of the figures above");
+  });
+});
