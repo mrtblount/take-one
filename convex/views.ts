@@ -25,12 +25,20 @@ export const paper = v.union(
 export const timedWord = v.object({ w: v.string(), s: v.number(), e: v.number() });
 
 /**
- * One place where a second speech model wrote something other than the printed words of a quote
- * (quotes.ts). `at` is the first printed word it covers, counted from 0, and `words` how many. With no
- * words, the second model heard something between two printed words, just before word `at`. `heard` is
- * what it wrote there, and is empty when it wrote nothing for those words.
+ * Where a second speech model wrote something other than the printed words of a quote (quotes.ts).
+ * `at` is the first printed word it covers, counted from 0, and `words` how many. With no words, the
+ * second model heard something between two printed words, just before word `at`. `heard` is what it
+ * wrote there, without its fillers and stumbles, and is empty when it wrote nothing for those words.
  */
-export const difference = v.object({ at: v.number(), words: v.number(), heard: v.string() });
+const place = { at: v.number(), words: v.number(), heard: v.string() };
+/**
+ * One such place, as a page is given it. `marked` is true when a word of substance differs, which is
+ * when a tab marks the place. A smaller difference (a word said twice, a false start, "a" for "an")
+ * is kept and not marked.
+ */
+export const difference = v.object({ ...place, marked: v.boolean() });
+/** One such place, as a tab keeps it. One kept before marks were weighed says nothing about its mark, and a page takes it as marked. */
+export const keptDifference = v.object({ ...place, marked: v.optional(v.boolean()) });
 
 /** One member's tab on one flyer. */
 export const tabView = v.object({
@@ -62,9 +70,10 @@ export const tabView = v.object({
       endMs: v.number(),
       text: v.string(),
       words: v.array(timedWord),
-      // What a second speech model made of the same seconds: the places where it wrote another word. No
-      // differences and not apart: it wrote the same words. `apart`: more than a third of the words
-      // differ, so no single word is pointed at. null: no second model has heard these words yet.
+      // What a second speech model made of the same seconds: every place where it wrote something else,
+      // each saying whether a tab marks it. No differences and not apart: it wrote the same words.
+      // `apart`: more than a third of the words differ in a way that is marked, or more than four places
+      // do, so no single word is pointed at. null: no second model has heard these words yet.
       heardAgain: v.union(v.object({ differences: v.array(difference), apart: v.boolean() }), v.null()),
     }),
     v.null(),
