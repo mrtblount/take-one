@@ -463,6 +463,29 @@ function linesThrough(tok: Tokens, index: AgendaIndex, first: Ref, second: Ref):
 /** Headings further apart than this, in words, are not one reading of a list of items. */
 const RUN_GAP = 160;
 
+/**
+ * The part of the agenda some lines stand in: the number of the heading they are listed under ("6" for
+ * 6.5 and 6.6). Null when the agenda does not number its items that way, or when the lines stand in
+ * more than one part.
+ */
+function partOfAgenda(index: AgendaIndex, lineIds: string[]): string | null {
+  let part: string | null = null;
+  for (const lineId of lineIds) {
+    const number = index.numberOf.get(lineId);
+    const dot = number === undefined ? -1 : number.indexOf(".");
+    if (number === undefined || dot <= 0) return null;
+    const own = number.slice(0, dot);
+    if (part !== null && part !== own) return null;
+    part = own;
+  }
+  return part;
+}
+
+/** Two parts that are not known to differ. An agenda with no such numbering says nothing, and nothing is refused on it. */
+function samePart(a: string | null, b: string | null): boolean {
+  return a === null || b === null || a === b;
+}
+
 type State = {
   /** Lines already decided by a vote on the item itself. */
   decided: Set<string>;
@@ -565,10 +588,12 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     return next !== null && next.words.includes(" ");
   };
   // A number inside a vote noted after the roll call says how someone voted, here too.
-  const announcedRefs =
-    announcement && announcement.byRef.length === 0
-      ? refsBetween(announcement.span.from, announcement.span.to).filter((ref) => ref.lineIds.length > 0 && !inside(ref, notedSpans) && subjectOfResult(ref) && (ref.kind === "file" ? ref.whole || ref.cued || docWordBefore(tok, ref.at) : ref.cued))
-      : [];
+  const namedInAnnouncement = announcement
+    ? refsBetween(announcement.span.from, announcement.span.to).filter((ref) => ref.lineIds.length > 0 && !inside(ref, notedSpans) && subjectOfResult(ref) && (ref.kind === "file" ? ref.whole || ref.cued || docWordBefore(tok, ref.at) : ref.cued))
+    : [];
+  // An announcement that gives a count for each of several items ("On Bill 847, 5 ayes, 4 nos. And on
+  // bills 982, 983 and 994, 9 ayes.") does not name the motion by them: they are read with the list.
+  const announcedRefs = announcement && announcement.byRef.length === 0 ? namedInAnnouncement : [];
   if (leadRefs.length > 0 || announcedRefs.length > 0) {
     const leadLines = new Set(leadRefs.flatMap((ref) => ref.lineIds));
     const announcedLines = new Set(announcedRefs.flatMap((ref) => ref.lineIds));
@@ -682,11 +707,42 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       while (i > 0 && window[i].at - window[i - 1].at <= RUN_GAP) i--;
       if (window.length - i >= 3) pick = window.length - 1;
     }
+    // The clerk's announcement says what was decided ("Item 5.2 and all 3 pieces of legislation were
+    // approved with 7 ayes, 1 no"). When the item named last before the roll call is another one, it
+    // was named in passing, by a speaker during the debate, and the roll call is on the item the
+    // announcement names, as long as the meeting took that item up since the last roll call. When it
+    // did not, the two disagree and the words do not say which is right.
+    let announcedPick = false;
+    if (pick >= 0 && window[pick].lineIds.length > 0 && namedInAnnouncement.length > 0) {
+      const announced = new Set(namedInAnnouncement.flatMap((ref) => ref.lineIds));
+      if (!window[pick].lineIds.some((lineId) => announced.has(lineId))) {
+        let takenUp = -1;
+        for (let i = window.length - 1; i >= 0; i--) {
+          if (window[i].lineIds.length > 0 && window[i].lineIds.every((lineId) => announced.has(lineId))) {
+            takenUp = i;
+            break;
+          }
+        }
+        const saidOf = namedInAnnouncement.map((ref) => textOf(words, ref.at, ref.to)).join(", ");
+        if (takenUp >= 0) {
+          notes.push(`The item named last before this roll call is not the one the announcement names (${saidOf}); the roll call is tied to the one announced, which was taken up before it.`);
+          announcedPick = true;
+        } else {
+          why.push(`The announcement names ${saidOf}, and the item taken up before this roll call is another one.`);
+        }
+        pick = takenUp;
+      }
+    }
     if (pick >= 0 && window[pick].lineIds.length > 0) {
       let first = pick;
       let last = pick;
-      while (first > 0 && window[first].at - window[first - 1].at <= RUN_GAP && window[first - 1].lineIds.length > 0) first--;
-      while (last + 1 < window.length && window[last + 1].at - window[last].at <= RUN_GAP && window[last + 1].lineIds.length > 0) last++;
+      // A list read out for one vote is a list of neighbours on the agenda: items under one of its
+      // headings. An item from another part of the agenda that was named nearby ("continue items 6.5
+      // and 6.6 to the next meeting … skipping to item 5.2") is not part of the list.
+      const part = partOfAgenda(index, window[pick].lineIds);
+      const joins = (heading: Heading) => heading.lineIds.length > 0 && samePart(part, partOfAgenda(index, heading.lineIds));
+      while (!announcedPick && first > 0 && window[first].at - window[first - 1].at <= RUN_GAP && joins(window[first - 1])) first--;
+      while (!announcedPick && last + 1 < window.length && window[last + 1].at - window[last].at <= RUN_GAP && joins(window[last + 1])) last++;
       // Two headings close together may be two separate items; three or more are a list read as one batch.
       let run = last - first + 1 >= 3 ? window.slice(first, last + 1) : [window[pick]];
       // A committee's report read out inside the run starts the batch that is voted on. What was read
@@ -706,7 +762,8 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       // call is on, and the words do not show what is.
       const picked = new Set(run.flatMap((heading) => heading.lineIds));
       const takenBack = withdrawnAt(tok, run[0].to, lead.to);
-      const after = window.slice(window.indexOf(run[run.length - 1]) + 1).find((heading) => heading.opens && heading.lineIds.length > 0 && !heading.lineIds.some((lineId) => picked.has(lineId)));
+      // An item named after the one the announcement names was named in passing: the announcement settles it.
+      const after = announcedPick ? undefined : window.slice(window.indexOf(run[run.length - 1]) + 1).find((heading) => heading.opens && heading.lineIds.length > 0 && !heading.lineIds.some((lineId) => picked.has(lineId)));
       if (takenBack !== null) {
         why.push(`The item taken up before this roll call seems to have been taken back (“${textOf(words, Math.max(run[0].to, takenBack - 4), Math.min(lead.to, takenBack + 5))}”).`);
       } else if (after) {
