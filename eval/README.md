@@ -643,8 +643,9 @@ nought.
 follows a break (a dash, then at most "or" or words of apology) opens what is read, when "Bill" is
 said again before it; and when the new start is said as a correction, the number read before it in the
 same sentence is taken back. Support: 2 roll calls in 1 meeting (12183: rows 2026-1199 and 2026-1187
-found, and 2026-1183 no longer listed under a second vote). One meeting, so a patch; the clerk
-corrects herself with "I'm sorry" in three of the ten meetings, elsewhere inside a title.
+found, and 2026-1183 no longer listed under a second vote). One meeting, so a patch; the clerk puts a
+reading right with "I'm sorry" in four of the ten meetings (12131, 12124, 12160 and 12183), in the
+other three inside a title or on a bill that was only presented.
 
 *A roll call whose ayes are written "I".* On 12183 one whole roll call was not seen: "Mr. Charlene, I.
 Miss Gross, I. Mr. Mosley, I. … Miss Warwick, no on 1117, and I. on the others." The reader knows a
@@ -684,9 +685,9 @@ All thirty-three development meetings were read from files before and after (`np
 after; 12 wrong before and 12 after, the same twelve, and wrong votes rise in no meeting; 304 blank
 before and 310 after; 63 bills stated with no vote in the record before and 3 after. Pittsburgh's ten
 meetings: 190 of 194 rows found before and 194 after; 1,547 of 1,746 member votes right before and
-1,592 after; 5 wrong, the five of 12138; 158 blank before and 149 after. Thirty meetings are read the
-same, roll call for roll call; the three that change are Pittsburgh 12167, 12183 and 12192 and Oakland
-9578.
+1,592 after; 5 wrong, the five of 12138; 158 blank before and 149 after. Twenty-nine meetings are read
+the same, roll call for roll call; the four that change are Pittsburgh 12167, 12183 and 12192 and
+Oakland 9578.
 
 *What Pittsburgh's blanks are.* Of the 149: 72 are in four roll calls with no names (the clerk has 64
 ayes and 8 absences). 29 are members called and not heard in roll calls with no count (16 ayes, 13
