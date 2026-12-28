@@ -1261,7 +1261,8 @@ after words the list reader does not read past. Denver 12639 at 0:56:16 shows it
 scrolling, 0385, …, 0402, getting stuck here, 0403, …, 0430. 0388, …, 0366, 18— oh, 25, 1861, 25,
 2086. 260336." The list reader stops at "getting stuck here" with nine numbers; the one-by-one
 reading had the last thirteen, and lost them. On the studied meetings that is four decisions in
-that one meeting; on the unseen seven it is thirty. What it guards against has no instance in any
+that one meeting; on the unseen seven the change as it was merged lost thirty against main, and
+this part of it thirty-two against the other ten. What it guards against has no instance in any
 meeting read so far. It comes back when it costs only the numbers the list has a reason to leave
 out. Until then three tests state the gap (`known, not fixed` in
 `tests/reader/lists-and-leads-under-damage.test.ts` and `tests/reader/damage.test.ts`).
