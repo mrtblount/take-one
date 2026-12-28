@@ -1711,3 +1711,26 @@ own name with "Madam President, aye" would then have her vote given to the presi
 *The two wrong votes left in the nine* are not the reader's to fix from one transcript: in 12639 at
 2:05:03 the transcript has "Flynn? Aye." where the clerk has a no, and in 12780 at 2:24:33 thirteen
 ayes are heard and announced and the clerk's record has one of the thirteen absent.
+
+**2026-12-28, 06:30 Eastern. Where it stands at the end of the night.** Read from files by the
+reader on main: the 38 meetings that nobody has opened give 978 of 1,056 decisions found (Denver
+542 of 559, Pittsburgh 196 of 220, Oakland 240 of 277), 10,256 of 11,233 member votes right, 8
+wrong, and 6 of 973 bills stated with no vote in the clerk's record. The twelve that were the
+locked test, read again, give 390 of 393, which tests nothing. Both faults that showed a block of
+wrong votes in a fresh meeting are fixed (Oakland 9376 at 04:35, Denver 12714 at 05:40), each
+measured on the unseen sets before it merged. One change was merged at 04:59 and reverted at 05:13
+when a new unseen set showed it losing thirty decisions; ten of its eleven parts went back in at
+05:55 after each was measured alone, and the eleventh at 06:10, narrowed. Since 04:15 every rule
+that can refuse a vote or state a new one has been built behind a switch, measured switch by switch
+on frozen copies against every unseen set, and only then fixed in code.
+
+On the live site 33 meetings were put up or read again this night, and each was scored against
+the clerk's record as the site itself read it: 1,046 of 1,054 decisions found, no wrong vote but the
+five of Pittsburgh 12138 where the record and the recording differ, and six calendar items stated
+that the record lists without votes. The four meetings that were up before have not been read
+again: a re-read deletes a meeting's tabs and the tears visitors made on them.
+
+Known and not fixed: flyers that say an item passed when the motion that carried was to reject it,
+or when the vote that counted was to continue it and was taken after a roll call was started over
+(Oakland 9540, 9597, 9412, 9578, 9622). These are not wrong votes and no figure shows them. They
+are being worked on.
