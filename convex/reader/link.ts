@@ -23,10 +23,11 @@ export type Link = {
   floorFrom: number;
   notes: string[];
   /**
-   * Lines of the consent calendar this roll call is on about which it states nothing: named in the
-   * motion in words that were not read, taken out by the motion or said to be taken out before it, or
-   * not heard when the calendar was read out. Not lines an earlier roll call decided. A vote noted on
-   * one of them is about that line, and takes nothing from the others.
+   * Lines of the consent calendar this roll call is on that were left out of it in doubt: named in the
+   * motion in words that were not read, said by somebody earlier to be continued or pulled, or not
+   * heard when the calendar was read out. Not lines an earlier roll call decided, and not lines the
+   * motion itself takes out. A vote noted on one of them is about that line, and takes nothing from
+   * the others.
    */
   setAside?: string[];
 };
@@ -698,6 +699,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
 
   // 4. The item the meeting most recently took up. Not for a motion on the consent calendar: if its
   //    items could not be made out, one item mentioned nearby is not the calendar.
+  const namedNearby = new Set<string>();
   if (items.length === 0 && !onConsent && window.length > 0) {
     let pick = -1;
     for (let i = window.length - 1; i >= 0; i--) {
@@ -750,6 +752,13 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       const joins = (heading: Heading) => heading.lineIds.length > 0 && samePart(part, partOfAgenda(index, heading.lineIds));
       while (!announcedPick && first > 0 && window[first].at - window[first - 1].at <= RUN_GAP && joins(window[first - 1])) first--;
       while (!announcedPick && last + 1 < window.length && window[last + 1].at - window[last].at <= RUN_GAP && joins(window[last + 1])) last++;
+      // Everything named close by, whatever part of the agenda it stands in: an urgency finding made
+      // after several items were named together is not tied to one of them by where it stands (below).
+      let low = pick;
+      let high = pick;
+      while (low > 0 && window[low].at - window[low - 1].at <= RUN_GAP && window[low - 1].lineIds.length > 0) low--;
+      while (high + 1 < window.length && window[high + 1].at - window[high].at <= RUN_GAP && window[high + 1].lineIds.length > 0) high++;
+      if (high - low + 1 >= 3) for (const heading of window.slice(low, high + 1)) for (const lineId of heading.lineIds) namedNearby.add(lineId);
       // Two headings close together may be two separate items; three or more are a list read as one batch.
       let run = last - first + 1 >= 3 ? window.slice(first, last + 1) : [window[pick]];
       // A committee's report read out inside the run starts the batch that is voted on. What was read
@@ -840,7 +849,8 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       const inItsOwnWords = (span: Span) => (span.from >= lead.from && span.from < lead.to) || (announcement !== null && span.from >= announcement.span.from && span.from < announcement.span.to);
       const kept = items.filter((existing) => late.has(existing.lineId));
       const named = kept.filter((existing) => inItsOwnWords(existing.evidence));
-      const several = new Set(kept.map((existing) => index.numberOf.get(existing.lineId) ?? existing.lineId)).size > 1;
+      const lateNearby = [...kept.map((existing) => existing.lineId), ...[...namedNearby].filter((lineId) => late.has(lineId))];
+      const several = new Set(lateNearby.map((lineId) => index.numberOf.get(lineId) ?? lineId)).size > 1;
       items = named.length > 0 ? named : several ? [] : kept;
       if (items.length === 0) why.push("An urgency finding is for an item added to the agenda late. This roll call's own words name none, and no one such item was taken up before it.");
     }
@@ -880,8 +890,12 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // other item has come up since: everything said since that vote is this item's debate.
   const sameItem = state.previous !== null && state.previous.motion !== "passage" && state.previous.items.some((existing) => lines.has(existing.lineId));
   if (sameItem && window.every(ours)) floorFrom = floorStart;
+  // Lines left out in doubt. Not the ones the motion itself takes out in words that were read ("except
+  // item 6.12", "continuing item 6.5"): a vote noted on one of those contradicts the motion, so a
+  // number was misheard somewhere, and nothing shows where.
   const stated = new Set(items.map((existing) => existing.lineId));
-  const setAside = section.filter((lineId) => !stated.has(lineId) && !state.decided.has(lineId));
+  const takenOutByTheMotion = new Set([...out.lineIds, ...(consentMotion ? consentMotion.takenOut : [])]);
+  const setAside = section.filter((lineId) => !stated.has(lineId) && !state.decided.has(lineId) && !takenOutByTheMotion.has(lineId));
   return setAside.length > 0 ? { motion, motionText, items, floorFrom, notes, setAside } : { motion, motionText, items, floorFrom, notes };
 }
 

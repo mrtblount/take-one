@@ -140,6 +140,8 @@ function takenOut(tok: Tokens, at: number, to: number, floor: number, ceiling: n
 export type ConsentMotion = {
   /** Lines the motion takes out of the calendar, or leaves in doubt: not decided by this roll call. */
   leaveOut: string[];
+  /** Those of them the motion takes out in words that were read ("continuing item 6.5"). */
+  takenOut: string[];
   /** Where the numbers are said: they qualify the motion and do not name it. */
   spans: Span[];
   /** What was done with each number that is left out, in plain words. */
@@ -164,7 +166,7 @@ export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: stri
   const all = namedIn(tok, index, new Set(section), from, to);
   const named = all.named.filter((one) => free(one.at));
   const strangers = all.strangers.filter((one) => free(one.at));
-  const out: ConsentMotion = { leaveOut: [], spans: [], notes: [], refuse: null };
+  const out: ConsentMotion = { leaveOut: [], takenOut: [], spans: [], notes: [], refuse: null };
   if (strangers.length > 0) {
     out.refuse = `The motion names ${strangers.map((one) => one.number).join(", ")}, which is not on the consent calendar.`;
     return out;
@@ -218,6 +220,7 @@ export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: stri
     if (status === "amended") continue;
     const label = last === first ? first.number : `${first.number} through ${last.number}`;
     for (const lineId of lineIds) if (!out.leaveOut.includes(lineId)) out.leaveOut.push(lineId);
+    if (status === "out") for (const lineId of lineIds) if (!out.takenOut.includes(lineId)) out.takenOut.push(lineId);
     out.notes.push(status === "out" ? `The motion takes ${label} out of the consent calendar; it is not decided by this roll call.` : `The motion names ${label} in words that were not read; nothing is stated about it from this roll call.`);
   }
   return out;
