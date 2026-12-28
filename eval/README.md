@@ -2171,3 +2171,103 @@ motion names in words that were not read. The tests on made-up words are in
 `tests/reader/the-smaller-ones.test.ts` (10 of its 19 failed with every switch off; the other nine
 assert that a rule does not fire), the seventh number's in `tests/reader/passed-not-so.test.ts`,
 and 9433, 9559 and 9548 are pinned in `tests/reader/meetings.test.ts`.
+
+**2026-12-28, 08:10 Eastern. "Present" in a vote: two rules in, and six that were built, measured and
+left out.** After the ten rules of 07:20 were merged, four wrong votes were left on the unseen
+Pittsburgh meetings. Counted by member without opening anything, they were all in one of the nine
+meetings fetched after the test, all one member, all recorded "aye" by the clerk and read as
+"present". The rule of the ten for the office heard as "present" ("Mr. Lavelle, present. Aye." for
+"Mr. Lavelle, President. Aye.") asks that another roll call of the same meeting write "President" for
+him, and asks for a name the spelling alone settles. A meeting where either is missing is not reached.
+No studied meeting has that form, so what follows was reasoned from the mechanism and then measured,
+each rule behind its own switch, on the 46 meetings nobody has opened. The helper who wrote the rules
+saw the totals in the table below and nothing else.
+
+*"Present" in a vote is not a vote.* In a roll call that is a vote, "present" or "here" after a
+member's name is no longer stated as that member's vote. It stays as what was heard, and it shows the
+member was there. Whether a vote was cast is as open as for a member from whom nothing was heard: the
+announced count gives one only when it needs every such member ("5 ayes" with four heard), a count of
+members abstaining can be theirs ("4 ayes, 1 abstention"), and otherwise the vote is blank and says
+why. The member is not called absent for it, and is still expected in the next roll call. What it
+rests on: in the 17,015 member votes of the rows found in the 55 studied meetings, no clerk of the
+three councils writes "present"; and before the ten rules the reader heard "present" in a vote exactly
+once in all the studied meetings, which was the office in Pittsburgh 11970. It also ends a guess the
+count used to make. "Present" counted as an answer that was not an aye, so an aye the count was short
+of went to a member who had said nothing: that is how one misheard word became six wrong votes in
+11970. Now two members are open, and both are blank.
+
+*A vote said straight after it is the answer*, where it can be nobody else's ("Mr. Lavelle, present.
+Aye."). The vote stands straight after "present"; the member is the last one called; the count the
+clerk announced has room for it; and nobody called before him in that roll call is still owed an
+answer. It runs once the calling order has placed the names the spelling did not settle. Where any of
+that fails, the first rule decides and the vote after it stays an answer with no name before it.
+
+Measured on the six unseen sets, frozen, at the commit that held all eight switches:
+
+| configuration | the nine fetched after the test | every other unseen set |
+|---|---|---|
+| all eight off (main) | 145 of 168 rows, 1,369 votes right, 4 wrong | as main |
+| all eight on | 145 of 168, 1,373 right, 0 wrong | identical to main in every figure |
+| any one switch off alone | as all eight on | identical |
+| the three "present" switches off together | as main (4 wrong) | identical |
+| only "present is not a vote" on | 1,373 right, 0 wrong | identical |
+| only "a vote straight after it" on | 1,373 right, 0 wrong | identical |
+| only "…past a member who gave no answer" on | as main (4 wrong) | identical |
+
+So the four wrong votes turn right by either of the two rules alone, and nothing else in 46 unseen
+meetings moves for any of the eight. Both are in: each is confirmed by itself on meetings nobody has
+seen. The 55 studied meetings are read the same before and after, roll call for roll call (1,652 of
+1,673 rows found, 16,514 of 17,233 votes right, 23 wrong, 479 blank, 6 of 1,635 bills stated with no
+vote), so there is nothing new to pin.
+
+*Six rules were built, measured and left out.* None of them changes a studied meeting, and none moved
+a figure on any of the 46 unseen meetings, alone or with the others. There is nothing to say that any
+of them is right, so they are not in the reader. The tenth rule of 07:20 was also built without a
+studied example, and it earned its place by moving unseen totals; these did not. They are: (1) taking
+the vote after "present" past a member called earlier who gave no answer, which alone does nothing,
+only widens the second rule above, and is the one that could hand the president another member's late
+answer; (2) a bill sent back by a vote by voice and named again just before the roll is asked for
+("Bill 1180 is held."), which is taken as what the roll call is on; (3) a stray bill read last among a
+committee's bills, which leaves the roll call tied to nothing; (4) papers named in the words that
+introduce a roll call, which are stated together; (5) a committee's report presented after the papers
+with none of its bills heard, where the paper read last is stated; (6) a count on two bills joined by
+"and" ("5 ayes on Bills 1190 and 1191"), which is taken as the count of the whole vote. Numbers 2, 4
+and 5 were guesses at the one bill still stated with no vote on the unseen Pittsburgh twins. It is
+still stated, so it is none of these forms.
+
+The six are kept two ways. The code that was measured is at the tag
+`measured/pittsburgh-after-the-ten` (commit `1123775`), with every rule behind its switch in
+`convex/reader/switches.ts`, to be found again when a meeting shows one of the forms. And each form
+has a test on made-up words in `tests/reader/pittsburgh-after-the-ten.test.ts`: the first as a refusal
+of the second rule, the other five under "known, not handled". Those tests assert what the reader does
+today, so each fails on the day its form is taken up. Two things learned in building them are worth
+keeping. A first version of the sent-back rule, which did not ask for a vote by voice between the
+motion and the roll call, changed four roll calls in three studied Denver meetings (13100, 13094 and
+12691) that are themselves the vote on postponing a bill ("roll call on the postponement of Council
+Bill 0392"): three lost their bill, and one was tied to a list of eight other bills. The version that
+was measured asks for "say aye" or "saying aye" in between and changes none of them. And the report
+formula that the fifth looked for ("Report of", or as the speech model writes it "reported to",
+"Committee on" a committee that has a report line on the agenda) is in the transcript for 94 of the 96
+report lines of the 18 studied Pittsburgh meetings.
+
+The tests of the two rules are in the same file (nine and nine, with what each must refuse: the
+opening roll call, a member in the middle of the roll, words between "present" and the vote, a count
+with no room, a member before him who gave no answer). One test of the ten changed: where no roll call
+writes the office and four ayes were counted and heard from the others, the member whose call reads
+"present. Aye." was stated as "present" and is now blank.
+
+**2026-12-28, 08:20 Eastern. Six more Oakland meetings, of May and June 2025 and March and April
+2026: four opened to study, two kept unseen.** Oakland is the weakest city on unseen meetings (241
+of 277), and nothing more could be learned about why without meetings to read. Ten Oakland council
+meetings not yet used were listed from the clerk's calendar and sorted by date, and every second
+one was marked to stay unseen before any was fetched. Four of the ten have one or two recorded
+votes and were left out as not worth transcribing, the same rule for both halves. Read from files
+by the reader on main (`0b5088f`), the three to study give 86 of 86 decisions found, 682 of 688
+votes right, 2 wrong and 4 blank: little to learn. The three to stay unseen give 29 of 49 found, 228
+of 392 right, none wrong. Counted meeting by meeting, one of them (9357, 2025-06-17) has 2 of its 20
+decisions found: a whole calendar lost, the fault Oakland has shown before. It is opened here, for
+that reason and no other, and joins the three. The two that stay unseen (9361 and 9512) give 27 of
+29 found, 214 of 232 votes right, none wrong; one decision has no result read. They join the unseen
+set, which is 48 meetings from here on. Their totals were looked at twice: once together with 9357,
+once each.
+
