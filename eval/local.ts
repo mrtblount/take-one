@@ -23,7 +23,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readMeeting, toExport } from "../convex/reader/index";
+import { readMeeting, rosterOn, toExport } from "../convex/reader/index";
 import type { AgendaLine, Word } from "../convex/reader/types";
 import { addScores, formatScore, scoreMeeting, type City, type MeetingScore, type OfficialSnapshot } from "./score";
 
@@ -82,9 +82,11 @@ function score(key: string, cities: City[]): MeetingScore {
   const city = cities.find((candidate) => key.startsWith(`${candidate.slug}-`));
   if (!city) throw new Error(`No city in data/cities.json matches ${key}.`);
   const { words } = json<{ words: Word[] }>("data/transcripts", `${key}.words.json`);
-  const { lines } = json<{ lines: AgendaLine[] }>("data/agenda", `${key}.json`);
+  const { lines, date } = json<{ lines: AgendaLine[]; date?: string }>("data/agenda", `${key}.json`);
   const official = json<OfficialSnapshot>("data/official", `${key}.json`);
-  return scoreMeeting(toExport(key, readMeeting(words, city.members, lines)), official, cities);
+  // The reader is handed the members seated on the meeting's day, as the pipeline hands them to it.
+  const roster = rosterOn(city, date ?? official.event?.EventDate);
+  return scoreMeeting(toExport(key, readMeeting(words, roster, lines)), official, cities);
 }
 
 // The last column is in none of the others: bills the reader states a decision on that the clerk's

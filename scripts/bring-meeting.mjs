@@ -8,6 +8,7 @@
 // of the recording, data/media/<key>.source.json (made by scripts/bring-recording.mjs).
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { rosterOn } from "../convex/reader/roster.ts";
 import { convexRun } from "./convex-run.mjs";
 
 const [key] = process.argv.slice(2);
@@ -32,6 +33,8 @@ if (!city) {
 const sourcePath = `data/media/${key}.source.json`;
 const seconds = existsSync(sourcePath) ? (await json(sourcePath)).seconds : 0;
 
+// The council goes in whole: everyone who sat on it, each with the days they were seated. The app
+// takes the roster of a meeting's own day from that (convex/reader/roster.ts).
 await convexRun("meetings:saveCity", city);
 const meetingId = await convexRun("meetings:saveMeeting", {
   city: city.slug,
@@ -44,4 +47,4 @@ const meetingId = await convexRun("meetings:saveMeeting", {
   durationMs: seconds * 1000,
   agenda: agenda.lines,
 });
-console.log(`${key}: ${city.name} ${agenda.body}, ${agenda.date}, ${agenda.lines.length} agenda lines -> ${meetingId}`);
+console.log(`${key}: ${city.name} ${agenda.body}, ${agenda.date}, ${rosterOn(city, agenda.date).length} members seated that day, ${agenda.lines.length} agenda lines -> ${meetingId}`);

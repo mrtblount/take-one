@@ -7,7 +7,7 @@
 //
 // Usage: npx tsx scripts/bring-clerk-record.ts <meetingKey>      e.g. denver-13100
 import { existsSync, readFileSync } from "node:fs";
-import { normaliseClerkRecord, type ClerkItem, type ClerkVote, type Member } from "../convex/reader";
+import { normaliseClerkRecord, rosterOn, type ClerkItem, type ClerkVote, type Member } from "../convex/reader";
 import { convexRun } from "./convex-run.mjs";
 
 const [key] = process.argv.slice(2);
@@ -19,6 +19,7 @@ if (!key || !path) {
 
 const snapshot = JSON.parse(readFileSync(path, "utf8")) as {
   client: string;
+  event?: { EventDate?: string | null };
   items: ClerkItem[];
   votesByEventItemId: Record<string, ClerkVote[] | undefined>;
 };
@@ -29,7 +30,8 @@ if (!city) {
   process.exit(1);
 }
 
-const rows = normaliseClerkRecord(snapshot.items, snapshot.votesByEventItemId, city.members).map((row) => ({
+// The clerk's roll is matched to the members seated on the day of the meeting.
+const rows = normaliseClerkRecord(snapshot.items, snapshot.votesByEventItemId, rosterOn(city, snapshot.event?.EventDate)).map((row) => ({
   rowId: row.rowId,
   fileNumber: row.fileNumber,
   sequence: row.sequence,

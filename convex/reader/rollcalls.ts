@@ -35,6 +35,46 @@ export const NO_NAMES = "No name could be read in this roll call: the roll was a
 /** Why nothing is stated for a member the clerk never called, in any roll call of the meeting. */
 export const NEVER_CALLED = "This member's name was not heard in any roll call of this meeting, so nothing is stated for them.";
 
+/** Why a member is absent whom the clerk names in no roll call of the meeting: what the tab says. */
+export const NAMED_IN_NO_ROLL_CALL =
+  "This member was seated on the day of the meeting. The clerk named them in no roll call of it, and the count she announced here is complete without them.";
+
+/**
+ * A member named in no roll call of the meeting.
+ *
+ * The reader is handed the members seated on the meeting's own day (roster.ts), so a member on the
+ * roster is a member of the council that day, and one the clerk never names is one she passed over
+ * every time: a clerk calls every member who is in the room. Such a member is absent in a vote when
+ *
+ *   1. the meeting has at least two roll calls with names in them, and the member is in none;
+ *   2. the count the clerk announced after this roll call is complete without the member: every
+ *      vote she announced is another member's, heard from them or settled on them by that count
+ *      ("11 ayes", and eleven other members each with an aye);
+ *   3. no answer in this roll call belongs to nobody.
+ *
+ * Refused, and the member is left blank as before: a meeting with one roll call, where a name may
+ * simply have been lost; a roll call with no count, a count heard two ways, or a count some of whose
+ * votes are nobody's yet, one of which may be this member's; a roll call with an answer nobody owns,
+ * which may be theirs; a roll call with no names in it; the opening roll call, which decides nothing.
+ *
+ * `settled` is changed in place, for every member named in no roll call: whatever the count made of
+ * them otherwise is not kept, since a member never named is not somebody a count can be short of.
+ * (When the clerk counts such members herself, "6 ayes and 2 excused", the caller settles them from
+ * that and does not call this.)
+ */
+export function namedInNoRollCall(evidence: Evidence[], settled: Settled[], counts: Counts | null, rollCallsWithNames: number, vote: boolean): void {
+  // Every vote the clerk announced is some member's: as many ayes settled as she counted, and noes.
+  const held = (answer: Answer) => settled.filter((outcome) => outcome.vote === answer).length;
+  const announced = counts !== null && (counts.ayes !== null || counts.noes !== null);
+  const complete = announced && (counts.ayes === null || counts.ayes === held("aye")) && (counts.noes === null || counts.noes === held("no"));
+  evidence.forEach((entry, m) => {
+    if (entry.kind !== "not-called" || entry.never !== true) return;
+    const outcome = settled[m];
+    const passedOver = vote && rollCallsWithNames >= 2 && entry.unowned !== true && outcome.vote === "absent" && outcome.settledBy === "not-called" && complete;
+    settled[m] = passedOver ? { vote: "absent", settledBy: "not-called", blank: null, why: NAMED_IN_NO_ROLL_CALL } : { vote: null, settledBy: null, blank: NEVER_CALLED };
+  });
+}
+
 function findPairs(tok: Tokens, names: NameIndex): Pair[] {
   const pairs: Pair[] = [];
   const count = tok.words.length;
@@ -559,6 +599,8 @@ export type Analysis = {
   names: NameIndex;
   roster: Member[];
   rollCalls: RollCall[];
+  /** How many roll calls of the meeting have names in them. */
+  rollCallsWithNames: number;
   /** Per roll call, one entry per roster member in roster order: what the words alone show. */
   evidence: Evidence[][];
   /** Per roll call, one entry per roster member: the vote after the announced count is taken into account. */
@@ -726,10 +768,11 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     }
   }
 
-  // Who the clerk called at least once, in any roll call of the meeting. A roster can list somebody who
-  // was not seated yet on the day, or whose name the transcript never has: nothing is stated for them.
+  // Who the clerk called at least once, in any roll call of the meeting. A member she names in none
+  // is absent where the count shows it, and otherwise nothing is stated for them (namedInNoRollCall).
   const calledSomewhere = new Set<string>();
   for (const draft of drafts) for (const call of draft.calls) if (call.memberId !== null) calledSomewhere.add(call.memberId);
+  const rollCallsWithNames = drafts.filter((draft) => !draft.unnamed && draft.calls.some((call) => call.memberId !== null)).length;
 
   // 4. One call per member; then check against the announced count.
   const rollCalls: RollCall[] = [];
@@ -790,7 +833,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     const evidence: Evidence[] = roster.map((member, m) => {
       const index = callOf[m];
       // Never called in the whole meeting: not somebody the count can be short of.
-      if (index === null && !calledSomewhere.has(member.id)) return { kind: "not-called", expected: false, unowned };
+      if (index === null && !calledSomewhere.has(member.id)) return { kind: "not-called", expected: false, unowned, never: true };
       // In a roll call with no names nobody was heard being called, so nobody's absence from it says
       // anything: every seated member may have answered. The count then settles a vote only when it
       // needs them all ("9 ayes" of nine seated), and nobody is printed absent for not being named.
@@ -825,16 +868,18 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       });
     }
 
-    // A member whose name is in no roll call of the meeting gets no vote, whatever the count would
-    // make of them: not "absent" either, which would say they were expected. Unless the clerk counts
-    // them: "6 ayes and 2 excused", with one member heard to be excused and one seated member never
-    // called, says that member is the other one excused.
+    // A member whose name is in no roll call of the meeting. When the clerk counts them ("6 ayes and
+    // 2 excused", with one member heard to be excused and one seated member never called) that member
+    // is the other one excused. Otherwise they are absent where the count is complete without them
+    // and the clerk has passed over them in two roll calls or more, and blank where it is not
+    // (namedInNoRollCall).
     const never = roster.map((member, m) => (calledSomewhere.has(member.id) ? -1 : m)).filter((m) => m >= 0);
     if (never.length > 0) {
       const told = counts !== null && (counts.excused !== null || counts.absent !== null) ? (counts.excused ?? 0) + (counts.absent ?? 0) : null;
       const others = settled.filter((outcome, m) => !never.includes(m) && (outcome.vote === "excused" || outcome.vote === "absent")).length;
       const counted = kind === "vote" && alternatives.length <= 1 && told !== null && told - others === never.length;
-      for (const m of never) settled[m] = counted ? { vote: counts !== null && counts.excused !== null ? "excused" : "absent", settledBy: "count", blank: null } : { vote: null, settledBy: null, blank: NEVER_CALLED };
+      if (counted) for (const m of never) settled[m] = { vote: counts !== null && counts.excused !== null ? "excused" : "absent", settledBy: "count", blank: null };
+      else namedInNoRollCall(evidence, settled, counts, rollCallsWithNames, kind === "vote" && !draft.unnamed && alternatives.length <= 1);
     }
 
     const problems: string[] = [];
@@ -958,7 +1003,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     drafts.map((draft) => draft.unnamed === true),
   );
 
-  const analysis: Analysis = { tok, names, roster, rollCalls, evidence: evidenceAll, settled: settledAll, callOf: callOfAll };
+  const analysis: Analysis = { tok, names, roster, rollCalls, rollCallsWithNames, evidence: evidenceAll, settled: settledAll, callOf: callOfAll };
   analysisCache.set(words, { signature, analysis });
   return analysis;
 }

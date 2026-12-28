@@ -23,7 +23,7 @@ export type Evidence =
    * `unowned`: this roll call has an answer that could not be given to anyone (no name before it, or a
    * name that matched nobody), so the member may have answered after all.
    */
-  | { kind: "not-called"; expected: boolean; unowned?: boolean };
+  | { kind: "not-called"; expected: boolean; unowned?: boolean; never?: boolean };
 
 export type Counts = {
   ayes: number | null;
@@ -129,6 +129,11 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
     // So is the count complete without a member whose name was not heard at all and who had been answering.
     for (const i of expected) if (out[i].vote === null) out[i] = { ...out[i], fullWithout: true };
   };
+  // And without a member whose name was not heard and who had not been answering. rollcalls.ts asks
+  // this of a member named in no roll call of the meeting (namedInNoRollCall).
+  const fullWithoutAway = () => {
+    for (const i of away) out[i] = { ...out[i], fullWithout: true };
+  };
 
   const a = heardAye.length;
   const n = heardNo.length;
@@ -173,6 +178,7 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
       completeWithout();
       fullWithout();
       notCalledAbsent(away);
+      fullWithoutAway();
     } else if (need <= unclear.length) {
       // The unclear answers account for every missing vote. They are settled when all of them are needed
       // on one side; otherwise it is not known which is which.
@@ -242,6 +248,7 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
       completeWithout();
       fullWithout();
       notCalledAbsent(away);
+      fullWithoutAway();
     } else if (short < u && q === 0) {
       // Fewer votes are missing than there are unclear answers: some of them are the missing votes, and
       // the words do not say which.
