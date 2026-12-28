@@ -15,6 +15,7 @@ import { flyer } from "./flyers";
 import { internalMutation, internalQuery } from "./functions";
 import { disputeInWords, heardAgain, secondOpinions, withUnsure, type Dispute, type SecondListen } from "./hearing";
 import { findTurns, readMeeting, toExport, type Decision, type MemberVote, type Reading, type Word } from "./reader";
+import { everyMember, seatedAt } from "./seated";
 import { torn } from "./counts";
 import { clipPlan, clipsCut } from "./tabs";
 import { bump } from "./totals";
@@ -143,10 +144,8 @@ export const material = internalQuery({
   handler: async (ctx, { meetingId }) => {
     const meeting = await ctx.db.get("meetings", meetingId);
     if (!meeting) throw new Error("The meeting is gone.");
-    const members = await ctx.db
-      .query("members")
-      .withIndex("by_city", (q) => q.eq("cityId", meeting.cityId))
-      .take(60);
+    // The reader is handed the members seated on the meeting's own day.
+    const members = await seatedAt(ctx.db, meeting);
     const lines = await ctx.db
       .query("agendaLines")
       .withIndex("by_meeting", (q) => q.eq("meetingId", meetingId))
@@ -250,10 +249,8 @@ export const draft = internalMutation({
     if (before) await ctx.db.delete("readings", before._id);
     await ctx.db.insert("readings", { meetingId, json, words, ms });
 
-    const members = await ctx.db
-      .query("members")
-      .withIndex("by_city", (q) => q.eq("cityId", meeting.cityId))
-      .take(60);
+    // A tab is made for each member seated on the meeting's own day, and for nobody else.
+    const members = await seatedAt(ctx.db, meeting);
     const lines = await ctx.db
       .query("agendaLines")
       .withIndex("by_meeting", (q) => q.eq("meetingId", meetingId))
@@ -448,10 +445,8 @@ export const brief = internalQuery({
 
 /** Who held the floor while this item was debated, worked out by code from the chair's words. */
 async function turnsOf(db: Parameters<typeof loadWords>[0], row: Doc<"flyers">, meeting: Doc<"meetings">) {
-  const members = await db
-    .query("members")
-    .withIndex("by_city", (q) => q.eq("cityId", meeting.cityId))
-    .take(60);
+  // Looked up by id among everyone the council's list holds: a turn names a member the reader was handed.
+  const members = await everyMember(db, meeting.cityId);
   const words = await loadWords(db, meeting.key, row.floor.startMs, row.voteAtMs);
   return row.turns.flatMap((turn) => {
     const member = members.find((candidate) => candidate.slug === turn.member);
@@ -581,15 +576,15 @@ export const staple = internalMutation({
     const waiting = flyers.some((row) => row.state.kind === "checked" || row.state.kind === "drafted");
     if (up.length === 0 && waiting) return { posted: 0, held };
     const meeting = await ctx.db.get("meetings", meetingId);
-    const city = meeting ? await ctx.db.get("cities", meeting.cityId) : null;
+    const seats = meeting ? (await seatedAt(ctx.db, meeting)).length : 0;
     const lead = up.find((row) => row.kind === "decision");
     // When every flyer was held, the run is still over: the meeting is up with no flyers, and says what was held and why.
     await logStage(ctx, meetingId, "posted");
     await ctx.db.patch("meetings", meetingId, {
       status: "posted",
       flyers: up.length,
-      // Every flyer has one tab per seat.
-      tabs: up.length * (city?.seats ?? 0),
+      // Every flyer has one tab for each member seated on the meeting's day.
+      tabs: up.length * seats,
       lead: lead ? { headline: lead.headline, outcomeWord: lead.outcome.word, ayes: lead.outcome.ayes, noes: lead.outcome.noes } : undefined,
     });
     // The flyers are up. Now a second speech model hears each quote on them, and the tabs say where it

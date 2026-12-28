@@ -3,6 +3,8 @@ import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { query, type QueryCtx } from "./_generated/server";
 import { clerkAgrees, plain } from "./checks";
+import { rosterOn, seatedOn } from "./reader";
+import { everyMember, seatedAt } from "./seated";
 import { internalQuery } from "./functions";
 import { machines } from "./machines";
 import { torn } from "./counts";
@@ -45,6 +47,14 @@ export const street = query({
         ),
       )
     ).flat();
+    // How many members were seated on each meeting's day. A meeting's stored count of tabs was made
+    // with the council's list as it stood when the meeting was read; the street counts one tab a
+    // flyer for each member seated that day.
+    const lists = new Map<Id<"cities">, Promise<Doc<"members">[]>>();
+    const seatsOn = async (meeting: Doc<"meetings">) => {
+      if (!lists.has(meeting.cityId)) lists.set(meeting.cityId, everyMember(ctx.db, meeting.cityId));
+      return rosterOn({ members: await (lists.get(meeting.cityId) as Promise<Doc<"members">[]>) }, meeting.date).length;
+    };
     return await Promise.all(
       [...posted, ...making].map(async (meeting) => {
         const city = await ctx.db.get("cities", meeting.cityId);
@@ -56,7 +66,7 @@ export const street = query({
           durationMs: meeting.durationMs,
           stage: stageOf(meeting),
           flyers: meeting.flyers,
-          tabs: meeting.tabs,
+          tabs: meeting.flyers * (await seatsOn(meeting)),
           torn: await torn.count(ctx, { namespace: meeting._id }),
           lead: meeting.lead ?? null,
         };
@@ -79,10 +89,8 @@ export const pole = query({
     if (!meeting || meeting.status === "waiting" || meeting.status === "failed") return null;
     const city = await ctx.db.get("cities", meeting.cityId);
     if (!city) return null;
-    const members = await ctx.db
-      .query("members")
-      .withIndex("by_city", (q) => q.eq("cityId", city._id))
-      .take(60);
+    // The members seated on the meeting's own day: they are who the pole lists and whose tabs it shows.
+    const members = await seatedAt(ctx.db, meeting);
     const flyers = await ctx.db
       .query("flyers")
       .withIndex("by_meeting", (q) => q.eq("meetingId", meeting._id))
@@ -90,7 +98,7 @@ export const pole = query({
     const up = flyers.filter((flyer) => flyer.state.kind === "posted" || flyer.state.kind === "flagged");
     const views = await Promise.all(up.map((flyer) => flyerView(ctx, flyer, meeting, members)));
     return {
-      city: cityView(city),
+      city: cityView(city, members.length),
       meeting: meetingView(meeting),
       members: members.map((member) => ({ id: member.slug, name: member.name, lastName: member.lastName })),
       flyers: views,
@@ -192,8 +200,12 @@ const isUp = (flyer: Doc<"flyers">) => flyer.state.kind === "posted" || flyer.st
 async function tabPageOf(ctx: QueryCtx, row: Doc<"tabs">, flyer: Doc<"flyers">): Promise<TabPage | null> {
   const meeting = await ctx.db.get("meetings", row.meetingId);
   const city = meeting ? await ctx.db.get("cities", meeting.cityId) : null;
-  const member = await ctx.db.get("members", row.memberId);
-  if (!meeting || !city || !member) return null;
+  if (!meeting || !city) return null;
+  // A tab made for somebody who was not seated on the meeting's day is not a tab: it was made with
+  // the council's list of a later day.
+  const seated = await seatedAt(ctx.db, meeting);
+  const member = seated.find((candidate) => candidate._id === row.memberId);
+  if (!member) return null;
   return {
     tab: await tabView(ctx, row, member, meeting, flyer.voteAtMs),
     flyer: {
@@ -204,17 +216,18 @@ async function tabPageOf(ctx: QueryCtx, row: Doc<"tabs">, flyer: Doc<"flyers">):
       paper: flyer.paper,
       outcome: flyer.outcome,
     },
-    city: cityView(city),
+    city: cityView(city, seated.length),
     meeting: meetingView(meeting),
   };
 }
 
-const cityView = (city: Doc<"cities">) => ({
+/** A council as the pages get it. `seats`: for a meeting, the members seated on its day; otherwise the council's seats. */
+const cityView = (city: Doc<"cities">, seats: number = city.seats) => ({
   slug: city.slug,
   name: city.name,
   state: city.state,
   body: city.body,
-  seats: city.seats,
+  seats,
 });
 
 const meetingView = (meeting: Doc<"meetings">) => ({
@@ -400,11 +413,6 @@ export const scorecard = query({
 // name, by one member across meetings. Built from the functions above, so an agent is never told
 // anything a page would not show.
 
-const seated = (ctx: QueryCtx, cityId: Id<"cities">) =>
-  ctx.db
-    .query("members")
-    .withIndex("by_city", (q) => q.eq("cityId", cityId))
-    .take(60);
 
 /** "Flor Alvidrez (alvidrez), Kevin Flynn (flynn)": what to offer when a name fits nobody. */
 const roster = (members: Doc<"members">[]) => members.map((member) => `${member.name} (${member.slug})`).join(", ");
@@ -456,7 +464,8 @@ export const found = internalQuery({
         const meeting = await ctx.db.get("meetings", flyer.meetingId);
         const city = meeting ? await ctx.db.get("cities", meeting.cityId) : null;
         if (!meeting || !city) return null;
-        return { city: cityView(city), meeting: meetingView(meeting), flyer: await flyerView(ctx, flyer, meeting, await seated(ctx, city._id)) };
+        const members = await seatedAt(ctx.db, meeting);
+        return { city: cityView(city, members.length), meeting: meetingView(meeting), flyer: await flyerView(ctx, flyer, meeting, members) };
       }),
     );
     return hung.filter((one) => one !== null);
@@ -486,7 +495,8 @@ export const tabFor = internalQuery({
       const meeting = flyer ? await ctx.db.get("meetings", flyer.meetingId) : null;
       if (!flyer || !meeting) return { ok: false as const, problem: `There is no decision with the id "${givenFlyer ?? ""}". find_decisions and get_meeting give decision ids.` };
       if (!isUp(flyer)) return { ok: false as const, problem: whyNotUp(flyer) };
-      const members = await seated(ctx, meeting.cityId);
+      // The members seated on the day of that meeting: a decision has a tab for each of them and nobody else.
+      const members = await seatedAt(ctx.db, meeting);
       const member = whichMember(members, wanted ?? "");
       if (!member) return { ok: false as const, problem: `No one member of this council matches "${wanted ?? ""}". Its members are: ${roster(members)}.` };
       const tabs = await ctx.db
@@ -548,7 +558,8 @@ export const memberTabs = internalQuery({
     const exact = called((name) => name === plain(wantedCity));
     const [city, another] = exact.length > 0 ? exact : called((name) => plain(wantedCity).startsWith(name));
     if (!city || another) return { ok: false as const, problem: `There is no council for "${wantedCity}" here. The cities are: ${cities.map((one) => `${one.name} (${one.slug})`).join(", ")}.` };
-    const members = await seated(ctx, city._id);
+    // Anybody who sat on the council, now or earlier: their votes are on the meetings of their days.
+    const members = await everyMember(ctx.db, city._id);
     const member = whichMember(members, wantedMember);
     if (!member) return { ok: false as const, problem: `No one member of the ${city.name} ${city.body} matches "${wantedMember}". Its members are: ${roster(members)}.` };
     const posted = await ctx.db
@@ -556,7 +567,9 @@ export const memberTabs = internalQuery({
       .withIndex("by_status_date", (q) => q.eq("status", "posted"))
       .order("desc")
       .take(24);
-    const meetings = posted.filter((meeting) => meeting.cityId === city._id);
+    // The meetings of the days this member was seated. A tab made for them on any other day (with the
+    // council's list of a later day) is not theirs.
+    const meetings = posted.filter((meeting) => meeting.cityId === city._id && seatedOn(member, meeting.date));
     const theirs = (
       await Promise.all(
         meetings.map(async (meeting) => {
