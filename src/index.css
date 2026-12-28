@@ -19,6 +19,7 @@
 @import "./styles/votes.css";
 @import "./styles/congress.css";
 @import "./styles/going.css";
+@import "./styles/phone.css";
 
 @theme {
   /* The street is grey. The paper is the only thing with colour in it. */

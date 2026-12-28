@@ -1,6 +1,7 @@
 import { useMemo, useRef, type ReactNode } from "react";
 import type { FlyerView, Paper } from "../../convex/views";
 import { Mark, ThisOne } from "../find/Mark";
+import { SMALL_SCREEN, useMedia } from "../lib/media";
 import { Note } from "../notes/Note";
 import { TornHere } from "../pocket/TornHere";
 import { Older } from "../scene/Older";
@@ -62,6 +63,8 @@ export function Hung({
   const hung = useRef<HTMLDivElement>(null);
   const first = place === 0 && !long;
   useFit(hung, first, settled);
+  // On a phone the first one is set lower, so that its tabs are in the first screen.
+  const low = useMedia(SMALL_SCREEN) && place === 0;
 
   return (
     <div
@@ -106,7 +109,12 @@ export function Hung({
             <span>{top[1]}</span>
           </p>
           <div className="relative">
-            <WoodType as="h2" id={headlineId} className="toner">
+            <WoodType
+              as="h2"
+              id={headlineId}
+              className="toner"
+              height={low ? 0.24 : undefined}
+            >
               {headline}
             </WoodType>
             <Mark id={id} />

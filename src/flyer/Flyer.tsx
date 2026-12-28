@@ -3,6 +3,7 @@ import type { FlyerView, PoleView } from "../../convex/views";
 import { useTornCounts } from "../data/hooks";
 import { FlagButton } from "../flag/FlagButton";
 import { count, longDate } from "../lib/format";
+import { useMedia } from "../lib/media";
 import { useTornIds } from "../pocket/torn";
 import { caveatsOn } from "./caveats";
 import { Fringe } from "./Fringe";
@@ -37,6 +38,8 @@ export function Flyer({
   const [asked, setAsked] = useState(false);
   const torn = useTornIds();
   const counts = useTornCounts(pole.meeting.key);
+  // The narrowest phones have no line to spare for it on the first flyer, whose tabs are to be in sight.
+  const tight = useMedia("(width < 22.5rem)") && place === 0;
   const tornByAll = counts?.flyers[flyer.id] ?? 0;
   const next = cue ? nextToTake(flyer, torn, pole.takeFirst) : null;
   const takenHere = flyer.tabs.some((tab) => torn.has(tab.id));
@@ -95,7 +98,9 @@ export function Flyer({
                 : `File ${flyer.fileNumber}`}
             </a>
             .{" "}
-            {tornByAll > 0 && <>{count(tornByAll, "tab")} torn off so far. </>}
+            {tornByAll > 0 && !tight && (
+              <>{count(tornByAll, "tab")} torn off so far. </>
+            )}
             <FlagButton flyerId={flyer.id} />
           </p>
         </div>

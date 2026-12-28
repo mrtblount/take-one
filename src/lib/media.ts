@@ -16,6 +16,10 @@ export function useMedia(query: string): boolean {
   );
 }
 
+/** A phone, upright or on its side: the screens that src/styles/phone.css sets the first flyer closer for. */
+export const SMALL_SCREEN =
+  "(width < 48rem), (width < 900px) and (height < 500px)";
+
 /** For code that animates: true when the visitor has asked for less movement. */
 export const prefersStillness = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;

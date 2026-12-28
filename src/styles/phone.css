@@ -1,0 +1,513 @@
+/* A phone, held upright or on its side, and nothing at 900px or wider. Two things: what stands above the
+   first flyer is kept short enough that its votes and the top of its tabs are in the first screen, and
+   whatever can be pressed takes a finger. The rest of a phone's layout is with the parts it belongs to. */
+
+/* The first screen. The same two conditions are SMALL_SCREEN in src/lib/media.ts. */
+@layer components {
+  @media (width < 48rem), (width < 900px) and (height < 500px) {
+    /* Two rows a finger high: the name and the ways on, and the address. */
+    :root {
+      --sign-h: 84px;
+      --sign-kept: 46px;
+    }
+    .signs {
+      grid-template-rows: 40px 40px;
+      align-content: start;
+      padding-bottom: 4px;
+    }
+    .signs-address {
+      height: 40px;
+    }
+    .sign-plate {
+      gap: 2px;
+      padding-block: 3px 0;
+    }
+    .sign-plate:is(button)::after {
+      bottom: 10px;
+    }
+    .sign-label {
+      font-size: 11px;
+    }
+
+    /* What there is no room for over the first flyer. The sign that stays up has the same two lists,
+       under "Meeting" (or "Day") and "On pole", and its "Pick your state" is the same as the one here. */
+    .meeting > :is(.days, .decisions),
+    .welcome > .pick-state {
+      display: none;
+    }
+    .pole-name {
+      padding-top: 7px;
+    }
+    .pole-name + .beside {
+      padding-top: 7px;
+    }
+    .beside:has(> .beside-words > .meeting) {
+      padding-bottom: 14px;
+    }
+    .beside:has(.welcome) {
+      padding-block: 8px 12px;
+    }
+    .welcome {
+      gap: 7px;
+    }
+    .example {
+      margin-bottom: 10px;
+      font-size: min(24px, 6.1vw);
+    }
+    .note[data-of="flyer"][data-on="narrow"] {
+      margin: -9px 0 5px;
+      font-size: 26px;
+    }
+
+    /* The first flyer, set closer, with its headline in fewer lines (Hung.tsx) and its result smaller.
+       The ones under it are as they were. */
+    .hung:not([data-tucked]) {
+      .flyer-sheet {
+        padding-top: 14px;
+      }
+      .flyer-body {
+        gap: 9px 4.6cqi;
+        padding-top: 9px;
+      }
+      .flyer-gist {
+        font-size: 14.5px;
+        line-height: 1.22;
+      }
+      .flyer-file {
+        margin-top: 0.4em;
+      }
+      /* Congress has two lines more to say than a council does. */
+      .flyer-ours {
+        margin-top: 6px;
+        padding-top: 4px;
+        font-size: 14px;
+      }
+      .flyer-abstained {
+        margin-top: 0.3em;
+        font-size: 12.5px;
+      }
+      .flyer-sheet:has(> .flyer-ours) {
+        padding-bottom: 17px;
+      }
+    }
+  }
+
+  /* Upright, a tab's address is on two lines, each of them as high. */
+  @media (width < 48rem) {
+    :root:has(.sign-part[data-long]) {
+      --sign-h: 126px;
+    }
+    .signs:has([data-long]) {
+      grid-template-rows: 40px 82px;
+    }
+    .signs-address:has([data-long]) {
+      height: 82px;
+    }
+  }
+
+  /* On its side there is width for all of it on one. */
+  @media (640px <= width < 48rem) and (height < 500px) {
+    :root:has(.sign-part[data-long]) {
+      --sign-h: 84px;
+    }
+    .signs:has([data-long]) {
+      grid-template-rows: 40px 40px;
+    }
+    .signs-address:has([data-long]) {
+      height: 40px;
+    }
+    .signs-address:has([data-long]) ol:not(.sign-list *) {
+      flex-wrap: nowrap;
+    }
+    .signs-address:has([data-long]) .sign-part:not([data-long]) {
+      flex: none;
+    }
+  }
+
+  /* Whoever else is at the pole is counted beside its name, where it moves nothing down. */
+  @media (22.5rem <= width < 48rem) and (height >= 500px) {
+    .meeting > .people-here {
+      position: absolute;
+      top: 7px;
+      right: 14px;
+      display: grid;
+      align-content: center;
+      width: 7.4em;
+      height: 36px;
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.15;
+      text-align: right;
+    }
+  }
+
+  /* The narrowest phones. The first flyer also leaves out how many of its tabs are torn (Flyer.tsx). */
+  @media (width < 22.5rem) {
+    .beside {
+      font-size: 14px;
+    }
+    .sign-plate:is(button) {
+      padding-inline: 5px 15px;
+    }
+    .sign-plate:is(button)::after {
+      right: 4px;
+      width: 9px;
+      height: 6px;
+    }
+    .sign-value {
+      font-size: 12px;
+      letter-spacing: 0;
+    }
+  }
+
+  /* On its side: the sign on one line, and the words beside the paper as they are at a desk. */
+  @media (740px <= width < 900px) and (height < 500px) {
+    /* Not a tab's address, nor a whole sheet's. Those are longer, and keep the two rows. */
+    :root:not(:has(.sign-part[data-long], .signs-every[aria-current])) {
+      --sign-h: 48px;
+      --sign-kept: 48px;
+      .signs {
+        display: flex;
+        gap: 12px;
+        padding-block: 4px;
+      }
+      .signs-address {
+        flex: 1;
+        min-width: 0;
+      }
+      .signs-address ol:not(.sign-list *) {
+        width: fit-content;
+      }
+      .signs-more {
+        gap: 12px;
+        font-size: 13.5px;
+      }
+      .sign-plate:is(button) {
+        padding-inline: 8px 21px;
+      }
+      .sign-plate:is(button)::after {
+        right: 5px;
+      }
+      .sign-value {
+        font-size: 14.5px;
+        letter-spacing: 0;
+      }
+      .signs-roomy,
+      .sign-part + .sign-part .signs-words,
+      .signs-address ol:has(.sign-part + .sign-part) .signs-whole {
+        display: none;
+      }
+      .signs-address ol:has(.sign-part + .sign-part) .signs-short {
+        display: inline;
+      }
+    }
+    .scene {
+      --flyer-w: 490px;
+      --words: calc(100% - var(--flyer-w) - 24px);
+    }
+    .pole {
+      min-height: calc(100svh - var(--sign-h));
+      padding-top: 6px;
+      padding-left: calc(100% - var(--flyer-w) - 14px);
+    }
+    .pole > .beside {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--words);
+    }
+    .pole > .pole-name {
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      left: 0;
+      width: var(--words);
+      background: none;
+    }
+    .pole > .pole-name + .beside {
+      padding-top: 68px;
+    }
+    .pole-name .blade {
+      width: fit-content;
+    }
+    .pole-name .blade-body {
+      display: block;
+      margin: 0.3em 0 0;
+      font-size: 0.7em;
+    }
+    .walk-up ul {
+      row-gap: 20px;
+    }
+    .welcome .wood-line {
+      display: block;
+      font-size: 46px;
+      line-height: 0.92;
+      white-space: normal;
+    }
+  }
+
+  @media (width < 900px) {
+    @container flyer (width < 470px) {
+      .hung:not([data-tucked]) .stamp {
+        width: 31cqi;
+      }
+      .hung:not([data-tucked]) .flyer-count:not(.flyer-count-long) {
+        font-size: 19cqi;
+      }
+      .hung:not([data-tucked]) .flyer-count-long {
+        font-size: 13cqi;
+      }
+    }
+  }
+}
+
+/* The finger. Everything that can be pressed takes a press over 40 by 40 pixels, or as near to that as the
+   thing beside it allows. Where it can be, what grows is only the area: a pseudo-element with nothing in it,
+   or padding on words in a line, which moves none of the lines. Lists of links are set further apart. */
+@layer components {
+  @media (width < 900px) {
+    .signs-name a {
+      line-height: 40px;
+    }
+    .signs-more a {
+      padding-block: 13px 12px;
+    }
+    /* Out over the line round the address. */
+    .sign-plate:is(button)::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+    }
+    .sign-list :is(input, form button) {
+      height: 40px;
+    }
+    /* On the sheet of every vote it is the member's name that gives way, and not who votes. The sheet's
+       own list has the name in full. */
+    .signs:has(.signs-every[aria-current]) .sign-part {
+      &:nth-child(2) {
+        flex-shrink: 0;
+      }
+      &:last-child {
+        flex-shrink: 1;
+      }
+      .sign-plate {
+        padding-inline: 6px 17px;
+      }
+      .sign-plate::after {
+        right: 4px;
+        width: 10px;
+        height: 6px;
+      }
+      .sign-value {
+        font-size: clamp(11px, 3.6vw, 15.5px);
+        letter-spacing: 0;
+      }
+      @media (width < 22.5rem) {
+        .sign-plate {
+          padding-inline: 4px 13px;
+        }
+        .sign-plate::after {
+          right: 2px;
+        }
+      }
+    }
+
+    .pocket[data-empty]::before {
+      content: "";
+      position: absolute;
+      inset: -17px 0 0;
+    }
+
+    /* Words in a line. */
+    .beside-words p > a,
+    .street-words p > a,
+    .notice p > a,
+    .flyer-reasons a,
+    .loose-tab p > a,
+    .tally-headline {
+      position: relative;
+      padding-block: 13px;
+    }
+    /* The same, for those that would push their neighbours away. */
+    .loose-listen a,
+    .tally-day a,
+    .tally-months a {
+      margin-block: -12px;
+      padding-block: 12px;
+    }
+    /* Single words and short names, which are narrow too. */
+    .notes-switch,
+    .walk-up a,
+    .example a,
+    .flyer-yours button,
+    .day-plate:is(a),
+    .far-earlier > a,
+    .slip-foot :is(a, button),
+    .tray-actions :is(a, button) {
+      position: relative;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: var(--reach, -11px -7px);
+      }
+    }
+    .notes-switch {
+      --reach: -19px -7px -11px;
+    }
+    .walk-up a {
+      --reach: -22px -7px -6px;
+    }
+    .example a {
+      --reach: -6px -6px -10px;
+    }
+    .flyer-yours {
+      z-index: 2;
+      pointer-events: none;
+      button {
+        pointer-events: auto;
+        --reach: -22px -8px -3px;
+      }
+    }
+    /* On a wider sheet the way to say something is wrong is right above it, so it goes to the other side. */
+    @container flyer (min-width: 470px) {
+      .flyer:not([data-flipped]) .flyer-yours {
+        text-align: right;
+      }
+      .flyer[data-flipped] .flyer-yours button {
+        --reach: -9px -8px -3px;
+      }
+    }
+    .day-plate:is(a) {
+      --reach: -4.5px -5px;
+    }
+    .far-earlier .day-plate:is(a) {
+      --reach: -9px -7px;
+    }
+    .far-earlier > a {
+      --reach: 0 -7px -18px;
+    }
+    .slip-foot :is(a, button),
+    .tray-actions :is(a, button) {
+      --reach: 0 -7px;
+    }
+
+    /* The clerk's file and the way to say something is wrong are often on two lines, one under the other.
+       So they are set to the two sides, and the first reaches up over the words and the second down. */
+    .flyer-file a {
+      padding-block: 25px 1px;
+    }
+    .flyer-file .flag-button {
+      float: right;
+      margin-block: -4px -23px;
+      padding-block: 4px 23px;
+    }
+    /* Printed after the words, the count would otherwise be over the areas that reach down to it. */
+    .flyer-body > .toner {
+      position: relative;
+      z-index: 1;
+    }
+    .loose-tab .flag-button {
+      min-height: 40px;
+    }
+    .caveats:is(button) {
+      position: relative;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: -4px;
+      }
+    }
+    .together summary {
+      min-height: 42px;
+      align-content: center;
+    }
+    .together li:has(> details) {
+      padding-block: 0;
+    }
+    .held summary,
+    .tally-caveats summary {
+      position: relative;
+      padding-block: 9px 7px;
+    }
+    .time-tree summary,
+    .decisions summary {
+      padding-block: 10px 8px;
+    }
+
+    /* Fifty-six states, and the names under each decision. */
+    .pick a {
+      padding-block: 13px 9px;
+    }
+    .piles dd a {
+      min-width: 40px;
+      padding-block: 10px 9px;
+    }
+    .piles .box {
+      margin-top: 4px;
+    }
+    .tally-steps {
+      min-height: 40px;
+    }
+    .tally-caveats {
+      margin-top: 9px;
+    }
+
+    /* The poles further along. A flyer on the first of them is cut longer, to be as tall as a finger. Those
+       on the second are small because it is far off, so they stay small and hang further apart. */
+    .far-papers a::before {
+      inset: -1.5px -12px -1.5px -16px;
+    }
+    .far-pole:first-of-type .far-papers i,
+    .street-poles .far-papers i {
+      height: 38.5px;
+    }
+    .distance .far-pole:nth-of-type(2) .far-papers {
+      gap: 23px;
+      a::before {
+        inset: -11.5px -13px -11.5px -16px;
+      }
+    }
+    /* What is empty between the signs on one pole is not in front of the next one. */
+    .far-pole {
+      pointer-events: none;
+      a {
+        pointer-events: auto;
+      }
+    }
+    /* So many of them need a longer pole. */
+    .distance:has(.far-pole:first-of-type .far-papers li:nth-child(5)) {
+      min-height: 600px;
+    }
+    .distance:has(.far-pole:nth-of-type(2) .far-papers li:nth-child(5)) {
+      min-height: 640px;
+    }
+    .distance:has(.far-pole:first-of-type .far-papers li:nth-child(7)) {
+      min-height: 660px;
+    }
+    .distance:has(.far-pole:first-of-type .far-papers li:nth-child(9)) {
+      min-height: 735px;
+    }
+    .distance:has(.far-pole:nth-of-type(2) .far-papers li:nth-child(7)) {
+      min-height: 770px;
+    }
+    .distance:has(.far-pole:nth-of-type(2) .far-papers li:nth-child(9)) {
+      min-height: 860px;
+    }
+    .street-poles .far-pole:has(.far-papers li:nth-child(6)) {
+      min-height: 400px;
+    }
+    .street-poles .far-pole:has(.far-papers li:nth-child(8)) {
+      min-height: 455px;
+    }
+    .street-poles .far-pole:has(.far-papers li:nth-child(9)) {
+      min-height: 540px;
+    }
+    .far-earlier ul {
+      gap: 18px;
+      margin-block: 9px 13px;
+    }
+    .signpost :is(a, button) {
+      padding-block: 0.86em 0.74em;
+    }
+  }
+}

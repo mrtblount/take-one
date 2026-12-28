@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router";
 import { useGoToAnchor } from "../find/useGoToAnchor";
 import { count, longDate, shortDate, weekdayAndDay } from "../lib/format";
+import { SMALL_SCREEN, useMedia } from "../lib/media";
 import { Note, NotesSwitch } from "../notes/Note";
 import { Nothing } from "../pages/Nothing";
 import { Notice } from "../scene/Notice";
@@ -95,6 +96,8 @@ type HowProps = { place: Place; date: string; rollCalls: RollCall[] };
 
 /** Whose votes these are, what is on the pole, and where it is all copied from. */
 function HowTheyVoted({ place, date, rollCalls }: HowProps) {
+  // A phone has a note over the first flyer that says it.
+  const small = useMedia(SMALL_SCREEN);
   return (
     <div className="statement">
       <WoodType as="h1" height={0.54}>
@@ -102,7 +105,8 @@ function HowTheyVoted({ place, date, rollCalls }: HowProps) {
       </WoodType>{" "}
       {rollCalls.length > 0 && (
         <p>
-          <b>{howOften(rollCalls)}</b> Each flyer is one vote.{" "}
+          <b>{howOften(rollCalls)}</b>
+          {small ? " " : " Each flyer is one vote. "}
           {place.isState
             ? `Each tab is one of ${place.said}’s own members. Tear one to see who it is.`
             : `The tab is ${place.said}’s one member of the House, who can vote on some amendments and not on passing a bill.`}{" "}

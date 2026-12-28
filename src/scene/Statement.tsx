@@ -1,6 +1,7 @@
 import type { PoleSummary } from "../../convex/views";
 import { Note, NotesSwitch } from "../notes/Note";
 import { count, duration, weekdayAndDay } from "../lib/format";
+import { SMALL_SCREEN, useMedia } from "../lib/media";
 import { WoodType } from "../type/WoodType";
 
 type Props = {
@@ -16,6 +17,8 @@ type Props = {
 
 /** What happened, what is on the pole, and what a tab is. The same words at every meeting. */
 export function Statement({ meeting, city, flyers, held = 0, busy }: Props) {
+  // A phone has a note over the first flyer that says what a flyer is, and no line to spare to say it twice.
+  const small = useMedia(SMALL_SCREEN);
   return (
     <div className="statement">
       <WoodType as="h1" height={0.54}>
@@ -31,8 +34,10 @@ export function Statement({ meeting, city, flyers, held = 0, busy }: Props) {
                 ? `${flyers} of their ${count(flyers + held, "decision")} are on this pole.`
                 : `They made ${count(flyers, "decision")}.`}
             </b>{" "}
-            Each flyer is one. Each tab on it is one member&rsquo;s vote. Tear a
-            tab to hear them. <NotesSwitch />
+            {small
+              ? "Each tab is one member’s vote. Tear a tab to hear them. "
+              : "Each flyer is one. Each tab on it is one member’s vote. Tear a tab to hear them. "}
+            <NotesSwitch />
           </>
         )}
       </p>
