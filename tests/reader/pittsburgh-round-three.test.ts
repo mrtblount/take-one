@@ -10,7 +10,7 @@ import { readMeeting } from "../../convex/reader/index";
 import type { AgendaLine, Member, Reading, Word } from "../../convex/reader/index";
 import { nameIndex } from "../../convex/reader/names";
 import { tokenize } from "../../convex/reader/text";
-import { answers, filesOf, votersOf, withSwitchesOff } from "./helpers";
+import { answers, filesOf, votersOf } from "./helpers";
 
 const roster: Member[] = ["Adams", "Baker", "Clark", "Davis", "Evans"].map((name) => ({ id: name.toLowerCase(), name: `Pat ${name}`, lastName: name }));
 const everyone = roster.map((member) => member.id);
@@ -222,8 +222,7 @@ describe("a count that names its bill after it", () => {
     expect(announced("4 ayes and 1 no on 847. Motion passes.")).toMatchObject({ ayes: null, noes: null, byRef: [{ ref: "847", ayes: 4, noes: 1 }], result: "passed" });
     // A run of items: the ayes stay the count of the whole vote.
     expect(announced("5 ayes on items 6.1 through 6.9. Motion passes.")).toMatchObject({ ayes: 5, byRef: [], result: "passed" });
-    // (Two bills joined by "and" are being measured behind a switch as a list of two: pittsburgh-after-the-ten.test.ts.)
-    expect(withSwitchesOff(["TAKE_ONE_LIST_JOINED_BY_AND"], () => announced("5 ayes on bills 847 and 1190. Motion passes."))).toMatchObject({ ayes: 5, byRef: [] });
+    expect(announced("5 ayes on bills 847 and 1190. Motion passes.")).toMatchObject({ ayes: 5, byRef: [] });
     // "On all other bills" names no item.
     expect(announced("5 ayes on all other bills. Motion passes.")).toMatchObject({ ayes: 5, byRef: [] });
   });

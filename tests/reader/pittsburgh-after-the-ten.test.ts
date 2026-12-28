@@ -1,16 +1,23 @@
-// Eight candidate rules found after the ten of Pittsburgh's first half of 2026 were measured, tested on
-// made-up words. The council and its agenda are invented. None of the eight changes a studied meeting,
-// so each is behind a switch (convex/reader/switches.ts) until it has been measured on meetings nobody
-// may open. Each test reads the same words with the switch on, and with it off, which is main.
+// What came after the ten rules of Pittsburgh's first half of 2026, tested on made-up words. The
+// council and its agenda are invented.
+//
+// Two rules about "present" in a vote are in the reader. No studied meeting has an example of either:
+// each was behind a switch, and each alone turned four wrong votes right on meetings nobody may open
+// (eval/README.md, 2026-12-28).
+//
+// Six more were built and measured with them and are not in the reader, because none moved a figure
+// on any meeting, studied or unseen: one way of taking a vote after "present", and five forms of
+// tying a roll call to its bills. They are at the end of this file under "known, not handled". Those
+// tests assert what the reader does today, so each fails on the day its form is taken up. The code
+// that was measured is at the tag `measured/pittsburgh-after-the-ten`.
 
 import { describe, expect, it } from "vitest";
 import { readAnnouncement } from "../../convex/reader/announcement";
 import { readMeeting } from "../../convex/reader/index";
 import type { AgendaLine, Decision, Member, Reading, Word } from "../../convex/reader/index";
 import { nameIndex } from "../../convex/reader/names";
-import { SWITCHES } from "../../convex/reader/switches";
 import { tokenize } from "../../convex/reader/text";
-import { filesOf, votersOf, withSwitchesOff } from "./helpers";
+import { filesOf, votersOf } from "./helpers";
 
 const roster: Member[] = ["Adams", "Baker", "Clark", "Davis", "Evans"].map((name) => ({ id: name.toLowerCase(), name: `Pat ${name}`, lastName: name }));
 const everyone = roster.map((member) => member.id);
@@ -73,30 +80,13 @@ const noted = (reading: Reading, words: string) => votes(reading).some((rollCall
 const PARKS = ["2031-0975", "2031-1180", "2031-1181"];
 const STREETS = ["2031-0847", "2031-1190", "2031-1191"];
 
-const NOT_A_VOTE = "TAKE_ONE_PRESENT_IS_NOT_A_VOTE";
-const THEN_A_VOTE = "TAKE_ONE_PRESENT_THEN_A_VOTE";
-const PAST_SILENCE = "TAKE_ONE_PRESENT_THEN_A_VOTE_PAST_SILENCE";
-const SENT_BACK = "TAKE_ONE_SENT_BACK_IN_THE_LEAD";
-const STRAY_LAST = "TAKE_ONE_STRAY_READ_LAST";
-const PAPERS_IN_LEAD = "TAKE_ONE_PAPERS_IN_THE_LEAD";
-const REPORT_AFTER = "TAKE_ONE_REPORT_AFTER_THE_PAPERS";
-const JOINED_BY_AND = "TAKE_ONE_LIST_JOINED_BY_AND";
-
-describe("the switches themselves", () => {
-  it("are the eight named here, and each is on unless the environment turns it off", () => {
-    expect(Object.keys(SWITCHES).sort()).toEqual([NOT_A_VOTE, THEN_A_VOTE, PAST_SILENCE, SENT_BACK, STRAY_LAST, PAPERS_IN_LEAD, REPORT_AFTER, JOINED_BY_AND].sort());
-  });
-});
-
 describe("“present” in a vote is not a vote", () => {
   it("the count shows the vote when it needs him: “Mr. Evans, present.” and “5 ayes, 0 nos”", () => {
-    const text = `${parks} ${four} Mr. Evans, present. 5 ayes, 0 nos. ${passed}`;
-    const reading = read(text);
+    const reading = read(`${parks} ${four} Mr. Evans, present. 5 ayes, 0 nos. ${passed}`);
     expect(files(reading)).toEqual([PARKS]);
+    // Until 2026-12-28 he was stated as “present”, which no clerk of these councils records for a vote.
     expect(voteOf(reading.decisions[0], "evans")).toMatchObject({ vote: "aye", settledBy: "count" });
     expect(noted(reading, "“present” was heard where Evans's answer should be")).toBe(true);
-    // On main he is stated as “present”, which no clerk of these councils records for a vote.
-    expect(voteOf(withSwitchesOff([NOT_A_VOTE], () => read(text)).decisions[0], "evans")?.vote).toBe("present");
   });
 
   it("“here” is the same: “Mr. Evans? Here.” and “5 ayes”", () => {
@@ -119,15 +109,12 @@ describe("“present” in a vote is not a vote", () => {
   });
 
   it("does not hand the missing aye to a member who gave no answer", () => {
-    const text = `${parks} Mr. Adams? Aye. Mr. Baker? Aye. Ms. Clark? Aye. Mr. Davis? Mr. Evans, present. 4 ayes, 0 nos. ${passed}`;
-    const reading = read(text);
-    // One aye is missing and two members could have given it: both are blank.
+    const reading = read(`${parks} Mr. Adams? Aye. Mr. Baker? Aye. Ms. Clark? Aye. Mr. Davis? Mr. Evans, present. 4 ayes, 0 nos. ${passed}`);
+    // One aye is missing and two members could have given it: both are blank. While “present” counted
+    // as an answer that is not an aye, the aye went to the member who said nothing: a guess, and how
+    // one misheard word became six wrong votes in Pittsburgh 11970.
     expect(votersOf(reading.decisions[0], null)).toEqual(["davis", "evans"]);
-    // On main “present” counts as an answer that is not an aye, so the aye goes to the member who
-    // said nothing: a guess (it is how one misheard word became six wrong votes in Pittsburgh 11970).
-    const asOnMain = withSwitchesOff([NOT_A_VOTE], () => read(text));
-    expect(voteOf(asOnMain.decisions[0], "davis")).toMatchObject({ vote: "aye", settledBy: "count" });
-    expect(voteOf(asOnMain.decisions[0], "evans")?.vote).toBe("present");
+    expect(votersOf(reading.decisions[0], "aye")).toEqual(["adams", "baker", "clark"]);
   });
 
   it("a count of members abstaining can be his: “4 ayes, 1 abstention”", () => {
@@ -160,21 +147,15 @@ describe("“present” and then a vote, by the last member called", () => {
   const presentAye = `${parks} ${four} Mr. Evans, present. Aye.`;
 
   it("the vote is the answer: “Mr. Evans, present. Aye.” where no roll call of the meeting writes “President”", () => {
-    const text = `${presentAye} 5 ayes. ${passed}`;
-    const reading = read(text);
+    const reading = read(`${presentAye} 5 ayes. ${passed}`);
     expect(files(reading)).toEqual([PARKS]);
     expect(voteOf(reading.decisions[0], "evans")).toMatchObject({ vote: "aye", settledBy: "heard" });
     expect(votersOf(reading.decisions[0], "aye")).toEqual(everyone);
     expect(noted(reading, "is followed at once by a vote, and Evans is the last member called")).toBe(true);
-    // With this switch off the count still shows it (the rule above); with both off he is “present”.
-    expect(voteOf(withSwitchesOff([THEN_A_VOTE], () => read(text)).decisions[0], "evans")).toMatchObject({ vote: "aye", settledBy: "count" });
-    expect(voteOf(withSwitchesOff([THEN_A_VOTE, NOT_A_VOTE], () => read(text)).decisions[0], "evans")?.vote).toBe("present");
   });
 
-  it("also where no count is announced, which is where the count cannot do it", () => {
-    const text = `${presentAye} ${passed}`;
-    expect(voteOf(read(text).decisions[0], "evans")).toMatchObject({ vote: "aye", settledBy: "heard" });
-    expect(voteOf(withSwitchesOff([THEN_A_VOTE], () => read(text)).decisions[0], "evans")?.vote).toBeNull();
+  it("also where no count is announced, which is where the count could not have shown it", () => {
+    expect(voteOf(read(`${presentAye} ${passed}`).decisions[0], "evans")).toMatchObject({ vote: "aye", settledBy: "heard" });
   });
 
   it("a no is taken the same way: “Mr. Evans, present. No.” and “4 ayes, 1 no”", () => {
@@ -204,193 +185,72 @@ describe("“present” and then a vote, by the last member called", () => {
     expect(voteOf(reading.decisions[0], "evans")?.vote).toBeNull();
   });
 
-  it("past a member who gave no answer: taken with its own switch on, refused with it off", () => {
-    const text = `${parks} Mr. Adams? Aye. Mr. Baker? Aye. Ms. Clark? Aye. Mr. Davis? Mr. Evans, present. Aye. 4 ayes, 0 nos. ${passed}`;
-    const reading = read(text);
-    expect(voteOf(reading.decisions[0], "evans")).toMatchObject({ vote: "aye", settledBy: "heard" });
-    // Both sides were counted and the count is then complete without Davis.
-    expect(voteOf(reading.decisions[0], "davis")).toMatchObject({ vote: "absent", settledBy: "count" });
-    // Refused: the “Aye” could be Davis answering late, and one aye is missing for two members.
-    const careful = withSwitchesOff([PAST_SILENCE], () => read(text));
-    expect(votersOf(careful.decisions[0], null)).toEqual(["davis", "evans"]);
+  it("refuses: a member called before him gave no answer, and the “Aye” could be theirs", () => {
+    const reading = read(`${parks} Mr. Adams? Aye. Mr. Baker? Aye. Ms. Clark? Aye. Mr. Davis? Mr. Evans, present. Aye. 4 ayes, 0 nos. ${passed}`);
+    // One aye is missing for two members. Taking the “Aye” for Evans (and Davis as absent) was built
+    // and measured as well; it moved nothing on any meeting and could hand him another member's late
+    // answer, so it is not in the reader.
+    expect(votersOf(reading.decisions[0], null)).toEqual(["davis", "evans"]);
+    expect(noted(reading, "An answer (“Aye”) was heard")).toBe(true);
   });
 
-  it("changes nothing where the office is known from another roll call (the rule already in the reader)", () => {
-    const text = `${opening} ${parksReport} ${parksBills} ${ready} ${four} Mr. Evans, present. Aye. 5 ayes. ${passed}`;
-    const reading = read(text);
+  it("changes nothing where the office is known from another roll call (the rule of the ten)", () => {
+    const reading = read(`${opening} ${parksReport} ${parksBills} ${ready} ${four} Mr. Evans, present. Aye. 5 ayes. ${passed}`);
     expect(noted(reading, "is taken as the office in the clerk's call")).toBe(true);
+    expect(noted(reading, "is followed at once by a vote")).toBe(false);
     expect(voteOf(reading.decisions[0], "evans")).toMatchObject({ vote: "aye", settledBy: "heard" });
-    expect(withSwitchesOff([THEN_A_VOTE, NOT_A_VOTE, PAST_SILENCE], () => read(text)).decisions[0].votes).toEqual(reading.decisions[0].votes);
   });
 });
 
-describe("a bill sent back by a vote by voice, named again just before the roll is asked for", () => {
-  const heard = `${opening} ${parksReport} ${parksBills} You have heard the reading and title of the bills. Is there any discussion on the bill?`;
-  const toTheRoll =
-    "Thank you, Councilwoman. Is there any further discussion on the bills before us this morning? Seeing no further discussion, the bill is now ready for final action. All in favor of the passage of the bill will vote aye when their name is called. Those opposed will vote no. Would the clerk please take the roll?";
-
-  it("does not name what the roll call is on: “…All those in favor say aye. Aye. Bill 1180 is held.”", () => {
-    const text = `${heard} I would like to make a motion to hold Bill 1180 for one week. Second. All those in favor say aye. Aye. Bill 1180 is held. ${toTheRoll} ${allAye} 5 ayes. ${passed}`;
-    const reading = read(text);
-    expect(files(reading)).toEqual([["2031-0975", "2031-1181"]]);
-    expect(noted(reading, "2031-1180 was sent back or put off before the roll call")).toBe(true);
-    // On main the held bill is the one bill stated, and the two that passed are lost.
-    expect(files(withSwitchesOff([SENT_BACK], () => read(text)))).toEqual([["2031-1180"]]);
-  });
-
-  it("the vote by voice may be asked for with “signify by saying aye”", () => {
+// Five forms of tying a roll call to its bills. A rule for each was written, tested on these words and
+// measured by itself on 46 meetings nobody has opened: none moved a figure there, and none changes a
+// studied meeting, so there is nothing to say that any of them is right, and they are not in the
+// reader. Each test states what the reader does today and, in its comment, what the measured rule did.
+// The rules are at the tag `measured/pittsburgh-after-the-ten`, to be taken up when a meeting shows a form.
+describe("known, not handled: five forms that were measured and left out", () => {
+  it("a bill sent back by a vote by voice, named again just before the roll is asked for, is taken as what the roll call is on", () => {
+    const heard = `${opening} ${parksReport} ${parksBills} You have heard the reading and title of the bills. Is there any discussion on the bill?`;
+    const toTheRoll =
+      "Thank you, Councilwoman. Is there any further discussion on the bills before us this morning? Seeing no further discussion, the bill is now ready for final action. All in favor of the passage of the bill will vote aye when their name is called. Those opposed will vote no. Would the clerk please take the roll?";
     const reading = read(`${heard} I would like to make a motion to hold Bill 1180 for one week. Second. All in favor signify by saying aye. Aye. Bill 1180 is held. ${toTheRoll} ${allAye} 5 ayes. ${passed}`);
-    expect(files(reading)).toEqual([["2031-0975", "2031-1181"]]);
+    // The measured rule: a bill sent back by a vote by voice ("say aye" or "saying aye" after the
+    // motion) does not name the roll call from the words before it, and the two that passed are stated.
+    expect(files(reading)).toEqual([["2031-1180"]]);
   });
 
-  it("refuses: no vote by voice was taken, so this roll call may be the vote on holding it", () => {
-    const text = `${heard} I would like to make a motion to hold Bill 1180 for one week. Second. The clerk will take the roll on the motion to hold Bill 1180. ${allAye} 5 ayes. The motion carries.`;
-    expect(files(read(text))).toEqual([["2031-1180"]]);
-    expect(files(read(text))).toEqual(files(withSwitchesOff([SENT_BACK], () => read(text))));
-  });
-
-  it("refuses: the motion to hold it failed", () => {
-    const reading = read(`${heard} I would like to make a motion to hold Bill 1180 for one week. Second. All those in favor say aye. Aye. Opposed? No. The motion fails. ${toTheRoll} ${allAye} 5 ayes. ${passed}`);
-    expect(files(reading)).toEqual([PARKS]);
-  });
-});
-
-describe("a stray bill read last among a committee's bills", () => {
-  const strayLast = parksBills.replace("And Bill 1181, ordinance vacating the alley behind Juniper Street.", "And Bill 1302, ordinance supplementing the parking code for the Wharf District.");
-
-  it("is left out, and the committee's bills are still the vote", () => {
-    const text = `${opening} ${papers} ${toReports} ${parksReport} ${strayLast} ${ready} ${allAye} 5 ayes. ${passed}`;
-    expect(files(read(text))).toEqual([["2031-0975", "2031-1180"]]);
-    // On main the stray, once left out, counts as another item named after the batch, and nothing is stated.
-    expect(files(withSwitchesOff([STRAY_LAST], () => read(text)))).toEqual([]);
-  });
-
-  it("also when the committee's own report was not caught", () => {
-    const unheard = parksReport.replace("presents Bill 1201,", "presents the 1201,");
-    expect(files(read(`${opening} ${papers} ${toReports} ${unheard} ${strayLast} ${ready} ${allAye} 5 ayes. ${passed}`))).toEqual([["2031-0975", "2031-1180"]]);
-  });
-
-  it("refuses: another item is named after the stray by its whole number", () => {
-    const reading = read(`${opening} ${papers} ${toReports} ${parksReport} ${strayLast} Thank you. I would like to speak to Bill 2031-1303 as well. ${ready} ${allAye} 5 ayes. ${passed}`);
+  it("a stray bill read last among a committee's bills leaves the roll call tied to nothing", () => {
+    const strayLast = parksBills.replace("And Bill 1181, ordinance vacating the alley behind Juniper Street.", "And Bill 1302, ordinance supplementing the parking code for the Wharf District.");
+    const reading = read(`${opening} ${papers} ${toReports} ${parksReport} ${strayLast} ${ready} ${allAye} 5 ayes. ${passed}`);
+    // The measured rule: the stray, once left out of the batch, is not then "another item named
+    // after" it, and the committee's two bills that were read are stated.
     expect(files(reading)).toEqual([]);
     expect(noted(reading, "Another item was named after the one taken up before this roll call")).toBe(true);
   });
-});
 
-describe("papers named in the words that introduce a roll call", () => {
-  const short = "Is there a motion to waive the rules? So moved. Will the clerk please take the roll?";
-
-  it("are not voted on together: the roll call is on the one named last", () => {
-    const text = `${opening} Councilman Pat Davis presents Bill 1301 and Bill 1302. ${short} ${allAye} 5 ayes. ${passed}`;
-    expect(files(read(text))).toEqual([["2031-1302"]]);
-    expect(files(withSwitchesOff([PAPERS_IN_LEAD], () => read(text)))).toEqual([["2031-1301", "2031-1302"]]);
+  it("papers named in the words that introduce a roll call are stated together", () => {
+    const reading = read(`${opening} Councilman Pat Davis presents Bill 1301 and Bill 1302. Is there a motion to waive the rules? So moved. Will the clerk please take the roll? ${allAye} 5 ayes. ${passed}`);
+    // The measured rule: papers are not voted on together there either, and only the one named last is stated.
+    expect(files(reading)).toEqual([["2031-1301", "2031-1302"]]);
   });
 
-  it("refuses: one paper named is what the roll call is on, as before", () => {
-    expect(files(read(`${opening} Councilman Pat Davis presents Bill 1302. ${short} ${allAye} 5 ayes. ${passed}`))).toEqual([["2031-1302"]]);
+  it("a committee's report presented after the papers, with none of its bills heard: the paper read last is stated", () => {
+    const unheard = parksReport.replace("presents Bill 1201,", "presents the 1201,");
+    // The recording is poor where the committee's bills are read: no number and no whole title.
+    const lostBills = "Resolution for the boats of the harbor. And the ordinance on the alley.";
+    const reading = read(`${opening} ${papers} ${toReports} ${unheard} ${lostBills} ${ready} ${allAye} 5 ayes. ${passed}`);
+    // The measured rule: the report's formula between the last paper and the roll call ("Report of",
+    // or "reported to", "Committee on" a committee that has a report line on this agenda) means the
+    // roll call is on that committee's bills, which the words do not show, and nothing is stated.
+    expect(files(reading)).toEqual([["2031-1303"]]);
   });
 
-  it("refuses: a committee's bill is named with the paper", () => {
-    const text = `${opening} We will take Bill 1301 and Bill 975 together. Will the clerk please take the roll? ${allAye} 5 ayes. ${passed}`;
-    expect(files(read(text))).toEqual([["2031-1301", "2031-0975"]]);
-  });
-
-  it("refuses: an agenda with no committee's report says nothing about which bills are papers", () => {
-    const plain = agenda.filter((line) => line.matterType !== "Report");
-    const text = `${opening} Councilman Pat Davis presents Bill 1301 and Bill 1302. ${short} ${allAye} 5 ayes. ${passed}`;
-    expect(files(read(text, plain))).toEqual([["2031-1301", "2031-1302"]]);
-  });
-});
-
-describe("a committee's report presented after the papers, with none of its bills heard", () => {
-  const unheard = parksReport.replace("presents Bill 1201,", "presents the 1201,");
-  // The recording is poor where the committee's bills are read: no number and no whole title.
-  const lostBills = "Resolution for the boats of the harbor. And the ordinance on the alley.";
-  const finalVoteToday =
-    "This one requires a final vote today, because the term on the board begins before our next regular meeting, and so with the consent of the members we will take it up now and not send it to committee. Is there any discussion? Seeing none, the bill is now ready for final action. All in favor of the passage of the bill will vote aye when their name is called. Those opposed will vote no. Would the clerk please take the roll?";
-
-  it("the roll call is on that committee's bills, which the words do not show: the paper read last is not stated", () => {
-    const text = `${opening} ${papers} ${toReports} ${unheard} ${lostBills} ${ready} ${allAye} 5 ayes. ${passed}`;
-    const reading = read(text);
-    expect(files(reading)).toEqual([]);
-    expect(noted(reading, "A committee's report is presented after the bill read last before this roll call (“Report of the Committee on Parks")).toBe(true);
-    // On main the paper read last is stated as passed: a bill with no vote in the record.
-    expect(files(withSwitchesOff([REPORT_AFTER], () => read(text)))).toEqual([["2031-1303"]]);
-  });
-
-  it("the report is known by either end of its formula: “reported to Committee on Parks … with an affirmative recommendation”", () => {
-    const written = "Councilwoman Pat Adams presents the 1201, reported to Committee on Parks for May 5th, 2031, with an affirmative recommendation.";
-    expect(files(read(`${opening} ${papers} ${toReports} ${written} ${lostBills} ${ready} ${allAye} 5 ayes. ${passed}`))).toEqual([]);
-    const noReportWord = "Councilwoman Pat Adams presents the 1201, the Committee on Parks for May 5th, 2031, with an affirmative recommendation.";
-    expect(files(read(`${opening} ${papers} ${toReports} ${noReportWord} ${lostBills} ${ready} ${allAye} 5 ayes. ${passed}`))).toEqual([]);
-  });
-
-  it("one paper read alone before the report is not stated either", () => {
-    const text = `${opening} Councilman Pat Davis presents Bill 1303, resolution appointing Dana Whitlock to the Library Board. ${toReports} ${unheard} ${lostBills} ${ready} ${allAye} 5 ayes. ${passed}`;
-    expect(files(read(text))).toEqual([]);
-    expect(files(withSwitchesOff([REPORT_AFTER], () => read(text)))).toEqual([["2031-1303"]]);
-  });
-
-  it("a paper named in the words that introduce the roll call, before the report is presented in them, is not stated", () => {
-    const text = `${opening} ${papers} Thank you. ${unheard} ${lostBills} Will the clerk please take the roll? ${allAye} 5 ayes. ${passed}`;
-    expect(files(read(text))).toEqual([]);
-    expect(files(withSwitchesOff([REPORT_AFTER], () => read(text)))).toEqual([["2031-1303"]]);
-  });
-
-  it("refuses: a roll call taken among the papers, with no report presented, is on the bill read last", () => {
-    expect(files(read(`${opening} ${papers} ${finalVoteToday} ${allAye} 5 ayes. ${passed}`))).toEqual([["2031-1303"]]);
-  });
-
-  it("refuses: “referred to the Committee on Parks” presents no report", () => {
-    expect(files(read(`${opening} ${papers} The first two will be referred to the Committee on Parks. ${finalVoteToday} ${allAye} 5 ayes. ${passed}`))).toEqual([["2031-1303"]]);
-  });
-
-  it("refuses: talk of a recommendation with no committee named", () => {
-    expect(files(read(`${opening} ${papers} This one received an affirmative recommendation from everybody I spoke to. ${finalVoteToday} ${allAye} 5 ayes. ${passed}`))).toEqual([["2031-1303"]]);
-  });
-
-  it("refuses: one of the committee's bills was heard, and the batch is that committee's", () => {
-    expect(files(read(`${opening} ${papers} ${toReports} ${unheard} Bill 975. ${ready} ${allAye} 5 ayes. ${passed}`))).toEqual([["2031-0975"]]);
-  });
-});
-
-describe("a count on two bills joined by “and”", () => {
-  const announced = (text: string) => readAnnouncement(tokenize(say(text)), nameIndex(roster), 0, 200)?.announcement;
-  // The recording is poor where the second bill is read: its number is not in the transcript.
-  const lost = `${opening} ${streetsReport} Bill 847, resolution renewing the contract for vehicle towing. Resolution setting fees for the launch. And Bill 1191, resolution accepting a donation of park benches. ${ready}`;
-  const evansAbstains = `${four} Mr. Evans, President. I have to abstain on Bill 847. Aye on all other bills.`;
-
-  it("is the count of each of the two", () => {
-    expect(announced("5 ayes on bills 847 and 1190. Motion passes.")).toMatchObject({
-      ayes: null,
-      byRef: [
-        { ref: "847", ayes: 5 },
-        { ref: "1190", ayes: 5 },
-      ],
-      result: "passed",
-    });
-    expect(withSwitchesOff([JOINED_BY_AND], () => announced("5 ayes on bills 847 and 1190. Motion passes."))).toMatchObject({ ayes: 5, byRef: [] });
-  });
-
-  it("so the clerk's count bill by bill names all the bills of the vote: “5 ayes on Bills 1190 and 1191. 4 ayes, 1 abstention on Bill 847.”", () => {
-    const text = `${lost} ${evansAbstains} 5 ayes on Bills 1190 and 1191. 4 ayes, 1 abstention on Bill 847. ${passed}`;
-    const reading = read(text);
-    expect(files(reading).flat().sort()).toEqual(STREETS);
-    expect(voteOf(reading.decisions.find((decision) => filesOf(decision).includes("2031-0847")) as Decision, "evans")).toMatchObject({ vote: "abstain", settledBy: "exception" });
-    expect(votersOf(reading.decisions.find((decision) => filesOf(decision).includes("2031-1190")) as Decision, "aye")).toEqual(everyone);
-    // On main the one bill with a count of its own is taken for the whole vote, and the two the
-    // clerk counted together are lost.
-    expect(files(withSwitchesOff([JOINED_BY_AND], () => read(text)))).toEqual([["2031-0847"]]);
-  });
-
-  it("refuses: a run of items, and “all other bills”, name no bill", () => {
-    expect(announced("5 ayes on items 6.1 through 6.9. Motion passes.")).toMatchObject({ ayes: 5, byRef: [] });
-    expect(announced("5 ayes on all other bills. Motion passes.")).toMatchObject({ ayes: 5, byRef: [] });
-  });
-
-  it("refuses: “and” before something that is not a bill number is no list, with the switch on or off", () => {
-    const text = "5 ayes on bill 847 and the motion passes.";
-    expect(announced(text)).toMatchObject({ ayes: 5, byRef: [] });
-    expect(announced(text)).toEqual(withSwitchesOff([JOINED_BY_AND], () => announced(text)));
+  it("a count on two bills joined by “and” is taken as the count of the whole vote", () => {
+    const announced = (text: string) => readAnnouncement(tokenize(say(text)), nameIndex(roster), 0, 200)?.announcement;
+    expect(announced("5 ayes on bills 847 and 1190. Motion passes.")).toMatchObject({ ayes: 5, byRef: [] });
+    // So where the clerk counts bill by bill, the one bill with a count of its own is taken for the
+    // whole vote and the two she counted together are lost. The measured rule read a list of two.
+    const lost = `${opening} ${streetsReport} Bill 847, resolution renewing the contract for vehicle towing. Resolution setting fees for the launch. And Bill 1191, resolution accepting a donation of park benches. ${ready}`;
+    const reading = read(`${lost} ${four} Mr. Evans, President. I have to abstain on Bill 847. Aye on all other bills. 5 ayes on Bills 1190 and 1191. 4 ayes, 1 abstention on Bill 847. ${passed}`);
+    expect(files(reading)).toEqual([["2031-0847"]]);
   });
 });
