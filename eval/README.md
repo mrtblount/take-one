@@ -1041,3 +1041,18 @@ with it; on the nine Denver meetings of the same months that are studied, 217 of
 215 with. Five of its nine changes turn a statement into no statement, and at least one of them
 refuses a real block. It was never deployed. It is reverted here and goes back to its author to be
 put behind switches and measured change by change, as Oakland's are.
+
+**2026-12-28, 05:15 Eastern. Where it stands, for the read-me.** Read from files by the reader on
+main (the one on the live site): the 38 meetings that nobody has opened give 954 of 1,056
+decisions found (Denver 531 of 559, Pittsburgh 196 of 220, Oakland 227 of 277), 10,034 of 11,233
+member votes right, 8 wrong, 224 blank, and 7 of 950 bills stated with no vote in the clerk's
+record. The 38 are the two sets of nine that were the mark before the locked run, nine fetched
+after it (eight Pittsburgh, one Denver), four of eight Oakland meetings of late 2025, and seven of
+eight Denver meetings of April to July 2026. Five meetings fetched to stay unseen were opened
+instead: Oakland 9376 (45 wrong votes in its total), Oakland 9433, 9412 and 9391 (Oakland's total
+was the weakest), and Denver 12714 (56 wrong votes in its total). The twelve that were the locked
+test, read again by this reader, give 386 of 393; that is not a test of anything. On the live site
+29 meetings were put up this night and each was scored against the clerk's record as the site
+itself read it: none has a wrong vote but Pittsburgh 12138, whose five are the record and the
+recording differing, and four have one calendar item stated that the record lists without votes.
+The Denver fault of 12714 is not fixed in this reader.
