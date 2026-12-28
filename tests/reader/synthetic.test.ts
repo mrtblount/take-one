@@ -286,6 +286,37 @@ describe("an answer flagged as unsure", () => {
     expect(reading.decisions[0].tally).toMatchObject({ ayes: 4, noes: 1, blank: 0 });
   });
 
+  it("is not taken as the missing aye while another member's answer went unheard and only the ayes were announced", () => {
+    // Denver 12987, 0:35:01, in small: Baker is called and nothing is heard; two speech models disagree about
+    // Clark's nay; three ayes are heard and the clerk announces four. The fourth aye may be Clark's answer, or
+    // Baker's, which nobody caught. It was Baker's.
+    const words = flag(say(`${lead} Adams? Aye. Baker? Clark? Nay. Davis? Aye. Evans? Aye. 4 ayes. 4 ayes. Item 2.1 has been adopted.`), 1, /^Nay\.$/);
+    const reading = readMeeting(words, roster, agenda);
+    const of = (id: string) => reading.decisions[0].votes.find((vote) => vote.memberId === id);
+    expect(of("clark")?.vote).toBeNull();
+    expect(of("baker")?.vote).toBeNull();
+    expect(votersOf(reading.decisions[0], "aye")).toEqual(["adams", "davis", "evans"]);
+    expect(votersOf(reading.decisions[0], "no")).toEqual([]);
+  });
+
+  it("is not taken as the missing aye either when it is a word that is no answer and another member went unheard", () => {
+    const words = say(`${lead} Adams? Aye. Baker? Clark? Right. Davis? Aye. Evans? Aye. 4 ayes. 4 ayes. Item 2.1 has been adopted.`);
+    const reading = readMeeting(words, roster, agenda);
+    const of = (id: string) => reading.decisions[0].votes.find((vote) => vote.memberId === id);
+    expect(of("clark")).toMatchObject({ vote: null, heard: "Right" });
+    expect(of("clark")?.blankReason).toMatch(/the missing aye may be this answer, or that of a member whose answer was not heard/);
+    expect(of("baker")?.vote).toBeNull();
+    expect(votersOf(reading.decisions[0], "aye")).toEqual(["adams", "davis", "evans"]);
+  });
+
+  it("is the missing aye, and so is the member not heard, when the count needs them both", () => {
+    const words = say(`${lead} Adams? Aye. Baker? Clark? Right. Davis? Aye. Evans? Aye. 5 ayes. 5 ayes. Item 2.1 has been adopted.`);
+    const reading = readMeeting(words, roster, agenda);
+    const of = (id: string) => reading.decisions[0].votes.find((vote) => vote.memberId === id);
+    expect(of("clark")).toMatchObject({ vote: "aye", settledBy: "count", heard: "Right" });
+    expect(of("baker")).toMatchObject({ vote: "aye", settledBy: "count" });
+  });
+
   it("is blank with a plain reason when no count was announced", () => {
     const words = flag(say(`${lead} Adams? Aye. Baker? Aye. Clark? Aye. Davis? Aye. Evans? Aye. Item 2.1 has been adopted.`), 2, /^Aye\.$/);
     const reading = readMeeting(words, roster, agenda);

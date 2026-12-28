@@ -235,36 +235,47 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
       completeWithout();
       fullWithout();
       notCalledAbsent(away);
-    } else if (short < u) {
+    } else if (short < u && q === 0) {
       // Fewer votes are missing than there are unclear answers: some of them are the missing votes, and
       // the words do not say which.
       for (const i of unclear) blank(i, `. The clerk announced ${said} and ${heard} were heard; more than one of the unclear answers could be the missing ${aMissing}.`);
-      completeWithout();
       notCalledAbsent(away);
-    } else if (short === u) {
-      // Exactly as many votes are missing as there are unclear answers: each of them is one.
+    } else if (short === u && q === 0) {
+      // Exactly as many votes are missing as there are unclear answers, and nobody else could have
+      // given them: each of them is one.
       for (const i of unclear) give(i, which, "count");
-      completeWithout();
       notCalledAbsent(away);
-    } else if (short <= u + q) {
-      // Members from whom nothing was heard are needed as well. Every unclear answer is one of the
-      // missing votes. A silent member is one of them when all are needed and no answer was heard on
-      // the other side; if any was, that answer may be the misheard one and the member may be away.
+    } else if (short < u + q) {
+      // More members could have given the missing votes than there are votes missing. Only one side was
+      // counted aloud, so an unclear answer may have been on the other side, and a missing vote may be
+      // that of a member whose answer was not heard at all. (Denver 12987, 0:35:01: "Cashman? Lewis? Nay."
+      // and "10 ayes" with nine heard. Two speech models disagreed about the nay, and it was read as the
+      // tenth aye. It was a nay; the tenth aye was the member not heard.) The words do not say who.
+      for (const i of unclear) blank(i, `. The clerk announced ${said} and ${heard} were heard; the missing ${aMissing} may be this answer, or that of a member whose answer was not heard.`);
+      for (const i of quiet) blank(i, `. The clerk announced ${said} and ${heard} were heard; more than one member could be the missing ${aMissing}.`);
+      // When members from whom nothing was heard are needed, the count cannot vouch for the other side.
+      if (short > u) unconfirmed(opposite);
+      notCalledAbsent(away);
+    } else if (short === u + q) {
+      // Every member whose answer is open is needed to make the count: each unclear answer is one of the
+      // missing votes. A silent member is one of them when no answer was heard on the other side; if any
+      // was, that answer may be the misheard one and the member may be away.
       for (const i of unclear) give(i, which, "count");
-      const allNeeded = short === u + q;
       for (const i of quiet) {
-        if (allNeeded && o === 0) give(i, which, "count");
-        else if (allNeeded) blank(i, `. The clerk announced ${said} and ${heard} were heard. The missing ${aMissing} may be this member's, or an answer heard as ${other === "aye" ? "an aye" : "a no"} may have been misheard.`);
-        else blank(i, `. The clerk announced ${said} and ${heard} were heard; more than one member could be the missing ${aMissing}.`);
+        if (o === 0) give(i, which, "count");
+        else blank(i, `. The clerk announced ${said} and ${heard} were heard. The missing ${aMissing} may be this member's, or an answer heard as ${other === "aye" ? "an aye" : "a no"} may have been misheard.`);
       }
-      unconfirmed(opposite);
+      if (q > 0) unconfirmed(opposite);
       notCalledAbsent(away);
     } else if (short <= u + q + o) {
       // Even with every uncertain member the count is short, so an answer on the other side was misheard.
       // An unclear answer is one of the missing votes. A member who may not have answered at all is one
       // of them only if every other possibility is needed too.
       const everyoneNeeded = short === u + q + o;
-      for (const i of unclear) give(i, which, "count");
+      for (const i of unclear) {
+        if (everyoneNeeded) give(i, which, "count");
+        else blank(i, `. The clerk announced ${said} and ${heard} were heard, so at least one answer was misheard; this answer may be one of the missing votes, or not.`);
+      }
       for (const i of quiet) {
         if (everyoneNeeded) give(i, which, "count");
         else blank(i, `. The clerk announced ${said} and ${heard} were heard, so at least one answer was misheard; this member may have given one of the missing votes, or none.`);
