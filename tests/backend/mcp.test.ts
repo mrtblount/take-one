@@ -13,7 +13,7 @@ type Street = Awaited<ReturnType<typeof seeded>>;
 type Sent = { status: number; headers: Headers; body: any };
 
 const NAMES = ["list_poles", "get_meeting", "find_decisions", "get_member_votes", "get_tab", "congress_votes", "congress_roll_call", "congress_member_votes", "congress_members"];
-const SERVER = { name: "take-one", title: "Take One", version: "1.1.0", websiteUrl: SITE };
+const SERVER = { name: "take-one", title: "Take One", version: "1.2.0", websiteUrl: SITE };
 const META = {
   "io.modelcontextprotocol/protocolVersion": NEWEST,
   "io.modelcontextprotocol/clientInfo": { name: "test", version: "1" },
@@ -705,6 +705,7 @@ describe("get_tab", () => {
       settled: "Heard: the member's answer, right after the clerk called their name.",
       answer: { heard: "Nay.", calledAs: "Gilmore", saidBy: "member" },
       quote: GILMORE_SAID,
+      quoteHeardAgain: null,
       audio: { url: expect.stringMatching(/^https:\/\/.+\/api\/storage\//), seconds: 12.3 },
       listenUrl: expect.stringMatching(/^https:\/\/denver\.granicus\.com\/player\/clip\/20606\?entrytime=\d+$/),
       shareUrl: `${SITE}/t/${gilmore._id}`,
@@ -721,6 +722,7 @@ describe("get_tab", () => {
       "How it was settled. Heard: the member's answer, right after the clerk called their name.",
       "In the roll call the clerk called “Gilmore”. The answer, as a speech model wrote it: “Nay.”",
       `Their words, as a speech model heard them: “${GILMORE_SAID}”`,
+      "No second speech model has heard these words yet.",
       "The clerk's own record has no, which agrees.",
       `Share page: ${SITE}/t/${gilmore._id}`,
       `The flyer: ${SITE}/pole/denver-13100#${street.raises}`,
@@ -768,6 +770,53 @@ describe("get_tab", () => {
     const watson = await call("get_tab", { decision: street.raises, member: "watson" });
     expect(watson.structuredContent.note).toBe(HEARD_TWO_WAYS);
     expect(watson.content[0].text.split("\n")).toContain(HEARD_TWO_WAYS);
+  });
+
+  it("gives both hearings where a second speech model wrote another word, and picks neither", async () => {
+    const { t, raises, tabOf } = await seeded();
+    const gilmore = await tabOf(raises, "gilmore");
+    const heardAgain = (differences: { at: number; words: number; heard: string }[], apart = false) =>
+      t.run((ctx) => ctx.db.patch(gilmore._id, { remark: { ...gilmore.remark!, heardAgain: { model: "elevenlabs/scribe-v2", listens: ["what it wrote"], differences, apart } } }));
+    const { call } = caller(t);
+    const lines = async () => {
+      const { content, structuredContent } = await call("get_tab", { tab: gilmore._id });
+      expect(mismatches(structuredContent, schemaOf("get_tab"))).toEqual([]);
+      // The quote is the first model's words whatever the second wrote.
+      expect(structuredContent.quote).toBe(GILMORE_SAID);
+      return { said: content[0].text.split("\n"), heard: structuredContent.quoteHeardAgain };
+    };
+
+    await heardAgain([]);
+    const same = await lines();
+    expect(same.heard).toEqual({ same: true, apart: false, differences: [] });
+    expect(same.said).toContain("A second speech model wrote the same words.");
+
+    // One word changed, one word added before "increase", and nothing written for the last word.
+    await heardAgain([{ at: 14, words: 1, heard: "growth" }, { at: 15, words: 0, heard: "big" }, { at: 17, words: 1, heard: "" }]);
+    const differs = await lines();
+    expect(differs.heard).toEqual({
+      same: false,
+      apart: false,
+      differences: [{ at: 14, printed: "gross", heard: "growth" }, { at: 15, printed: "", heard: "big" }, { at: 17, printed: "salary.", heard: "" }],
+    });
+    const from = differs.said.indexOf(`Their words, as a speech model heard them: “${GILMORE_SAID}”`);
+    expect(differs.said.slice(from + 1, from + 5)).toEqual([
+      "Where these words have “gross”, a second speech model wrote “growth”.",
+      "After “gross”, a second speech model also wrote “big”.",
+      "A second speech model wrote nothing for “salary.”.",
+      "The words given are the first model's. Neither is picked: the audio is the record.",
+    ]);
+
+    await heardAgain([], true);
+    const apart = await lines();
+    expect(apart.heard).toEqual({ same: false, apart: true, differences: [] });
+    expect(apart.said).toContain("A second speech model wrote this passage differently, in more than a third of its words. Neither is picked: the audio is the record.");
+  });
+
+  it("says nothing about a second hearing on a tab that prints no words", async () => {
+    const { content, structuredContent } = await caller(street.t).call("get_tab", { decision: street.raises, member: "Kevin Flynn" });
+    expect(structuredContent).toMatchObject({ quote: null, quoteHeardAgain: null });
+    expect(content[0].text).not.toContain("second speech model");
   });
 
   it("says how a vote was settled when it was not simply heard", async () => {

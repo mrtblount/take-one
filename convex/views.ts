@@ -24,6 +24,14 @@ export const paper = v.union(
 /** A word and when it is spoken, in milliseconds from the start of the clip. */
 export const timedWord = v.object({ w: v.string(), s: v.number(), e: v.number() });
 
+/**
+ * One place where a second speech model wrote something other than the printed words of a quote
+ * (quotes.ts). `at` is the first printed word it covers, counted from 0, and `words` how many. With no
+ * words, the second model heard something between two printed words, just before word `at`. `heard` is
+ * what it wrote there, and is empty when it wrote nothing for those words.
+ */
+export const difference = v.object({ at: v.number(), words: v.number(), heard: v.string() });
+
 /** One member's tab on one flyer. */
 export const tabView = v.object({
   id: v.string(),
@@ -45,7 +53,16 @@ export const tabView = v.object({
   clipMs: v.number(),
   // What the member said about this item, in their own words, with timings for word-by-word captions.
   remark: v.union(
-    v.object({ startMs: v.number(), endMs: v.number(), text: v.string(), words: v.array(timedWord) }),
+    v.object({
+      startMs: v.number(),
+      endMs: v.number(),
+      text: v.string(),
+      words: v.array(timedWord),
+      // What a second speech model made of the same seconds: the places where it wrote another word. No
+      // differences and not apart: it wrote the same words. `apart`: more than a third of the words
+      // differ, so no single word is pointed at. null: no second model has heard these words yet.
+      heardAgain: v.union(v.object({ differences: v.array(difference), apart: v.boolean() }), v.null()),
+    }),
     v.null(),
   ),
   // The roll-call moment: what was said, how the clerk called them, who said it, and where it falls in the clip.
@@ -237,6 +254,7 @@ export type FoundFlyer = Infer<typeof foundFlyer>;
 export type Score = Infer<typeof score>;
 export type Paper = Infer<typeof paper>;
 export type TimedWord = Infer<typeof timedWord>;
+export type Difference = Infer<typeof difference>;
 export type TabView = Infer<typeof tabView>;
 export type FlyerView = Infer<typeof flyerView>;
 export type PoleView = Infer<typeof poleView>;

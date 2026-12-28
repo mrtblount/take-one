@@ -56,12 +56,23 @@ function createPlayer() {
     );
   }
 
-  /** Plays a clip from its first word, stopping whatever was playing. */
-  function play(next: Clip) {
-    if (clip?.url === next.url) audio.currentTime = 0;
-    else audio.src = next.url;
+  /** Plays a clip from its first word, or from a moment in it, stopping whatever was playing. */
+  function play(next: Clip, fromMs = 0) {
+    const from = Math.max(0, fromMs);
+    if (clip?.url !== next.url) audio.src = next.url;
+    audio.currentTime = from / 1000;
+    // A clip that has not loaded yet may not keep the moment it was given, so it is given again when it has.
+    if (from > 0 && audio.readyState === 0) {
+      audio.addEventListener(
+        "loadedmetadata",
+        () => {
+          if (clip === next) audio.currentTime = from / 1000;
+        },
+        { once: true },
+      );
+    }
     clip = next;
-    ms = 0;
+    ms = from;
     start();
   }
 
