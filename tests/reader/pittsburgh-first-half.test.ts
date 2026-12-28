@@ -88,7 +88,13 @@ describe("the office in the clerk's call, written as “present”", () => {
   it("refuses: no other roll call of the meeting calls him by that office", () => {
     const plain = allAye.replace("Mr. Evans, President. Aye.", "Mr. Evans? Aye.");
     const reading = read(`${parks.replace("Mr. Evans, President? Here.", "Mr. Evans? Here.")} ${plain} 5 ayes. ${passed} ${next} ${streets} ${heardAsPresent} 4 ayes. ${passed}`);
-    expect(voteOf(reading.decisions[1], "evans")?.vote).toBe("present");
+    // This rule has nothing to go on and says nothing.
+    expect(votes(reading)[1].problems.some((problem) => problem.includes("is taken as the office in the clerk's call"))).toBe(false);
+    // Until 2026-12-28 he was then stated as “present”. “Present” in a vote is no vote
+    // (pittsburgh-after-the-ten.test.ts): four ayes were counted and four heard from the others, so
+    // the “Aye” after it is not taken as a fifth, and his vote is blank.
+    expect(voteOf(reading.decisions[1], "evans")?.vote).toBeNull();
+    expect(votersOf(reading.decisions[1], "aye")).toEqual(["adams", "baker", "clark", "davis"]);
   });
 
   it("refuses: in the opening roll call “present” is an answer", () => {
