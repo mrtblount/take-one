@@ -65,6 +65,9 @@ const DEVELOPMENT = [
   "oakland-9589",
   "oakland-9597",
   "oakland-9609",
+  // One of eight Oakland meetings of late 2025 fetched on 2026-12-28 to be scored and never studied. It was
+  // opened the same night because its total alone showed 45 wrong votes, 44 of them one member's.
+  "oakland-9376",
 ];
 
 function json<T>(...parts: string[]): T {
