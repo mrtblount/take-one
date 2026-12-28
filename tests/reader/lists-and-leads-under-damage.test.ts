@@ -194,3 +194,25 @@ describe("the item taken up before a roll call whose own words name nothing", ()
     expect(tied(reading)).toEqual(["31-0405"]);
   });
 });
+
+describe("a roll call whose own words name items in more than one place", () => {
+  const taken = "Council Member Greer, your motion to take a bill out of order. Thank you, Madam President. I move that Council Bill 31-0335 be taken out of order. Second. It has been moved and seconded. Madam Secretary, roll call on the motion to take Council Bill 31-0335 out of order to after the public hearing and vote on Council Bill 31-0370.";
+
+  it("is tied to the item its result names", () => {
+    // "The motion to take Council Bill 26-1843 out of order has passed."
+    const reading = read(`${opening} ${taken} ${calls} 7 ayes. 7 ayes. The motion to take Council Bill 31-0335 out of order has passed.`);
+    expect(tied(reading)).toEqual(["31-0335"]);
+  });
+
+  it("refuses: no result names an item, and the words do not say which of the two the motion acts on", () => {
+    // On main both bills were stated with this vote.
+    const reading = read(`${opening} ${taken} ${calls} 7 ayes. 7 ayes.`);
+    expect(tied(reading)).toEqual([]);
+    expect(notes(reading)).toContain("The words that say what this roll call is on name items in more than one place, and its result names none of them: the words do not say which the roll call is on.");
+  });
+
+  it("still reads items named together", () => {
+    const reading = read(`${opening} Council Member Greer, will you please put the bills on the floor for final passage? I move that the bills be placed upon final consideration and do pass. Second. It has been moved and seconded. Madam Secretary, roll call on Council Bills 31-0335 and 31-0370. ${calls} 7 ayes. 7 ayes.`);
+    expect(tied(reading)).toEqual(["31-0335", "31-0370"]);
+  });
+});

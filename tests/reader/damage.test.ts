@@ -106,6 +106,13 @@ const stated: { key: string; kind: string; trial: number; what: string; was: str
     was: "twelve noes were stated on 26-1708, postponed a minute before, along with 26-0502",
   },
   {
+    key: "denver-13100",
+    kind: "result not written",
+    trial: 2,
+    what: "“The motion to take Council Bill 261843 out of order has passed.” not written",
+    was: "the motion to take 26-1843 out of order “to after the public hearing and vote on Council Bills 1844 and 1845” was stated on those two bills as well",
+  },
+  {
     key: "denver-13041",
     kind: "result not written",
     trial: 17,
@@ -128,17 +135,4 @@ describe.runIf(stated.every((one) => have(one.key)))("accidents that put a vote 
       expect({ misplaced: result?.change.misplaced, wrong: result?.change.wrong, notRecorded: result?.change.notRecorded }).toEqual({ misplaced: [], wrong: [], notRecorded: [] });
     });
   }
-});
-
-describe.runIf(have("denver-13100"))("known, not fixed", () => {
-  it("denver-13100: other bills named in passing in a roll call's own words are stated with it when its result is lost", { timeout: 120_000 }, () => {
-    // "Madam Secretary, roll call on the motion to take Council Bill 1843 out of order to after the
-    // public hearing and vote on Council Bills 1844 and 1845." The result ("The motion to take Council
-    // Bill 26-1843 out of order has passed.") is what says the motion is on 1843 alone. Without it the
-    // reader ties all three. When this test fails because the two are no longer tied, the gap is closed:
-    // move the meeting up among the studied ones.
-    const [tally] = study(load("denver-13100"), ["result not written"], 3, null);
-    expect(tally.examples.map((example) => example.misplaced)).toEqual([["26-1844 at 0:40:45", "26-1845 at 0:40:45"]]);
-    expect(tally.wrong).toBe(0);
-  });
 });

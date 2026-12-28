@@ -656,6 +656,24 @@ function titledAt(tok: Tokens, index: AgendaIndex, from: number, to: number): st
   return found;
 }
 
+/** Words that may stand between two numbers named together: "Council Bills 1844 and 1845", "26-1348 through 26-1357". */
+const NAMED_TOGETHER = new Set(["and", "or", "through", "thru", "council", "series", "also", "plus", ...DOC_WORDS]);
+
+/**
+ * Whether the words "roll call on ..." before a roll call name items in more than one place: two of
+ * the numbers after "roll call on" have a word between them that does not just join them.
+ */
+function namedInTwoPlaces(tok: Tokens, refs: Ref[], from: number, to: number): boolean {
+  let on = -1;
+  for (let i = from; i + 2 < to; i++) if (tok.plain[i] === "roll" && tok.plain[i + 1] === "call" && tok.plain[i + 2] === "on") on = i + 3;
+  if (on < 0) return false;
+  const named = refs.filter((ref) => ref.at >= on);
+  for (let k = 0; k + 1 < named.length; k++) {
+    for (let i = named[k].to; i < named[k + 1].at; i++) if (!NAMED_TOGETHER.has(tok.plain[i]) && !/^\d/.test(tok.words[i].w)) return true;
+  }
+  return false;
+}
+
 /** Whether the words before a roll call say what it is on: "roll call on ...", "vote on ...", with something after the "on". */
 function saysWhatItIsOn(tok: Tokens, from: number, to: number): boolean {
   for (let i = from + 1; i + 1 < to; i++) {
@@ -978,6 +996,14 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       }
     } else {
       use = leadRefs.length > 0 ? leadRefs : announcedRefs;
+      // The roll call's own words say what it is on, and name items in more than one place of what
+      // they say: "roll call on the motion to take Council Bill 1843 out of order to after the public
+      // hearing and vote on Council Bills 1844 and 1845." The motion acts on one of those places and
+      // says the other in passing, and with no result that names an item the words do not say which.
+      if (announcedRefs.length === 0 && namedInTwoPlaces(tok, leadRefs, lead.from, lead.to)) {
+        why.push("The words that say what this roll call is on name items in more than one place, and its result names none of them: the words do not say which the roll call is on.");
+        return null;
+      }
     }
     use.forEach((ref, k) => {
       add(ref.lineIds, ref.kind === "agenda" ? "agenda-number" : "file-number", spanOf(words, ref.at, ref.to));
