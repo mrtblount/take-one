@@ -5,7 +5,6 @@
 // published"), a list of numbers read into the motion (a block vote), the consent calendar, and
 // last the item the meeting most recently took up. A roll call none of these reach is left unlinked.
 
-import { on } from "./switches";
 import type { AgendaLine, LinkHow, MotionKind, PutOff, RollCall, Span } from "./types";
 import { committeeSection, findHeadings, findReadings, findRefs, presentsOthers, undotted, type AgendaIndex, type Heading, type Ref } from "./agenda";
 import { countAt, resultIn } from "./announcement";
@@ -365,7 +364,7 @@ function findBlockList(
       // said straight after the one in doubt are in doubt with it for as long as the meeting names
       // their items elsewhere too. The first that nothing else names is the list again.
       let resume = j + 1;
-      while (on("TAKE_ONE_DOUBT_RUNS_ON")) {
+      for (;;) {
         let n = resume;
         while (n < to && (tok.plain[n] === "and" || tok.plain[n] === "or")) n++;
         const digits = n < to ? whole(n) : null;
@@ -456,7 +455,7 @@ function findBlockList(
     // clause, with no comma and no full stop between ("0335 is held for now", "0396. 0335 has a
     // hearing next week."): something is said about it, and what is not for this code to read. It is
     // in doubt, and is not listed.
-    if (on("TAKE_ONE_SAID_ABOUT_IS_IN_DOUBT") && cue >= 0 && run.length > 0) {
+    if (cue >= 0 && run.length > 0) {
       const last = run[run.length - 1];
       if (!last.piece && last.at === i - 1 && !tok.comma[i - 1] && !tok.end[i - 1] && !tok.dash[i - 1]) {
         const lines = onAgenda(last.digits);
@@ -1228,17 +1227,11 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     if (cued && cued.to >= lead.from - 60) {
       listAndNamed = true;
       const against = new Set([...cued.items.map((entry) => entry.lineId), ...cued.refused]);
-      let kept = leadRefs.filter((ref) => ref.kind === "file" && ref.at >= cued.from && !saidWithWhatItIs(tok, ref.at) && !ref.lineIds.some((lineId) => against.has(lineId)));
-      // A motion reads its items in the agenda's order, after the place where the list stopped as
-      // before it: a number named one by one that does not go on down the agenda from there is not
-      // one of the motion's.
-      if (on("TAKE_ONE_NAMED_GOES_ON_DOWN")) {
-        const placeOf = (lineId: string) => index.lines.findIndex((candidate) => candidate.id === lineId);
-        const listedTo = Math.max(-1, ...cued.items.map((entry) => placeOf(entry.lineId)));
-        const after = kept.filter((ref) => ref.lineIds.every((lineId) => placeOf(lineId) > listedTo));
-        const inOrder = inAgendaOrder(after.map((ref) => placeOf(ref.lineIds[0])));
-        kept = after.filter((_, position) => inOrder.has(position));
-      }
+      // (The agenda's order is not asked of these numbers. A guard that kept only those standing later
+      // on the agenda than everything the list reads was measured and left out: it refused six
+      // decisions on unseen meetings that are found and right without it. eval/README.md, 2026-12-28
+      // 06:45, and a test under "known, not fixed".)
+      const kept = leadRefs.filter((ref) => ref.kind === "file" && ref.at >= cued.from && !saidWithWhatItIs(tok, ref.at) && !ref.lineIds.some((lineId) => against.has(lineId)));
       leadRefs.length = 0;
       leadRefs.push(...kept);
     }
@@ -1636,7 +1629,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     // Not when something else is moved after the sentence that nominates: the roll call may be on that.
     const lastSaid = Math.max(lead.from, ...said.filter((one) => named.includes(one.id)).map((one) => one.to));
     let movedAfter = false;
-    for (let i = lastSaid; on("TAKE_ONE_NOMINATION_IS_THE_LAST_MOTION") && i + 1 < lead.to; i++) {
+    for (let i = lastSaid; i + 1 < lead.to; i++) {
       if ((tok.plain[i] === "i" && tok.plain[i + 1] === "move") || (tok.plain[i] === "motion" && tok.plain[i + 1] === "to") || (tok.plain[i] === "move" && tok.plain[i + 1] === "that")) movedAfter = true;
     }
     if (named.length === 1 && !movedAfter) {

@@ -1589,9 +1589,13 @@ for next week" is about 0395), there are no more than twelve of them, and the wo
 meeting from its opening roll call. A number after such words whose item the meeting names
 somewhere else is in doubt, because an item taken out of a block is named where it is taken out and
 the words before its number may be what does it here. Until now that ended the list. Now it costs
-that number, and what follows is judged by itself: Denver's items called out for comments are
-named before the block and voted in it, and one of those after a stray word had been costing every
-number after it.
+that number, and the list goes on: Denver's items called out for comments are named before the
+block and voted in it, and one of those after a stray word had been costing every number after it.
+(Corrected at 06:45. This paragraph said that what follows the number in doubt "is judged by
+itself", and the pull request said that each number an exclusion covers is left out if the meeting
+names it elsewhere. Neither was true of the code as merged: only the first number after the words
+was asked, and the numbers after it were read without being asked. "Setting aside 0395 and 0396",
+with both postponed before the block, left 0395 out and stated 0396. The note of 06:45 closes it.)
 
 *"The list is the whole reading", in one place.*
 
@@ -1735,29 +1739,74 @@ or when the vote that counted was to continue it and was taken after a roll call
 (Oakland 9540, 9597, 9412, 9578, 9622). These are not wrong votes and no figure shows them. They
 are being worked on.
 
-**2026-12-28, 06:35 Eastern. Four guards on the list rules of this morning, behind switches and not
-yet measured on meetings nobody has opened.** Looking back over what was merged, three ways were
-found, on made-up words, for a block to state an item the words leave in doubt. Two came in with
-this morning's changes and one is older. A fourth guard is for the nomination rule of 06:25. Each
-only takes statements away. They are on this branch (`cvx-9-denver-doubts`) with a switch each in
-`convex/reader/switches.ts`, on by default, and are not in the reader until the unseen meetings have
-been asked.
+**2026-12-28, 06:45 Eastern. Three guards on the list rules of this morning; a fourth measured and
+left out; and the risks that are known and not closed.** Looking back over what had been merged in
+the night, four ways were found, on made-up words, for a roll call to state an item the words leave
+in doubt. Two came in with this morning's changes, one is older, and one is in the nomination rule
+of 06:25. A guard was built for each, behind a switch, and each was measured by itself on every
+set of meetings nobody has opened:
 
-| switch | what was stated | what the guard does |
+| the guard | what was stated without it | on unseen meetings |
 | --- | --- | --- |
-| `TAKE_ONE_DOUBT_RUNS_ON` | "0415, setting aside 0395 and 0396, 0335", both items postponed before the block: 0395 was left out as in doubt and **0396 was stated with the block**. Only the first number after words was asked whether the meeting names it elsewhere. New with "the list reads on" (06:10) | the numbers said straight after one in doubt are in doubt with it for as long as the meeting names their items elsewhere too |
-| `TAKE_ONE_SAID_ABOUT_IS_IN_DOUBT` | "0396, 0335 is held for now, 0370" and "0396. 0335 has a hearing next week.": **0335 was stated with the block**, and the list ended after it. Older than this morning: a number already read stayed read | a number with words straight after it that carry on its own clause, with no comma, full stop or "and" between, is in doubt and is not listed |
-| `TAKE_ONE_NAMED_GOES_ON_DOWN` | a list that stops at words it does not read past, then numbers named one by one, one of which stands earlier on the agenda than where the list stopped: **it was tied beside the list**. New with "the list and the numbers named one by one" (06:10) | a number named one by one is tied beside the list only when it goes on down the agenda from where the list stopped |
-| `TAKE_ONE_NOMINATION_IS_THE_LAST_MOTION` | a nomination, then "I move that we excuse Council Member Evans", then a roll call: **the roll call was tied to the nomination** | not when something else is moved after the sentence that nominates |
+| doubt runs on | "0415, setting aside 0395 and 0396, 0335", both items postponed before the block: 0395 was left out as in doubt and **0396 was stated with the block**. Only the first number after the words was asked whether the meeting names it elsewhere. New with "the list reads on" (06:10) | nothing moves. In. |
+| a number with words about it is in doubt | "0396, 0335 is held for now, 0370" and "0396. 0335 has a hearing next week.": **0335 was stated with the block**, and the list ended after it. Older than this morning: a number already read stayed read | nothing moves. In. |
+| a nomination is the last motion | a nomination, then "I move that we excuse Council Member Evans", then a roll call: **the roll call was tied to the nomination** | nothing moves. In. |
+| a number named one by one goes on down the agenda | a list that stops at words it does not read past, then numbers named one by one, one of which stands earlier on the agenda than where the list stopped: **it was tied beside the list**. Wider since "the list and the numbers named one by one" (06:10) | the seven Denver meetings go from 322 to 316 of 329 decisions found and from 4,043 to 3,965 votes right, with 2 wrong and 0 bills stated with no vote either way. Out. |
 
-None of the four shapes is in any of the 46 studied meetings: with all four on, and with all four
-off, the table is the same row for row (1,499 of 1,516 decisions found, 15,191 votes right, 9
-wrong, 465 blank). Under damage they are not free: on the twenty Denver meetings, 7,150 accidents
-to a list or a lead, rows lost go from 571 to 601, with no vote made wrong and the same 6 bills
-stated with no vote before and after. The thirty are mostly a filler or a stray word put after a
-number with no comma, which now takes that number with it. Whether a speech model leaves a comma
-out after a number often enough to cost rows on real meetings is what the unseen sets will say.
+The three that are in now read as follows. The numbers said straight after a number in doubt are in
+doubt with it for as long as the meeting names their items elsewhere too; the first that nothing
+else names is the list again. A number of an announced list with words straight after it that
+carry on its own clause, with no comma, no full stop and no "and" between, is not listed, and the
+roll call says so. And a roll call is on the agenda's nomination or election only when nothing else
+is moved on the floor after the sentence that nominates.
+
+*The fourth, and why it is out.* It refused six decisions on unseen Denver meetings that are found
+and right without it, and no wrong vote or unrecorded bill went away for the refusal. It is "the
+list is the whole reading" again in small (06:10). As built it took "where the list stopped" to be
+the last place on the agenda the list reads, so it also refused a number named one by one that
+stands between two of the list's own numbers: one the list reader could not make out and the
+number reader could. Those six are probably that; the meetings are unseen, so this is the guard's
+logic speaking and not a finding. A guard that asked the agenda's order of the two readings
+together, by where each number stands in the words, would refuse only a number that breaks the
+order of its neighbours. It has not been built or measured. Until it is, the hole stays written
+down: `known, not fixed` at the end of `tests/reader/lists-and-leads-under-damage.test.ts`.
+
+*What the three cost.* On the 46 studied meetings nothing: the table is the same row for row with
+and without them (1,499 of 1,516 decisions found, 15,191 of 15,850 votes right, 9 wrong, 465
+blank). On every unseen set nothing. Under damage they are not free: on the twenty Denver meetings,
+7,150 accidents to a list or a lead, rows lost go from 571 to 595, with no vote made wrong and the
+same 6 bills stated with no vote before and after. The twenty-four are a filler or a stray word put
+after a number with no comma, which now takes that number with it. A speech model that left the
+comma out after a list number would do the same; on the unseen meetings none has.
+
+*Risks that are known and not closed.* For whoever reads this code next:
+
+1. **Reading on rests on two lists of words.** An announced list goes on past words when none of
+   them is in `SAYS_NO` or `TAKES_OUT`. An exclusion said in words that are on neither list, before
+   numbers the meeting names nowhere else, is read as part of the block. No meeting read so far
+   does this.
+2. **"Named somewhere else" is only as good as the number reader.** An item that was taken out of a
+   block and is named only by its title, or by a number the transcript garbled, counts as not
+   named, and its number after a stray word is read into the block.
+3. **A member established as away is not a possible owner of a vote a count is short of.** If she
+   comes back and her name is then lost, and exactly one other member's vote is open, that member is
+   given the vote. This is as it was before the night; the rule of 05:40 made the set of members so
+   excluded smaller, not empty.
+4. **A president called only by her title** is covered when "President? Aye." is read as a call in
+   two roll calls or more (06:10). If her calls are never read as calls ("Madam President, aye." in
+   one sentence, every time), the member named in no roll call is again not a possible owner, and
+   the exchange of Denver 12691 can happen again. Where she is covered she is blank all meeting: 18
+   decisions in 12691. Giving her those votes was not built, because a member who answers her own
+   name with "Madam President, aye" would then have her vote given to the president.
+5. **Seven of the night's rules are one meeting's case each:** the series said again, many numbers
+   run together, a series said with its number, a member named in no roll call (06:10), and the
+   three single roll calls (06:25). Each fires in no meeting that nobody has studied, so nothing
+   has yet said they are rules and not patches.
+6. **The hole of the fourth guard above:** a number named one by one, out of the agenda's order, is
+   tied beside the list.
+7. **A step that fills votes from the size of the room** is parked, not merged (05:40, branch
+   `cvx-9-room-counted-parked`). It rests on nobody leaving while another arrives.
+
 The tests on made-up words are in `tests/reader/lists-and-leads-under-damage.test.ts` and
-`tests/reader/denver-single-roll-calls.test.ts`; each test that states a guard fails with its
-switch off. The note about a block's part no longer names a number that was heard and left out for
-a reason, or heard after the place where the list stopped.
+`tests/reader/denver-single-roll-calls.test.ts`. The note about a block's part no longer names a
+number that was heard and left out for a reason, or heard after the place where the list stopped.
