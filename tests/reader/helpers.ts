@@ -39,3 +39,21 @@ export function filesOf(decision: Decision): string[] {
 export function decisionsOf(reading: Reading, rollCall: number): Decision[] {
   return reading.decisions.filter((decision) => decision.rollCall === rollCall);
 }
+
+/**
+ * Run `read` with the named measurement switches of convex/reader/switches.ts turned off, and put the
+ * environment back. The reader asks the environment each time it reads, so this shows the reading
+ * without a rule that is still being measured.
+ */
+export function withSwitchesOff<T>(names: string[], read: () => T): T {
+  const before = names.map((name) => process.env[name]);
+  for (const name of names) process.env[name] = "off";
+  try {
+    return read();
+  } finally {
+    names.forEach((name, at) => {
+      if (before[at] === undefined) delete process.env[name];
+      else process.env[name] = before[at];
+    });
+  }
+}

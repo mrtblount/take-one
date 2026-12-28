@@ -5,6 +5,7 @@ import { countLabel } from "./answers";
 import { tryCall } from "./calls";
 import type { NameIndex } from "./names";
 import type { Counts } from "./count";
+import { on } from "./switches";
 import { isNumeric, sentenceEnd, smallNumber, spanOf, textOf, type Tokens } from "./text";
 
 type CountLabel = "ayes" | "noes" | "abstain" | "excused" | "absent" | "present";
@@ -215,7 +216,9 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
           // 258, 259, 261, and 262." A list is numbers each followed by a comma or the end of the
           // sentence, with "and" allowed between them. "On items 6.1 through 6.9" is a run, and is not
           // read here.
-          const item = k < e && (tok.end[k] || tok.comma[k]) ? itemNumber(tok.words[k].w) : null;
+          // "On Bills 1190 and 1191.": two bills joined by "and", the first with no comma after it.
+          const joinedByAnd = on("TAKE_ONE_LIST_JOINED_BY_AND") && k + 2 < e && !tok.end[k] && !tok.comma[k] && tok.plain[k + 1] === "and" && itemNumber(tok.words[k + 2].w) !== null && (tok.end[k + 2] || tok.comma[k + 2]);
+          const item = k < e && (tok.end[k] || tok.comma[k] || joinedByAnd) ? itemNumber(tok.words[k].w) : null;
           if (item) {
             ref = item;
             listed.push(item);

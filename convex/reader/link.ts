@@ -6,11 +6,12 @@
 // last the item the meeting most recently took up. A roll call none of these reach is left unlinked.
 
 import type { AgendaLine, LinkHow, MotionKind, PutOff, RollCall, Span, TurnedDown } from "./types";
-import { committeeSection, findHeadings, findReadings, findRefs, presentsOthers, spokenSuffixLines, undotted, type AgendaIndex, type Heading, type Ref } from "./agenda";
+import { committeeSection, findHeadings, findReadings, findRefs, presentsOthers, RECOMMENDED, spokenSuffixLines, undotted, type AgendaIndex, type Heading, type Ref } from "./agenda";
 import { countAt, resultIn } from "./announcement";
 import { isTitle, similarity, STRONG } from "./names";
 import { adoptsTheCalendar, announcesTheCalendar, consentHeading, isUrgencyFinding, readConsentMotion, supplementalLines, takenOutBefore, takesFromTheCalendar, urgencyNamesItems, type ConsentMotion } from "./consent";
 import { cleanNumber, readItemList } from "./noted";
+import { on } from "./switches";
 import { isNumeric, plain, sentenceEnd, smallNumber, spanOf, startsSentence, textOf, type Tokens } from "./text";
 
 export type LinkedItem = { lineId: string; fileNumber: string | null; how: LinkHow; evidence: Span };
@@ -1229,6 +1230,34 @@ function sentBack(tok: Tokens, refs: Ref[], from: number, to: number): Map<strin
   return out;
 }
 
+/**
+ * Where, between `from` and `to`, a committee's report is presented in the words the agenda gives its
+ * own report lines: "Report of the Committee on Parks for May 5th, 2031, with an affirmative
+ * recommendation". Returns where it stands, or null. "Committee on" (which is also written "committee
+ * of") has to be followed by the first word of the name of a committee that has a report line on this
+ * agenda, and one of the formula's two fixed ends has to stand with it: a word beginning "report" just
+ * before (a speech model writes "reported to Committee on Finance and Law" as often as "Report of the
+ * Committee on…"), or the recommendation soon after. "Referred to the Committee on Parks" presents no
+ * report, and neither does talk of a recommendation with no committee named ("this received a negative
+ * recommendation").
+ */
+function reportPresentedAt(tok: Tokens, index: AgendaIndex, from: number, to: number): number | null {
+  const names = new Set<string>();
+  for (const agendaLine of index.lines) {
+    if (!presentsOthers(agendaLine)) continue;
+    const title = agendaLine.title.toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length > 0);
+    const at = title.indexOf("committee");
+    if (at >= 0 && title[at + 1] === "on" && title[at + 2] !== undefined) names.add(title[at + 2]);
+  }
+  if (names.size === 0) return null;
+  for (let i = Math.max(0, from); i + 2 < to; i++) {
+    if (tok.plain[i] !== "committee" || (tok.plain[i + 1] !== "on" && tok.plain[i + 1] !== "of") || !names.has(tok.plain[i + 2])) continue;
+    for (let k = Math.max(from, i - 3); k < i; k++) if (tok.plain[k].startsWith("report")) return k;
+    for (let k = i + 3; k + 1 < Math.min(to, i + 18); k++) if (RECOMMENDED.has(tok.plain[k]) && tok.plain[k + 1] === "recommendation") return i;
+  }
+  return null;
+}
+
 /** Headings further apart than this, in words, are not one reading of a list of items. */
 const RUN_GAP = 160;
 
@@ -1410,9 +1439,51 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     const outcome = resultIn(tok, ref.to, Math.min(sentenceEnd(tok, ref.at), lead.to));
     return outcome !== null && /^(has|have|had|is|are|was|were)\b/i.test(outcome.words);
   };
+  // Nor does a bill that was sent back since the last roll call ("Bill 1180 is held. Seeing no further
+  // discussion, the bill is now ready for final action"): from the sentence that sends it back on, its
+  // number names nothing this roll call is on.
+  // Sent back by a vote by voice, that is: "All those in favor say aye" stands between the words that
+  // send it back and the roll call. Without one, this roll call may itself be the vote on sending it
+  // back ("…that consideration of Council Bill 26-1843 be postponed… Madam Secretary, roll call").
+  const sentBackSince = onConsent || !on("TAKE_ONE_SENT_BACK_IN_THE_LEAD") ? new Map<string, number>() : sentBack(tok, traces.refs, floorStart, lead.to);
+  const votedByVoiceAfter = (at: number): boolean => {
+    for (let i = at; i + 1 < lead.to; i++) if ((tok.plain[i] === "say" || tok.plain[i] === "saying") && tok.plain[i + 1] === "aye") return true;
+    return false;
+  };
+  const alreadySentBack = (ref: Ref): boolean =>
+    ref.kind === "file" &&
+    ref.lineIds.every((lineId) => {
+      const at = sentBackSince.get(lineId);
+      return at !== undefined && tok.sentStart[at] <= ref.at && votedByVoiceAfter(at);
+    });
   const leadRefs = onConsent
     ? []
-    : refsBetween(lead.from, lead.to).filter((ref) => ref.lineIds.length > 0 && !inside(ref, notedSpans) && (ref.kind === "file" ? ref.whole || ref.cued || docWordBefore(tok, ref.at) : ref.cued) && !closesAVoteByVoice(ref));
+    : refsBetween(lead.from, lead.to).filter((ref) => ref.lineIds.length > 0 && !inside(ref, notedSpans) && (ref.kind === "file" ? ref.whole || ref.cued || docWordBefore(tok, ref.at) : ref.cued) && !closesAVoteByVoice(ref) && !alreadySentBack(ref));
+  // A committee's report presented after a paper was read starts what the roll call is on: a paper
+  // named in these words before the report is presented in them is not it.
+  const isPaper = (ref: Ref): boolean => ref.kind === "file" && ref.lineIds.length === 1 && committeeSection(index, ref.lineIds[0]) === null;
+  if (on("TAKE_ONE_REPORT_AFTER_THE_PAPERS") && leadRefs.some(isPaper)) {
+    const kept = leadRefs.filter((ref) => !isPaper(ref) || reportPresentedAt(tok, index, ref.to, lead.to) === null);
+    if (kept.length < leadRefs.length) {
+      notes.push("A bill presented and referred is named before a committee's report is presented in the words that introduce this roll call; it is not taken as what the roll call is on.");
+      leadRefs.length = 0;
+      leadRefs.push(...kept);
+    }
+  }
+  // Papers presented are not voted on together (fromItsCommittee, below, for a list read out). The
+  // same holds when the papers stand inside the words that introduce the roll call: on an agenda that
+  // groups each committee's bills with its report, bills named there that are all papers, more than
+  // one of them, leave the roll call on the one named last.
+  if (on("TAKE_ONE_PAPERS_IN_THE_LEAD") && leadRefs.length > 1 && index.lines.some((agendaLine) => presentsOthers(agendaLine))) {
+    const named = new Set(leadRefs.flatMap((ref) => ref.lineIds));
+    const allPapers = leadRefs.every((ref) => ref.kind === "file" && ref.lineIds.length === 1 && committeeSection(index, ref.lineIds[0]) === null);
+    if (allPapers && named.size > 1) {
+      const lastNamed = leadRefs[leadRefs.length - 1].lineIds[0];
+      const kept = leadRefs.filter((ref) => ref.lineIds[0] === lastNamed);
+      leadRefs.length = 0;
+      leadRefs.push(...kept);
+    }
+  }
   // A block motion says where its list begins ("...do pass in a block for the following items: Series
   // 26, 1403, ..."). Its numbers are read as that list, with the list's care for numbers written in
   // pieces, even when the list is short enough to stand inside the words that introduce the roll call.
@@ -1747,7 +1818,11 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
           break;
         }
       }
+      // The bill read last, before any stray is left out of the batch: what is named "after" the batch
+      // is counted from there, so that a stray left out is not then another item named after it.
+      const readLast = run[run.length - 1];
       run = fromItsCommittee(index, run);
+      const endOfReading = on("TAKE_ONE_STRAY_READ_LAST") && !run.includes(readLast) ? readLast : run[run.length - 1];
       // The item was taken back before the vote ("I'd like to withdraw this amendment"), or another
       // was taken up after it by a number that opens its sentence: the heading is not what this roll
       // call is on, and the words do not show what is.
@@ -1755,14 +1830,21 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       // Not taken back when this very roll call is the vote on taking it back.
       const takenBack = voteToRemove ? null : withdrawnAt(tok, run[0].to, lead.to);
       // An item named after the one the announcement names was named in passing: the announcement settles it.
-      const after = announcedPick ? undefined : window.slice(window.indexOf(run[run.length - 1]) + 1).find((heading) => heading.opens && heading.lineIds.length > 0 && !heading.lineIds.some((lineId) => picked.has(lineId)));
+      const after = announcedPick ? undefined : window.slice(window.indexOf(endOfReading) + 1).find((heading) => heading.opens && heading.lineIds.length > 0 && !heading.lineIds.some((lineId) => picked.has(lineId)));
       // Or another was named after it by its whole number with what it is in front ("please read
       // Proclamation 26-1764", "I move that Proclamation 26-1764 be adopted"), anywhere up to the roll
       // call. The meeting has moved on from what was taken up, to an item these words do not tie.
       const namedAfter =
-        after || announcedPick ? undefined : refsBetween(run[run.length - 1].to, lead.to).find((ref) => ref.kind === "file" && ref.whole && ref.lineIds.length > 0 && docWordBefore(tok, ref.at) && !ref.lineIds.some((lineId) => picked.has(lineId)));
+        after || announcedPick ? undefined : refsBetween(endOfReading.to, lead.to).find((ref) => ref.kind === "file" && ref.whole && ref.lineIds.length > 0 && docWordBefore(tok, ref.at) && !ref.lineIds.some((lineId) => picked.has(lineId)));
+      // Bills presented and referred, and then a committee's report presented after them, with none of
+      // that committee's bills heard: the roll call is on the committee's bills, which the words do not
+      // show. The paper read last is not it.
+      const papersOnly = run.every((heading) => heading.lineIds.length > 0 && heading.lineIds.every((lineId) => committeeSection(index, lineId) === null));
+      const reportAfter = on("TAKE_ONE_REPORT_AFTER_THE_PAPERS") && papersOnly ? reportPresentedAt(tok, index, run[run.length - 1].to, lead.to) : null;
       if (takenBack !== null) {
         why.push(`The item taken up before this roll call seems to have been taken back (“${textOf(words, Math.max(run[0].to, takenBack - 4), Math.min(lead.to, takenBack + 5))}”).`);
+      } else if (reportAfter !== null) {
+        why.push(`A committee's report is presented after the bill read last before this roll call (“${textOf(words, reportAfter, Math.min(lead.to, reportAfter + 8))}”), and none of that committee's bills was heard: the roll call is on them, and the words do not show which they are.`);
       } else if (after || namedAfter) {
         why.push("Another item was named after the one taken up before this roll call, and the words do not say which the roll call is on.");
       } else {

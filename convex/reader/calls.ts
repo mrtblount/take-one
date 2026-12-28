@@ -77,6 +77,11 @@ export type ParsedCall = {
   putRight?: boolean;
   /** The clerk said the member's standing herself ("Councilmember Fife is excused"); the member did not answer. */
   stated?: boolean;
+  /**
+   * The word kept in `unclear` is "present" or "here", heard in a vote. It says the member was in the
+   * room and not how they voted: it is no vote, and no reason to think one was cast.
+   */
+  notAVote?: boolean;
   exceptions: SpokenException[];
 };
 

@@ -461,7 +461,7 @@ function ownTitleFollows(tok: Tokens, index: AgendaIndex, lineId: string, after:
   return seen.size >= 2;
 }
 
-const RECOMMENDED = new Set(["affirmative", "negative", "positive", "favorable", "unfavorable"]);
+export const RECOMMENDED = new Set(["affirmative", "negative", "positive", "favorable", "unfavorable"]);
 
 /**
  * Where a sentence's own words begin when it opens with the tail of the clerk's formula for a
