@@ -12,11 +12,12 @@
 // nothing to state about the item and it gets no decision.
 
 import type { Answer, Decision, Exception, MemberVote, PartialNote, RollCall, Span, Word } from "./types";
-import { spokenSuffixLines, withoutLeadingZeros, type AgendaIndex } from "./agenda";
+import { spokenSuffixLines, undotted, withoutLeadingZeros, type AgendaIndex } from "./agenda";
 import { settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import type { Link, LinkedItem } from "./link";
 import { sameKind } from "./noted";
 import { namedInNoRollCall, type Analysis } from "./rollcalls";
+import { on } from "./switches";
 import { clock, spanOf, textOf } from "./text";
 
 type Unit = { key: string; items: LinkedItem[] };
@@ -63,7 +64,14 @@ export function resolveRef(index: AgendaIndex, units: Unit[], ref: string): { un
     const unit = units.find((candidate) => candidate.items.some((item) => item.lineId === spoken[0] && item.fileNumber !== null && withoutLeadingZeros((item.fileNumber.match(/\d+/g) ?? [""]).slice(-1)[0]) === digits));
     return unit ? { unit } : "outside";
   }
-  return index.fullDigits.has(digits) || index.suffix.has(digits) ? "outside" : "unknown";
+  if (index.fullDigits.has(digits) || index.suffix.has(digits)) return "outside";
+  // "541" for item 5.41: an agenda number said with its dot left out (agenda.ts, undotted).
+  const number = on("TAKE_ONE_UNDOTTED_IN_NOTES") && /^\d{2,4}$/.test(ref) ? undotted(index, ref) : null;
+  if (number !== null) {
+    const unit = units.find((candidate) => candidate.key === number);
+    return unit ? { unit } : "outside";
+  }
+  return "unknown";
 }
 
 /**
@@ -226,7 +234,15 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
     }
     if (placed === 0) {
       // We know this member voted differently on something, and not on what. Their vote on the rest cannot be stated.
-      unsettled.set(exception.memberId, loose.length > 0 ? `A vote of “${exception.answer}” was noted for this member on an item that could not be identified (“${loose.join(", ")}”).` : `This member stated a vote of “${exception.answer}” on items that could not be identified.`);
+      const said = textOf(words, exception.evidence.from, exception.evidence.to).replace(/[.,;:?!]+$/, "");
+      unsettled.set(
+        exception.memberId,
+        loose.length > 0
+          ? `A vote of “${exception.answer}” was noted for this member on an item that could not be identified (“${loose.join(", ")}”).`
+          : exception.saidBy === "clerk"
+            ? `A vote of “${exception.answer}” was noted for this member on items that could not all be read: “${said}”.`
+            : `This member stated a vote of “${exception.answer}” on items that could not be identified.`,
+      );
     }
   }
 

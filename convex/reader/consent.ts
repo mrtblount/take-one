@@ -12,7 +12,8 @@
 // and that item is left out. It does not cost the calendar.
 
 import type { Span } from "./types";
-import { agendaNumber, sectionLines, type AgendaIndex } from "./agenda";
+import { agendaNumber, sectionLines, undotted, type AgendaIndex } from "./agenda";
+import { on } from "./switches";
 import { sentenceEnd, spanOf, type Tokens } from "./text";
 
 /** The agenda's consent section: the lines under the heading that says "consent" and has the most items, and that heading's own number. */
@@ -110,10 +111,17 @@ type Named = { at: number; to: number; number: string; lineIds: string[] };
  * The agenda number a word, or two, says: "6.5", "6.5,", "S6.28", "S.6.30", and "item 6. 5", which
  * is how a speech model sometimes writes "item 6.5". Null when the words there are not such a number.
  */
-function numberAt(tok: Tokens, at: number, limit: number): { number: string; length: number } | null {
+function numberAt(tok: Tokens, at: number, limit: number, index?: AgendaIndex, section?: Set<string>): { number: string; length: number } | null {
   const raw = tok.words[at].w;
   const whole = /^[A-Za-z]?\.?(\d{1,2})\.(\d{1,2})[.,;:?!)]*[—–-]*$/.exec(raw);
   if (whole) return { number: `${whole[1]}.${whole[2]}`, length: 1 };
+  // "item 525", "item S541": the dot left out. Read only as an item of this calendar, so that it can
+  // take that one item out of what is stated and can never make the motion unreadable.
+  const bare = index && section && on("TAKE_ONE_UNDOTTED_IN_MOTION") ? /^[A-Za-z]?(\d{2,4})[.,;:?!)]*[—–-]*$/.exec(raw) : null;
+  if (bare && index && section && at > 0 && (tok.plain[at - 1] === "item" || tok.plain[at - 1] === "items")) {
+    const number = undotted(index, bare[1]);
+    if (number !== null && (index.numbered.get(number) ?? []).some((lineId) => section.has(lineId))) return { number, length: 1 };
+  }
   const head = /^(\d{1,2})\.$/.exec(raw);
   if (head && at + 1 < limit && at > 0 && (tok.plain[at - 1] === "item" || tok.plain[at - 1] === "items")) {
     const rest = /^(\d{1,2})[.,;:?!)]*$/.exec(tok.words[at + 1].w);
@@ -147,7 +155,7 @@ function namedIn(tok: Tokens, index: AgendaIndex, section: Set<string>, from: nu
   const named: Named[] = [];
   const strangers: Named[] = [];
   for (let i = from; i < to; i++) {
-    const found = numberAt(tok, i, to);
+    const found = numberAt(tok, i, to, index, section);
     if (!found) continue;
     const end = i + found.length;
     const brokenOff = tok.dash[end - 1] && saidAgainAt(tok, end, to) !== null;
@@ -192,8 +200,9 @@ function takenOut(tok: Tokens, at: number, to: number, floor: number, ceiling: n
   for (let i = to; i < Math.min(ceiling, to + AFTER); i++) {
     if (tok.plain[i] === "nonconsent") return true;
     if (!TAKEN_OUT.has(tok.plain[i])) continue;
-    // "6.7 continued to the next meeting": said straight after the number. Further on it needs "is", "was" or "be".
-    if (i - to < 3) return true;
+    // "6.7 continued to the next meeting": said straight after the number. Further on it needs "is", "was" or "be":
+    // "Item 5.4, declaring a continued homeless emergency" says nothing of the kind.
+    if (on("TAKE_ONE_CONTINUED_STRAIGHT_AFTER") ? i === to : i - to < 3) return true;
     for (let k = i - 1; k >= Math.max(to, i - 3); k--) if (IS_OR_BE.has(tok.plain[k])) return true;
   }
   return false;
@@ -224,15 +233,25 @@ export type ConsentMotion = {
  * agenda and not in the consent section is another matter: the motion is then on more than the
  * calendar, or on something else, and it is not read.
  */
-export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: string[], from: number, to: number, skip: Span[]): ConsentMotion {
+export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: string[], from: number, to: number, skip: Span[], adopted = false): ConsentMotion {
   const free = (at: number) => !skip.some((span) => at >= span.from && at < span.to);
   const all = namedIn(tok, index, new Set(section), from, to);
   const named = all.named.filter((one) => free(one.at));
   const strangers = all.strangers.filter((one) => free(one.at));
   const out: ConsentMotion = { leaveOut: [], takenOut: [], spans: [], notes: [], refuse: null };
   if (strangers.length > 0) {
-    out.refuse = `The motion names ${strangers.map((one) => one.number).join(", ")}, which is not on the consent calendar.`;
-    return out;
+    // An item of another part of the agenda. When the roll call's own words adopt the calendar ("On
+    // roll for the consent calendar, moved by …", "to approve the consent calendar"), it is the
+    // calendar's vote whatever else it names: the calendar is decided and nothing is said of that
+    // item. When they do not, this may be a vote on that item and not on the calendar at all.
+    if (!adopted || !on("TAKE_ONE_NARROW_STRANGER")) {
+      out.refuse = `The motion names ${strangers.map((one) => one.number).join(", ")}, which is not on the consent calendar${on("TAKE_ONE_NARROW_STRANGER") ? ": this may be a vote on that item and not on the calendar, and then every vote in it would be printed on items it was not cast on" : ""}.`;
+      return out;
+    }
+    for (const one of strangers) {
+      out.spans.push(spanOf(tok.words, one.at, one.to));
+      out.notes.push(`The motion names ${one.number}, which is in another part of the agenda; nothing is stated about it from this roll call.`);
+    }
   }
   // A number alone, or a run from one to another: "items 6.28 through 6.30".
   const groups: { first: Named; last: Named }[] = [];
@@ -252,11 +271,16 @@ export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: stri
     if (last !== first) {
       const a = order.indexOf(first.number);
       const b = order.lastIndexOf(last.number);
-      if (a < 0 || b < a) {
+      // "Items 4.12 through 4.2": the two ends are items of the calendar, said the wrong way round.
+      // The run is the items between them.
+      const low = order.indexOf(last.number);
+      const high = order.lastIndexOf(first.number);
+      if (a >= 0 && b < a && low >= 0 && high >= low && on("TAKE_ONE_NARROW_RANGE")) {
+        lineIds = section.slice(low, high + 1);
+      } else if (a < 0 || b < a) {
         out.refuse = `The motion names items ${first.number} through ${last.number}, which is not a run of consent items.`;
         return out;
-      }
-      lineIds = section.slice(a, b + 1);
+      } else lineIds = section.slice(a, b + 1);
     }
     // What is said of a number runs from the number before it to the next one, inside its sentence.
     const floor = Math.max(from, tok.sentStart[first.at], g > 0 ? groups[g - 1].last.to : from);

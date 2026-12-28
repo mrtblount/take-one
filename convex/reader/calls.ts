@@ -8,6 +8,7 @@ import type { Answer } from "./types";
 import type { NotesRead } from "./noted";
 import { answerOf, spokenAnswerOf } from "./answers";
 import { isTitle, matchName, soundOfDigits, type NameIndex, type NameMatch } from "./names";
+import { on } from "./switches";
 import { bare, isNumeric, sentenceEnd, startsSentence, type Tokens } from "./text";
 
 /** A name the clerk called, as far as the words alone show it. */
@@ -245,10 +246,13 @@ export function tryCall(tok: Tokens, names: NameIndex, at: number, limit: number
     // "Council Member Brown, aye."
     const said = spokenAnswerOf(tok.words[next].w);
     if (said !== null && tok.end[next]) return { ...shape, shape: "answer", answerAt: next, answer: said };
+    // "Ramachandran, aye, but no on 5.41.": the answer, and then the member's own vote on particular items.
+    if (said !== null && match && ownCarveAt(tok, next + 1, count) !== null) return { ...shape, shape: "answer", answerAt: next, answer: said };
     // "Councilmember Fife is excused." / "is also excused."
     if (tok.plain[next] === "is" || tok.plain[next] === "was") {
       let k = next + 1;
-      if (k < count && (tok.plain[k] === "also" || tok.plain[k] === "still" || tok.plain[k] === "currently")) k++;
+      // "…is now present": said of a member the clerk had called excused a moment before.
+      if (k < count && (tok.plain[k] === "also" || tok.plain[k] === "still" || tok.plain[k] === "currently" || (tok.plain[k] === "now" && on("TAKE_ONE_IS_NOW_PRESENT")))) k++;
       if (k < count) {
         const stated = STATED[tok.plain[k]];
         if (stated) return { ...shape, shape: "stated", answerAt: k, answer: stated };
@@ -321,6 +325,12 @@ function readExceptionClause(tok: Tokens, at: number): { answer: Answer; refs: s
       refs.push(tok.words[i].w.replace(/^[#(]/, "").replace(/[.,;:?!)]+$/, ""));
       continue;
     }
+    // An item added late, said with its letter: "no on S5.41". The letter is not part of the number.
+    const lettered = on("TAKE_ONE_LETTERED_IN_NOTES") ? /^[A-Za-z]\.?(\d[\d.]*\d|\d)[.,;:?!)]*$/.exec(tok.words[i].w) : null;
+    if (lettered) {
+      refs.push(lettered[1]);
+      continue;
+    }
     if (["item", "items", "bill", "bills", "number", "numbers", "resolution", "resolutions", "ordinance", "file", "the", "and", "or", "also"].includes(word)) continue;
     if (["all", "other", "others", "everything", "else", "rest", "remainder", "remaining", "balance"].includes(word)) {
       isDefault = true;
@@ -339,6 +349,33 @@ function readExceptionClause(tok: Tokens, at: number): { answer: Answer; refs: s
     }
   }
   return { answer, refs: isDefault ? [] : refs, isDefault, unreadable: false, to: until };
+}
+
+/**
+ * The vote and the items of a statement whose speaker is not clear ("No on 1123 and 1124."), when it
+ * is one clause that names its items in numbers and nothing else. Null when it speaks of "the rest",
+ * carves something out, or names nothing that was read.
+ */
+export function strayItems(tok: Tokens, from: number, to: number): { answer: Answer; refs: string[] } | null {
+  const clause = readExceptionClause(tok, from);
+  if (!clause || clause.unreadable || clause.isDefault || clause.refs.length === 0 || clause.to < to) return null;
+  return { answer: clause.answer, refs: clause.refs };
+}
+
+/**
+ * After a member's answer, in the same sentence, their own vote on particular items: "…aye, but no on
+ * 5.41." `at` is the word after the answer. Null when the words there are not that: the items have
+ * to be numbers that were read, and the clause may not speak of "the rest".
+ */
+export function ownCarveAt(tok: Tokens, at: number, limit: number): SpokenException | null {
+  if (!on("TAKE_ONE_ANSWER_THEN_EXCEPTION") || at <= 0 || tok.end[at - 1]) return null;
+  let k = at;
+  if (k < limit && ["but", "except", "with", "and"].includes(tok.plain[k]) && !tok.end[k]) k++;
+  if (k < limit && (tok.plain[k] === "a" || tok.plain[k] === "an") && !tok.end[k]) k++;
+  if (k >= limit) return null;
+  const clause = readExceptionClause(tok, k);
+  if (!clause || clause.unreadable || clause.isDefault || clause.refs.length === 0 || clause.to > limit) return null;
+  return { answer: clause.answer, refs: clause.refs, from: k, to: clause.to };
 }
 
 /**
@@ -534,7 +571,10 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
   while (i < to) {
     if (fresh) {
       const shape = tryCall(tok, names, i, look);
-      if (shape && within(shape) && acceptable(tok, shape, look)) {
+      // "Brown, aye. Pfeiff, aye. Gallo, aye.": a name the spelling does not settle, with its answer in
+      // one sentence, straight after a member's call written the same way. Who it is, the calling order says.
+      const sameWay = shape !== null && shape.shape === "answer" && !shape.match && !shape.hasTitle && on("TAKE_ONE_COMMA_CALLS") && current !== null && !current.orphan && current.memberId !== null && current.answerTo === i && current.answerFrom === current.nameTo;
+      if (shape && within(shape) && (acceptable(tok, shape, look) || sameWay)) {
         const call = blankCall(shape.nameFrom, shape.nameTo, shape.calledAs);
         call.hasTitle = shape.hasTitle;
         if (shape.match) {
@@ -557,6 +597,13 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
           waiting = null;
           i = shape.answerAt + 1;
           fresh = tok.end[i - 1];
+          // "…aye, but no on 5.41.": the member's own vote on particular items, said with the answer.
+          const carve = shape.shape === "answer" ? ownCarveAt(tok, i, to) : null;
+          if (carve) {
+            call.exceptions.push(carve);
+            i = carve.to;
+            fresh = true;
+          }
           if (shape.shape === "stated") {
             // The rest of the sentence ("for now") is not an answer to anything.
             i = sentenceEnd(tok, shape.answerAt);
@@ -726,6 +773,33 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
           waiting.unclearAt = i;
           gap++;
           i++;
+          fresh = true;
+          continue;
+        }
+      }
+    }
+
+    // "Oh, all right, Council Member Fife is now present.": the clerk states the standing of a member
+    // she has already called, in the middle of a sentence. It is a second call of that member; when
+    // the two differ, neither is taken (rollcalls.ts, mergeRepeats).
+    if (!fresh && on("TAKE_ONE_IS_NOW_PRESENT") && i > from && tok.comma[i - 1]) {
+      const again = tryCall(tok, names, i, look);
+      if (again && again.shape === "stated" && again.match && again.match.strong && again.answerAt !== null && again.answer !== null && again.answerAt < to) {
+        const memberId = again.match.memberId;
+        if (calls.some((call) => call.memberId === memberId)) {
+          const call = blankCall(again.nameFrom, again.nameTo, again.calledAs);
+          call.hasTitle = again.hasTitle;
+          call.score = again.match.score;
+          call.memberId = memberId;
+          call.sure = true;
+          call.matchedBy = "name";
+          giveAnswer(call, again.answer, again.answerAt, again.answerAt + 1);
+          calls.push(call);
+          current = call;
+          waiting = null;
+          gap = 0;
+          gapIsFiller = true;
+          i = Math.min(sentenceEnd(tok, again.answerAt), to);
           fresh = true;
           continue;
         }
