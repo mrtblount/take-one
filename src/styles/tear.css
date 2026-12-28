@@ -395,10 +395,13 @@
     place-items: center;
     width: 112px;
     height: 84px;
+    /* The stamp comes down from close to the eye. While it does it takes up no room, and no press. */
+    contain: layout;
     border: 1.5px dashed rgb(20 17 15 / 0.45);
   }
   .said-stamp {
     width: 108px;
+    pointer-events: none;
   }
   .said[data-live] .said-stamp {
     animation: slam 190ms cubic-bezier(0.3, 0, 0.6, 1);
