@@ -72,6 +72,79 @@ describe.skipIf(!haveRehearsal)("a meeting first read in the rehearsal, against 
   });
 });
 
+// The other seven meetings of that rehearsal. What they showed is set out in eval/README.md under
+// 2026-12-28; the rules are tested on made-up words in rehearsal-linking.test.ts and rehearsal-calls.test.ts.
+const rehearsal = ["pittsburgh-12200", "pittsburgh-12150", "pittsburgh-12138", "oakland-9636", "oakland-9634", "denver-13041", "denver-13025"];
+const haveAllRehearsal = existsSync(citiesPath) && rehearsal.every((key) => pathsFor(key).every((path) => existsSync(path)));
+
+describe.skipIf(!haveAllRehearsal)("the other meetings first read in the rehearsal, against the clerks' records", () => {
+  const filesAt = (reading: Reading, clockTime: string) => {
+    const [h, m, sec] = clockTime.split(":").map(Number);
+    const rollCall = reading.rollCalls.find((candidate) => Math.floor(candidate.span.startMs / 1000) === h * 3600 + m * 60 + sec);
+    return reading.decisions.filter((decision) => decision.rollCall === rollCall?.index).flatMap((decision) => decision.items.map((item) => item.fileNumber));
+  };
+
+  it("denver-13041: the block list runs on through “uh”, and the budget is tied by its title", () => {
+    const { reading, score } = load("denver-13041");
+    expect(reading.unlinked).toEqual([]);
+    expect(counts(score)).toEqual({ rows: 53, found: 53, resultCorrect: 53, resultWrong: 0, resultNone: 0, votes: 636, correct: 634, wrong: 0, blank: 2, votesNotFound: 0 });
+    // "...1606, 1575, uh, 1583, 1334...": 45 numbers, one block.
+    expect(filesAt(reading, "2:19:07")).toHaveLength(45);
+    // "roll call on the motion to adopt the mayor's proposed 2027 budget"
+    expect(filesAt(reading, "0:32:14")).toEqual(["26-1547"]);
+    // Mejía is on the roster and in no roll call of this meeting: nothing is stated for her.
+    expect(reading.decisions.every((decision) => decision.votes.find((vote) => vote.memberId === "mejia")?.vote === null)).toBe(true);
+  });
+
+  it("denver-13025: every amendment's roll call is tied to its own amendment", () => {
+    const { reading, score } = load("denver-13025");
+    expect(reading.unlinked).toEqual([]);
+    expect(counts(score)).toEqual({ rows: 34, found: 34, resultCorrect: 34, resultWrong: 0, resultNone: 0, votes: 408, correct: 366, wrong: 0, blank: 42, votesNotFound: 0 });
+    expect(score.extraDecisions).toEqual([]);
+    // "Our next one is 26-1663, Watson Amendment Number 1." ... "roll call on Council Member Watson
+    // Amendment Number 1": once read as the same item as the roll call before it, 26-1671.
+    expect(filesAt(reading, "4:23:01")).toEqual(["26-1663"]);
+    expect(filesAt(reading, "3:46:24")).toEqual(["26-1671"]);
+    // "Our first one is 26-1657", "26-1659, Lewis Amendment Number 4.", "11 ayes, 26-16-62."
+    expect(filesAt(reading, "0:07:54")).toEqual(["26-1657"]);
+    expect(filesAt(reading, "1:06:40")).toEqual(["26-1659"]);
+    expect(filesAt(reading, "2:10:15")).toEqual(["26-1662"]);
+    // "10 ayes. 10 ayes. 26-16-73. Councilmember ... has passed."
+    expect(reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === "26-1673"))?.result).toBe("passed");
+  });
+
+  it("pittsburgh-12138: nobody is absent because a name was not heard, and no bill only read and referred is voted on", () => {
+    const { reading, score } = load("pittsburgh-12138");
+    expect(reading.decisions.map((decision) => decision.items.length)).toEqual([5, 2, 2]);
+    // 2026-1055 was passed by a roll call the transcript has six ayes and no names for: not found.
+    expect(score.rowScores.filter((row) => row.decision === null).map((row) => row.row.fileNumber)).toEqual(["2026-1055"]);
+    expect(reading.decisions.flatMap((decision) => decision.votes).some((vote) => vote.vote === "absent")).toBe(false);
+    expect(counts(score)).toEqual({ rows: 10, found: 9, resultCorrect: 9, resultWrong: 0, resultNone: 0, votes: 90, correct: 59, wrong: 5, blank: 17, votesNotFound: 9 });
+    // The five that differ: the transcript has "Mr. Coghill? Aye." at 2:45:43 and the clerk has him out
+    // of the room. The reader follows the words it is given.
+    const wrong = score.rowScores.flatMap((row) => row.votes.filter((vote) => vote.outcome === "wrong").map((vote) => [vote.memberId, vote.clerk, vote.ours]));
+    expect(wrong).toEqual(Array.from({ length: 5 }, () => ["coghill", "absent", "aye"]));
+  });
+
+  it("pittsburgh-12200 and pittsburgh-12150: the first vote is on the bills its committee report presents", () => {
+    const first = load("pittsburgh-12200");
+    expect(first.reading.decisions.map((decision) => decision.items.length)).toEqual([4, 1, 3, 8, 2, 5]);
+    expect(counts(first.score)).toEqual({ rows: 23, found: 23, resultCorrect: 23, resultWrong: 0, resultNone: 0, votes: 207, correct: 207, wrong: 0, blank: 0, votesNotFound: 0 });
+    const second = load("pittsburgh-12150");
+    expect(second.reading.decisions.map((decision) => decision.items.length)).toEqual([4, 8, 1, 4, 3, 1]);
+    expect(counts(second.score)).toEqual({ rows: 21, found: 21, resultCorrect: 21, resultWrong: 0, resultNone: 0, votes: 189, correct: 189, wrong: 0, blank: 0, votesNotFound: 0 });
+  });
+
+  it("oakland-9636 and oakland-9634: a first call in the motion's sentence, “Is excused.” and “my answer is no” are read", () => {
+    const { reading, score } = load("oakland-9636");
+    expect(counts(score)).toEqual({ rows: 6, found: 6, resultCorrect: 6, resultWrong: 0, resultNone: 0, votes: 48, correct: 48, wrong: 0, blank: 0, votesNotFound: 0 });
+    const continued = reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === "27-0315"));
+    expect(continued?.votes.find((vote) => vote.memberId === "fife")).toMatchObject({ vote: "excused", settledBy: "heard" });
+    expect(continued?.votes.find((vote) => vote.memberId === "gallo")).toMatchObject({ vote: "no", settledBy: "heard" });
+    expect(counts(load("oakland-9634").score)).toEqual({ rows: 1, found: 1, resultCorrect: 1, resultWrong: 0, resultNone: 0, votes: 8, correct: 8, wrong: 0, blank: 0, votesNotFound: 0 });
+  });
+});
+
 describe.skipIf(!haveData)("whole development meetings against the clerks' records", () => {
   it("denver-13100: every row found, no wrong vote, 19 blanks", () => {
     const { reading, score } = load("denver-13100");
