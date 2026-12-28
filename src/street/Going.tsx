@@ -3,25 +3,15 @@ import { useLocation } from "react-router";
 import { useNewestDay } from "../congress/data";
 import { persisted } from "../lib/persisted";
 import { useAddress } from "../signs/useAddress";
+import { HELD_AT_MOST, letGo, whenDrawing, whenMet } from "./held";
 import { polesOn, standsAt } from "./street";
 import { wayTo, type Spot } from "./way";
 
-/** How many frames a move's animations are looked for before it is taken that nothing is going to move. */
-const LOOKS = 6;
-/**
- * Two frames no further apart than this, in milliseconds, and the browser is drawing at its own pace again.
- * It is more than a frame at 30 a second, which is all a phone saving its battery draws.
- */
-const FLOWING = 50;
-/** The longest a move is held at its first frame, in milliseconds. */
-const HELD_AT_MOST = 600;
-
 /**
  * Whether this browser starts the clock of a move as the move is made, and not with the frame that first
- * shows it. Safari does. The first frame of a move takes a while to draw (a pole has a dozen flyers on it),
- * so in about half of Safari's moves the paper was well on its way, or all but there, before anything was
- * seen. Such a browser's moves are held at their first frame (src/styles/going.css) until it is drawing
- * again. Chrome starts the clock as the frame is shown, and is left alone.
+ * shows it (see held.ts). Such a browser's moves are held at their first frame (src/styles/going.css)
+ * until it is drawing again. In about half of Safari's moves the paper was well on its way, or all but
+ * there, before anything was seen. Chrome starts the clock as the frame is shown, and is left alone.
  *
  * Which kind a browser is shows in the first move it makes: its animations are met already started, where
  * Chrome's are met not started yet. That is kept in the browser, so the first move of a later visit is held too.
@@ -89,32 +79,22 @@ export function Going() {
     const root = document.documentElement;
     const isHeld = startsEarly.get();
     if (isHeld) root.dataset.held = "";
-    const letGo = () => moving().forEach((animation) => animation.play());
-    const began = performance.now();
-    let before = began;
-    let looks = 0;
-    let next = requestAnimationFrame(function look() {
-      const now = performance.now();
-      const isFlowing = now - before <= FLOWING;
-      before = now;
-      const met = moving();
-      if (!met.length) {
-        if (++looks < LOOKS) next = requestAnimationFrame(look);
-      } else if (!isHeld) {
-        if (met.some(({ startTime }) => startTime !== null))
-          startsEarly.set(true);
-      } else if (isFlowing || now - began > HELD_AT_MOST) letGo();
-      else next = requestAnimationFrame(look);
-    });
+    const isMoving = () => moving().length > 0;
+    const stop = isHeld
+      ? whenDrawing(() => letGo(moving()), isMoving)
+      : whenMet(isMoving, () => {
+          if (moving().some(({ startTime }) => startTime !== null))
+            startsEarly.set(true);
+        });
     // Whatever becomes of the frames, a move is never left held.
     const atMost = setTimeout(() => {
-      letGo();
+      letGo(moving());
       delete root.dataset.held;
     }, HELD_AT_MOST * 2);
     return () => {
-      cancelAnimationFrame(next);
+      stop();
       clearTimeout(atMost);
-      letGo();
+      letGo(moving());
     };
   }, [key]);
   return null;

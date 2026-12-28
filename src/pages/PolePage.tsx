@@ -23,6 +23,7 @@ import { PeopleHere } from "../scene/PeopleHere";
 import { GoingUpPlate } from "../scene/Plates";
 import { Scene } from "../scene/Scene";
 import { Statement } from "../scene/Statement";
+import { useHeldStart } from "../street/held";
 import { Nothing } from "./Nothing";
 
 /** One meeting: every decision it made, stapled down the pole, the most divided votes first. */
@@ -125,6 +126,7 @@ export function Flyers({ pole, up, late }: FlyersProps) {
   const lead = busy ? null : leadFlyer(pole);
   const stack = useRef<HTMLDivElement>(null);
   useMakingRoom(stack, flyers.map(({ id }) => id).join(" "));
+  useHeldStart(stack, !!late);
   useGoToAnchor();
 
   return (

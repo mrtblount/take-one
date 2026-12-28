@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router";
 import { useGoToAnchor } from "../find/useGoToAnchor";
 import { count, longDate, shortDate, weekdayAndDay } from "../lib/format";
@@ -6,6 +6,7 @@ import { Note, NotesSwitch } from "../notes/Note";
 import { Nothing } from "../pages/Nothing";
 import { Notice } from "../scene/Notice";
 import { Scene } from "../scene/Scene";
+import { useHeldStart } from "../street/held";
 import { EVERY_STATE } from "../street/street";
 import { WoodType } from "../type/WoodType";
 import { useDay, useNewest, useStretches } from "./data";
@@ -133,6 +134,8 @@ function Flyers({ place, decisions, steps, late }: FlyersProps) {
   const [asked, setAsked] = useState(false);
   const up = asked || wanted || !decisions.length;
   const hanging = [...decisions, ...(up ? steps : [])];
+  const stack = useRef<HTMLDivElement>(null);
+  useHeldStart(stack, late);
   useGoToAnchor();
   const flyer = (rollCall: RollCall, i: number) => (
     <RollCallFlyer
@@ -145,7 +148,7 @@ function Flyers({ place, decisions, steps, late }: FlyersProps) {
   );
   return (
     <>
-      <div className="stack" data-late={late || undefined}>
+      <div ref={stack} className="stack" data-late={late || undefined}>
         {hanging.map(flyer)}
       </div>
       <Notice name={`${place.code} foot`} torn="bottom">
