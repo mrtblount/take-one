@@ -78,6 +78,17 @@ describe("a list the motion announces, with its numbers written as the speech mo
     expect(tied(block("31-04-12, 3104-13, 0414, 0415, 0395, 0396, 0335 and 0370."))).toEqual(everything);
   });
 
+  it("starts over where the series is named again, whatever was made of the number before", () => {
+    // "26-685, a series of 26-1685, 1686": the first number lost a digit. On main the whole list went with it.
+    const lost = block("0499, a series of 0412, 0413, 0414, 0415, 0395, 0396, 0335 and 0370.");
+    expect(tied(lost)).toEqual(everything);
+    expect(notes(lost).some((note) => note.includes("0499 was read in the list of items but is not on the agenda"))).toBe(true);
+    // "26-1687, a series of 26-1685, 1686": the first number was heard as one that comes later.
+    expect(tied(block("0414, a series of 0412, 0413, 0414, 0415, 0395, 0396, 0335 and 0370.")).sort()).toEqual([...everything].sort());
+    // Not past a word that says no.
+    expect(tied(block("0412, 0413, 0414, 0415, but not the series of 0395, 0396, 0335 or 0370."))).toEqual(firstFour);
+  });
+
   it("goes on past something said aside when a hesitation stands before it", () => {
     // "1741. Uh see back of page. 1728": the sentence before the aside ended at 1741.
     expect(tied(block("0412, 0413, 0414, 0415. Uh see back of page. 0395, 0396, 0335 and 0370."))).toEqual(everything);

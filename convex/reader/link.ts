@@ -228,6 +228,9 @@ function findBlockList(
     for (let k = i; k < j; k++) if (SAYS_NO.has(tok.plain[k])) return -1;
     // The list started over from a number already read: "26-1685, a series of 26-1685, 1686".
     if (run.some((token) => !token.piece && (token.digits.endsWith(next) || next.endsWith(token.digits)))) return j;
+    // Or started over by naming its series again, whatever was made of the number read before that:
+    // "26-685, a series of 26-1685, 1686".
+    for (let k = i; k < j; k++) if (tok.plain[k] === "series") return j;
     // Something said aside, in a sentence of its own with no number in it: "1741. See back of page. 1728".
     let before = i - 1;
     while (before >= 0 && HESITATIONS.has(tok.plain[before])) before--;
@@ -330,6 +333,7 @@ function findBlockList(
   const items: { lineId: string; at: number }[] = [];
   const unknown: string[] = [];
   let wholeNumbers = 0;
+  let saidAgain = 0;
   let lastPlace = -1;
   let lastAt = runs[chosenAt].numbers[0].at;
   const readRun = (numbers: Token[]) => {
@@ -362,22 +366,29 @@ function findBlockList(
         if (!unknown.includes(number.digits)) unknown.push(number.digits);
         continue;
       }
-      for (const lineId of lines) if (!items.some((item) => item.lineId === lineId)) items.push({ lineId, at: number.at });
+      // In a list the motion announces, a number said again is kept in both places until the agenda's
+      // order has chosen between them (below): the list may have started over after it was misheard.
+      if (items.some((item) => item.lineId === lines[0])) saidAgain++;
+      for (const lineId of lines) if (cue >= 0 || !items.some((item) => item.lineId === lineId)) items.push({ lineId, at: number.at });
       lastPlace = placeOf(lines[0]);
     }
   };
   readRun(runs[chosenAt].numbers);
-  // The agenda checks a list read past other words: what it names goes down the agenda.
+  // The agenda checks a list read past other words: what it names goes down the agenda. The run kept
+  // only goes up, so a number said twice is listed once, where it falls in that order.
   const outOfOrder: string[] = [];
   if (cue >= 0) {
     const kept = inAgendaOrder(items.map((item) => placeOf(item.lineId)));
+    const listed = new Set(items.filter((_, i) => kept.has(i)).map((item) => item.lineId));
     for (let i = items.length - 1; i >= 0; i--) {
       if (kept.has(i)) continue;
-      outOfOrder.unshift(index.byId.get(items[i].lineId)?.fileNumber ?? items[i].lineId);
+      const file = index.byId.get(items[i].lineId)?.fileNumber ?? items[i].lineId;
+      if (!listed.has(items[i].lineId) && !outOfOrder.includes(file)) outOfOrder.unshift(file);
       items.splice(i, 1);
     }
   }
-  if (items.length < 3 || items.length < wholeNumbers * 0.6) return null;
+  // (Numbers said again count once here, as they do in the list.)
+  if (items.length < 3 || items.length < (wholeNumbers - saidAgain) * 0.6) return null;
   // Numbers that go down the agenda from where the list stopped, after words this code does not read
   // past ("and hallelujah 1730", "but not 0395"). They are not listed: the words may take them out.
   // That they are there is said, so that a list cut short does not pass in silence.
