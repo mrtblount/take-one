@@ -6,7 +6,7 @@
 // last the item the meeting most recently took up. A roll call none of these reach is left unlinked.
 
 import type { AgendaLine, LinkHow, MotionKind, PutOff, RollCall, Span, TurnedDown } from "./types";
-import { committeeSection, findHeadings, findReadings, findRefs, presentsOthers, undotted, type AgendaIndex, type Heading, type Ref } from "./agenda";
+import { committeeSection, findHeadings, findReadings, findRefs, presentsOthers, spokenSuffixLines, undotted, type AgendaIndex, type Heading, type Ref } from "./agenda";
 import { countAt, resultIn } from "./announcement";
 import { isTitle, similarity, STRONG } from "./names";
 import { adoptsTheCalendar, announcesTheCalendar, consentHeading, isUrgencyFinding, readConsentMotion, statedAsTakenOut, supplementalLines, takenOutBefore, takesFromTheCalendar, urgencyNamesItems, type ConsentMotion } from "./consent";
@@ -1171,7 +1171,12 @@ function fromItsCommittee(index: AgendaIndex, run: Heading[]): Heading[] {
   if (run.length < 2) return run;
   const within = (heading: Heading, section: Set<string>) => heading.lineIds.length > 0 && heading.lineIds.every((lineId) => section.has(lineId));
   const sectionOf = (heading: Heading) => (heading.lineIds.length > 0 ? committeeSection(index, heading.lineIds[0]) : null);
-  const last = run[run.length - 1];
+  // The bill read last with its title. A bill that stands in no committee's group (a paper presented,
+  // matched by a number or a title that was misread) cannot say which committee this is; the one
+  // before it is asked.
+  let anchor = run.length - 1;
+  while (anchor > 0 && run[anchor].strength === 2 && sectionOf(run[anchor]) === null && run.slice(0, anchor).some((heading) => sectionOf(heading) !== null)) anchor--;
+  const last = run[anchor];
   let section: Set<string> | null = last.strength === 2 ? sectionOf(last) : null;
   if (section === null && last.strength !== 2) {
     const tail = run.slice(-3);
@@ -1183,7 +1188,22 @@ function fromItsCommittee(index: AgendaIndex, run: Heading[]): Heading[] {
       }
     }
   }
+  if (section === null && index.lines.some((agendaLine) => presentsOthers(agendaLine))) {
+    const groups = run.map((heading) => sectionOf(heading));
+    // No bill of the list stands in a committee's group, on an agenda that has such groups: the list
+    // is papers presented and referred, which are not voted on together. The roll call is on the bill
+    // read last, and the others are not stated.
+    if (groups.every((group) => group === null)) return [run[run.length - 1]];
+    // The list ends in a bill of a committee's group, heard without its title, and no bill of any
+    // other committee is in the list: papers, then this committee. The batch is this committee's.
+    const lastGroup = groups[groups.length - 1];
+    if (lastGroup !== null && groups.every((group, at) => group === null || within(run[at], lastGroup))) section = lastGroup;
+  }
   if (section === null) return run;
+  const inGroup = section;
+  // A bill of another part of the agenda inside the committee's batch is a number or a title misread:
+  // the agenda lists every bill a committee presents under that committee. It is left out.
+  const withoutStrays = (kept: Heading[]) => kept.filter((heading) => within(heading, inGroup));
   // The report that was heard is this committee's own: the run already starts where it should. A
   // report of another committee at the head of the run is that committee's, whose own roll call was
   // not found; its bills are not put under this one.
@@ -1191,7 +1211,7 @@ function fromItsCommittee(index: AgendaIndex, run: Heading[]): Heading[] {
     const agendaLine = index.byId.get(lineId);
     return agendaLine !== undefined && presentsOthers(agendaLine);
   });
-  if (reportHeard && within(run[0], section)) return run;
+  if (reportHeard && within(run[0], section)) return withoutStrays(run);
   let earliest = -1;
   let elsewhere = 0;
   for (let j = run.length - 1; j >= 0; j--) {
@@ -1202,7 +1222,40 @@ function fromItsCommittee(index: AgendaIndex, run: Heading[]): Heading[] {
       break;
     }
   }
-  return earliest > 0 ? run.slice(earliest) : run;
+  return withoutStrays(earliest > 0 ? run.slice(earliest) : run);
+}
+
+/**
+ * Bills sent back or put off between the reading of a batch and its roll call: "I am motioning to
+ * recommit Bill 2026-0414 so it reappears on standing committee. Second. All those in favor say aye.
+ * Aye. Any opposed? Bill 0414 will be on tomorrow's standing committee agenda." The bill left the
+ * batch by a vote by voice and is not voted on in the roll call that follows.
+ *
+ * A bill counts as sent back when a sentence that names it says so: "recommit" in any form; "held",
+ * "tabled" or "postponed" after the number; "to hold", "to table" or "to postpone" before it; or
+ * "committee agenda" after it. Not when the words that follow say the motion failed. Returns the
+ * lines, each with where it is said.
+ */
+function sentBack(tok: Tokens, refs: Ref[], from: number, to: number): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const ref of refs) {
+    if (ref.kind !== "file" || ref.at < from || ref.at >= to || ref.lineIds.length !== 1) continue;
+    const start = tok.sentStart[ref.at];
+    const end = Math.min(sentenceEnd(tok, ref.at), to);
+    let said = false;
+    for (let i = start; i < end; i++) {
+      const word = tok.plain[i];
+      if (word.startsWith("recommit")) said = true;
+      if (i >= ref.to && (word === "held" || word === "tabled" || word === "postponed")) said = true;
+      if (i >= ref.to && i + 1 < end && word === "committee" && tok.plain[i + 1] === "agenda") said = true;
+      if (i + 1 < ref.at && word === "to" && (tok.plain[i + 1] === "hold" || tok.plain[i + 1] === "table" || tok.plain[i + 1] === "postpone")) said = true;
+    }
+    if (!said) continue;
+    let failed = false;
+    for (let i = end; i < Math.min(to, end + 30); i++) if (tok.plain[i] === "fails" || tok.plain[i] === "failed" || tok.plain[i] === "defeated") failed = true;
+    if (!failed && !out.has(ref.lineIds[0])) out.set(ref.lineIds[0], ref.at);
+  }
+  return out;
 }
 
 /** Headings further apart than this, in words, are not one reading of a list of items. */
@@ -1377,9 +1430,18 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       consentMotion.notes.push(ofTheCalendar ? `The motion names ${textOf(words, ref.at, ref.to)} in words that were not read; nothing is stated about it from this roll call.` : `The motion names ${textOf(words, ref.at, ref.to)}, which is in another part of the agenda; nothing is stated about it from this roll call.`);
     }
   }
+  // "Bill 290 has been amended. Any further discussion on the bills? If not, the bills are now ready
+  // for final action…": a bill that is the subject of a result said before the roll is asked for
+  // closes a vote by voice on it. It does not name what this roll call is on; the bills read out do.
+  // A result, as it is announced ("has been", "is", "was"): "be ordered published" and "do pass" are
+  // how a motion is stated.
+  const closesAVoteByVoice = (ref: Ref): boolean => {
+    const outcome = resultIn(tok, ref.to, Math.min(sentenceEnd(tok, ref.at), lead.to));
+    return outcome !== null && /^(has|have|had|is|are|was|were)\b/i.test(outcome.words);
+  };
   const leadRefs = onConsent
     ? []
-    : refsBetween(lead.from, lead.to).filter((ref) => ref.lineIds.length > 0 && !inside(ref, notedSpans) && (ref.kind === "file" ? ref.whole || ref.cued || docWordBefore(tok, ref.at) : ref.cued));
+    : refsBetween(lead.from, lead.to).filter((ref) => ref.lineIds.length > 0 && !inside(ref, notedSpans) && (ref.kind === "file" ? ref.whole || ref.cued || docWordBefore(tok, ref.at) : ref.cued) && !closesAVoteByVoice(ref));
   // A block motion says where its list begins ("...do pass in a block for the following items: Series
   // 26, 1403, ..."). Its numbers are read as that list, with the list's care for numbers written in
   // pieces, even when the list is short enough to stand inside the words that introduce the roll call.
@@ -1763,7 +1825,19 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       } else if (after || namedAfter) {
         why.push("Another item was named after the one taken up before this roll call, and the words do not say which the roll call is on.");
       } else {
-        for (const heading of run) if (!heading.dispensed) add(heading.lineIds, heading.how, spanOf(words, heading.at, heading.to));
+        // A bill of the batch that was sent back to committee before the roll call is not voted on in it.
+        const back = run.length > 1 ? sentBack(tok, traces.refs, run[0].to, lead.to) : new Map<string, number>();
+        for (const [lineId, at] of back) {
+          if (picked.has(lineId)) notes.push(`${line(lineId)?.fileNumber ?? lineId} was sent back or put off before the roll call (“${textOf(words, tok.sentStart[at], Math.min(sentenceEnd(tok, at), lead.to))}”) and is not listed as voted on.`);
+        }
+        for (const heading of run) {
+          if (heading.dispensed) continue;
+          add(
+            heading.lineIds.filter((lineId) => !back.has(lineId)),
+            heading.how,
+            spanOf(words, heading.at, heading.to),
+          );
+        }
         floorFrom = Math.max(floorStart, run[0].at);
         byNearness = items.length > 0;
       }
@@ -1841,6 +1915,31 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       const where = said.find((one) => one.id === named[0]);
       add(named, "title", spanOf(words, where ? where.at : lead.from, where ? where.to : lead.to));
       notes.push("No number is said for this roll call. It is taken to be on the nomination or election on the agenda whose office was named on the floor before it.");
+    }
+  }
+
+  // The clerk counts bill by bill when the vote was not the same on all of them: "9 ayes on Bills 258,
+  // 259, 261, and 262. 8 ayes, 1 abstention on Bill 260." With no count for "all other bills", the
+  // bills counted are the bills of the vote. Each has to be one line of the agenda, and all of them
+  // one committee's group, which is also the group of the bills already tied when there are any. They
+  // are added; nothing is taken away for not being counted, because a number may have been lost.
+  if (announcement && !onConsent && announcement.byRef.length >= 2 && announcement.ayes === null && announcement.noes === null) {
+    const counted: string[] = [];
+    let each = true;
+    for (const entry of announcement.byRef) {
+      const digits = entry.ref.replace(/\D/g, "");
+      const lines = index.fullDigits.get(digits) ?? index.suffix.get(digits) ?? spokenSuffixLines(index, digits) ?? [];
+      if (lines.length !== 1 || !line(lines[0])?.fileNumber) {
+        each = false;
+        break;
+      }
+      if (!counted.includes(lines[0])) counted.push(lines[0]);
+    }
+    const group = each && counted.length >= 2 ? committeeSection(index, counted[0]) : null;
+    if (group !== null && counted.every((lineId) => group.has(lineId)) && (items.length === 0 || items.some((existing) => group.has(existing.lineId)))) {
+      const before = items.length;
+      add(counted, "file-number", announcement.span);
+      if (items.length > before) notes.push(`${items.slice(before).map((existing) => existing.fileNumber).join(", ")}: named in the clerk's count bill by bill, and added to the bills of this vote.`);
     }
   }
 

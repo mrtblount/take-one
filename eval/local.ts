@@ -91,6 +91,16 @@ const DEVELOPMENT = [
   "denver-12667",
   "denver-12639",
   "denver-12714",
+  // Pittsburgh, February to June 2026: eight fetched on 2026-12-28 to be studied, paired by date with eight
+  // that are kept unseen.
+  "pittsburgh-12000",
+  "pittsburgh-11985",
+  "pittsburgh-11970",
+  "pittsburgh-11956",
+  "pittsburgh-11944",
+  "pittsburgh-11931",
+  "pittsburgh-11915",
+  "pittsburgh-11893",
 ];
 
 function json<T>(...parts: string[]): T {
