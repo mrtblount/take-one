@@ -7,7 +7,8 @@
 
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { matchClerkRows, normaliseClerkRecord, sameVote, type ClerkItem, type ClerkRow, type ClerkVote } from "../convex/reader/match";
+import { matchClerkRows, normaliseClerkRecord, notAdoptedThere, sameVote, type ClerkItem, type ClerkRow, type ClerkVote } from "../convex/reader/match";
+import { saysPassed } from "../convex/reader/read";
 import { rosterOn } from "../convex/reader/roster";
 import type { Answer, DecisionsExport, Member } from "../convex/reader/types";
 
@@ -77,6 +78,15 @@ export type MeetingScore = {
   statedNotRecorded: number;
   /** Their file numbers, as the reader gave them. Empty in a total. */
   statedNotRecordedFiles: string[];
+  /**
+   * Rows the reader states as passed whose action in the clerk's record says the item was not adopted
+   * at that vote: continued, withdrawn, not adopted, no action taken. The row is found, the motion did
+   * carry and every vote may agree, so none of the numbers above moves. The statement is false all the
+   * same, and this count is what shows it.
+   */
+  passedNotSo: number;
+  /** Their file numbers with the clerk's action. Empty in a total. */
+  passedNotSoFiles: string[];
   rowScores: RowScore[];
 };
 
@@ -150,6 +160,8 @@ export function scoreMeeting(exported: DecisionsExport, official: OfficialSnapsh
     stated: bills.stated,
     statedNotRecorded: bills.notRecorded.length,
     statedNotRecordedFiles: bills.notRecorded,
+    passedNotSo: 0,
+    passedNotSoFiles: [],
     rowScores: [],
   };
 
@@ -170,6 +182,10 @@ export function scoreMeeting(exported: DecisionsExport, official: OfficialSnapsh
       return;
     }
     score.found++;
+    if (saysPassed(decision) && notAdoptedThere(row.action)) {
+      score.passedNotSo++;
+      score.passedNotSoFiles.push(`${row.fileNumber} (${row.action})`);
+    }
     if (row.passed === null) {
       rowScore.result = "no-flag";
     } else {
@@ -222,6 +238,8 @@ export function addScores(scores: MeetingScore[], label = "total"): MeetingScore
     stated: 0,
     statedNotRecorded: 0,
     statedNotRecordedFiles: [],
+    passedNotSo: 0,
+    passedNotSoFiles: [],
     rowScores: [],
   };
   for (const score of scores) {
@@ -239,6 +257,7 @@ export function addScores(scores: MeetingScore[], label = "total"): MeetingScore
     total.votesNotFound += score.votesNotFound;
     total.stated += score.stated;
     total.statedNotRecorded += score.statedNotRecorded;
+    total.passedNotSo += score.passedNotSo;
   }
   return total;
 }
@@ -265,6 +284,7 @@ export function summaryLines(score: MeetingScore): string[] {
     `member votes  ${score.correct} of ${score.votes} correct (${percent(score.correct, score.votes)}); ${score.wrong} wrong (${percent(score.wrong, score.votes)}); ${score.votesNotFound} in rows not found`,
     `blanks        ${score.blank} of ${score.votes} (${percent(score.blank, score.votes)}), never counted as correct`,
     `not recorded  ${score.statedNotRecorded} of the ${score.stated} bills the reader states a decision on have no vote in the clerk's record (${percent(score.statedNotRecorded, score.stated)}); in none of the figures above`,
+    `passed, not   ${score.passedNotSo} of the ${score.found} rows found are stated as passed where the clerk's record says the item was not adopted at that vote; in none of the figures above`,
   ];
 }
 
@@ -288,6 +308,8 @@ export function formatScore(score: MeetingScore): string {
   lines.push(`  decisions that match no row (do not affect the percentages): ${score.extraDecisions.length}`);
   lines.push(`  bills stated with no vote in the clerk's record (do not affect the percentages): ${score.statedNotRecorded}`);
   for (let at = 0; at < score.statedNotRecordedFiles.length; at += 12) lines.push(`    ${score.statedNotRecordedFiles.slice(at, at + 12).join(", ")}`);
+  lines.push(`  rows stated as passed where the clerk's record says the item was not adopted at that vote (do not affect the percentages): ${score.passedNotSo}`);
+  for (const file of score.passedNotSoFiles) lines.push(`    ${file}`);
 
   const notFound = score.rowScores.filter((row) => row.decision === null);
   lines.push(`  rows not found: ${notFound.length}`);

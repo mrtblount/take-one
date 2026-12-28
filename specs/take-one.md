@@ -40,7 +40,10 @@ and whose vote (one member). A state legislature would use the same line.
    many yet. The meeting's decisions are listed beside the pole with their results. Each decision is
    a flyer: a headline in plain words, a stamped result with the count (ORDERED PUBLISHED 8 TO 5), and
    a fringe of tabs, one per member, printed with the name and AYE, NAY or ABSENT. Items passed
-   together on a consent agenda share one flyer. A flyer reached by a link is pointed out ("this
+   together on a consent agenda share one flyer. A vote that put an item off or turned it down is
+   stamped with what became of the item (CONTINUED 5 TO 3, REJECTED 7 TO 0), never PASSED, and a line
+   under the gist says what the vote was ("A vote to reject it"), because an aye there is an aye
+   for that motion and not for the item. A flyer reached by a link is pointed out ("this
    one"). At the foot of the pole there is a search. The other poles in sight are the ones on the
    same street, and a signpost points to the whole street and to other states. On a wide screen it
    always ends above the pocket. In a low window it moves up, and signs there is still no room for
@@ -228,6 +231,8 @@ A telephone pole with photocopied flyers. Fluorescent copy paper (pink, canary, 
 condensed wood-type headlines, photocopier grain, rusted staples, the corners of older flyers
 underneath, hand-cut tab fringes that curl and tear. No cards, no rounded corners, no gradients, no
 emoji. The result is carried by a stamped word and the paper colour together, never colour alone.
+An item that was rejected is on pink, like one that failed. One that was put off is on plain white:
+it neither passed nor failed.
 Motion honours reduced-motion settings.
 
 Copy is plain and short and says what something does for the reader. No hype. It never guesses:
@@ -304,7 +309,9 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
     and adopted two. The recording gives all four the same vote; the record says "No Action Taken"
     and "Not Adopted" for the other two. The flyer is withdrawn with what the record says, and
     listed under the pole with the reason. In a city with no published record it would stay up,
-    which is a limit of reading a recording alone.
+    which is a limit of reading a recording alone. With item 26 that motion is read from its own
+    words ("…and to adopt Option B") and its flyer carries the two files it adopted. The rule stands
+    for every case the words do not settle.
 14. **The live URL is the production deployment** since 2026-12-25, so later development cannot
     change what judges see. Production was loaded from a snapshot of the dev deployment: the four
     poles and the records behind them, with every voice clip byte for byte the same, and nothing
@@ -494,3 +501,27 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
       Chrome starts the clock with the frame, and is left alone. Paper that comes after the move is
       over, because the meeting took longer than the 600 ms, is held at its start in the same way, in
       every browser.
+26. **A flyer says what became of the item, not only whether the motion carried** (CVX-9, written
+    by Claude on 2026-12-28). Nine decisions in the meetings studied were on a flyer as passed when
+    the motion that carried had done something else: continued the item, withdrawn it, rejected
+    it, or adopted another of its options. No measured figure showed it, because the motion did
+    carry and every vote was right. This was built from the reader's side and checked by the
+    backend's tests. Claude did not open the pages or run a deployment for it, so how it looks on a
+    pole has not been seen by its author. To undo: revert the pull request and run `npm run deploy`.
+    The decisions in it:
+    - **A vote to reject or deny an item gets a flyer stamped REJECTED or DENIED**, on pink, with
+      the members' votes on that motion. When the motion lost, the stamp is NOT REJECTED.
+    - **A vote to continue, schedule, postpone or refer an item gets a flyer stamped with that word**
+      (CONTINUED 5 TO 3), on plain white, when the roll call was itself the vote to put the item
+      off. An item that a consent motion continues in passing gets none, and every other vote on
+      procedure stays off the pole as before.
+    - **The line under the gist says what the vote was** ("A vote to continue it"). It stands where
+      a flyer says what stage its item is at, and code writes it, not a model.
+    - **Everything that words a member's vote says the same**: a tab's own page and its share page
+      ("AYE on the vote to reject …"), and the agent's tools, whose result carries `motion` ("to
+      reject it") beside the stamp.
+    - **The comparison with the clerk's record goes by the stamp.** REJECTED agrees with "Not
+      Adopted" and CONTINUED with "Continued" or "postponed to a date certain"; either is taken down
+      by a record that says the item was adopted.
+    - **When a motion names the option it adopts, the flyer carries that option alone.** Nothing is
+      said of the item's other options: no member voted on them.

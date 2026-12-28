@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FlyerView, PoleView, TabView, Vote } from "../convex/views";
 import { byMonth } from "../src/data/towns";
+import { decidedTogether } from "../src/flyer/votes";
 import { onlyOf, pilesOf, sheetOf, totalsOf } from "../src/votes/sheet";
 
 type Said = Vote | "blank";
@@ -151,5 +152,24 @@ describe("meetings by month", () => {
       ["2025-12", 1],
     ]);
     expect(byMonth([])).toEqual([]);
+  });
+});
+
+describe("what one roll call did to several items at once", () => {
+  const outcome = (word: string, passed = true) => ({ word, passed, ayes: 6, noes: 0, absent: 0, abstain: 0 });
+
+  it("matches the stamp", () => {
+    expect(decidedTogether(outcome("PASSED"))).toBe("These passed together, on one roll call.");
+    expect(decidedTogether(outcome("ADOPTED"))).toBe("These passed together, on one roll call.");
+    expect(decidedTogether(outcome("ORDERED PUBLISHED"))).toBe("These cleared a first vote together, on one roll call.");
+    expect(decidedTogether(outcome("FAILED", false))).toBe("These failed together, on one roll call.");
+  });
+
+  it("says continued or rejected for a vote that was not on adopting them, and never passed", () => {
+    expect(decidedTogether(outcome("CONTINUED"))).toBe("These were continued together, on one roll call.");
+    expect(decidedTogether(outcome("REJECTED"))).toBe("These were rejected together, on one roll call.");
+    // The motion lost: they were not continued, and nothing failed.
+    expect(decidedTogether(outcome("NOT CONTINUED", false))).toBe("A vote to continue these together lost, on one roll call.");
+    expect(decidedTogether(outcome("NOT REJECTED", false))).toBe("A vote to reject these together lost, on one roll call.");
   });
 });

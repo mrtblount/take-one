@@ -121,16 +121,60 @@ export function tally(votes: (Vote | null)[]) {
 const NOT_ADOPTED = /\b(no action taken|not adopted|continued|withdrawn|tabled|postponed|referred)\b/i;
 
 /**
+ * The stamps of a vote that was not on adopting the item, with the verb of the motion behind each. A
+ * motion to continue an item that carries is stamped CONTINUED, and one that loses NOT CONTINUED; a
+ * motion to reject it, REJECTED or NOT REJECTED.
+ */
+const MOTIONS_BEHIND: Record<string, string> = {
+  CONTINUED: "continue",
+  SCHEDULED: "schedule",
+  RESCHEDULED: "reschedule",
+  POSTPONED: "postpone",
+  REFERRED: "refer",
+  REJECTED: "reject",
+  DENIED: "deny",
+};
+
+/**
+ * The motion behind a flyer's stamp, when the vote was not on adopting the item: "reject" for
+ * REJECTED and NOT REJECTED, "continue" for CONTINUED. Null for PASSED, FAILED and every other stamp.
+ *
+ * On such a flyer an aye is a vote for that motion, not for the item. So everything that puts a vote
+ * on it into words says which motion: the line under the gist, a tab's own page and its share page,
+ * and what an agent is told.
+ */
+export function motionBehind(stamp: string): string | null {
+  return MOTIONS_BEHIND[stamp.replace(/^NOT /, "")] ?? null;
+}
+
+/** The line under the gist of such a flyer, in the place where a flyer says what stage its item is at: "A vote to reject it". */
+export const voteWasTo = (verb: string) => `A vote to ${verb} it`;
+
+/** What a vote on such a flyer was on, to follow a member's vote: "AYE on the vote to reject". */
+export const onTheVoteTo = (verb: string) => `on the vote to ${verb}`;
+
+/** A clerk's action that says the same as a stamp: "Continued" or "postponed to a date certain" for a vote that put the item off, "Not Adopted" for one that turned it down. */
+function actionAgrees(verb: string, action: string): boolean {
+  const kinds = verb === "reject" || verb === "deny" ? /^\W*(not adopted|not approved|denied|rejected|defeated)\b/i : /^\W*(continued|scheduled|rescheduled|postponed|referred)\b/i;
+  return kinds.test(action);
+}
+
+/**
  * The clerk agrees about what was decided. A motion can pass and still not adopt every item before
  * it ("Not Adopted", "No Action Taken"), and a recording alone does not always show which. Returns
  * what the clerk's record says differently, one sentence a row; empty when it agrees.
+ *
+ * `stamp` is the word on the flyer. A flyer that says the item passed is contradicted by "Not
+ * Adopted" or "Continued". One that says REJECTED or CONTINUED agrees with a row that says so, and
+ * is contradicted by any other.
  */
-export function clerkSaysOtherwise(passed: boolean, rows: { fileNumber: string | null; action: string; passed: boolean | null }[]): string[] {
+export function clerkSaysOtherwise(passed: boolean, rows: { fileNumber: string | null; action: string; passed: boolean | null }[], stamp = ""): string[] {
   const said: string[] = [];
+  const verb = motionBehind(stamp);
   for (const row of rows) {
     const file = row.fileNumber ? `File ${row.fileNumber}` : "this item";
     if (row.passed !== null && row.passed !== passed) said.push(`The clerk's record says the vote on ${file} ${row.passed ? "passed" : "failed"}.`);
-    else if (passed && NOT_ADOPTED.test(row.action)) said.push(`The clerk's record says “${row.action}” for ${file}.`);
+    else if (passed && (verb === null ? NOT_ADOPTED.test(row.action) : !actionAgrees(verb, row.action))) said.push(`The clerk's record says “${row.action}” for ${file}.`);
   }
   return said;
 }

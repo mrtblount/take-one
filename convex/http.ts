@@ -7,6 +7,7 @@ import { registerStaticRoutes } from "@convex-dev/static-hosting";
 import { httpRouter } from "convex/server";
 import { api, components, internal } from "./_generated/api";
 import { env, httpAction } from "./_generated/server";
+import { motionBehind, onTheVoteTo } from "./checks";
 import * as mcp from "./mcp";
 
 const http = httpRouter();
@@ -33,7 +34,9 @@ http.route({
     if (!page) return new Response(null, { status: 302, headers: { Location: "/" } });
     const { tab, flyer, city, meeting } = page;
     const vote = tab.vote ? VOTE_WORD[tab.vote] : "NOT VERIFIED";
-    const title = `${tab.lastName}: ${vote} on “${flyer.headline}”`;
+    // On a vote to continue or to reject an item, an aye is an aye for that motion, and the title says so.
+    const behind = motionBehind(flyer.outcome.word);
+    const title = `${tab.lastName}: ${vote} ${behind === null ? "on" : onTheVoteTo(behind)} “${flyer.headline}”`;
     const words = tab.remark ? `“${tab.remark.text}”` : `Hear it from the recording of the ${city.name} ${city.body} meeting of ${meeting.date}.`;
     const target = `/tab/${tab.id}`;
     const html = `<!doctype html>

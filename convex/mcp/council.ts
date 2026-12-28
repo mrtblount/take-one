@@ -4,6 +4,7 @@
 // The rule for every answer is the app's own: say only what is stored. A blank vote stays blank with
 // its reason, a flagged flyer says it is flagged, a difference from the clerk's record is shown as one.
 import { api, internal } from "../_generated/api";
+import { motionBehind } from "../checks";
 import type { FlyerView, TabView, Vote } from "../views";
 import type { Json } from "./protocol";
 import { cut, list, orNull, shape, some, takes, text, textOrNull, when, whole, yesNo, type Tool } from "./shapes";
@@ -13,8 +14,13 @@ const voteOrNull = (description: string) => ({ type: ["string", "null"], enum: [
 
 const result = shape(
   {
-    word: text("The stamp on the flyer, in the chair's own words where there were any: PASSED, FAILED, ADOPTED, ORDERED PUBLISHED, AMENDED."),
-    passed: yesNo("Whether the motion carried."),
+    word: text(
+      "The stamp on the flyer, in the chair's own words where there were any: PASSED, FAILED, ADOPTED, ORDERED PUBLISHED, AMENDED. " +
+        "When the vote was on a motion to put the item off or to turn it down, the stamp says what became of the item: CONTINUED, SCHEDULED, RESCHEDULED, POSTPONED, REFERRED, REJECTED, DENIED, " +
+        "or the same with NOT in front when that motion lost. On such a decision an aye is a vote for that motion, not for the item: `motion` names it.",
+    ),
+    passed: yesNo("Whether the motion carried. For REJECTED this is true: the motion to reject carried, and the item did not pass."),
+    motion: textOrNull("The motion the vote was on, when it was not on adopting the item: “to reject it”, “to continue it”. Null when the vote was on the item itself."),
     ayes: whole("Members heard voting aye."),
     noes: whole("Members heard voting no."),
     absent: whole("Members away: absent or excused."),
@@ -109,7 +115,7 @@ function decisionOf(flyer: FlyerView, poleUrl: string, words?: string) {
     together: flyer.together
       ? { count: flyer.together.length, items: items.map(({ fileNumber, title }) => ({ fileNumber, title: cut(title, 120) })) }
       : null,
-    result: { word, passed, ayes, noes, absent, abstain, notMadeOut: blank.length, announcedAyes: flyer.checks.announcedAyes },
+    result: { word, passed, motion: motionOf(word), ayes, noes, absent, abstain, notMadeOut: blank.length, announcedAyes: flyer.checks.announcedAyes },
     votes: Object.fromEntries(VOTES.map((vote) => [vote, flyer.tabs.filter((tab) => tab.vote === vote).map(name)])) as Record<Vote, string[]>,
     // The site prints a blank tab's note with its reason, so they are given together here too.
     blank: blank.map((tab) => ({ member: name(tab), why: [tab.note, tab.blankReason].filter(Boolean).join(" ") || null })),
@@ -124,7 +130,13 @@ function decisionOf(flyer: FlyerView, poleUrl: string, words?: string) {
   };
 }
 
-const resultInWords = ({ word, ayes, noes, absent, abstain, notMadeOut, announcedAyes }: Decision["result"]) =>
+/** The motion a vote was on, when it was not on adopting the item: "to reject it". Null for a vote on the item itself. */
+const motionOf = (stamp: string) => {
+  const verb = motionBehind(stamp);
+  return verb === null ? null : `to ${verb} it`;
+};
+
+const resultInWords = ({ word, motion, ayes, noes, absent, abstain, notMadeOut, announcedAyes }: Decision["result"]) =>
   [
     `${word}: ${some(ayes, "aye")}, ${some(noes, "no", "noes")}`,
     absent > 0 ? `, ${absent} absent or excused` : "",
@@ -132,6 +144,8 @@ const resultInWords = ({ word, ayes, noes, absent, abstain, notMadeOut, announce
     notMadeOut > 0 ? `, ${some(notMadeOut, "answer")} not made out` : "",
     announcedAyes !== null ? `. The clerk announced ${some(announcedAyes, "aye")}` : "",
     ".",
+    // The stamp says what became of the item. The votes are on the motion that did it.
+    motion !== null ? ` The vote was on a motion ${motion}: an aye is a vote for that motion, not for the item.` : "",
   ].join("");
 
 /** A decision as lines of text, saying everything the data says. */
@@ -474,6 +488,7 @@ export const COUNCIL: Tool[] = [
           meeting: text("The meeting's key."),
           date: text("The day of the meeting, as YYYY-MM-DD."),
           result: text("The stamp on the flyer."),
+          motion: textOrNull("The motion the vote was on, when it was not on adopting the item: “to reject it”, “to continue it”. Their vote is then a vote on that motion. Null when the vote was on the item itself."),
           ayes: whole("Ayes on the decision."),
           noes: whole("Noes on the decision."),
           vote: voteOrNull("Their vote. Null: the tab is blank and no vote is claimed."),
@@ -495,6 +510,7 @@ export const COUNCIL: Tool[] = [
         meeting: row.key,
         date: row.date,
         result: row.outcome.word,
+        motion: motionOf(row.outcome.word),
         ayes: row.outcome.ayes,
         noes: row.outcome.noes,
         vote: row.vote,
@@ -511,7 +527,9 @@ export const COUNCIL: Tool[] = [
         ...when(votes.length < found.total, `The first ${votes.length} are below. Ask for more with "limit".`),
         ...votes.flatMap((one) => [
           "",
-          `${one.date} “${one.headline}” (${one.result}, ${some(one.ayes, "aye")} to ${some(one.noes, "no", "noes")}): ${one.vote ?? `blank, nothing is claimed. ${one.blank ?? "No reason is stored."}`}`,
+          `${one.date} “${one.headline}” (${one.result}, ${some(one.ayes, "aye")} to ${some(one.noes, "no", "noes")}): ${
+            one.vote === null ? `blank, nothing is claimed. ${one.blank ?? "No reason is stored."}` : `${one.vote}${one.motion !== null ? `, on the motion ${one.motion}` : ""}`
+          }`,
           ...when(one.clerkDiffers !== null, `  The clerk's own record has ${one.clerkDiffers}. Both are shown: the app does not pick one.`),
           ...when(one.said !== null, `  Their words, as a speech model heard them: “${one.said}”`),
           `  Tab: ${one.url}`,
@@ -619,7 +637,7 @@ export const COUNCIL: Tool[] = [
           summary: flyer.gist || null,
           fileNumber: together ? null : flyer.fileNumber,
           clerkTitle: together ? null : cut(found.officialTitle, 300),
-          result: { ...flyer.outcome, notMadeOut, announcedAyes: found.announcedAyes },
+          result: { ...flyer.outcome, motion: motionOf(flyer.outcome.word), notMadeOut, announcedAyes: found.announcedAyes },
           flagged,
           url: `${site}/pole/${meeting.key}#${flyer.id}`,
         },
@@ -644,7 +662,9 @@ export const COUNCIL: Tool[] = [
         `Decision: “${flyer.headline}”${data.decision.fileNumber ? ` (File ${data.decision.fileNumber})` : ""}. ${resultInWords(data.decision.result)}`,
         ...when(data.decision.clerkTitle !== null, `The clerk's title: ${data.decision.clerkTitle}`),
         ...when(flagged, FLAGGED),
-        one.vote === null ? `Vote: blank. Nothing is claimed for this member. ${data.blank ?? "No reason is stored."}` : `Vote: ${one.vote}.`,
+        one.vote === null
+          ? `Vote: blank. Nothing is claimed for this member. ${data.blank ?? "No reason is stored."}`
+          : `Vote: ${one.vote}${data.decision.result.motion !== null ? `, on the motion ${data.decision.result.motion}` : ""}.`,
         ...when(data.settled !== null, `How it was settled. ${data.settled}`),
         ...(answer ? [momentInWords(answer)] : []),
         ...when(one.note !== null, `${one.note}`),

@@ -11,6 +11,7 @@ import { nextToTake } from "./next";
 import { Reasons } from "./Reasons";
 import { Result } from "./Result";
 import { Together } from "./Together";
+import { decidedTogether } from "./votes";
 
 type Props = {
   pole: PoleView;
@@ -22,15 +23,6 @@ type Props = {
   /** It went up while the visitor stood here. */
   arrived?: boolean;
 };
-
-/** What one roll call did to several items at once, to match the stamp. */
-function decidedTogether({ passed, word }: FlyerView["outcome"]): string {
-  if (!passed) return "These failed together, on one roll call.";
-  // A bill "ordered published" has passed the first of its two votes.
-  if (word === "ORDERED PUBLISHED")
-    return "These cleared a first vote together, on one roll call.";
-  return "These passed together, on one roll call.";
-}
 
 /** One decision, photocopied and stapled up: what it does, how it came out, and a tab for every vote. */
 export function Flyer({

@@ -10,7 +10,7 @@ import { v } from "convex/values";
 import { components, internal } from "./_generated/api";
 import type { DataModel, Doc, Id } from "./_generated/dataModel";
 import { internalAction } from "./_generated/server";
-import { findQuote, numbersAreSourced, quoteIsPlayable, saysNothingAboutVotes, tally, type Vote } from "./checks";
+import { findQuote, motionBehind, numbersAreSourced, quoteIsPlayable, saysNothingAboutVotes, tally, voteWasTo, type Vote } from "./checks";
 import { flyer } from "./flyers";
 import { internalMutation, internalQuery } from "./functions";
 import { disputeInWords, heardAgain, secondOpinions, withUnsure, type Dispute, type SecondListen } from "./hearing";
@@ -226,7 +226,12 @@ export const read = internalAction({
   },
 });
 
-/** Turns what the reader found into drafted flyers and their tabs. Votes on procedure stay off the pole. */
+/**
+ * Turns what the reader found into drafted flyers and their tabs. Votes on procedure stay off the pole,
+ * but for one kind: a roll call that was itself the vote to put its item off ("to continue this item
+ * to June 16th", 5 to 3) is a decision about that item, and goes up stamped with what it did. An
+ * item that a consent motion continues in passing gets no flyer.
+ */
 export const draft = internalMutation({
   args: {
     meetingId: v.id("meetings"),
@@ -257,10 +262,12 @@ export const draft = internalMutation({
       .take(500);
     const titleOf = new Map(lines.map((line) => [line.lineId, line.title]));
 
+    // A roll call that was the vote to put its item off: every decision it made is one of those.
+    const itsOwnVote = (decision: Decision) => decision.putOff !== undefined && reading.decisions.every((other) => other.rollCall !== decision.rollCall || other.putOff !== undefined);
     // Divided votes lead the pole; items passed together go last.
     const decisions = reading.decisions
       .map((decision, index) => ({ decision, index, floorTurns: turns[index] ?? [] }))
-      .filter(({ decision }) => decision.motion !== "procedural")
+      .filter(({ decision }) => decision.motion !== "procedural" || itsOwnVote(decision))
       .sort((a, b) => interest(b.decision) - interest(a.decision));
     const flyerIds: Id<"flyers">[] = [];
     for (const [order, { decision, index, floorTurns }] of decisions.entries()) {
@@ -272,7 +279,10 @@ export const draft = internalMutation({
       }));
       const count = tally(decision.votes.map(voteOf));
       const passed = decision.result ? decision.result === "passed" : count.ayes > count.noes;
-      const headline = decision.kind === "together" ? togetherHeadline(items.length, stampWord(decision, passed)) : plainTitle(items[0]?.title ?? decision.motionText);
+      const stamp = stampWord(decision, passed);
+      // A vote that was not on adopting the item says so under its gist: an aye there is an aye for that motion.
+      const behind = motionBehind(stamp);
+      const headline = decision.kind === "together" ? togetherHeadline(items.length, stamp) : plainTitle(items[0]?.title ?? decision.motionText);
       const { id } = await flyer.create(
         ctx,
         {
@@ -284,8 +294,8 @@ export const draft = internalMutation({
           items,
           headline,
           gist: "",
-          stage: null,
-          outcome: { word: stampWord(decision, passed), passed, ayes: count.ayes, noes: count.noes, absent: count.absent, abstain: count.abstain },
+          stage: behind === null ? null : voteWasTo(behind),
+          outcome: { word: stamp, passed, ayes: count.ayes, noes: count.noes, absent: count.absent, abstain: count.abstain },
           announcedAyes: decision.announcedAyes,
           paper: paperFor(decision, passed, count.noes),
           rollCall: decision.rollCall,
@@ -370,12 +380,19 @@ function tabOf(heard: MemberVote | undefined, reading: Reading, decision: Decisi
 function interest(decision: Decision): number {
   const { ayes, noes } = decision.tally;
   if (decision.kind === "together") return -1000 + decision.items.length;
-  if (noes === 0 && decision.result !== "failed") return 0;
+  // An item that was turned down is news like one that failed, with nobody against turning it down.
+  if (noes === 0 && decision.result !== "failed" && decision.turnedDown === undefined) return 0;
   return 100 - Math.abs(ayes - noes) + (decision.motion === "passage" ? 0.5 : 0);
 }
 
-/** The word the stamp carries, from the chair's own announcement where there was one. */
+/**
+ * The word the stamp carries, from the chair's own announcement where there was one. A vote that put
+ * the item off or turned it down is stamped with what became of the item, never PASSED: CONTINUED,
+ * REJECTED. When that motion lost, the item was not continued or not rejected, and the stamp says that.
+ */
 function stampWord(decision: Decision, passed: boolean): string {
+  const became = decision.putOff ?? decision.turnedDown;
+  if (became !== undefined) return `${passed ? "" : "NOT "}${became.toUpperCase()}`;
   const said = (decision.resultWords ?? "").toLowerCase();
   if (!passed) return "FAILED";
   if (said.includes("ordered published")) return "ORDERED PUBLISHED";
@@ -386,6 +403,8 @@ function stampWord(decision: Decision, passed: boolean): string {
 
 /** The headline for items decided in one vote. Code writes it: there is no debate to summarise, and it has to match the stamp. */
 function togetherHeadline(items: number, word: string): string {
+  // "2 items continued in one vote", "2 items not rejected in one vote".
+  if (motionBehind(word) !== null) return `${items} items ${word.toLowerCase()} in one vote`;
   if (word === "FAILED") return `${items} items failed in one vote`;
   // A bill "ordered published" has passed the first of its two votes, not become law.
   if (word === "ORDERED PUBLISHED") return `${items} bills cleared a first vote together`;
@@ -396,6 +415,9 @@ function togetherHeadline(items: number, word: string): string {
 function paperFor(decision: Decision, passed: boolean, noes: number): Paper {
   if (decision.kind === "together") return "white";
   if (!passed) return "pink";
+  // Turned down, the item did not go through. Put off, it neither went through nor failed: plain paper.
+  if (decision.turnedDown !== undefined) return "pink";
+  if (decision.putOff !== undefined) return "white";
   return noes > 0 ? "canary" : "green";
 }
 
@@ -511,7 +533,8 @@ export const saveWords = internalMutation({
     await ctx.db.patch("flyers", flyerId, {
       headline: headline.trim(),
       gist: gist.trim(),
-      stage,
+      // On a vote that was not on adopting the item, the line under the gist is code's, and stays.
+      stage: motionBehind(row.outcome.word) === null ? stage : row.stage,
       background,
       searchText: [headline, gist, ...row.items.map((item) => `${item.fileNumber ?? ""} ${item.title}`)].join(" "),
     });
