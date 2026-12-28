@@ -11,16 +11,16 @@
 - **Partner stack:** convex, firecrawl, assemblyai, sentry
 - **Convex features:** schema, tables, indexes, full-text search, queries, mutations, actions, HTTP actions, crons, scheduled functions, file storage, realtime queries, registered components, typed environment variables, AI Gateway
 - **Auth:** none
-- **AI models:** anthropic/claude-sonnet-5.6 (Convex AI Gateway, writes headlines and picks quotes); assemblyai/universal-3-6-pro, elevenlabs/scribe-v2 and openai/whisper-large-v3-turbo (speech to text, Convex AI Gateway); assemblyai-stt-3-7 (AssemblyAI's own API, off until a key is set)
+- **AI models:** anthropic/claude-sonnet-5.6 (Convex AI Gateway, writes headlines and picks quotes); assemblyai/universal-3-6-pro, elevenlabs/scribe-v2 and openai/whisper-large-v3-turbo (speech to text, Convex AI Gateway); assemblyai-stt-3-7 (AssemblyAI's own API, behind `ASSEMBLYAI_API_KEY`: whole-recording runs with speaker labels)
 - **Started:** 2026-12-24T19:21:34Z
-- **Last updated:** 2026-12-28T08:30:00Z
+- **Last updated:** 2026-12-28T12:45:00Z
 
 ## Partner evidence
 
 - **Convex:** the whole backend: schema, a state machine for each flyer, one durable workflow per meeting, file storage for recordings and clips, live queries, a cron, HTTP actions, the AI Gateway, and the site itself (`convex/schema.ts`, `convex/convex.config.ts`, `convex/flyers.ts`, `convex/billposter.ts`, `convex/http.ts`)
 - **Firecrawl:** reads the document a clerk attaches to an agenda item, so a flyer can say what the item does; calls `api.firecrawl.dev` without a key at low volume, and reads `FIRECRAWL_API_KEY` when one is set (`convex/firecrawl.ts`, `convex/extract.ts`)
-- **AssemblyAI:** hears every recording: its Universal model, reached through the Convex AI Gateway, gives each word with the millisecond it starts and ends. The second route, AssemblyAI's own API with speaker labels, key terms and a webhook, is wired in but off until `ASSEMBLYAI_API_KEY` is set, and has not run yet (`convex/assemblyai.ts`, `convex/http.ts`)
-- **Sentry:** one trace per meeting across the run's steps, a reader's "this is wrong" filed as user feedback, and a check-in from the nightly cron. Wired in but off until `SENTRY_DSN` is set, and has not run yet (`convex/sentry.ts`, `convex/corrections.ts`)
+- **AssemblyAI:** hears every recording: its Universal model, reached through the Convex AI Gateway, gives each word with the millisecond it starts and ends. The second route, AssemblyAI's own API with speaker labels, key terms and a webhook, runs when `ASSEMBLYAI_API_KEY` is set and a meeting is brought with `scripts/ingest-audio.mjs --whole`; it has heard three whole meetings on the development deployment, and the poles are still made from the Gateway route (`convex/assemblyai.ts`, `convex/http.ts`)
+- **Sentry:** one trace per meeting across the run's steps, a reader's "this is wrong" filed as user feedback, and a check-in from the nightly cron. It runs when `SENTRY_DSN` is set, and nothing is sent without it (`convex/sentry.ts`, `convex/corrections.ts`)
 
 ## Log
 
@@ -152,3 +152,17 @@ a long quote scrolls inside it, following the voice (`src/tear/Roll.tsx`, `src/t
 a second speech model hears every printed quote and the tab marks a different word of substance
 (`convex/quotes.ts`); Sentry receives the nightly check-in and errors from both deployments
 (`convex/sentry.ts`).
+
+### 2026-12-28 - cce6d21
+After the test the reader was revised on what it showed, and every rule that can state or refuse a
+vote was measured, alone, on meetings nobody has opened before it merged (`eval/README.md` dates
+each step). On 46 such meetings it now finds 1,081 of 1,170 decisions with 8 wrong votes. New in the
+reader: who sat on the council on the meeting's own day (`convex/reader/roster.ts`), a consent
+calendar that loses one item instead of the whole vote (`convex/reader/consent.ts`), block lists
+read past ordinary speech and committee papers kept apart from the bills voted on
+(`convex/reader/link.ts`, `convex/reader/rollcalls.ts`). The scorer counts two more things: bills
+stated with no vote in the clerk's record, and decisions stated as passed that the record says
+were not (`eval/score.ts`). A vote to reject an item or to put it off now hangs as its own flyer,
+stamped REJECTED, CONTINUED or POSTPONED (`convex/billposter.ts`, `convex/checks.ts`,
+`src/flyer/votes.ts`). Thirty-seven meetings are on the live site, each scored against the clerk's
+record as the site itself read it (`scripts/bring-clerk-record.ts`).

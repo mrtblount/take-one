@@ -178,20 +178,23 @@ of every vote ([eval/results/locked.json](eval/results/locked.json), `npx tsx ev
 
 The twelve were opened, since they can no longer be a blind test, and the three causes were fixed.
 The reader also learned who sat on each council on the day of a meeting, so a member not yet seated
-no longer gets a tab, and the scorer now counts bills stated with no vote in the clerk's record.
+no longer gets a tab, and the scorer now counts two things it could not see: bills stated with no
+vote in the clerk's record, and decisions stated as passed where the record says the item was not
+adopted at that vote.
 What is fixed is measured on meetings that nobody has opened: they are scored in totals only
 (`eval/README.md` says which they are and how often their totals were looked at).
 
 | | Denver | Pittsburgh | Oakland | All |
 |---|---|---|---|---|
-| The twelve test meetings, read again by the revised reader | 169 of 171 | 86 of 86 | 135 of 136 | 390 of 393 |
-| 38 meetings nobody has studied: decisions found | 542 of 559 | 196 of 220 | 240 of 277 | 978 of 1,056 (92.6%) |
-| Member votes right | 6,662 of 7,037 | 1,733 of 1,980 | 1,861 of 2,216 | 10,256 of 11,233 (91.3%) |
+| The twelve test meetings, read again by the revised reader | 169 of 171 | 86 of 86 | 134 of 136 | 389 of 393 |
+| 46 meetings nobody has studied: decisions found | 542 of 559 | 298 of 334 | 241 of 277 | 1,081 of 1,170 (92.4%) |
+| Member votes right | 6,662 of 7,037 | 2,642 of 3,006 | 1,869 of 2,216 | 11,173 of 12,259 (91.1%) |
 | Member votes wrong | 3 | 4 | 1 | 8 |
-| Bills stated with no vote in the record | 0 of 531 | 0 of 196 | 6 of 246 | 6 of 973 |
+| Bills stated with no vote in the record | 0 of 531 | 1 of 297 | 6 of 247 | 7 of 1,075 |
+| Stated as passed where the record says not adopted | 0 | 1 | 1 | 2 |
 
 - **The first row means little.** The reader was changed until it read those twelve.
-- **The 38 are kinder than they should be**, and this is the part to read. Five more meetings were
+- **The 46 are kinder than they should be**, and this is the part to read. Five more meetings were
   fetched to stay unseen and were opened instead. Two of them because their totals alone showed a
   block of wrong votes: in an Oakland meeting a vote on taking one item off the consent calendar was
   read as the vote on the whole calendar (45 wrong votes, from a rule added before the test), and in
@@ -200,15 +203,28 @@ What is fixed is measured on meetings that nobody has opened: they are scored in
   weakest. Both faults are fixed, and each fix was measured on the unseen meetings before it went
   in. Nothing says there is not a third. Every meeting on the live site was scored against the
   clerk's record after it was read there, and none has such a block; a meeting with no record yet
-  could.
-- **Most of the 38 are older than the test meetings were** (late 2025 to October 2026). That is the
-  mistake that made the rehearsals mislead. The Denver meetings fetched last were taken in pairs by
-  date, one to study and one to keep unseen. Every meeting these councils hold from now on is a
-  blind test of its own.
-- **Oakland is still the weak one:** 240 of 277 on unseen meetings. Its consent calendars used to
+  could. And a rule is now kept or dropped by what it does to these totals, so they have been
+  chosen on even where nobody has looked inside.
+- **Most of the 46 are older than the test meetings were** (late 2025 to October 2026). That is the
+  mistake that made the rehearsals mislead. The Denver and Pittsburgh meetings fetched last were
+  taken in pairs by date, one to study and one to keep unseen. Every meeting these councils hold
+  from now on is a blind test of its own.
+- **Oakland is still the weak one:** 241 of 277 on unseen meetings. Its consent calendars used to
   be found and then lost whole over one clause the reader could not read; a doubt now costs the one
   item or the one member it names. What is left there is not yet understood, because nobody has
   opened those meetings.
+- **Pittsburgh's fault from the test came back, and was fixed without opening the meetings it was
+  in.** Sixteen more Pittsburgh meetings (February to June 2026) were fetched in pairs by date:
+  eight to study, eight to stay unseen. The unseen eight came back with 19 bills listed under a
+  vote that the clerk has no vote for: the fault of the two test meetings, in a form the first fix
+  did not catch and the eight opened to study did not hold. The fix was reasoned out from the
+  reader's own code, built with no example to study, and kept because the unseen totals moved: 19
+  became 1, seven more decisions were found, and no other unseen set changed in any figure.
+- **A flyer no longer says "passed" when the vote was to reject the item or to put it off.** The
+  score could not see this until a count was added for it. On the 54 studied meetings nine
+  decisions said passed where the clerk's record says the item was not adopted at that vote; now
+  none do, and such a vote hangs as its own flyer, stamped REJECTED, CONTINUED or POSTPONED. On
+  the unseen meetings two such decisions are left that the fix does not reach.
 - **A change that looked safe was merged and taken out again within a quarter of an hour.** It had
   gained on four unseen sets; a fifth, not yet transcribed when it merged, lost thirty decisions to
   it. Since then every change that can refuse a vote or state a new one is built behind a switch
@@ -217,11 +233,17 @@ What is fixed is measured on meetings that nobody has opened: they are scored in
 [eval/README.md](eval/README.md) has the list, the scoring, and a dated note for every step,
 including the ones that did not go to plan.
 
-On the 21 meetings the reader was built and revised on, read from files, it finds 649 of 655
-decisions and states 6,215 of 6,486 member votes rightly, with 7 wrong (`npx tsx eval/local.ts`).
-That is its best case, and the test above shows how little it says about a meeting it has not met.
-Two of those seven wrong votes are on one Oakland item: on the recording the chair says "my 6.14
-abstention", and the clerk's record gives that abstention to another member. The tabs show both.
+On the 54 meetings the reader has been built and revised on (the 21 it began with, the twelve of
+the test, and 21 opened since), read from files, it finds 1,623 of 1,643 decisions and states
+16,296 of 16,993 member votes rightly, with 23 wrong (`npx tsx eval/local.ts`). That is its best
+case, and the test above shows how little it says about a meeting it has not met. Twenty-one of
+the 23 are in four places where the clerk's record and the recording themselves differ
+([eval/scoring.md](eval/scoring.md) lists them). In one Pittsburgh meeting the record has a member
+voting aye on thirteen bills; on the recording he does not answer the opening roll call, the clerk
+never calls his name, and the meeting ends with a motion to excuse the absent member. On one
+Oakland item the chair says "my 6.14 abstention", and the record gives that abstention to another
+member. The reader is not bent to agree with the record, and where such a vote is on a pole the
+tab shows both.
 
 Nobody has listened to the clips yet, so a speech model did: each of the 360 clips on the four
 poles was cut, fetched from the live site and heard back on its own. All 31 quotes are in their
@@ -248,28 +270,32 @@ work, HTTP, and the site itself.
 
 | Partner | Job | Where |
 |---|---|---|
-| AssemblyAI | Hears the recording: every word with its timing, from its Universal model through the Convex AI Gateway. Its own API, which adds speaker labels and takes the members' names as key terms, is wired in and waits for a key. | [`convex/assemblyai.ts`](convex/assemblyai.ts) |
+| AssemblyAI | Hears the recording: every word with its timing, from its Universal model through the Convex AI Gateway. Its own API, with speaker labels and the members' names as key terms, has had its key since 2026-12-28 and has heard three whole meetings, to test whether its labels can say who is speaking. Not well enough to print a name yet: see "What it cannot do yet". | [`convex/assemblyai.ts`](convex/assemblyai.ts) |
 | Firecrawl | Reads the document a clerk attaches to an item (a staff presentation, a bill request), so a flyer can say what the item does. | [`convex/firecrawl.ts`](convex/firecrawl.ts) |
-| Sentry | One trace per meeting across every step. A reader's "this is wrong" is filed as feedback beside it. The nightly job checks in. Wired in; it waits for a DSN. | [`convex/sentry.ts`](convex/sentry.ts), [`convex/corrections.ts`](convex/corrections.ts) |
+| Sentry | One trace per meeting across every step. A reader's "this is wrong" is filed as feedback beside it. The nightly job checks in. On for both deployments since 2026-12-28: every meeting read since then is a trace there. | [`convex/sentry.ts`](convex/sentry.ts), [`convex/corrections.ts`](convex/corrections.ts) |
 
 ## What it cannot do yet
 
 - It misses whole blocks of decisions too often. In the real test, five of twelve meetings each lost
   twenty to forty decisions, and in two more it listed bills as passed that were only read and
-  referred. Since then it finds 93 in 100 decisions on meetings nobody has studied, and Oakland's
-  consent calendars are still where it loses most (see "How well it works").
-- Twice since the test, a meeting it had never met came back with a block of wrong votes: 45 in one,
-  56 in another. Both causes are fixed. Nothing says there is not a third: where a clerk publishes a
-  record the poles are checked against it; where there is none, such a block could stand until
-  somebody says so.
+  referred. Since then it finds 92 in 100 decisions on 46 meetings nobody has studied, and
+  Oakland's consent calendars are still where it loses most (see "How well it works").
+- Three times since the test, meetings it had never met came back with a fault the studied ones
+  did not show: a block of 45 wrong votes, a block of 56, and 19 bills listed as decided that were
+  only read. All three causes are fixed, each measured on the unseen meetings. Nothing says there
+  is not a fourth: where a clerk publishes a record the poles are checked against it; where there
+  is none, such a fault could stand until somebody says so.
 - It works on recordings, not live meetings.
 - It needs a roll call. A voice vote has no individual voices to find.
-- A motion that adopts only some of the items put to it sounds the same as one that adopts them all.
-  Where the clerk publishes a record the flyer is taken down; where there is no record it would stay
-  up.
-- Three cities so far: Denver, Pittsburgh and Oakland. Thirty-seven meetings are up. Thirty-three of
-  them were scored against the clerk's record as the live site itself read them, before they were
-  left up; the first four have not been read again with the revised reader.
+- When a motion names its choice by the agenda's own mark ("Option B", "item two"), the reader
+  states that piece and nothing about the alternatives. A motion that adopts only some of the
+  items put to it in any other words still sounds the same as one that adopts them all. Where the
+  clerk publishes a record the flyer is taken down; where there is no record it would stay up.
+- Three cities so far: Denver, Pittsburgh and Oakland. Thirty-seven meetings are up, each scored
+  against the clerk's record as the live site itself read it. The first four have not been read
+  again with the revised reader: as they stand, 136 of their 137 decisions are found with no
+  wrong vote but the two where record and recording differ, and a re-read would throw away the
+  tabs visitors have torn from them.
 - A second speech model hearing a quote shows a doubt. It does not settle it. The printed words
   stay the first model's, and a word can still be wrong: one tab prints "department" where the
   member says "debarment". Where the second model wrote another word of substance, the tab marks
@@ -283,6 +309,10 @@ work, HTTP, and the site itself.
   not.
 - Outside Denver most tabs play only the roll-call moment. A member's reasons are quoted only when
   code can tell whose turn it was, and that is harder where the chair does not name each speaker.
+  AssemblyAI's speaker labels were tried on three whole meetings for this. Given the roster, the
+  service put a name on 27 of 36 Denver turns and 25 of those were right; in Pittsburgh it named
+  four of the nine members; a 4.7-hour Oakland meeting came back as seven voices. A name from it
+  is a proposal, and nothing is printed from it.
 - It fetches recordings against the wishes of the cities' video host, whose `robots.txt` asks
   programs to stay out (see "How a meeting goes up"). That is the owner's decision, made knowingly,
   and it is said here so that nobody has to find it out. Someone still has to start each meeting:
