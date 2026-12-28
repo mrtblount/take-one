@@ -26,8 +26,18 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** The four the reader was shaped on, then the eight it first met in the rehearsal of 2026-12-27. */
 const DEVELOPMENT = [
-  "denver-13100", "denver-13112", "pittsburgh-12187", "oakland-9622",
-  "pittsburgh-12200", "pittsburgh-12150", "pittsburgh-12138", "oakland-9632", "oakland-9636", "oakland-9634", "denver-13041", "denver-13025",
+  "denver-13100",
+  "denver-13112",
+  "pittsburgh-12187",
+  "oakland-9622",
+  "pittsburgh-12200",
+  "pittsburgh-12150",
+  "pittsburgh-12138",
+  "oakland-9632",
+  "oakland-9636",
+  "oakland-9634",
+  "denver-13041",
+  "denver-13025",
 ];
 
 function json<T>(...parts: string[]): T {

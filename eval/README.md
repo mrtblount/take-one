@@ -172,6 +172,81 @@ clerk announces "the consent calendar passing with a vote of 7 ayes", and "passi
 read as a result. Without it the consent items of that meeting carry no result and 6.33 is not
 found at all.
 
+**2026-12-28, about 01:15 Eastern. What the rest of the rehearsal showed, and one change to the
+scorer.** The rehearsal's other failures were studied on the development meetings where they
+happened: Denver 13041 and 13025, Pittsburgh 12138, 12200 and 12150, Oakland 9636. Every change
+below was prompted by one of those meetings, is a general rule about how chairs and clerks speak,
+and is tested on made-up words (`tests/reader/rehearsal-linking.test.ts`,
+`tests/reader/rehearsal-calls.test.ts`), each with a case it must still refuse. The method was
+changed for every meeting from here on, after the lock, so it is written down here. No recording or
+transcript of a locked meeting has been read, and the locked set has still not been run. The nine
+meetings set aside were not opened either.
+
+*Which item a roll call is on.*
+- A list of bill numbers read into a block motion runs on through a hesitation ("1606, 1575, uh,
+  1583"). On Denver 13041 the list was cut at the "uh" and 31 of 45 bills were lost.
+- An item is taken up by "Our next one is 26-1658, ..." and "Next one up is ...", and by a whole
+  file number that opens a sentence with words of its own title after it. Its number may also be
+  said between the count and the result ("11 ayes, 26-16-62. ... has passed."). The whole title of
+  exactly one agenda line, as what the roll call is on or as the subject of the result, ties the
+  roll call to it ("roll call on the motion to adopt the mayor's proposed 2027 budget"). On Denver
+  13025 the chair names each budget amendment's number once and then calls the roll on "Council
+  Member Lewis Amendment Number 4"; eight of twelve such roll calls were tied to nothing.
+- "The same item as the roll call before it" now needs that nothing else was named since, and that
+  the roll call's own words do not say what it is on. On Denver 13025 this rule put the votes on one
+  amendment under another: the reader's two wrong votes there.
+- A roll call that names an amendment by number or by sponsors is not tied to a line titled as a
+  different amendment. An item that was taken back ("I'd like to withdraw this amendment") or
+  followed by another before the roll call is not used. In both cases the row is left out.
+- Bills read out before a committee's report are not part of the vote on the bills it presents. On
+  three Pittsburgh meetings the first vote listed 75 bills that had only been read and referred. The
+  score never counted that; the flyers would have printed it.
+- A count announced between an item and the roll call ("8 ayes.") closed a vote the transcript has
+  no names for. The item is not tied to the later roll call. On Pittsburgh 12138 one bill's votes
+  were taken from the next bill's roll call.
+
+*What is announced.* "Seven eyes." counts ayes. The item's number, or its name where the speech
+model ended the sentence early, may stand between the count and the result.
+
+*Who answered.*
+- A member whose name is not heard in a roll call, and who was left blank in it, is not taken as
+  gone in the next. On Pittsburgh 12138 a member the transcript never names was printed absent in
+  two roll calls, and the aye the count was short of went to the other member not heard: five
+  wrong votes. Both are now blank. A member who was called and did not answer is, as before, not
+  expected in the next roll call.
+- A roster member whose name is in no roll call of a whole meeting gets no vote for that meeting.
+  Denver's roster has a member who is in none of the clerk's rolls for 2 and 9 November, and the
+  reader printed her absent on every decision.
+- The first call is read when it ends the sentence that states the motion ("...on roll for this:
+  Council Member Brown, aye."). "Is excused." after a member's name, and "my answer is no" from a
+  member the clerk has just called or spoken to by name, are answers. Two names called back to back
+  and then two answers of the same kind give both members that answer; two answers that differ are
+  not shared out.
+
+One thing the rehearsal suggested was not done. A member who is called, is followed by several
+seconds of silence, and is recorded absent by the clerk stays blank: a no said off the microphone
+would be printed as absent.
+
+*The scorer.* Pittsburgh's clerk records a member who was not there for one vote as "Out of Room".
+The scorer did not know the value and counted such a member as a stranger: a blank whatever the
+reader said. It now reads "Out of Room" as the absent kind (`clerkAnswer` in
+`convex/reader/match.ts`, `eval/scoring.md`). This is a change to the scorer made before the locked
+run, found on a development meeting (Pittsburgh 12138, the only one of the twelve development
+records with that value). It can lower a score as well as raise it: on that meeting it turned ten
+blanks into ten wrong votes of the reader as it then stood.
+
+All twelve development meetings were read from files before and after with the scorer as it now is
+(`npx tsx eval/local.ts`, which leaves out the second and third speech models): 284 of 325 decisions
+found before and 323 after; 2,804 of 3,386 member votes right before and 3,271 after; 19 wrong
+before and 7 after; 75 blank before and 91 after. Wrong votes rise in no meeting. The four meetings
+the reader was built on (Denver 13100 and 13112, Pittsburgh 12187, Oakland 9622) are read exactly as
+before, roll call for roll call. The seven wrong votes that remain are two on Oakland 9622, where
+the recording and the record differ (see `eval/scoring.md`), and five on Pittsburgh 12138, where
+the transcript has "Mr. Coghill? Aye." at 2:45:43 and the clerk has him out of the room for every
+vote. Nothing in the words says which is right, and nobody has listened yet. The two rows still not
+found are Oakland 9622's scheduling motion, which is not on the public agenda, and the Pittsburgh
+bill whose roll call has no names.
+
 **2026-12-28, about 01:00 Eastern. A vote noted after the roll call, and a list of names that was
 not read whole.** Three more changes to how the reader takes a vote that a clerk notes for a
 member, all prompted by the same development meeting (Oakland 9632). First: after that meeting's

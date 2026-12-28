@@ -201,7 +201,8 @@ describe("the announced count", () => {
     const reading = readMeeting(words, roster, agenda);
     const baker = reading.decisions[0].votes.find((vote) => vote.memberId === "baker");
     expect(baker?.vote).toBeNull();
-    expect(baker?.blankReason).toContain("The name was not heard in this roll call");
+    // This is the only roll call here, so Baker is called in none: nothing is stated for him.
+    expect(baker?.blankReason).toContain("was not heard in any roll call of this meeting");
   });
 
   it("places an answer with no name from the calling order of another roll call", () => {

@@ -61,8 +61,16 @@ describe("linking a roll call to the agenda", () => {
     expect(filesOf(proclamation)).toEqual(["26-1941"]);
     expect(suspend).toMatchObject({ kind: "together", motion: "procedural", result: "passed" });
     expect(filesOf(suspend)).toEqual(["26-1942", "26-1943"]);
-    expect(votersOf(suspend, "absent")).toEqual(["hinds"]);
-    expect(suspend.votes.find((vote) => vote.memberId === "hinds")?.settledBy).toBe("not-called");
+    // Hinds is called in neither roll call of this excerpt, and nothing in it says he is away. The
+    // reader used to print him absent in the second because his name was missing from the first; a
+    // name that is not heard is not a member who is gone. In the whole meeting he is called at the
+    // opening roll call and does not answer, and there the reader still has him absent
+    // (tests/reader/meetings.test.ts).
+    expect(votersOf(suspend, "absent")).toEqual([]);
+    for (const decision of [proclamation, suspend]) {
+      expect(decision.votes.find((vote) => vote.memberId === "hinds")).toMatchObject({ vote: null, settledBy: null });
+      expect(decision.votes.find((vote) => vote.memberId === "hinds")?.blankReason).toContain("was not heard in any roll call of this meeting");
+    }
   });
 
   it("follows Oakland's hearings: opened by one roll call, decided by the next, and leaves one unlinked", () => {

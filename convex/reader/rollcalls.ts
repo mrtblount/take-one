@@ -25,6 +25,9 @@ const UNANNOUNCED = 30;
 
 const STATED_WORDS = new Set(["excused", "absent", "present", "recused"]);
 
+/** Why nothing is stated for a member the clerk never called, in any roll call of the meeting. */
+export const NEVER_CALLED = "This member's name was not heard in any roll call of this meeting, so nothing is stated for them.";
+
 function findPairs(tok: Tokens, names: NameIndex): Pair[] {
   const pairs: Pair[] = [];
   const count = tok.words.length;
@@ -101,6 +104,39 @@ function extendBack(tok: Tokens, names: NameIndex, first: number, floor: number)
       }
     }
     break;
+  }
+  return start;
+}
+
+/**
+ * The first call may end the sentence that states the motion, after a colon or a comma, where no
+ * sentence starts: "...seconded by Council Member Houston, on roll for this: Council Member Brown,
+ * aye. Fife, aye." or "...To approve this item, Council Member Brown? Aye. Council Member Fife? Aye."
+ * `start` is where the calls found so far begin. Returns where that earlier call starts, or `start`
+ * when the words before it do not end in one. The name has to be a seated member's, spelled clearly;
+ * "Thank you, Council Member Brown." is not a call.
+ */
+function firstCallInTail(tok: Tokens, names: NameIndex, start: number, floor: number): number {
+  // Where the call would end, and where its answer has to be: in the tail itself ("Brown, aye."), or as
+  // the one-word sentence after it ("Brown? Aye.").
+  let until: number;
+  let answerAt: number | null;
+  if (start >= 2 && start - 1 > floor && isAnswerSentence(tok, start - 1)) {
+    until = start - 1;
+    answerAt = null;
+  } else if (start >= 1 && start > floor && answerOf(tok.words[start - 1].w) !== null) {
+    until = start;
+    answerAt = start - 1;
+  } else {
+    return start;
+  }
+  const sentence = Math.max(tok.sentStart[until - 1], floor);
+  for (let p = until - 1; p > sentence && p >= until - 7; p--) {
+    if (!tok.comma[p - 1]) continue;
+    if (p >= 2 && tok.plain[p - 1] === "you" && (tok.plain[p - 2] === "thank" || tok.plain[p - 2] === "thanks")) continue;
+    const shape = tryCall(tok, names, p, until);
+    if (!shape || !shape.match || !shape.match.strong) continue;
+    if (answerAt === null ? shape.shape === "bare" && shape.next === until : shape.shape === "answer" && shape.answerAt === answerAt) return p;
   }
   return start;
 }
@@ -395,7 +431,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
   for (let g = 0; g < groups.length; g++) {
     const group = groups[g];
     const ceiling = g + 1 < groups.length ? groups[g + 1][0].nameAt : words.length;
-    const start = extendBack(tok, names, group[0].nameAt, floor);
+    const start = firstCallInTail(tok, names, extendBack(tok, names, group[0].nameAt, floor), floor);
     const lastAnswer = group[group.length - 1].answerAt;
     const afterLast = STATED_WORDS.has(tok.plain[lastAnswer]) ? Math.min(sentenceEnd(tok, lastAnswer), ceiling) : lastAnswer + 1;
     const end = extendForward(tok, names, afterLast, ceiling);
@@ -459,6 +495,11 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     }
   }
 
+  // Who the clerk called at least once, in any roll call of the meeting. A roster can list somebody who
+  // was not seated yet on the day, or whose name the transcript never has: nothing is stated for them.
+  const calledSomewhere = new Set<string>();
+  for (const draft of drafts) for (const call of draft.calls) if (call.memberId !== null) calledSomewhere.add(call.memberId);
+
   // 4. One call per member; then check against the announced count.
   const rollCalls: RollCall[] = [];
   const evidenceAll: Evidence[][] = [];
@@ -485,17 +526,27 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       const index = draft.calls.findIndex((call) => call.memberId === member.id);
       return index < 0 ? null : index;
     });
-    // A member is expected in this roll call when they took part in the one before: they answered
-    // (whatever the count later made of the answer), or the count settled that they voted.
+    // A member is expected in this roll call when they took part in the last roll call that says
+    // anything about them: they answered (whatever the count later made of the answer), or the count
+    // settled that they voted. A roll call in which their name was not heard and their vote was left
+    // blank says nothing about them, so the one before it is asked. Otherwise a member the transcript
+    // lost in one roll call would be taken as gone in the next, and printed absent. A member who was
+    // called and from whom nothing came back is, as before, not expected in the next.
     const tookPart = (m: number): boolean => {
-      if (d === 0) return true;
-      const before = evidenceAll[d - 1][m];
-      if (before.kind === "unclear") return true;
-      if (before.kind === "heard") return before.answer !== "absent" && before.answer !== "excused";
-      return participated(settledAll[d - 1][m].vote);
+      for (let k = d - 1; k >= 0; k--) {
+        const before = evidenceAll[k][m];
+        if (before.kind === "unclear") return true;
+        if (before.kind === "heard") return before.answer !== "absent" && before.answer !== "excused";
+        const vote = settledAll[k][m].vote;
+        if (vote !== null) return participated(vote);
+        if (before.kind === "silent") return false;
+      }
+      return true;
     };
-    const evidence: Evidence[] = roster.map((_member, m) => {
+    const evidence: Evidence[] = roster.map((member, m) => {
       const index = callOf[m];
+      // Never called in the whole meeting: not somebody the count can be short of.
+      if (index === null && !calledSomewhere.has(member.id)) return { kind: "not-called", expected: false, unowned };
       if (index === null) return { kind: "not-called", expected: tookPart(m), unowned };
       const call = draft.calls[index];
       if (call.answer !== null) return { kind: "heard", answer: call.answer, word: call.heard, source: "call" };
@@ -517,6 +568,12 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
         }
       }
     }
+
+    // A member whose name is in no roll call of the meeting gets no vote, whatever the count would
+    // make of them: not "absent" either, which would say they were expected.
+    roster.forEach((member, m) => {
+      if (!calledSomewhere.has(member.id)) settled[m] = { vote: null, settledBy: null, blank: NEVER_CALLED };
+    });
 
     const problems: string[] = [];
     const calls: Call[] = draft.calls.map((call) => {
