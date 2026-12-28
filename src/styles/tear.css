@@ -115,27 +115,47 @@
     color: var(--color-toner);
   }
 
-  /* The tab in the hand, turned on its side and opened out. */
+  /* The tab in the hand, turned on its side and opened out. It has the room between the sign over the
+     street (useRoom.ts says where that ends) and the pocket with what sticks out of it, and no more. */
   .slip {
+    --over: calc(
+      max(var(--sign-foot, var(--sign-h)), env(safe-area-inset-top)) + 8px
+    );
+    --beneath: max(82px, calc(56px + env(safe-area-inset-bottom)));
     position: fixed;
     z-index: 50;
+    display: flex;
+    flex-direction: column;
     /* It opens at the top, so the tabs under the thumb stay free. */
-    top: max(8px, env(safe-area-inset-top));
-    right: 8px;
-    left: 8px;
+    top: var(--over);
+    right: max(8px, env(safe-area-inset-right));
+    /* Held at a slant, the top of a long card leans out this way. */
+    left: max(10px, env(safe-area-inset-left));
     max-width: 420px;
+    max-height: calc(100% - var(--over) - var(--beneath));
     margin-left: auto;
     font-family: var(--font-typed);
     color: var(--color-toner);
     rotate: -0.7deg;
     transform-origin: 80% 100%;
   }
+  @media (width < 48rem) {
+    :where(:root:has(.pocket[data-empty])) .slip {
+      --beneath: 34px;
+    }
+  }
+  @media (width >= 48rem) {
+    .slip {
+      --beneath: 122px;
+    }
+  }
   /* With street beside the pole, it is held there, just above the pocket. */
   @media (width >= 68rem) {
     .slip {
+      --beneath: 136px;
       top: auto;
       right: 26px;
-      bottom: 136px;
+      bottom: var(--beneath);
       left: auto;
       width: clamp(384px, 24vw, 500px);
       max-width: none;
@@ -155,6 +175,9 @@
   }
   .slip-paper {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
     padding: 0 18px 14px 28px;
   }
   .slip[data-open] .slip-body {
@@ -176,6 +199,7 @@
   }
   .slip-head {
     display: flex;
+    flex: none;
     align-items: center;
     height: 58px;
     margin-inline: -28px -18px;
@@ -188,8 +212,87 @@
   .slip-body {
     transform-origin: 50% 0;
   }
+
+  /* A card has the height of what is printed on it, for as long as there is room for that. When there is
+     not, the member's words give way and move under a torn edge; the name, the vote and the buttons stay
+     where they are. See Roll.tsx. */
+  .slip :is(.slip-body, .roll, .said) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .slip .roll {
+    position: relative;
+    /* Out to the sides of the sheet, so that the bar beside it is not on the words. */
+    margin-inline: -14px;
+  }
+  .slip .roll-sheet {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-inline: 14px;
+  }
+  .slip .roll[data-rolls] > .roll-sheet {
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(20 17 15 / 0.6) transparent;
+  }
+  .slip .roll-sheet > *,
+  .said > :not(.roll) {
+    flex: none;
+  }
+  .slip .roll-sheet > .said {
+    flex: 0 1 auto;
+  }
+  /* Too low a window for even that. Then all of it moves, but for the name and the buttons. */
+  .slip[data-all] :is(.said, .roll .roll, .roll .roll > .roll-sheet) {
+    flex: none;
+    overflow: visible;
+  }
+  .roll-sheet:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .roll:has(> .roll-sheet:focus-visible)::after {
+    content: "";
+    position: absolute;
+    inset: 2px 4px;
+    border: 2px solid var(--color-toner);
+    pointer-events: none;
+  }
+  .roll-edge {
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: 14px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 160ms ease-out;
+  }
+  .roll-edge[data-torn="bottom"] {
+    top: -3px;
+    /* The shadow is under the torn side only, and the line under the name stays whole. */
+    clip-path: inset(3px 0 -8px);
+    filter: drop-shadow(0 2px 2px rgb(8 5 3 / 0.55));
+  }
+  .roll-edge[data-torn="top"] {
+    bottom: -3px;
+    clip-path: inset(-8px 0 1px);
+    filter: drop-shadow(0 -2px 2px rgb(8 5 3 / 0.55));
+  }
+  .roll[data-above] > .roll-edge[data-torn="bottom"],
+  .roll[data-below] > .roll-edge[data-torn="top"] {
+    opacity: 1;
+  }
+  .roll-edge > .sheet {
+    display: block;
+    height: 100%;
+  }
   .slip-foot {
     display: flex;
+    flex: none;
     flex-wrap: wrap;
     align-items: center;
     gap: 2px 16px;
@@ -337,10 +440,13 @@
     place-items: center;
     width: 112px;
     height: 84px;
+    /* The stamp comes down from close to the eye. While it does it takes up no room, and no press. */
+    contain: layout;
     border: 1.5px dashed rgb(20 17 15 / 0.45);
   }
   .said-stamp {
     width: 108px;
+    pointer-events: none;
   }
   .said[data-live] .said-stamp {
     animation: slam 190ms cubic-bezier(0.3, 0, 0.6, 1);
@@ -353,6 +459,53 @@
     70% {
       transform: scale(0.93);
       opacity: 1;
+    }
+  }
+
+  /* A low window: a phone on its side, or a page made twice as large. What is not the words is set closer,
+     and where there is any width the card is held beside the pocket instead of above it. */
+  @media (height < 560px) {
+    .slip-head {
+      height: 44px;
+      padding-top: 5px;
+      font-size: 18px;
+    }
+    .slip .said-words {
+      padding-top: 10px;
+      font-size: 20px;
+    }
+    .slip .said-vote {
+      margin-top: 8px;
+    }
+    .slip .said-call:not([data-large]) {
+      gap: 2px;
+      font-size: 16px;
+    }
+    .slip .said-box {
+      width: 78px;
+      height: 56px;
+    }
+    .slip .said-stamp {
+      width: 74px;
+    }
+    .slip-paper {
+      padding-bottom: 6px;
+    }
+    .slip-foot {
+      margin-top: 6px;
+    }
+  }
+  @media (width >= 30rem) and (height < 560px) {
+    .slip {
+      --beneath: max(12px, env(safe-area-inset-bottom));
+      --pocket-w: 158px;
+      right: calc(var(--pocket-w) + 12px);
+      max-width: 520px;
+    }
+  }
+  @media (width >= 48rem) and (height < 560px) {
+    .slip {
+      --pocket-w: 212px;
     }
   }
 }

@@ -408,3 +408,15 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
       note is always printed, not shown on hover.
     - **The record for agents** gives the same in `get_tab` (`quoteHeardAgain`), and its version is
       now 1.2.0.
+24. **The card of a torn tab always fits in the window** (CVX-33). A long remark used to push the
+    card's name or its buttons off the screen. Now it has the room between the sign and the pocket.
+    When that is not enough, the member's words move under a torn edge, with any notes about them,
+    and the name, the vote and the buttons stay where they are. The words keep up with the voice
+    until somebody moves them by hand, and again from the next play. To undo: revert the pull
+    request for CVX-33 and run `npm run deploy`. The smaller decisions in it:
+    - **On a phone or a tablet the card opens below the sign.** It used to cover it.
+    - **In a window under 560 px high** (a phone on its side, a page at 200%) the name, the vote and
+      its stamp are set smaller, and from 480 px of width the card stands beside the pocket, not
+      above it.
+    - **If the words would be left with less than about two lines**, as with a long note under the
+      vote in a very low window, everything between the name and the buttons moves together.
