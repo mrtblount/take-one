@@ -156,6 +156,53 @@ describe.skipIf(!haveAllRehearsal)("the other meetings first read in the rehears
   });
 });
 
+// Denver's three of the nine meetings that were set aside, opened on 2026-12-28 when the fixes made on
+// the rehearsal turned out not to carry to them (eval/README.md). The rules they prompted are tested on
+// made-up words in denver-round-two.test.ts.
+const denverOpened = ["denver-12987", "denver-13009", "denver-13014"];
+const haveDenverOpened = existsSync(citiesPath) && denverOpened.every((key) => pathsFor(key).every((path) => existsSync(path)));
+
+describe.skipIf(!haveDenverOpened)("Denver's meetings opened after they did not hold, against the clerk's records", () => {
+  const filesAt = (reading: Reading, clockTime: string) => {
+    const [h, m, sec] = clockTime.split(":").map(Number);
+    const rollCall = reading.rollCalls.find((candidate) => Math.floor(candidate.span.startMs / 1000) === h * 3600 + m * 60 + sec);
+    return reading.decisions.filter((decision) => decision.rollCall === rollCall?.index).flatMap((decision) => decision.items.map((item) => item.fileNumber));
+  };
+
+  it("denver-12987: a run named by its two ends, and a block list with numbers written in pieces", () => {
+    const { reading, score } = load("denver-12987");
+    expect(reading.unlinked).toEqual([]);
+    expect(counts(score)).toEqual({ rows: 38, found: 38, resultCorrect: 38, resultWrong: 0, resultNone: 0, votes: 456, correct: 426, wrong: 0, blank: 30, votesNotFound: 0 });
+    // "roll call on Council Resolution 261348 through 261357": ten resolutions, one vote.
+    expect(filesAt(reading, "2:30:06")).toHaveLength(10);
+    // "...1412, 1413, 13, 14, 14, 14, 15, 14, 16, 1395, ..., 1380, 13, and 1370.": twenty items.
+    expect(filesAt(reading, "2:31:46")).toHaveLength(20);
+    expect(filesAt(reading, "2:31:46")).toEqual(expect.arrayContaining(["26-1414", "26-1415", "26-1416", "26-1370"]));
+    // The thirty blanks: Gilmore on the twenty block items (called, no answer, eleven ayes complete
+    // without her), and ten where one member's answer was not heard and only one side was counted aloud.
+    const blanks = score.rowScores.flatMap((row) => row.votes.filter((vote) => vote.outcome === "blank").map((vote) => vote.memberId));
+    expect(blanks.filter((memberId) => memberId === "gilmore")).toHaveLength(20);
+  });
+
+  it("denver-13009: the first member's “Aye, here.” is read, so the member who did not answer is the one away", () => {
+    const { reading, score } = load("denver-13009");
+    expect(counts(score)).toEqual({ rows: 36, found: 36, resultCorrect: 36, resultWrong: 0, resultNone: 0, votes: 432, correct: 432, wrong: 0, blank: 0, votesNotFound: 0 });
+    expect(reading.rollCalls[0].calls.find((call) => call.memberId === "sawyer")).toMatchObject({ answer: "present", settledBy: "heard" });
+    expect(reading.decisions.every((decision) => decision.votes.find((vote) => vote.memberId === "gilmore")?.vote === "absent")).toBe(true);
+    // The vote to publish notice of the budget names no number. Its motion says the item's title in its
+    // own words: "...publish notice that, one, the mayor's proposed budget for 2027 is open for inspection...".
+    expect(reading.unlinked).toEqual([]);
+    expect(filesAt(reading, "0:05:20")).toEqual(["26-1547"]);
+  });
+
+  it("denver-13014: a roll call on a postponement has its result", () => {
+    const { reading, score } = load("denver-13014");
+    expect(counts(score)).toEqual({ rows: 31, found: 31, resultCorrect: 31, resultWrong: 0, resultNone: 0, votes: 372, correct: 367, wrong: 0, blank: 5, votesNotFound: 0 });
+    const postponed = reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === "26-1435"));
+    expect(postponed).toMatchObject({ motion: "procedural", result: "passed", resultWords: "has been postponed" });
+  });
+});
+
 // Four Oakland meetings that were set aside, scored, and opened on 2026-12-28 when the fixes made on
 // the rehearsal carried to none of them.
 const opened = ["oakland-9560", "oakland-9559", "oakland-9540", "oakland-9538"];
