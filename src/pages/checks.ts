@@ -42,8 +42,9 @@ export function checksOf(
 }
 
 /**
- * What a second speech model made of the printed words. A difference is shown where it is, and
- * neither hearing is picked.
+ * What a second speech model made of the printed words. Where it heard a different word of substance
+ * the word is marked, and neither hearing is picked. Smaller differences are kept in the record and
+ * not marked, and this line says how many there are.
  */
 function secondHearing({
   heardAgain,
@@ -60,17 +61,25 @@ function secondHearing({
         "The words above are the first model’s. Take One does not say which is right: the clip is the record.",
       passed: false,
     };
-  const places = heardAgain.differences.length;
-  if (places === 0)
+  // A difference kept before marks were weighed says nothing about its mark, and is marked.
+  const places = heardAgain.differences.filter(
+    (place) => (place.marked as boolean | undefined) !== false,
+  ).length;
+  const smaller = heardAgain.differences.length - places;
+  const kept = `${count(smaller, "smaller difference")} (such as a repeated word, a filler, or “a” for “an”) ${smaller === 1 ? "is" : "are"} kept in the record and not marked.`;
+  if (places > 0)
     return {
-      text: "A second speech model heard the same words.",
-      passed: true,
+      text: `A second speech model heard a different word of substance in ${count(places, "place")}.`,
+      detail: `${places === 1 ? "It is" : "Each is"} marked above. The words are the first model’s. Take One does not say which is right: the clip is the record.${smaller > 0 ? ` ${kept}` : ""}`,
+      passed: false,
     };
-  return {
-    text: `A second speech model heard these words differently in ${count(places, "place")}.`,
-    detail: `${places === 1 ? "It is" : "Each is"} marked above. The words are the first model’s. Take One does not say which is right: the clip is the record.`,
-    passed: false,
-  };
+  return smaller > 0
+    ? {
+        text: "A second speech model heard no different word of substance.",
+        detail: kept,
+        passed: true,
+      }
+    : { text: "A second speech model heard the same words.", passed: true };
 }
 
 /** The votes heard against the count the clerk read out. */

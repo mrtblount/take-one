@@ -597,3 +597,57 @@ from them was too narrow.
 From this note on the locked twelve are opened and are development meetings. They cannot be a blind
 test again, and no later figure on them is one. Their transcripts go into `data/transcripts/`. What
 is fixed from them will be measured on meetings not heard before, and reported beside this result.
+
+**2026-12-28, 03:25 Eastern. Why the locked set fell where it did, and one thing the score does not
+show.** The twelve were opened after they were scored. Three helpers, one per council, read the
+failures and reported the causes before changing anything.
+
+*Oakland (9578, 9589, 9597): 77 decisions.* In all three the consent calendar was found, by the rule
+written in the second round, and the roll call was then refused whole by an older rule: a note of a
+member's vote that cannot be read in full, on an item that is not among the roll call's items,
+stops the roll call. Each time it was one member's "no" on one consent item. In 9578 the note came
+after the roll call as "noting the 1 no vote on item 6.9. 9 from Council Member Fife", cut in two by
+the speech model, and item 6.9 had been tied an hour earlier to another item's roll call because a
+speaker said its number during that debate. In 9589 the clerk corrected an item number mid-sentence
+and the member's name was written "5". In 9597 the member answered her name with a sentence ("I
+would like to register a no vote on item 6.26 ... Otherwise, aye"), and the reader took the roll
+call to begin after the exchange that followed. The five wrong votes: four in 9597, where two
+consent items were tied to a roll call on another item because their numbers had been said shortly
+before it; one in 9589, where two different votes were said for one member in one roll call and the
+reader took the clerk's.
+
+*Denver (13049, 13060, 13094): 70 decisions.* Every bill number of the block is in the transcript.
+The member reading the list broke it with ordinary speech, and the reader ends a list at the first
+word that is not a number: a false start ("for the following items: 26-1685, a series of 26-1685,
+1686 ..."), a number begun again ("26-1621, 26-6— 26-1584"), an aside ("1741. See back of page.
+1728"). Earlier rules had each mended one kind of damage inside an unbroken run of numbers.
+
+*Pittsburgh (12183): 4 decisions.* One roll call was not seen because the speech model wrote every
+"aye" as "I" ("Mr. Charlene, I. Miss Gross, I."). Two bill numbers were lost where the clerk
+corrected herself ("Bill 1183 ... I'm sorry, Bill 1187").
+
+*Not in the score.* The scorer counts the clerk's rows. It does not count a bill the reader states
+a decision on when the clerk's record of that meeting has no vote for it. Counted afterwards from
+files: 61 of the 293 bills stated on the locked twelve, 60 of them in Pittsburgh 12167 (27) and
+12183 (33), where the first vote lists the bills a committee only read and referred that day. The
+cut at the committee report, written in the first round, did not recognise the clerk's words there
+("presents the 1255, report of the Committee on Finance and Law", with no "Bill"). On the 21 other
+development meetings it is 2 of 641. So Pittsburgh's 82 of 86 is true of the clerk's rows and hides
+sixty bills that a flyer would have called passed. The scorer is being changed to count these in
+every table.
+
+**2026-12-28, 03:45 Eastern. A fresh set showed 45 wrong votes in one meeting, and that meeting is
+opened.** Eight Oakland meetings of late 2025, whose members are today's, were fetched after the
+locked run to be scored and never studied. Read from files by the reader of the locked run, their
+total was 218 of 304 decisions found and 48 wrong votes, far more than anywhere else. Counted by
+member and by meeting without reading any of them: 45 of the 48 are in one meeting (9376, 15 July
+2025), and 44 of those are one member recorded "aye" where the reader says "no". That is too
+serious to leave unread, so 9376 is opened and is a development meeting from here; the other seven
+stay unstudied. The cause: at 0:11:18 the council votes on a motion "for item 5.21 to be withdrawn
+from the consent calendar", 5 ayes, 2 noes, 1 excused. The second round's rule ties a motion that
+speaks of the consent calendar to the agenda's whole consent section, so the reader took this roll
+call for the vote on the calendar and gave its two noes to 49 items. The rule that carried to the
+unseen sets is the same rule that does this. It is being changed so that a roll call decides the
+calendar only when its motion is to adopt it. The reader with this fault has been on the live site
+since 03:07; no meeting there was read by it but Denver's of 30 November, which has no consent
+calendar.
