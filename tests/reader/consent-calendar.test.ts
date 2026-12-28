@@ -148,15 +148,45 @@ describe("three formulas around a roll call", () => {
     expect(nothing.decisions).toEqual([]);
   });
 
-  it("an urgency finding is tied only to items the agenda marks as added late", () => {
-    // The chair says in what order items will be taken. Only one of the three was added late.
+  it("an urgency finding is tied to an item added late that its own words name, and to nothing else", () => {
+    // The chair says in what order items will be taken, and one of the three was added late.
     const listed = "Item 7.1 is first today. Item 4.2 is second. Item S7.2 is third.";
-    const reading = read(`${listed} ${motionBy} to approve the urgency finding as stated. ${allAye} The urgency finding is approved with 6 ayes.`);
-    expect(files(reading)).toEqual([["41-0361"]]);
-    expect(reading.decisions[0].motion).toBe("procedural");
-    // None of the items named is one added late: the finding is tied to nothing.
-    const none = read(`Item 7.1 is first today. Item 4.2 is second. Item 4.3 is third. ${motionBy} to approve the urgency finding as stated. ${allAye} The urgency finding is approved with 6 ayes.`);
-    expect(none.decisions).toEqual([]);
-    expect(none.unlinked).toEqual([0]);
+    const named = read(`${listed} ${motionBy} to approve the urgency finding. ${allAye} The urgency finding for item S7.2 was approved with 6 ayes.`);
+    expect(files(named)).toEqual([["41-0361"]]);
+    expect(named.decisions[0].motion).toBe("procedural");
+    // Its own words name no item, and one item added late was listed before it with two others.
+    const unnamed = read(`${listed} ${motionBy} to approve the urgency finding as stated. ${allAye} The urgency finding is approved with 6 ayes.`);
+    expect(files(unnamed)).toEqual([["41-0361"]]);
+    // Two items added late were read out before it, and its own words name neither: tied to nothing.
+    const two = read(`Item 7.1 is first today. Item S4.13 is second. Item S7.2 is third. ${motionBy} to approve the urgency finding as stated. ${allAye} The urgency finding is approved with 6 ayes.`);
+    expect(two.decisions).toEqual([]);
+    expect(two.unlinked).toEqual([0]);
+    // The item taken up before it, alone: the finding is on that item.
+    const one = read(`Going to item S7.2, adopt a resolution approving an emergency ferry contract. This item needs an urgency finding. ${motionBy} to approve the urgency finding as stated on the record. ${allAye} The urgency finding is approved with 6 ayes.`);
+    expect(files(one)).toEqual([["41-0361"]]);
+    // Its own words name an item that was on the agenda from the start, and nothing added late was taken up before it.
+    const early = read(`Item 7.1 is first today. Item 4.2 is second. ${motionBy} to approve the urgency finding. ${allAye} The urgency finding for item 7.1 was approved with 6 ayes.`);
+    expect(early.decisions).toEqual([]);
+  });
+});
+
+describe("a seated member the clerk never calls", () => {
+  const takenUp = "Going to item 7.1, adopt an ordinance adopting a tree protection plan. I have no speakers on this item.";
+  const fiveCalled = "Councilmember Abel? Aye. Councilmember Boone? Aye. Councilmember Castro is excused. Councilmember Dunn? Aye. Councilmember Ellis? Aye.";
+  const frost = (reading: Reading) => reading.decisions[0].votes.find((vote) => vote.memberId === "frost");
+
+  it("is excused when the clerk's count of excused members is one more than was heard", () => {
+    // Castro is heard to be excused. The clerk counts two, and Frost is the only seated member not called.
+    const reading = read(`${takenUp} ${motionBy} to approve the staff recommendation. ${fiveCalled} Motion passes with 4 ayes and 2 excused.`);
+    expect(frost(reading)).toMatchObject({ vote: "excused", settledBy: "count" });
+    expect(votersOf(reading.decisions[0], "excused")).toEqual(["castro", "frost"]);
+  });
+
+  it("is left blank when the count does not account for them", () => {
+    for (const announced of ["Motion passes with a vote of 4 ayes.", "Motion passes with 4 ayes and 1 excused.", "Motion passes with 4 ayes and 3 excused."]) {
+      const reading = read(`${takenUp} ${motionBy} to approve the staff recommendation. ${fiveCalled} ${announced}`);
+      expect(frost(reading)?.vote, announced).toBeNull();
+      expect(frost(reading)?.blankReason, announced).toContain("was not heard in any roll call of this meeting");
+    }
   });
 });

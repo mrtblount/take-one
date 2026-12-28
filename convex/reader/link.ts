@@ -541,10 +541,12 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   if (items.length === 0 && !onConsent && window.length > 0) {
     let pick = -1;
     for (let i = window.length - 1; i >= 0; i--) {
-      if (window[i].strength >= 1) {
-        pick = i;
-        break;
-      }
+      if (window[i].strength < 1) continue;
+      // "Going to item 5.3, as we've already dispensed with item 5.2": the item dispensed with is
+      // named in passing, in the sentence that takes up the one before it.
+      if (window[i].dispensed && i > 0 && !window[i - 1].dispensed && window[i - 1].strength >= 1 && tok.sentStart[window[i].at] === tok.sentStart[window[i - 1].at]) continue;
+      pick = i;
+      break;
     }
     if (pick < 0) {
       // Numbers that only open a sentence count when there is a run of them: a list being read out.
@@ -592,7 +594,9 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   //    hearing, then the vote. Only when nothing else has been named since that roll call, by any
   //    number in any form, and this roll call's own words do not say what it is on ("roll call on
   //    Council Member Watson Amendment Number 1" names something, and it is not a number).
-  if (items.length === 0 && !onConsent && window.length === 0 && state.previous && state.previous.motion !== "passage") {
+  // Speakers called up "for item 5.7" while 5.7 is being debated name the same item, not something else.
+  const sameAsBefore = (heading: Heading): boolean => heading.lineIds.length === 0 || (state.previous !== null && heading.lineIds.every((lineId) => (state.previous as Link).items.some((existing) => existing.lineId === lineId)));
+  if (items.length === 0 && !onConsent && window.every(sameAsBefore) && state.previous && state.previous.motion !== "passage") {
     const previous = state.previous;
     const otherNamed = refsBetween(floorStart, lead.to).some((ref) => ref.lineIds.length > 0 && !ref.lineIds.some((lineId) => previous.items.some((existing) => existing.lineId === lineId)));
     if (otherNamed) {
@@ -620,14 +624,18 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   }
 
   // An urgency finding is made for an item that was added after the agenda was posted, and the agenda
-  // marks those ("S5.6"). Items named near the roll call that are not so marked are not what it is on.
+  // marks those ("S5.6"). Items that were on the agenda from the start are not what it is on. Nor is
+  // a list of items that was read out before it: the finding is on the items its own words name
+  // ("the urgency finding for item S6.54 was approved"), or on the one item taken up before it.
   if (items.length > 0 && !announcedAsCalendar && isUrgencyFinding(rollCall.leadText, announcement ? announcement.text : "")) {
     const late = supplementalLines(index);
     if (late.size > 0) {
+      const inItsOwnWords = (span: Span) => (span.from >= lead.from && span.from < lead.to) || (announcement !== null && span.from >= announcement.span.from && span.from < announcement.span.to);
       const kept = items.filter((existing) => late.has(existing.lineId));
-      if (kept.length < items.length) notes.push(`${items.length - kept.length} of the items named before this urgency finding were on the agenda from the start, so it is not on them.`);
-      items = kept;
-      if (items.length === 0) why.push("An urgency finding is for an item added to the agenda late, and none of the items named before this roll call is one.");
+      const named = kept.filter((existing) => inItsOwnWords(existing.evidence));
+      const several = new Set(kept.map((existing) => index.numberOf.get(existing.lineId) ?? existing.lineId)).size > 1;
+      items = named.length > 0 ? named : several ? [] : kept;
+      if (items.length === 0) why.push("An urgency finding is for an item added to the agenda late. This roll call's own words name none, and no one such item was taken up before it.");
     }
   }
 
