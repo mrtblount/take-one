@@ -18,7 +18,7 @@ it("the official client shakes hands, lists the tools, and gets an answer it acc
   });
   expect(wrong).toEqual([]);
   // The client settles on the newest version it speaks, and every tool answered it.
-  expect(said[0]).toBe("Connected to take-one 1.1.0 in protocol version 2025-11-25.");
+  expect(said[0]).toBe("Connected to take-one 1.2.0 in protocol version 2025-11-25.");
   expect(said[1]).toBe("9 tools: list_poles, get_meeting, find_decisions, get_member_votes, get_tab, congress_votes, congress_roll_call, congress_member_votes, congress_members.");
   for (const tool of [
     "list_poles({})",

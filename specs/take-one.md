@@ -64,7 +64,9 @@ and whose vote (one member). A state legislature would use the same line.
    vote. A state's members of Congress have a sheet of their own (`/congress/<state>/votes`).
 9. **A tab** (`/tab/<id>`). The shareable page for one torn tab: the member, the vote, the words,
    the clip, a link to that moment in the official recording, the clerk's record, all of that
-   member's votes, and what was checked.
+   member's votes, and what was checked. A word a second speech model heard differently has a
+   dotted line under it and a note that says what was heard. Pressing the word plays the voice from
+   just before it.
 10. **The pocket.** The tabs this visitor has torn, kept in the browser. They can be put back one at a
     time or all at once, and a flyer with tabs missing says "You tore 3 of these. Put them back."
 11. **How it works** (`/how`). The checks, the measured result against the clerks' records, what it
@@ -107,6 +109,11 @@ the recording; the clerk's record is the answer key.
    time to listen at.
 7. **Cut the clips and post.** Each tab's audio is cut from the official recording, inside Convex,
    by copying whole MP3 frames out of the stored audio. Each flyer goes up as its last clip arrives.
+8. **Hear each quote again.** Once a meeting is posted, a second speech model hears the seconds of
+   every quote: the start of the tab's own clip, up to where the words end. Code compares the two
+   hearings word by word. Where they differ, the tab keeps the printed word, marks it, and says
+   what the second model heard. A difference has to come back when the quote is heard once more.
+   Nothing is replaced and no flyer comes down: the clip is the record.
 
 ### The checks (code, not a model)
 
@@ -119,6 +126,9 @@ the recording; the clerk's record is the answer key.
   or the transcript of that item.
 - **The speech models agree.** Three models hear every roll call. An answer they hear two ways is
   not taken as heard.
+- **Two models hear each quote.** A second model hears every quote, and a word the two hear
+  differently is marked on the tab with both hearings. This one is not a guard: it is made after
+  the flyer is up, and it only adds a mark.
 - **The clerk agrees.** Where the clerk publishes votes, each tab is compared with the record. A
   difference is shown, not hidden. Where the record says something else was decided (a motion that
   passed without adopting every item put to it), the flyer comes down, with what the record says.
@@ -143,7 +153,7 @@ React 19 and Vite, served from Convex static hosting. Everything else is Convex.
 | `meetings` | One meeting: date, links to the clerk's page and the official recording, length, where it is in its life. |
 | `transcriptChunks` | Ten minutes of words with their timings. |
 | `flyers` | One decision: file number, headline, what it does, result and counts, when the roll call happened, the checks, its state. |
-| `tabs` | One member's vote on one flyer: the vote, the roll-call moment, the remark and its word timings, the clip, the checks. |
+| `tabs` | One member's vote on one flyer: the vote, the roll-call moment, the remark and its word timings, what a second speech model heard of it, the clip, the checks. |
 | `tears` | One visitor tearing one tab (for the pocket and the live counts). |
 | `corrections` | A visitor saying a tab or flyer is wrong. |
 | `asks` | A request for a town. |
@@ -373,12 +383,37 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
     - **The first page's example** is a flyer that still has a voice for this visitor to tear, for as
       long as there is one on that pole.
     - **"Take another" points at any voice still left on the flyer.**
-23. **The card of a torn tab always fits in the window** (CVX-33). A long remark used to push the
+23. **A second hearing of every quote** (CVX-11, 2026-12-28). Tony's word on the list of what the
+    app cannot do: "Not working is not acceptable." The design was given; these are the calls made
+    inside it. To undo: revert the pull request for CVX-11 and run `npm run deploy`. The field on
+    old tabs is optional and can stay.
+    - **Which model.** ElevenLabs Scribe, the first of the two other listeners. On a roll call
+      already heard by all three, the third model wrote one sentence dozens of times over
+      (`tests/fixtures/denver-13100-late-second-listens.json`). It can still be asked for by name.
+    - **Which audio.** The start of the tab's own clip, up to the end of the words. The clip goes on
+      to the roll call, so it is cut short before it is sent. The same works for the tabs already up.
+    - **When.** Right after a meeting is posted, scheduled by the posting itself and not as a step
+      of the run. A listener that cannot be reached then holds nothing up and fails nothing, and the
+      run's steps do not change under a run that is in flight. A flyer can be up for a few seconds
+      before its marks arrive.
+    - **A difference has to come back.** A quote heard differently is heard once more, and only a
+      difference at the same place both times is kept, as with a roll call.
+    - **What is the same.** Listed at the top of `convex/quotes.ts` and tested one by one. Two
+      words that sound alike are a difference. So is a name spelled two ways.
+    - **More than a third of the words, or more than four places,** and no word is marked: the tab
+      says once that the passage was heard differently.
+    - **"A second speech model"**, not "a second listener", on the tab. A listener could be read as
+      a person, and nobody has checked the voices by ear yet.
+    - **The marked word is a button** that plays the voice from a second and a half before it. The
+      note is always printed, not shown on hover.
+    - **The record for agents** gives the same in `get_tab` (`quoteHeardAgain`), and its version is
+      now 1.2.0.
+24. **The card of a torn tab always fits in the window** (CVX-33). A long remark used to push the
     card's name or its buttons off the screen. Now it has the room between the sign and the pocket.
-    When that is not enough, the member's words move under a torn edge, and the name, the vote and
-    the buttons stay where they are. The words keep up with the voice until somebody moves them by
-    hand, and again from the next play. To undo: revert the pull request for CVX-33 and run
-    `npm run deploy`. The smaller decisions in it:
+    When that is not enough, the member's words move under a torn edge, with any notes about them,
+    and the name, the vote and the buttons stay where they are. The words keep up with the voice
+    until somebody moves them by hand, and again from the next play. To undo: revert the pull
+    request for CVX-33 and run `npm run deploy`. The smaller decisions in it:
     - **On a phone or a tablet the card opens below the sign.** It used to cover it.
     - **In a window under 560 px high** (a phone on its side, a page at 200%) the name, the vote and
       its stamp are set smaller, and from 480 px of width the card stands beside the pocket, not

@@ -332,6 +332,50 @@
       -0.12em 0 0 var(--color-toner);
     color: var(--paper);
   }
+  /* A word a second speech model heard differently. It stays as printed, with a dotted line under it
+     and a mark that leads to the note below. It is a button: pressing it plays the voice from there. */
+  .heard-other {
+    display: inline;
+    text-align: inherit;
+    text-decoration: underline dotted;
+    text-decoration-thickness: 0.085em;
+    text-underline-offset: 0.2em;
+    text-decoration-skip-ink: none;
+  }
+  .heard-other:hover {
+    text-decoration-style: solid;
+  }
+  /* The ring every other button gets is as wide as a word, and would cover the words either side. */
+  .heard-other:focus-visible {
+    outline: 2px solid var(--color-toner);
+    outline-offset: 3px;
+    box-shadow: none;
+  }
+  /* Set by hand, not by the browser's own raising of small type, so that it never reaches the line above. */
+  .heard-mark {
+    position: static;
+    margin-left: 0.06em;
+    font-size: 0.62em;
+    line-height: 0;
+    vertical-align: 0.45em;
+  }
+  .heard-mark + .heard-mark::before {
+    content: ",";
+  }
+  .heard-notes {
+    margin-top: 10px;
+    font-size: 15.5px;
+    line-height: 1.32;
+  }
+  .heard-note .heard-mark {
+    margin-left: 0;
+    font-size: 0.8em;
+    vertical-align: 0.3em;
+  }
+  /* Several notes are set one to a line. */
+  .heard-notes:not([data-notes="1"]) .heard-note {
+    display: block;
+  }
   .said-none {
     padding-top: 14px;
     font-size: 17px;
