@@ -151,7 +151,7 @@ describe("votes", () => {
     const jenkins = urgency.calls.find((entry) => entry.memberId === "jenkins");
     expect(jenkins).toMatchObject({ answer: "aye", heard: null, settledBy: "count" });
     expect(urgency.announcement).toMatchObject({ ayes: 7, noes: 1, result: "passed" });
-    expect(urgency.announcement?.named).toEqual([{ answer: "no", memberIds: ["gallo"] }]);
+    expect(urgency.announcement?.named).toEqual([{ answer: "no", memberIds: ["gallo"], complete: true }]);
     expect(answers(item)).toEqual(["brown=aye", "fife=aye", "gallo=no", "houston=aye", "ramachandran=aye", "unger=aye", "wang=aye", "jenkins=aye"]);
   });
 

@@ -5,12 +5,8 @@
 
 /** The switches, each with the rule it turns off. */
 export const SWITCHES = {
-  /** A named note whose list of items may go on in words that were not read costs that member's other votes, not the whole roll call. */
-  TAKE_ONE_NOTE_LIST_GOES_ON: "note-list-goes-on",
   /** "…no on item 5.27 and the amendment read in for item 5.7": "and the" carries a list of items on only before a word that speaks of more items ("and the one after it"). */
   TAKE_ONE_AND_THE_NEXT_CLAUSE: "and-the-next-clause",
-  /** A number of another part of the agenda that the speaker takes back later in the same sentence ("item 6.2 is an emergency ordinance— I'm sorry") is not what a consent motion names. */
-  TAKE_ONE_TAKEN_BACK_LATER: "taken-back-later",
   /** A roll call left hanging, its last name called and nothing announced, goes on at the next name called. */
   TAKE_ONE_HANGING_ROLL_CALL: "hanging-roll-call",
   /** A member's answer followed by her own vote on particular items in the same sentence: "Ramachandran, aye, but no on 5.41." */
@@ -31,6 +27,8 @@ export const SWITCHES = {
   TAKE_ONE_URGENCY_WORD: "urgency-word",
   /** A motion to suspend a rule is about the meeting itself. */
   TAKE_ONE_SUSPEND_A_RULE: "suspend-a-rule",
+  /** A motion "to schedule this item to the next agenda", "to continue this item", is a step on the way, not the item's passage. */
+  TAKE_ONE_SCHEDULE_THIS_ITEM: "schedule-this-item",
   /** An item of the calendar named without its dot in the consent motion itself ("item 525, which will be withdrawn") is read there, where it can only take that one item out. */
   TAKE_ONE_UNDOTTED_IN_MOTION: "undotted-in-motion",
   /** A named member's vote noted on an item in the calendar's own roll call puts that item on the calendar, whatever somebody said earlier about continuing or pulling it, and whether or not it was heard when the calendar was read out. */
@@ -59,6 +57,16 @@ export const SWITCHES = {
   TAKE_ONE_CALENDAR_ANNOUNCED_NUMBERS: "calendar-announced-numbers",
   /** "Council Member Fife is now present", after "Council Member Fife is excused": a second statement of that member's standing. Two that differ leave the member to the count, or blank. */
   TAKE_ONE_IS_NOW_PRESENT: "is-now-present",
+  /** "Urgency passes with a vote of six ayes going to item 5.27": the announcement ends at its count when the words after it move the meeting on. */
+  TAKE_ONE_ANNOUNCEMENT_MOVES_ON: "announcement-moves-on",
+  /** A roll call that follows an urgency finding with nothing between them but the next late item being named, and whose own words state no action, is the same motion on that item: its urgency finding. */
+  TAKE_ONE_SAME_MOTION_AS_BEFORE: "same-motion-as-before",
+  /** A roll call whose own words say it is the vote to remove or withdraw the item ("a roll call vote to remove this item") is on the item taken up before it, as a step on the way. */
+  TAKE_ONE_VOTE_TO_REMOVE: "vote-to-remove",
+  /** An item a consent motion names twice, once in words that were not read and once as amended, is adopted as amended. */
+  TAKE_ONE_AMENDED_WINS: "amended-wins",
+  /** Words inside a question are not a member stating a vote on something: "How are we saying aye on something we didn't even see?" */
+  TAKE_ONE_A_QUESTION_IS_NOT_A_VOTE: "a-question-is-not-a-vote",
 } as const;
 
 export type Switch = keyof typeof SWITCHES;

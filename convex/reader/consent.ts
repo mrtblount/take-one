@@ -265,6 +265,8 @@ export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: stri
   }
   const order = section.map((lineId) => index.numberOf.get(lineId) ?? "");
   let before: "out" | "amended" | "unread" | null = null;
+  const amended = new Set<string>();
+  const said: { lineIds: string[]; out: boolean; note: string }[] = [];
   for (let g = 0; g < groups.length; g++) {
     const { first, last } = groups[g];
     let lineIds = [...first.lineIds];
@@ -295,7 +297,7 @@ export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: stri
       // off and the words that put it right.
       for (let i = first.at - 1; i >= floor && status === "unread"; i--) {
         if (AS_AMENDED.has(tok.plain[i])) status = "amended";
-        else if (!BEFORE_A_NUMBER.has(tok.plain[i]) && !TO_AN_ITEM.has(tok.plain[i]) && !PUTTING_RIGHT.has(tok.plain[i]) && !(tok.dash[i] && numberAt(tok, i, to) !== null)) break;
+        else if (!BEFORE_A_NUMBER.has(tok.plain[i]) && !TO_AN_ITEM.has(tok.plain[i]) && !(tok.plain[i] === "read" && on("TAKE_ONE_AMENDED_WINS")) && !PUTTING_RIGHT.has(tok.plain[i]) && !(tok.dash[i] && numberAt(tok, i, to) !== null)) break;
       }
       // "…as amended, as well as items 6.28 through 6.30", "…and item 6.7": what was said of the
       // number before, in the same sentence, goes for this one.
@@ -304,11 +306,22 @@ export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: stri
       if (status === "unread" && before !== null && joined && g > 0 && tok.sentStart[first.at] === tok.sentStart[groups[g - 1].last.at]) status = before;
     }
     before = status;
-    if (status === "amended") continue;
+    if (status === "amended") {
+      for (const lineId of lineIds) amended.add(lineId);
+      continue;
+    }
     const label = last === first ? first.number : `${first.number} through ${last.number}`;
+    said.push({ lineIds, out: status === "out", note: status === "out" ? `The motion takes ${label} out of the consent calendar; it is not decided by this roll call.` : `The motion names ${label} in words that were not read; nothing is stated about it from this roll call.` });
+  }
+  for (const one of said) {
+    // An item named twice, once in words that were not read and once as amended ("the amendment read in
+    // for item 5.7. 5.5. Oh yes, the removal of 5.5 and the amendments made to item 5.7"), is adopted as
+    // amended. An item the motion takes out is out, whatever else is said of it.
+    const lineIds = one.out || !on("TAKE_ONE_AMENDED_WINS") ? one.lineIds : one.lineIds.filter((lineId) => !amended.has(lineId));
+    if (lineIds.length === 0) continue;
     for (const lineId of lineIds) if (!out.leaveOut.includes(lineId)) out.leaveOut.push(lineId);
-    if (status === "out") for (const lineId of lineIds) if (!out.takenOut.includes(lineId)) out.takenOut.push(lineId);
-    out.notes.push(status === "out" ? `The motion takes ${label} out of the consent calendar; it is not decided by this roll call.` : `The motion names ${label} in words that were not read; nothing is stated about it from this roll call.`);
+    if (one.out) for (const lineId of lineIds) if (!out.takenOut.includes(lineId)) out.takenOut.push(lineId);
+    out.notes.push(one.note);
   }
   return out;
 }
@@ -360,7 +373,11 @@ export function supplementalLines(index: AgendaIndex): Set<string> {
 
 /** Whether the roll call is on an urgency finding: the finding that lets a late item be taken up at all. */
 export function isUrgencyFinding(leadText: string, announcementText: string): boolean {
-  return /\b(urgency (motion|finding|findings|statement|vote)|urgencies)\b/i.test(leadText) || /\b(urgency (finding|findings)|urgencies)\b[^.]*\b(approved|adopted|passes|passed)\b/i.test(announcementText);
+  if (/\b(urgency (motion|finding|findings|statement|vote)|urgencies)\b/i.test(leadText) || /\b(urgency (finding|findings)|urgencies)\b[^.]*\b(approved|adopted|passes|passed)\b/i.test(announcementText)) return true;
+  if (!on("TAKE_ONE_URGENCY_WORD")) return false;
+  // "…moved by …, seconded by …, with the urgency stated." "Urgency passes with a vote of six ayes."
+  // The finding is said without the word "finding". Not "the urgency ordinance", which is an item.
+  return /\b(with|for|on|of) the urgency\b(?! (ordinance|ordinances|measure|measures|item|items|legislation))/i.test(leadText) || /\burgency stated\b/i.test(leadText) || /\b(the )?urgency (is |was |has been )?(approved|adopted|passes|passed)\b/i.test(announcementText);
 }
 
 /** Whether the words of an urgency finding say which items it is for: "the urgencies for items S5.42, 5.43 and 5.44", "the urgency vote for item 6.15". */

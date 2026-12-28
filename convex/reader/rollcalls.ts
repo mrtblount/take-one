@@ -914,6 +914,22 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       contested.set(one.memberId, `Two different votes were stated for this member in this roll call: “${first}” and then “${second}”.`);
       draft.notes.push(`After the roll call another vote is stated for ${roster.find((member) => member.id === one.memberId)?.lastName ?? one.memberId} than the one heard in it: “${first}” and then “${second}”.`);
     }
+    // "Councilmember Ramachandran is also excused" in the roll call, and then "…7 ayes, 1 excused,
+    // Houston": with her count the clerk names every member who is excused, and this one is not among
+    // them. Two things have been said of that member; neither is taken.
+    if (kind === "vote" && on("TAKE_ONE_NAMED_WITH_THE_COUNT")) {
+      for (const naming of draft.ann?.named ?? []) {
+        if (!naming.complete || (naming.answer !== "excused" && naming.answer !== "absent")) continue;
+        for (const call of draft.calls) {
+          if (call.memberId === null || !call.stated || call.answerTo === null || (call.answer !== "excused" && call.answer !== "absent")) continue;
+          if (naming.memberIds.includes(call.memberId) || contested.has(call.memberId)) continue;
+          const first = textOf(words, call.nameFrom, call.answerTo).replace(/[.,;:?!]+$/, "");
+          const counted = draft.ann ? draft.ann.announcement.text.replace(/[.,;:?!]+$/, "") : "";
+          contested.set(call.memberId, `Two things were said of this member in this roll call: “${first}”, and then a count that names every member who was ${naming.answer} without naming this one: “${counted}”.`);
+          draft.notes.push(`${roster.find((member) => member.id === call.memberId)?.lastName ?? call.memberId} was called ${call.answer}, and the count then names every ${naming.answer} member without naming them.`);
+        }
+      }
+    }
     const evidence: Evidence[] = roster.map((member, m) => {
       const index = callOf[m];
       // Never called in the whole meeting: not somebody the count can be short of.

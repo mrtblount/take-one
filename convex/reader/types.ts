@@ -105,7 +105,7 @@ export type Announcement = {
   /** Counts announced item by item: "Bill 1123, aye 6, 3 nos. All other bills, 9 ayes." */
   byRef: { ref: string; ayes: number | null; noes: number | null }[];
   /** Members the clerk names straight after a count: "7 ayes, 1 no. Gallo." */
-  named?: { answer: Answer; memberIds: string[] }[];
+  named?: { answer: Answer; memberIds: string[]; complete?: boolean }[];
 };
 
 export type RollCall = {

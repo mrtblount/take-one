@@ -78,9 +78,16 @@ export function aboutTheMeeting(leadText: string): boolean {
   return (
     /\b(extend|extending|adjourn|adjourning|recess|recessing) (the |this |our |tonight's |today's )?(meeting|session)\b/.test(lead) ||
     /\b(motion|move|moves|moved|moving) to (adjourn|recess)\b/.test(lead) ||
-    /\b(enter|go|move|adjourn) into (closed|executive) session\b/.test(lead)
+    /\b(enter|go|move|adjourn) into (closed|executive) session\b/.test(lead) ||
+    // "On roll to suspend a portion of Rule 29 so we can further discuss this item."
+    (on("TAKE_ONE_SUSPEND_A_RULE") && /\bsuspend(ed|ing|s)? (a |the |this )?((portion|part) of )?(the |our )?rules?\b/.test(lead))
   );
 }
+
+/** Words in which a motion says what it does to an item. A roll call whose words have none of them states no action. */
+const STATES_AN_ACTION = /\b(to|for) (approve|adopt|pass|accept|receive|file|open|close|introduce|deny|reject|refer|continue|schedule|reschedule|amend|table|postpone|reconsider|suspend|extend|adjourn|recess|confirm|appoint|withdraw|remove|waive|authorize)\b|\b(approval|adoption|passage|introduction)\b/i;
+/** A roll call that says it is the vote on removing the item: "a roll call vote to remove this item", "a motion to withdraw this item". */
+const VOTE_TO_REMOVE = /\b(vote|motion|roll call) (vote )?to (remove|withdraw|pull) (this|that|the) (item|matter|one)\b/i;
 
 export function motionKind(leadText: string, announcementText: string): MotionKind {
   const lead = leadText.toLowerCase();
@@ -109,11 +116,16 @@ export function motionKind(leadText: string, announcementText: string): MotionKi
     // the motion takes an item off; it does not adopt it.
     /\bto (be )?(withdraw|withdrawn|remove|removed|pull|pulled|take|taken) ([a-z0-9.]+ ){0,4}(from|off) (the |this |our |tonight's |today's )?(consent )?(calendar|agenda)\b/,
     /\b(approve|adopt|amend|modify|reorder) the agenda\b/,
+    // "…to schedule this item to the 12/16 agenda on non-consent": the item is put off, not passed.
+    ...(on("TAKE_ONE_SCHEDULE_THIS_ITEM") ? [/\bto (schedule|reschedule|continue|postpone|refer) (this|that|the) (item|matter)\b/] : []),
     /\bmodifications? to the agenda\b/,
     /\b(enter|go|move|adjourn) into (closed|executive) session\b/,
     /\bexcus(e|ing) (the )?(absence|absences)\b/,
   ];
   if (procedural.some((pattern) => pattern.test(lead))) return "procedural";
+  // The same said when the result is announced: "5 ayes … to schedule this item to the 12/16 agenda".
+  if (on("TAKE_ONE_SCHEDULE_THIS_ITEM") && /\bto (schedule|reschedule|continue|postpone|refer) (this|that|the) (item|matter)\b/.test(announced)) return "procedural";
+  if (on("TAKE_ONE_URGENCY_WORD") && isUrgencyFinding(leadText, announcementText)) return "procedural";
   // Opening a hearing is a step on the way; closing it together with adopting the item is the decision.
   if (/\bopen(ing)? (the|a|this) (public )?hearing\b/.test(lead) && !/\b(close|adopt|approve|pass)\b/.test(lead.slice(lead.search(/\bopen(ing)? (the|a|this) (public )?hearing\b/)))) {
     return "procedural";
@@ -757,10 +769,12 @@ type State = {
    * meeting names (unnamedInThePart) can only be said of a meeting that was heard from the start.
    */
   opened: boolean;
+  /** Whether the vote roll call just before was an urgency finding, and where its words ended. */
+  urgencyBefore: { endedAt: number } | null;
 };
 
 export function newLinkState(): State {
-  return { decided: new Set(), previous: null, calendarVotes: [], opened: false };
+  return { decided: new Set(), previous: null, calendarVotes: [], opened: false, urgencyBefore: null };
 }
 
 /**
@@ -797,7 +811,17 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   let onConsent = namesTheCalendar;
   if (onConsent && consent.section.length > 0 && adopts !== "moved" && adopts !== "announced" && (takesFromTheCalendar(rollCall.leadText) || aboutTheMeeting(rollCall.leadText))) onConsent = false;
   const meetingBusiness = !onConsent && aboutTheMeeting(rollCall.leadText);
-  const motion = onConsent && announcedAsCalendar ? "passage" : meetingBusiness ? "procedural" : motionKind(rollCall.leadText, announcement ? announcement.text : "");
+  // An urgency finding by its own words, or by its place: it follows an urgency finding with nothing
+  // between them but the next item being named, and its own words say who moved and seconded and
+  // state no action ("Urgency passes with a vote of six ayes going to item 5.27. Moved by …, second
+  // by …"). The clerk is taking the same vote on the next late item.
+  const urgencyInWords = isUrgencyFinding(rollCall.leadText, announcement ? announcement.text : "");
+  const urgencyByPlace = on("TAKE_ONE_SAME_MOTION_AS_BEFORE") && !urgencyInWords && !onConsent && !meetingBusiness && state.urgencyBefore !== null && lead.from - floorStart <= 12 && !STATES_AN_ACTION.test(rollCall.leadText);
+  const urgency = urgencyInWords || urgencyByPlace;
+  state.urgencyBefore = urgency ? { endedAt: lead.to } : null;
+  // A vote to remove or withdraw the item on the floor ("So we will do a roll call vote to remove this item").
+  const voteToRemove = on("TAKE_ONE_VOTE_TO_REMOVE") && !onConsent && VOTE_TO_REMOVE.test(rollCall.leadText);
+  const motion = onConsent && announcedAsCalendar ? "passage" : meetingBusiness || urgencyByPlace || voteToRemove ? "procedural" : motionKind(rollCall.leadText, announcement ? announcement.text : "");
 
   let items: LinkedItem[] = [];
   let motionText = rollCall.leadText;
@@ -1039,6 +1063,8 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
         }
         const skipped = read.filter((heading) => heading.dispensed).flatMap((heading) => heading.lineIds);
         items = items.filter((existing) => !skipped.includes(existing.lineId));
+        // An item the clerk said was already dispensed with is not put back by a vote noted on it.
+        for (const lineId of skipped) votedOn.delete(lineId);
         floorFrom = Math.max(floorStart, read[0].at);
       } else {
         add(section, "section", said);
@@ -1075,7 +1101,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // Whether the items were found by what was named before the roll call, and not by its own words.
   let byNearness = false;
   if (items.length === 0 && meetingBusiness) {
-    why.push("This is a motion about the meeting itself (to extend, adjourn or recess it), and its words name no item.");
+    why.push("This is a motion about the meeting itself (to extend, adjourn or recess it, or to suspend a rule), and its words name no item.");
     return null;
   }
   if (items.length === 0 && !onConsent && window.length > 0) {
@@ -1156,7 +1182,8 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       // was taken up after it by a number that opens its sentence: the heading is not what this roll
       // call is on, and the words do not show what is.
       const picked = new Set(run.flatMap((heading) => heading.lineIds));
-      const takenBack = withdrawnAt(tok, run[0].to, lead.to);
+      // Not taken back when this very roll call is the vote on taking it back.
+      const takenBack = voteToRemove ? null : withdrawnAt(tok, run[0].to, lead.to);
       // An item named after the one the announcement names was named in passing: the announcement settles it.
       const after = announcedPick ? undefined : window.slice(window.indexOf(run[run.length - 1]) + 1).find((heading) => heading.opens && heading.lineIds.length > 0 && !heading.lineIds.some((lineId) => picked.has(lineId)));
       if (takenBack !== null) {
@@ -1223,7 +1250,8 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // marks those ("S5.6"). Items that were on the agenda from the start are not what it is on. Nor is
   // a list of items that was read out before it: the finding is on the items its own words name
   // ("the urgency finding for item S6.54 was approved"), or on the one item taken up before it.
-  if (items.length > 0 && !announcedAsCalendar && isUrgencyFinding(rollCall.leadText, announcement ? announcement.text : "")) {
+  if (urgencyByPlace && items.length > 0) notes.push("No motion is stated here. It follows an urgency finding with only the next item named in between, and is taken to be the urgency finding for that item.");
+  if (items.length > 0 && !announcedAsCalendar && urgency) {
     const late = supplementalLines(index);
     if (late.size > 0) {
       const inItsOwnWords = (span: Span) => (span.from >= lead.from && span.from < lead.to) || (announcement !== null && span.from >= announcement.span.from && span.from < announcement.span.to);

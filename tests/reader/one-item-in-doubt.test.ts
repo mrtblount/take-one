@@ -208,11 +208,14 @@ describe("a member who answers her name with her vote on one item", () => {
     for (const decision of reading.decisions) expect(votersOf(decision, "no")).toEqual([]);
   });
 
-  it("does not hold a roll call together through other talk that long", () => {
+  it("holds a roll call together when it was left hanging on a member who spoke at length", () => {
     const protest = "How are we voting on something we did not even see? We did not see the second presentation. We only saw one of the two presentations tonight, and nobody told us that they were being taken together. He said it out loud. But we did not see it on the screen, so how can anybody say aye on something we did not see? Are you an aye or a no? Aye.";
     const { reading } = consent("as read.", calls(protest), fiveAyes);
-    // The calls after the protest are a roll call by themselves, as before; Abel's answer is not in it.
-    expect(reading.rollCalls.some((rollCall) => rollCall.calls.some((call) => call.memberId === "abel"))).toBe(false);
+    // The clerk had called Boone and nothing was announced: the roll call goes on at the next name.
+    expect(reading.rollCalls).toHaveLength(1);
+    expect(reading.rollCalls[0].calls.map((call) => call.memberId)).toEqual(everyone);
+    expect(votersOf(reading.decisions[0], "aye")).toEqual(["abel", "boone", "dunn", "ellis", "frost"]);
+    expect(votersOf(reading.decisions[0], "excused")).toEqual(["castro"]);
   });
 });
 

@@ -123,12 +123,28 @@ describe("the item numbers a consent motion names", () => {
     expect(votersOf(reading.decisions[0], "aye")).toEqual(everyone);
   });
 
-  it("still stop the whole roll call when the number is not on the consent calendar", () => {
-    for (const motion of ["to approve the consent calendar and item 7.1.", "to approve the consent calendar, with items 4.12 through 4.2 as amended."]) {
-      const reading = vote(motion);
-      expect(reading.decisions, motion).toEqual([]);
-      expect(reading.unlinked, motion).toEqual([0]);
-    }
+  it("say nothing of an item of another part of the agenda when the motion's own words adopt the calendar", () => {
+    // "To approve the consent calendar" is the calendar's vote whatever else it names.
+    const reading = vote("to approve the consent calendar and item 7.1.");
+    expect(reading.unlinked).toEqual([]);
+    expect(files(reading)).toEqual([calendar]);
+    expect(reading.rollCalls[0].problems.some((problem) => problem.startsWith("The motion names 7.1, which is in another part of the agenda; nothing is stated about it"))).toBe(true);
+  });
+
+  it("still stop the whole roll call over an item of another part when nothing in its words adopts the calendar", () => {
+    // It names the calendar and an item that is not on it: it may be a vote on that item.
+    const reading = later(`${publicComment} ${motionBy} on item 7.1, which came off the consent calendar last month. ${allAye} ${passes}`);
+    expect(reading.decisions).toEqual([]);
+    expect(reading.unlinked).toEqual([0]);
+    expect(reading.rollCalls[0].problems.some((problem) => problem.includes("which is not on the consent calendar: this may be a vote on that item and not on the calendar"))).toBe(true);
+  });
+
+  it("read a run of items said the wrong way round as the items between its two ends", () => {
+    const amended = vote("to approve the consent calendar, with items 4.12 through 4.2 as amended.");
+    expect(files(amended)).toEqual([calendar]);
+    // Taken out, the same run leaves the items outside it.
+    const continued = vote("to approve the consent calendar, which also includes continuing items 4.12 through 4.2 to the next council meeting.");
+    expect(files(continued)).toEqual([without(...calendar.slice(1, 12))]);
   });
 });
 

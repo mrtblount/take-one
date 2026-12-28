@@ -5,6 +5,7 @@ import { countLabel } from "./answers";
 import { tryCall } from "./calls";
 import type { NameIndex } from "./names";
 import type { Counts } from "./count";
+import { on } from "./switches";
 import { isNumeric, sentenceEnd, smallNumber, spanOf, textOf, type Tokens } from "./text";
 
 type CountLabel = "ayes" | "noes" | "abstain" | "excused" | "absent" | "present";
@@ -117,7 +118,7 @@ export function postponementResult(tok: Tokens, from: number, limit: number): { 
 export type ReadAnnouncement = {
   announcement: Announcement;
   /** Members the clerk names after a count: "7 ayes, 1 no. Gallo." */
-  named: { answer: Answer; memberIds: string[] }[];
+  named: { answer: Answer; memberIds: string[]; complete?: boolean }[];
   /** Anything about the announcement that did not read cleanly. */
   notes: string[];
   /** When a count was heard two different ways: each way it could be. Empty when the counts are plain. */
@@ -142,7 +143,7 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
   }
   const counts: Record<CountLabel, number | null> = { ayes: null, noes: null, abstain: null, excused: null, absent: null, present: null };
   const byRef: { ref: string; ayes: number | null; noes: number | null }[] = [];
-  const named: { answer: Answer; memberIds: string[] }[] = [];
+  const named: { answer: Answer; memberIds: string[]; complete?: boolean }[] = [];
   const notes: string[] = [];
   const disputed = new Set<CountLabel>();
   const heardValues: Record<CountLabel, number[]> = { ayes: [], noes: [], abstain: [], excused: [], absent: [], present: [] };
@@ -164,7 +165,7 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
     end = start;
     let s = start;
     let skipped = 0;
-    let lastCount: { label: CountLabel; value: number; at: number } | null = null;
+    let lastCount: { label: CountLabel; value: number; at: number; to: number } | null = null;
     while (s < windowEnd) {
       const e = Math.min(sentenceEnd(tok, s), windowEnd);
       const found: { label: CountLabel; value: number; at: number; to: number }[] = [];
@@ -274,14 +275,17 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
       if (outcome && !result) result = outcome;
       if (outcome) lastMark = Math.max(lastMark, outcome.at + 1);
       // A sentence that runs on after the counts ("...1 excused, 5— So we're going to reorder") is cut there.
-      end = e - lastMark > 4 ? lastMark : e;
+      // So is one whose next words move the meeting on, however few they are ("…six ayes going to item 5.27").
+      const movesOn = on("TAKE_ONE_ANNOUNCEMENT_MOVES_ON") && lastMark > s && lastMark < e && ["going", "moving"].includes(tok.plain[lastMark]) && lastMark + 1 < e && tok.plain[lastMark + 1] === "to";
+      end = e - lastMark > 4 || movesOn ? lastMark : e;
       s = e;
     }
     // "1 no. Gallo.": the clerk names who it was.
     if (lastCount && lastCount.label !== "ayes" && lastCount.label !== "present" && lastCount.value >= 1 && lastCount.value <= 3) {
       const answer: Answer = lastCount.label === "noes" ? "no" : lastCount.label === "abstain" ? "abstain" : lastCount.label === "excused" ? "excused" : "absent";
       const memberIds: string[] = [];
-      let at = end;
+      // After the announcement, or inside its last sentence straight after the count: "…1 excused, Houston."
+      let at = on("TAKE_ONE_NAMED_WITH_THE_COUNT") && lastCount.to < end && tok.comma[lastCount.to - 1] ? lastCount.to : end;
       while (memberIds.length < lastCount.value && at < Math.min(limit, tok.words.length) && (at === 0 || tok.end[at - 1] || tok.comma[at - 1])) {
         const shape = tryCall(tok, names, at, Math.min(limit, tok.words.length));
         if (!shape || !shape.match || !shape.match.strong || shape.hasTitle) break;
@@ -289,8 +293,9 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
         at = shape.next;
       }
       if (memberIds.length > 0) {
-        named.push({ answer, memberIds });
-        end = at;
+        // `complete`: as many names as were counted, so these are all the members of that kind.
+        named.push(on("TAKE_ONE_NAMED_WITH_THE_COUNT") ? { answer, memberIds, complete: memberIds.length === lastCount.value } : { answer, memberIds });
+        end = Math.max(end, at);
       }
     }
   }

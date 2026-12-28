@@ -645,7 +645,12 @@ export function readNotes(tok: Tokens, names: NameIndex, from: number, to: numbe
     // is kept with no item, which leaves that member's votes unstated and nobody else's.
     const whose = isOn("TAKE_ONE_NARROW_NAMED_NO_ITEM") ? saidOf(tok, names, from, a, to) : null;
     const answer = notedAnswer(tok.plain[a]);
-    if (whose && answer !== null && whose.memberIds.length > 0 && !whose.open && !(whose.plural && whose.memberIds.length === 1)) {
+    // Not when the words speak of more members than they name ("abstentions from Council Member Frost"):
+    // then somebody who is not named is in doubt as well.
+    // Nor when they count votes ("…and one recusal"): a number of votes is nobody's name.
+    const several = PLURALS.has(tok.plain[a]) || (a + 1 < to && tok.plain[a + 1] === "votes");
+    const counted = a > from && countAt(tok, a - 1, to)?.length === 2;
+    if (whose && answer !== null && !counted && whose.memberIds.length > 0 && !whose.open && !(whose.plural && whose.memberIds.length === 1) && !(several && whose.memberIds.length < 2)) {
       for (const memberId of whose.memberIds) noted.push({ memberId, answer, refs: [], evidence: spanOf(tok.words, Math.min(whose.from, a), Math.max(whose.to, a + 1)), saidBy: "clerk" });
       continue;
     }
@@ -659,12 +664,18 @@ export function readNotes(tok: Tokens, names: NameIndex, from: number, to: numbe
   // A complete note and a half-read one that share words cannot both be right about them. Both name
   // their items, so the doubt lies on those items: the complete note is carried as one more half-read
   // note, and its items are blank for everyone like the other's.
-  const shared = noted.filter((exception) => exception.refs.length > 0 && partial.some((half) => exception.evidence.from < half.evidence.to && exception.evidence.to > half.evidence.from));
+  const sharesWords = (exception: Exception) => partial.some((half) => exception.evidence.from < half.evidence.to && exception.evidence.to > half.evidence.from);
+  const shared = noted.filter((exception) => exception.refs.length > 0 && sharesWords(exception));
+  // A named note with no item, or whose list of items goes on, that shares words with a half-read
+  // note: nothing says which reading of those words is right, and what is left of the doubt has
+  // neither a member nor an item to rest on. That one still stops the roll call.
+  const tangled = noted.filter((exception) => exception.refs.length === 0 && sharesWords(exception));
+  for (const exception of tangled) unread.push(exception.evidence);
   const halfRead: PartialNote[] = partial.map(({ answer, refs, named, evidence, why }) => ({ answer, refs, named, evidence, why }));
   if (isOn("TAKE_ONE_NARROW_SHARED_WORDS")) {
     for (const exception of shared) halfRead.push({ answer: exception.answer, refs: exception.refs, named: [exception.memberId], evidence: exception.evidence, why: "name-not-read" });
-    return { noted: noted.filter((exception) => !shared.includes(exception)), partial: halfRead, unread };
+    return { noted: noted.filter((exception) => !shared.includes(exception) && !tangled.includes(exception)), partial: halfRead, unread };
   }
   for (const exception of shared) unread.push(exception.evidence);
-  return { noted, partial: halfRead, unread };
+  return { noted: noted.filter((exception) => !tangled.includes(exception)), partial: halfRead, unread };
 }

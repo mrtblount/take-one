@@ -74,6 +74,8 @@ export type ParsedCall = {
    * herself right at the opening roll call. In a vote it is not an answer: nobody votes "here".
    */
   putRight?: boolean;
+  /** The clerk said the member's standing herself ("Councilmember Fife is excused"); the member did not answer. */
+  stated?: boolean;
   exceptions: SpokenException[];
 };
 
@@ -351,6 +353,36 @@ function readExceptionClause(tok: Tokens, at: number): { answer: Answer; refs: s
   return { answer, refs: isDefault ? [] : refs, isDefault, unreadable: false, to: until };
 }
 
+/** Words that say yes to what was asked. */
+const SAYS_YES = new Set(["yes", "yeah", "yep", "correct", "right", "yup"]);
+
+/**
+ * The clerk asking a member what their answer is, at `at`: a sentence that ends in a question mark,
+ * names at least one answer ("is that an aye to open the public hearing?", "are you an aye or a no?"),
+ * calls nobody, and is followed by a sentence of one answer word. Returns where the reply is and the
+ * answer it gives: the answer the question names when the reply says yes to it or says it again; the
+ * reply's own answer when the question names two; null when the reply is something else ("is that an
+ * aye?" "No."), which settles nothing.
+ */
+function askedAgain(tok: Tokens, names: NameIndex, at: number, to: number, look: number): { at: number; answer: Answer | null } | null {
+  const end = sentenceEnd(tok, at);
+  if (end >= to || end - at < 3 || end - at > 30 || !/\?["'”’)]*$/.test(tok.words[end - 1].w)) return null;
+  const call = tryCall(tok, names, at, look);
+  if (call && call.shape !== "address") return null;
+  const namedInQuestion = new Set<Answer>();
+  for (let k = at; k < end; k++) {
+    const answer = spokenAnswerOf(tok.words[k].w);
+    if (answer === "aye" || answer === "no" || answer === "abstain") namedInQuestion.add(answer);
+  }
+  if (namedInQuestion.size === 0 || !isAnswerSentence(tok, end)) return null;
+  const reply = spokenAnswerOf(tok.words[end].w);
+  if (reply === null || tok.words[end].unsure) return null;
+  if (namedInQuestion.size > 1) return { at: end, answer: reply };
+  const asked = [...namedInQuestion][0];
+  if (SAYS_YES.has(tok.plain[end]) || reply === asked) return { at: end, answer: asked };
+  return { at: end, answer: null };
+}
+
 /**
  * The vote and the items of a statement whose speaker is not clear ("No on 1123 and 1124."), when it
  * is one clause that names its items in numbers and nothing else. Null when it speaks of "the rest",
@@ -606,6 +638,7 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
           }
           if (shape.shape === "stated") {
             // The rest of the sentence ("for now") is not an answer to anything.
+            call.stated = true;
             i = sentenceEnd(tok, shape.answerAt);
             fresh = true;
           }
@@ -646,6 +679,34 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
           continue;
         }
         addressed = null;
+      }
+
+      // "Gallo? Present. Through the chair, is that an aye to open the public hearing? Aye.": straight
+      // after a member's answer, or after their name when nothing came back, the clerk asks what the
+      // answer is, and one word comes back. The reply is the member's answer. When the question names
+      // one answer, "yes" or that same answer says it; anything else leaves the answer unclear.
+      if (on("TAKE_ONE_ASKED_AGAIN") && current !== null && !current.orphan && (current.answerTo === i || (waiting === current && gap === 0))) {
+        const asked = askedAgain(tok, names, i, to, look);
+        if (asked) {
+          const before = (current.heard ?? "").replace(/[.,;:?!]+$/, "");
+          if (asked.answer !== null) {
+            giveAnswer(current, asked.answer, asked.at, asked.at + 1);
+          } else {
+            current.unclear = [before, bare(tok.words[asked.at].w)].filter((part) => part.length > 0).join(" / ");
+            current.unclearAt = asked.at;
+            current.answer = null;
+            current.heard = null;
+            current.answerFrom = null;
+            current.answerTo = null;
+          }
+          current.stated = false;
+          if (waiting === current) waiting = null;
+          gap = 0;
+          gapIsFiller = true;
+          i = asked.at + 1;
+          fresh = true;
+          continue;
+        }
       }
 
       // "Sawyer? Aye, here.": an answer said twice or put right, in one short sentence after the name.
@@ -691,6 +752,7 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
         const stated = k < to ? STATED[tok.plain[k]] : undefined;
         if (stated !== undefined && sentenceEnd(tok, k) - k <= 3) {
           giveAnswer(waiting, stated, k, k + 1);
+          waiting.stated = true;
           waiting = null;
           gap = 0;
           gapIsFiller = true;
@@ -794,6 +856,7 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
           call.sure = true;
           call.matchedBy = "name";
           giveAnswer(call, again.answer, again.answerAt, again.answerAt + 1);
+          call.stated = true;
           calls.push(call);
           current = call;
           waiting = null;
@@ -822,7 +885,9 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
     if (current && !current.orphan && i + 1 < to) {
       const stated = answerOf(tok.words[i].w);
       const carves = tok.plain[i] === "except" || tok.plain[i] === "excepting";
-      if (carves || (stated !== null && tok.plain[i + 1] === "on" && !tok.end[i])) {
+      // A question states no vote: "How are we saying aye on something we didn't even see?"
+      const asks = on("TAKE_ONE_A_QUESTION_IS_NOT_A_VOTE") && /\?["'”’)]*$/.test(tok.words[Math.min(sentenceEnd(tok, i), to) - 1].w);
+      if (!asks && (carves || (stated !== null && tok.plain[i + 1] === "on" && !tok.end[i]))) {
         const until = Math.min(sentenceEnd(tok, i), to);
         if (gap > 0 && !gapIsFiller) strays.push({ from: i, to: until });
         else if (!current.exceptions.some((exception) => exception.refs.length === 0)) current.exceptions.push({ answer: stated ?? "no", refs: [], from: i, to: until });
