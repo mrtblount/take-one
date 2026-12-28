@@ -158,21 +158,24 @@ describe("a motion that announces a list which could not be read", () => {
   });
 });
 
-describe("a short list the motion announces, inside the words that introduce the roll call", () => {
-  // Without the chair's reminder the numbers stand close enough to the roll call to be read as
-  // numbers named before it as well. The list is the reading, with what it leaves out.
-  it("leaves out a number that steps out of the agenda's order", () => {
+describe("known, not fixed: a short list the motion announces, inside the words that introduce the roll call", () => {
+  // Without the chair's reminder the numbers stand close enough to the roll call to be read one by
+  // one as numbers named before it, and that reading is taken whenever it gives more items than the
+  // list. So a number the list leaves out comes back. Making the list the whole reading closed this
+  // on 2026-12-28 and cost thirty decisions on meetings nobody had opened: every block whose list is
+  // cut short by words the list reader does not read past ("0402, getting stuck here, 0403, ...")
+  // lost the numbers after those words. It was taken out again. These two state what the reader
+  // does until that can be closed without the loss; when they fail, it has been.
+  it("a number that steps out of the agenda's order is stated with the block", () => {
     const reading = read(`${opening} ${postponed("31-0395")} ${motion} Series 31, 0412, 0413, 0395, 0414, 0415, 0396, 0335 and 0370. It has been moved and seconded. Madam Secretary, roll call. ${calls} ${passed}`);
-    expect(tied(reading)).toEqual(["31-0412", "31-0413", "31-0414", "31-0415", "31-0396", "31-0335", "31-0370"]);
-    expect(hows(reading)).toEqual(["block-list"]);
-    expect(notes(reading).some((note) => note.includes("31-0395 was read in the list of items out of the agenda's order"))).toBe(true);
+    expect(tied(reading)).toEqual(["31-0412", "31-0413", "31-0395", "31-0414", "31-0415", "31-0396", "31-0335", "31-0370"]);
+    expect(hows(reading)).toEqual(["file-number"]);
   });
 
-  it("ends at words that say no", () => {
-    // On main the four numbers after "but not" were stated with the block.
+  it("the numbers after words that say no are stated with the block", () => {
     const reading = read(`${opening} ${motion} Series 31, 0412, 0413, 0414, 0415, but not 0395, 0396, 0335 or 0370. It has been moved and seconded. Madam Secretary, roll call. ${calls} ${passed}`);
-    expect(tied(reading)).toEqual(firstFour);
-    expect(notes(reading).some((note) => note.includes("4 more numbers that are on the agenda follow those words and are not listed"))).toBe(true);
+    expect(tied(reading)).toEqual(everything);
+    expect(hows(reading)).toEqual(["file-number"]);
   });
 });
 

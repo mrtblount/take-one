@@ -5,7 +5,6 @@
 // published"), a list of numbers read into the motion (a block vote), the consent calendar, and
 // last the item the meeting most recently took up. A roll call none of these reach is left unlinked.
 
-import { on } from "./switches";
 import type { AgendaLine, LinkHow, MotionKind, RollCall, Span } from "./types";
 import { committeeSection, findHeadings, findReadings, findRefs, presentsOthers, type AgendaIndex, type Heading, type Ref } from "./agenda";
 import { countAt, resultIn } from "./announcement";
@@ -213,8 +212,7 @@ function findBlockList(
   for (let i = from; i + 1 < to; i++) if (tok.plain[i] === "following" && (tok.plain[i + 1] === "items" || tok.plain[i + 1] === "item")) cue = i + 2;
   // A whole file number as it may be written: bare ("1830"), in full ("26-1830"), or with its dashes
   // where the speech model put them ("2614-74", "26-14-74"). Three to six digits in all.
-  const dashesAnywhere = on("TAKE_ONE_DASHES_ANYWHERE");
-  const isWhole = (number: string) => /^\d{3,6}$/.test(number) || (dashesAnywhere ? /^\d+([-–]\d+){1,2}$/.test(number) && /^\d{4,6}$/.test(number.replace(/\D/g, "")) : /^\d{2,4}[-–]\d{2,5}$/.test(number));
+  const isWhole = (number: string) => /^\d{3,6}$/.test(number) || (/^\d+([-–]\d+){1,2}$/.test(number) && /^\d{4,6}$/.test(number.replace(/\D/g, "")));
   // A whole file number at `i`: its digits, or null.
   const whole = (i: number): string | null => {
     if (!isNumeric(tok.words[i].w)) return null;
@@ -237,15 +235,15 @@ function findBlockList(
     if (run.some((token) => !token.piece && (token.digits.endsWith(next) || next.endsWith(token.digits)))) return j;
     // Or started over by naming its series again, whatever was made of the number read before that:
     // "26-685, a series of 26-1685, 1686".
-    for (let k = i; on("TAKE_ONE_SERIES_STARTS_OVER") && k < j; k++) if (tok.plain[k] === "series") return j;
+    for (let k = i; k < j; k++) if (tok.plain[k] === "series") return j;
     // Something said aside, in a sentence of its own with no number in it: "1741. See back of page. 1728".
     let before = i - 1;
-    while (on("TAKE_ONE_ASIDE_AFTER_HESITATION") && before >= 0 && HESITATIONS.has(tok.plain[before])) before--;
+    while (before >= 0 && HESITATIONS.has(tok.plain[before])) before--;
     if (before >= 0 && tok.end[before] && tok.end[j - 1]) return j;
     // One or two words, and a number straight after them with nothing said about it: the number ends
     // its sentence, or another number follows ("and hallelujah 1730.", "then 1497, 1531"). It is one
     // of the list when nothing else in the meeting names its item.
-    if (on("TAKE_ONE_WORD_IN_LIST") && elsewhere !== null && j - i <= 2 && !tok.plain.slice(i, j).some((word) => TAKES_OUT.has(word))) {
+    if (elsewhere !== null && j - i <= 2 && !tok.plain.slice(i, j).some((word) => TAKES_OUT.has(word))) {
       let after = j + 1;
       while (after < to && !tok.end[after - 1] && (tok.plain[after] === "and" || tok.plain[after] === "or")) after++;
       const nothingSaid = tok.end[j] || (after < to && !tok.end[after - 1] && /^\d/.test(tok.words[after].w));
@@ -295,7 +293,7 @@ function findBlockList(
       }
       // Two numbers run together, once the list has begun: "14041407", "261404261407". Read as the
       // two when each half is a number on the agenda.
-      if (on("TAKE_ONE_NUMBERS_RUN_TOGETHER") && run.length > 0 && /^\d+$/.test(number) && (number.length === 8 || number.length === 12)) {
+      if (run.length > 0 && /^\d+$/.test(number) && (number.length === 8 || number.length === 12)) {
         const halves = [number.slice(0, number.length / 2), number.slice(number.length / 2)];
         if (halves.every((half) => onAgenda(half) !== undefined)) {
           for (const half of halves) run.push({ at: i, digits: half, piece: false });
@@ -341,7 +339,6 @@ function findBlockList(
   const unknown: string[] = [];
   let wholeNumbers = 0;
   let saidAgain = 0;
-  const saidAgainInOrder = on("TAKE_ONE_SAID_AGAIN_IN_ORDER");
   let lastPlace = -1;
   let lastAt = runs[chosenAt].numbers[0].at;
   const readRun = (numbers: Token[]) => {
@@ -376,8 +373,8 @@ function findBlockList(
       }
       // In a list the motion announces, a number said again is kept in both places until the agenda's
       // order has chosen between them (below): the list may have started over after it was misheard.
-      if (saidAgainInOrder && items.some((item) => item.lineId === lines[0])) saidAgain++;
-      for (const lineId of lines) if ((saidAgainInOrder && cue >= 0) || !items.some((item) => item.lineId === lineId)) items.push({ lineId, at: number.at });
+      if (items.some((item) => item.lineId === lines[0])) saidAgain++;
+      for (const lineId of lines) if (cue >= 0 || !items.some((item) => item.lineId === lineId)) items.push({ lineId, at: number.at });
       lastPlace = placeOf(lines[0]);
     }
   };
@@ -954,14 +951,18 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // A block motion says where its list begins ("...do pass in a block for the following items: Series
   // 26, 1403, ..."). Its numbers are read as that list, with the list's care for numbers written in
   // pieces, even when the list is short enough to stand inside the words that introduce the roll call.
-  // The list is then the whole reading: a number it leaves out (one that steps out of the agenda's
-  // order, one after words that say no) is not taken up again as a number named before the roll call.
+  // Only when the list holds at least as many items as were named one by one. (So a number the list
+  // leaves out, one that steps out of the agenda's order or one after words that say no, is still
+  // taken up as a number named before the roll call when the list is short and stands in those words.
+  // Making the list the whole reading closed that, and cost every block whose list is cut short by
+  // words the list reader does not read past: thirty decisions on meetings nobody had opened. It is
+  // out until it can be done without that; eval/README.md, 2026-12-28 06:00.)
   const blockFrom = Math.max(floorStart, lead.from - 260);
   let listCued = false;
   for (let i = blockFrom; i + 1 < lead.to; i++) if (tok.plain[i] === "following" && (tok.plain[i + 1] === "items" || tok.plain[i + 1] === "item")) listCued = true;
   if (listCued && !onConsent && leadRefs.length > 0) {
     const cued = findBlockList(tok, index, blockFrom, lead.to, state.opened ? traces.refs : null);
-    if (cued && cued.to >= lead.from - 60 && (on("TAKE_ONE_LIST_IS_THE_READING") || cued.items.length >= leadRefs.length)) leadRefs.length = 0;
+    if (cued && cued.to >= lead.from - 60 && cued.items.length >= leadRefs.length) leadRefs.length = 0;
   }
   // An item named in these words and then taken back in them ("Our next one is 26-1667 ... I'd like to
   // withdraw this amendment ... roll call.") is not what the roll call is on.
@@ -1019,7 +1020,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       // they say: "roll call on the motion to take Council Bill 1843 out of order to after the public
       // hearing and vote on Council Bills 1844 and 1845." The motion acts on one of those places and
       // says the other in passing, and with no result that names an item the words do not say which.
-      if (on("TAKE_ONE_TWO_PLACES") && announcedRefs.length === 0 && namedInTwoPlaces(tok, leadRefs, lead.from, lead.to)) {
+      if (announcedRefs.length === 0 && namedInTwoPlaces(tok, leadRefs, lead.from, lead.to)) {
         why.push("The words that say what this roll call is on name items in more than one place, and its result names none of them: the words do not say which the roll call is on.");
         return null;
       }
@@ -1091,7 +1092,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // A motion that announces a list ("...in a block for the following items: ...") is on that list.
   // When the list could not be read as one, the roll call is tied to nothing: whatever was named
   // earlier in the meeting is not what this motion is on.
-  if (on("TAKE_ONE_LIST_OR_NOTHING") && items.length === 0 && listCued && !onConsent) {
+  if (items.length === 0 && listCued && !onConsent) {
     why.push("The motion announces a list of items (“for the following items”), and the list could not be read. The roll call is not tied to anything named before it.");
     return null;
   }
@@ -1217,7 +1218,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       // 26-1708. ... Council Resolution 26-1708 has been postponed. ... Council Resolution 26-0502.")
       // are two items, the first of them already dealt with.
       const different = new Set(window.slice(first, last + 1).flatMap((heading) => heading.lineIds)).size;
-      let run = last - first + 1 >= 3 && (different >= 3 || !on("TAKE_ONE_THREE_DIFFERENT")) ? window.slice(first, last + 1) : [window[pick]];
+      let run = last - first + 1 >= 3 && different >= 3 ? window.slice(first, last + 1) : [window[pick]];
       // A committee's report read out inside the run starts the batch that is voted on. What was read
       // before it is other business: bills presented and referred, communications received and filed.
       for (let j = run.length - 1; j > 0; j--) {
@@ -1242,7 +1243,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       // Proclamation 26-1764", "I move that Proclamation 26-1764 be adopted"), anywhere up to the roll
       // call. The meeting has moved on from what was taken up, to an item these words do not tie.
       const namedAfter =
-        after || announcedPick || !on("TAKE_ONE_NAMED_AFTER") ? undefined : refsBetween(run[run.length - 1].to, lead.to).find((ref) => ref.kind === "file" && ref.whole && ref.lineIds.length > 0 && docWordBefore(tok, ref.at) && !ref.lineIds.some((lineId) => picked.has(lineId)));
+        after || announcedPick ? undefined : refsBetween(run[run.length - 1].to, lead.to).find((ref) => ref.kind === "file" && ref.whole && ref.lineIds.length > 0 && docWordBefore(tok, ref.at) && !ref.lineIds.some((lineId) => picked.has(lineId)));
       if (takenBack !== null) {
         why.push(`The item taken up before this roll call seems to have been taken back (“${textOf(words, Math.max(run[0].to, takenBack - 4), Math.min(lead.to, takenBack + 5))}”).`);
       } else if (after || namedAfter) {
