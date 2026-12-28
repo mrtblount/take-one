@@ -398,6 +398,84 @@ describe.skipIf(!havePittsburghOpened)("two Pittsburgh meetings opened on 2026-1
   });
 });
 
+// Pittsburgh's four meetings of the locked test, read blind and scored once on 2026-12-28 and opened
+// afterwards. What they showed is set out in eval/README.md under "Pittsburgh, third round"; the rules
+// are tested on made-up words in pittsburgh-round-three.test.ts.
+const pittsburghLocked = ["pittsburgh-12160", "pittsburgh-12167", "pittsburgh-12183", "pittsburgh-12192"];
+const havePittsburghLocked = existsSync(citiesPath) && pittsburghLocked.every((key) => pathsFor(key).every((path) => existsSync(path)));
+
+describe.skipIf(!havePittsburghLocked)("Pittsburgh's four meetings of the locked test, opened after it was run, against the clerk's records", () => {
+  const blanks = (reading: Reading, fileNumber: string) =>
+    (reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === fileNumber))?.votes ?? []).filter((vote) => vote.vote === null).map((vote) => vote.memberId);
+  const sizes = (reading: Reading) => reading.decisions.map((decision) => decision.items.length);
+
+  it("pittsburgh-12167: the first committee's vote is on its four bills, not on the 27 read and referred before it", () => {
+    const { reading, score } = load("pittsburgh-12167");
+    expect(counts(score)).toEqual({ rows: 23, found: 23, resultCorrect: 23, resultWrong: 0, resultNone: 0, votes: 207, correct: 207, wrong: 0, blank: 0, votesNotFound: 0 });
+    // "Councilperson Strasburger presents 1209, Report of the Committee on Finance and Law": no "Bill"
+    // before the number, so the report was not heard, and the vote once listed 31 bills. The four
+    // old numbers were the same then. The count of bills stated with no vote in the record was 27 of 50.
+    expect(sizes(reading)).toEqual([1, 4, 1, 12, 1, 4]);
+    expect(reading.decisions[1].items.map((item) => item.fileNumber)).toEqual(["2026-1165", "2026-1170", "2026-1185", "2026-1186"]);
+    expect(score).toMatchObject({ stated: 23, statedNotRecorded: 0, statedNotRecordedFiles: [] });
+    expect(score.extraDecisions).toEqual([]);
+  });
+
+  it("pittsburgh-12183: a roll call whose ayes are written “I”, two bills the clerk stumbled on, and no bill that was only read", () => {
+    const { reading, score } = load("pittsburgh-12183");
+    expect(counts(score)).toEqual({ rows: 24, found: 24, resultCorrect: 24, resultWrong: 0, resultNone: 0, votes: 216, correct: 204, wrong: 0, blank: 12, votesNotFound: 0 });
+    expect(score).toMatchObject({ stated: 24, statedNotRecorded: 0 });
+    expect(sizes(reading)).toEqual([14, 5, 1, 1, 3]);
+    // "presents the 1255, report of the Committee on Finance and Law": once 46 bills, 33 of them only read.
+    // "Ordinances amending the— or Bill 1199, …" is among the fourteen.
+    expect(reading.decisions[0].items.map((item) => item.fileNumber)).toContain("2026-1199");
+    // "Bill 1183, resolution authorizing the mayor and the director— I'm sorry, Bill 1187, …"
+    expect(reading.decisions[1].items.map((item) => item.fileNumber)).toEqual(["2026-1011", "2026-1187", "2026-1188", "2026-1189", "2026-1190"]);
+    // "Mr. Charlene, I. Miss Gross, I. … Miss Warwick, no on 1117, and I. on the others. … Yays and 1 no
+    // on 1117, I believe. 1117, yes. 9 ayes on all other bills."
+    const onGames = reading.decisions[2];
+    expect(onGames.items.map((item) => item.fileNumber)).toEqual(["2026-1117"]);
+    expect(onGames).toMatchObject({ result: "passed", announcedAyes: null, announcedNoes: 1 });
+    expect(onGames.votes.filter((vote) => vote.vote === "no").map((vote) => vote.memberId)).toEqual(["warwick"]);
+    expect(blanks(reading, "2026-1117")).toEqual(["coghill", "lavelle", "wilson"]);
+    expect(reading.decisions[3]).toMatchObject({ announcedAyes: 9, checks: { matchesAnnouncement: true } });
+    expect(blanks(reading, "2026-1005")).toEqual([]);
+    // The last roll call: two members had registered their ayes and left, and the president's answer
+    // and the count are one word, "nannies". No count, so three blanks on each of three bills.
+    expect(blanks(reading, "2026-1069")).toEqual(["coghill", "lavelle", "wilson"]);
+  });
+
+  it("pittsburgh-12192: called and not heard with both sides counted is absent; a count the answers contradict settles nothing", () => {
+    const { reading, score } = load("pittsburgh-12192");
+    expect(counts(score)).toEqual({ rows: 15, found: 15, resultCorrect: 15, resultWrong: 0, resultNone: 0, votes: 135, correct: 125, wrong: 0, blank: 10, votesNotFound: 0 });
+    expect(score).toMatchObject({ stated: 14, statedNotRecorded: 0 });
+    expect(sizes(reading)).toEqual([5, 2, 1, 1, 2, 1, 1, 1, 1]);
+    // "Mr. Mosley." and nothing, six times, each with "8 ayes, 0 nos" and eight ayes heard.
+    for (const decision of reading.decisions.slice(0, 6)) {
+      expect(decision.votes.find((vote) => vote.memberId === "mosley")).toMatchObject({ vote: "absent", settledBy: "count" });
+      expect(decision.votes.filter((vote) => vote.vote === null)).toEqual([]);
+    }
+    // The seventh: two members called and not heard, seven ayes heard, eight counted. One of the two.
+    expect(blanks(reading, "2026-1218")).toEqual(["mosley", "salinetro"]);
+    // The motion to reconsider: "5 ayes, 3 nos" aloud, 5 and 2 heard. The clerk's record has 6 and 3.
+    expect(reading.decisions[7].votes.filter((vote) => vote.vote === null).map((vote) => vote.memberId)).toEqual(["mosley", "strassburger"]);
+    // The vote on the bill: six noes heard, "3 ayes, 5 nos" aloud. The clerk's record has six noes.
+    expect(reading.decisions[8]).toMatchObject({ result: "failed", announcedAyes: 3, announcedNoes: 5 });
+    expect(reading.decisions[8].votes.filter((vote) => vote.vote === null).map((vote) => vote.memberId)).toEqual(["charland", "coghill", "lavelle", "mosley", "salinetro", "wilson"]);
+  });
+
+  it("pittsburgh-12160: a member called and not heard stays blank when only the ayes are counted", () => {
+    const { reading, score } = load("pittsburgh-12160");
+    expect(counts(score)).toEqual({ rows: 24, found: 24, resultCorrect: 24, resultWrong: 0, resultNone: 0, votes: 216, correct: 212, wrong: 0, blank: 4, votesNotFound: 0 });
+    expect(score).toMatchObject({ stated: 24, statedNotRecorded: 0 });
+    expect(sizes(reading)).toEqual([5, 3, 7, 2, 1, 1, 5]);
+    // "Mr. Charlan? … Mr. Charlan? Mr. Coghill? Aye. … 8 ayes."
+    expect(blanks(reading, "2026-1095")).toEqual(["charland"]);
+    expect(blanks(reading, "2026-1116")).toEqual(["coghill"]);
+    expect(reading.decisions.flatMap((decision) => decision.votes).some((vote) => vote.vote === "absent")).toBe(false);
+  });
+});
+
 describe.skipIf(!haveData)("whole development meetings against the clerks' records", () => {
   it("denver-13100: every row found, no wrong vote, 19 blanks", () => {
     const { reading, score } = load("denver-13100");

@@ -161,7 +161,10 @@ export type MemberVote = {
    * complete without them, and the clerk did not call them in any later roll call: they are absent.
    */
   settledBy: "heard" | "count" | "exception" | "not-called" | "not-called-again" | null;
-  /** For "not-called-again": the reason in the reader's own plain words. The app has its own sentence, with the member's name. */
+  /**
+   * For "not-called-again", and for an absence made by a count of both sides: the reason in the
+   * reader's own plain words. The app has its own sentence for the first, with the member's name.
+   */
   settledWhy?: string;
   /** For a vote that comes from an exception: where the transcript says so. */
   exceptionEvidence: Span | null;

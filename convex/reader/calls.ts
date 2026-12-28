@@ -28,6 +28,8 @@ export type CallShape = {
   shape: "bare" | "answer" | "stated" | "dash" | "address";
   answerAt: number | null;
   answer: Answer | null;
+  /** The member's answer on named items follows in the same sentence: "Miss Warwick, no on 1117, …". */
+  clauseFollows?: boolean;
   /**
    * The "name" is an office word after an honorific: "Mr. Chairman?", "Madam President?". Either the
    * clerk calls the presiding member by office, or the speech model wrote a surname as a word it knows
@@ -252,6 +254,9 @@ export function tryCall(tok: Tokens, names: NameIndex, at: number, limit: number
       }
       return null;
     }
+    // "Miss Warwick, no on 1117, and aye on the others.": the member's own answer on named items, in the
+    // sentence of the call. The call is the name; the answer is read after it, as when it stands alone.
+    if (tok.comma[next - 1] && match && match.strong && answerOf(tok.words[next].w) !== null && next + 1 < count && tok.plain[next + 1] === "on") return { ...shape, clauseFollows: true };
     if (tok.comma[next - 1] && match) return { ...shape, shape: "address" };
     return null;
   };

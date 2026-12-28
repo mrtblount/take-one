@@ -14,6 +14,9 @@ import { readNotes, type NotesRead } from "./noted";
 import { clock, fingerprint, plain, sentenceEnd, spanOf, startsSentence, textOf, tokenize, type Tokens } from "./text";
 import { asksForTheRoll, findUnnamedRollCalls } from "./unnamed";
 
+/** How a speech model writes "aye" when it does not write "aye". */
+const WRITTEN_FOR_AYE = new Set(["i", "eye", "ay"]);
+
 /** A name followed at once by an answer, where the spelling alone identifies the member. */
 type Pair = { nameAt: number; answerAt: number; memberId: string };
 
@@ -36,8 +39,13 @@ function findPairs(tok: Tokens, names: NameIndex): Pair[] {
   const pairs: Pair[] = [];
   const count = tok.words.length;
   for (let i = 1; i < count; i++) {
-    if (answerOf(tok.words[i].w) === null) continue;
+    // "Mr. Mosley, I.": how a speech model may write "aye" when it puts the answer in the name's own
+    // sentence ("I", "eye", "ay"). Such a word is an answer only there, straight after a seated member's
+    // name. "Yeah" and "yep" are answers once a roll call is known, and are too common in talk to find one by.
+    const plainly = answerOf(tok.words[i].w) !== null;
+    if (!plainly && !WRITTEN_FOR_AYE.has(tok.plain[i])) continue;
     if (startsSentence(tok, i)) {
+      if (!plainly) continue;
       // "Flynn? Aye." or "Ms. Gross? No on item 2026-1123..."
       if (!tok.end[i] && !(i + 1 < count && tok.plain[i + 1] === "on")) continue;
       const start = tok.sentStart[i - 1];
@@ -190,6 +198,11 @@ function extendForward(tok: Tokens, names: NameIndex, from: number, ceiling: num
         continue;
       }
       end = shape.next;
+      // "Miss Warwick, no on 1117, and aye on the others.": the answer runs to the end of its sentence.
+      if (shape.clauseFollows) {
+        end = Math.min(sentenceEnd(tok, end), ceiling);
+        continue;
+      }
       if (end < ceiling && isAnswerSentence(tok, end)) end++;
       continue;
     }
@@ -501,6 +514,28 @@ export const NOT_CALLED_AGAIN = "The clerk called this member and no answer came
  * vote nobody was heard to give, since there a name may have been lost and "not called" is not the
  * clerk's doing.
  */
+/** Why a member is taken as absent when the clerk counted both sides aloud and the count is complete without them. */
+export const BOTH_SIDES_COUNTED = "The clerk called this member and no answer came. The clerk counted both the ayes and the noes aloud, and the answers heard make up both counts, so this member cast neither.";
+
+/**
+ * A member who was called and from whom nothing came back, in a roll call where the clerk counted the
+ * ayes and the noes aloud and the answers heard meet both counts (count.ts marks them): absent. It
+ * comes after the rule for a member never called again, which says more where it applies.
+ */
+function absentWhenBothSidesCounted(words: Word[], roster: Member[], rollCalls: RollCall[], settledAll: Settled[][], callOfAll: (number | null)[][]): void {
+  rollCalls.forEach((rollCall, d) => {
+    if (rollCall.kind !== "vote") return;
+    roster.forEach((member, m) => {
+      const settled = settledAll[d][m];
+      const index = callOfAll[d][m];
+      if (index === null || settled.vote !== null || settled.neitherSide !== true) return;
+      settledAll[d][m] = { vote: "absent", settledBy: "count", blank: null, why: BOTH_SIDES_COUNTED };
+      const call = rollCall.calls[index];
+      rollCall.problems.push(`${member.lastName} was called at ${clock(words[Math.min(call.name.from, words.length - 1)].s)} and did not answer. The clerk counted the ayes and the noes aloud and both counts are complete without them, so they are taken as absent.`);
+    });
+  });
+}
+
 function absentWhenNotCalledAgain(words: Word[], roster: Member[], rollCalls: RollCall[], evidenceAll: Evidence[][], settledAll: Settled[][], callOfAll: (number | null)[][]): void {
   for (let d = 0; d + 1 < rollCalls.length; d++) {
     if (rollCalls[d].kind !== "vote") continue;
@@ -869,7 +904,11 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       if (afterTo > draft.end) {
         const answers = new Map<string, Answer>();
         for (const call of draft.calls) if (call.memberId !== null && call.answer !== null) answers.set(call.memberId, call.answer);
-        const late = readNotes(tok, names, draft.end, afterTo, { answers });
+        // Votes on named items that are already known with their member: said in the member's own
+        // answer, or noted by name in the motion. A count of them after the roll call tells nothing new.
+        const stated: { memberId: string; answer: Answer; refs: string[] }[] = noted.map((exception) => ({ memberId: exception.memberId, answer: exception.answer, refs: exception.refs }));
+        for (const call of draft.calls) if (call.memberId !== null) for (const exception of call.exceptions) stated.push({ memberId: call.memberId, answer: exception.answer, refs: exception.refs });
+        const late = readNotes(tok, names, draft.end, afterTo, { answers, stated });
         for (const exception of late.noted) noted.push(exception);
         for (const note of late.partial) {
           partial.push(note);
@@ -909,6 +948,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
   }
 
   absentWhenNotCalledAgain(words, roster, rollCalls, evidenceAll, settledAll, callOfAll);
+  absentWhenBothSidesCounted(words, roster, rollCalls, settledAll, callOfAll);
   absentWhenNoLongerCalled(
     roster,
     rollCalls,

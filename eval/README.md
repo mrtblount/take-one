@@ -436,7 +436,6 @@ clerk has the first absent and the second as an aye) and one in the last roll ca
 (Denver 13025). On top of the note above, member votes right go from 6,084 to 6,105 of 6,486, blanks
 from 185 to 164, and wrong votes are 7 before and after, the same in every meeting. No recording or
 transcript of a locked meeting has been read, and the locked set has not been run.
-||||||| 31bbf9b
 
 **2026-12-28, about 02:00 Eastern. Pittsburgh, second round: a roll call with no names, a bill number
 said without its zeros, and the first two names of the roll.** Two of the nine meetings opened at
@@ -538,7 +537,6 @@ One thing to know about how this was done: a script that counted how file number
 every file in `data/agenda/`, and two of them (Pittsburgh 12116 and Oakland 9548) are not among the
 twenty-one development meetings. It printed how many file numbers each has and how many begin with a
 zero. Their transcripts and records were not opened.
-||||||| 5008e64
 
 **2026-12-28, about 02:35 Eastern. An unclear answer is no longer taken as the missing vote while
 another member's answer went unheard.** Found when the nine opened meetings were read again by the
@@ -597,7 +595,6 @@ from them was too narrow.
 From this note on the locked twelve are opened and are development meetings. They cannot be a blind
 test again, and no later figure on them is one. Their transcripts go into `data/transcripts/`. What
 is fixed from them will be measured on meetings not heard before, and reported beside this result.
-
 **2026-12-28, 03:25 Eastern. Why the locked set fell where it did, and one thing the score does not
 show.** The twelve were opened after they were scored. Three helpers, one per council, read the
 failures and reported the causes before changing anything.
@@ -635,6 +632,122 @@ cut at the committee report, written in the first round, did not recognise the c
 development meetings it is 2 of 641. So Pittsburgh's 82 of 86 is true of the clerk's rows and hides
 sixty bills that a flyer would have called passed. The scorer is being changed to count these in
 every table.
+**2026-12-28, about 03:35 Eastern. Pittsburgh, third round: the locked four opened. Sixty bills the
+score did not see, a count for them, four rows, and what the blanks are.** Pittsburgh was the council
+that held in the locked run: 82 of 86 rows found, no wrong vote. Opened, its four meetings (12160,
+12167, 12183, 12192) showed something the score could not: in two of them the first committee's vote
+listed every bill read since the roll call before it. On 12167 that is 31 bills where the committee
+presented 4, and on 12183 it is 46 where it presented 14: sixty bills that had only been read and
+referred, each called passed with nine votes on it. Every row of the clerk's record was still found
+and every vote on it was still right, so no figure moved. The cause is one the reader was changed for
+once already (the note of 01:15): the cut at the committee's report needs the report's number to be
+heard, and here the clerk said "presents the 1255, report of the Committee on Finance and Law" and
+"presents 1209, Report of the Committee…", with no "Bill" before the number.
+
+*The scorer now counts it.* For each meeting: the different bills the reader states a decision on,
+less the bills the clerk's record of that meeting has a vote for (`statedNotRecorded` in
+`eval/score.ts`; `eval/scoring.md` says how). It is the fifth line of every report, the last column of
+the table `eval/local.ts` prints, and in what `eval/run.ts` writes to `eval/results`.
+`eval/results/from-files.json` is the thirty-three development meetings read from files with it (`npx
+tsx eval/local.ts --write`). It changes none of the four numbers. Read from files as the reader stood
+at the locked run, it is 63 of 934 bills stated on the thirty-three development meetings: 27 of 50 on
+Pittsburgh 12167, 33 of 53 on Pittsburgh 12183, and one each on Oakland 9609, 9560 and 9540.
+`eval/results/locked.json` was written before the count existed and does not have it; nothing in this
+note comes from a new run of the deployed pipeline.
+
+The four meetings were then studied, and every change below was prompted by one of them. Each is
+tested on made-up words with the cases it must refuse (`tests/reader/pittsburgh-round-three.test.ts`,
+`tests/reader/stated-not-recorded.test.ts`), and each is given with its support: how many roll calls
+of the thirty-three development meetings it changes. The method is changed for every meeting from here
+on. The locked test is over and these twelve are development meetings now, so no figure below is a
+test. The two sets that nobody has studied were not seen.
+
+*The bills a committee presents are the agenda's own group.* The agenda lists a committee's report and
+its bills together under one heading, and lists the bills that are only presented under other
+headings. When the list read out before a roll call ends in a committee's bills and the report itself
+was not heard, the batch now begins where that committee's group begins. The committee is the one
+whose bill was read last with its title; walking back from the roll call, the batch ends where two
+bills in a row belong to another part of the agenda, and one stray bill inside the committee's own
+reading is left as it was. Another committee's report heard earlier in the same list does not keep
+that committee's bills in: its own roll call was not found, and its bills are not put under this one.
+Nothing in it depends on the word "Bill" or on how the report is announced. Support: 2 roll calls in 2
+meetings (12167 and 12183), sixty bills no longer stated and no scored row changed. On all ten
+Pittsburgh meetings the count of bills stated with no vote in the record is now nought.
+
+*A reading that breaks off and starts again.* "Ordinances amending the— or Bill 1199, …" and "Bill
+1183, resolution authorizing the mayor and the director— I'm sorry, Bill 1187, …". A bill number that
+follows a break (a dash, then at most "or" or words of apology) opens what is read, when "Bill" is
+said again before it; and when the new start is said as a correction, the number read before it in the
+same sentence is taken back. Support: 2 roll calls in 1 meeting (12183: rows 2026-1199 and 2026-1187
+found, and 2026-1183 no longer listed under a second vote). One meeting, so a patch; the clerk puts a
+reading right with "I'm sorry" in four of the ten meetings (12131, 12124, 12160 and 12183), in the
+other three inside a title or on a bill that was only presented.
+
+*A roll call whose ayes are written "I".* On 12183 one whole roll call was not seen: "Mr. Charlene, I.
+Miss Gross, I. Mr. Mosley, I. … Miss Warwick, no on 1117, and I. on the others." The reader knows a
+roll call by names with plain answers, and took "I" for an answer only after a name it already knew to
+be a call. Now a seated member's name with "I" after it in the same sentence (or "eye" or "ay", the
+other ways a speech model writes "aye") counts towards finding a roll call, three such members or
+more; "yeah" does not, being too common in talk. Three smaller readings were needed for that one roll
+call to be decided, and each fires only there: a member's answer on a named bill may follow the name
+after a comma ("Miss Warwick, no on 1117"); a count may name its one bill after it ("…and 1 no on
+1117", where only the counts joined to the last by "and" are that bill's, and a run of items such as
+"on items 6.1 through 6.9" is not read so); and an aside that only repeats the bill just counted
+("1117, yes.") does not end the announcement. Support: 1 roll call in 1 meeting (12183: rows 2026-1005
+and 2026-1117, 15 member votes). A patch, four parts of it.
+
+*A count of noes already stated is not a note.* After a roll call the reader takes "a no on item 6.9"
+with no member named as a note of somebody's vote, and leaves the item, or the whole roll call,
+undecided. When the answer word has a number before it ("1 no on 1117", "the 1 no vote on item 6.9")
+and exactly that many members' noes on that item have already been read with their names, in their own
+answers or in the motion, the words tell nothing new and are not a note. When the number is not the
+number already read, it is still a note. Support: 2 roll calls in 2 meetings: the one above, and
+Oakland 9578, whose consent calendar the clerk moves "with the no vote for 6.9 from Council Member
+Fife" and announces "with 8 ayes and noting the 1 no vote on item 6.9": 15 rows found there that were
+refused whole, 105 member votes right, none wrong, and that member blank on all fifteen because item
+6.9 is not among them.
+
+*Called and not heard, with both sides counted aloud.* On 12192 the clerk announces every roll call as
+"8 ayes, 0 nos", eight ayes are heard, and one member is called by name each time and does not answer.
+The reader left him blank, as it does when only the ayes are counted, because a no said off the
+microphone would otherwise be printed as an absence (the note of 01:15). When the clerk counts the
+noes aloud as well and the answers heard meet both counts, that reason is gone: the member cast
+neither, and is absent. Not when a count of members abstaining, excused or absent is announced too,
+nor when any answer in the roll call was unclear; and the rule for a member never called again (the
+note of 02:05) is applied first. Support: 6 roll calls in 1 meeting (12192: 12 member votes, all as
+the clerk has them). One meeting, so a patch; it rests on the clerk's arithmetic and not on her words.
+
+All thirty-three development meetings were read from files before and after (`npx tsx eval/local.ts`):
+885 of 1,048 rows found before and 904 after; 8,568 of 10,481 member votes right before and 8,718
+after; 12 wrong before and 12 after, the same twelve, and wrong votes rise in no meeting; 304 blank
+before and 310 after; 63 bills stated with no vote in the record before and 3 after. Pittsburgh's ten
+meetings: 190 of 194 rows found before and 194 after; 1,547 of 1,746 member votes right before and
+1,592 after; 5 wrong, the five of 12138; 158 blank before and 149 after. Twenty-nine meetings are read
+the same, roll call for roll call; the four that change are Pittsburgh 12167, 12183 and 12192 and
+Oakland 9578.
+
+*What Pittsburgh's blanks are.* Of the 149: 72 are in four roll calls with no names (the clerk has 64
+ayes and 8 absences). 29 are members called and not heard in roll calls with no count (16 ayes, 13
+absences). 16 are in roll calls whose count is short by fewer votes than there are members it could be
+(10 ayes, 5 absences, 1 no). 8 are members whose names are in a roll call that one side's count is
+complete without (all ayes). 7 are members not named in a roll call with no count (6 ayes, 1 absence).
+7 are the one bill of 12124 described in the note of 02:00. 6 are six noes that were heard where the
+clerk said "3 ayes, 5 nos" (12192; her record has six noes, so the answers were right and the count
+said aloud was not). 4 are a member called and not heard where only the ayes were counted (12160; all
+absences). For most of these the words in the transcript are all there is, and they do not say: only
+hearing the roll call again could change them, and then only where something was said. A rule could
+fill three kinds, and none was written. The four of 12160 are the case the note of 01:15 declined; on
+these thirty-three meetings every member in that position, 27 votes, is absent in the clerk's record.
+On 12183 two members say "I'd like to register aye votes on the remaining bills" and leave, and the
+last roll call has no count ("President, nannies." is all that is left of the president's answer and
+the count): 8 of that meeting's 12 blanks are theirs, and the words name only one of the two. And the
+bill of 12124 would take four rules of its own.
+
+Added when this was merged with the note below: Oakland 9376 became a thirty-fourth development
+meeting at 03:45, after the figures above were taken. It is read the same before and after these
+changes, its 45 wrong votes included. With it the thirty-four stand at 934 of 1,098 rows found before
+and 953 after, 8,737 of 10,881 member votes right before and 8,887 after, 57 wrong before and after,
+482 blank before and 488 after, and 63 bills stated with no vote in the record before and 3 after.
 
 **2026-12-28, 03:38 Eastern. Denver's block of bills: the list is read past what a person says
 besides the numbers, and the agenda checks it.** Prompted by the three Denver meetings of the locked
