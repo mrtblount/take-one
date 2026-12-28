@@ -32,7 +32,7 @@ const STEPS = [
   ["Check everything.", "Then cut the audio and post."],
   [
     "Hear each quote again.",
-    "A second speech model listens to the same seconds. Where it heard another word, the tab says so.",
+    "A second speech model listens to the same seconds. Where it heard a different word of substance, the tab says so.",
   ],
 ];
 
@@ -46,7 +46,7 @@ const CHECKS = [
   ],
   [
     "A second speech model hears every quote.",
-    "Code compares the two hearings word by word. A word heard two ways stays as printed, with a mark and what the second model heard. Take One does not pick one.",
+    "Code compares the two hearings word by word. Where the second model heard a different word of substance, the word stays as printed, with a mark and what the second model heard. Smaller differences (a repeated word, a filler, “a” for “an”) are kept in the record and not marked. Take One does not pick one.",
   ],
   ["The name is on the roster."],
   [
@@ -68,10 +68,11 @@ const CHECKS = [
 ];
 
 const LIMITS = [
+  "It misses whole blocks of decisions too often. In the real test, five of twelve meetings each lost twenty to forty decisions, and in two more it listed bills as passed that were only read and referred.",
   "It works only on recordings, not live meetings.",
   "It needs a roll call. A voice vote has no individual voices to find.",
   "Three cities so far: Denver, Pittsburgh and Oakland.",
-  "A second speech model hearing a quote shows a doubt. It does not settle it. The printed words stay the first model's, the tab marks a word the second heard differently, and Take One never says which is right. A word both mishear the same way is not marked. The voice is the record.",
+  "A second speech model hearing a quote shows a doubt. It does not settle it. The printed words stay the first model's, the tab marks a word of substance the second heard differently, and Take One never says which is right. A smaller difference is kept and not marked, and a word both mishear the same way is not marked. The voice is the record.",
   "Outside Denver most tabs play only the roll call. A member's reasons are quoted only when code can tell whose turn it was.",
   "A motion that adopts only some of the items put to it sounds the same as one that adopts them all. Where a clerk publishes a record, that flyer comes down.",
   "It fetches recordings although the cities' video host asks robots to stay out. Someone still has to start each meeting: nothing watches a council's calendar yet.",

@@ -1,23 +1,25 @@
 // Give the app a clerk's own record of a meeting's votes, and compare every tab with it.
 //
 // This happens after the recording has been read. The reader never sees the clerk's votes; they are
-// the answer key. For the twelve locked evaluation meetings the record stays out of the app until
-// the meeting has been scored, so this script only reads data/official/.
+// the answer key. The records of the twelve locked evaluation meetings are in eval/official/ and
+// stayed out of the app until those meetings had been read and scored, on 2026-12-28. Since then
+// this script reads that folder too.
 //
 // Usage: npx tsx scripts/bring-clerk-record.ts <meetingKey>      e.g. denver-13100
 import { existsSync, readFileSync } from "node:fs";
-import { normaliseClerkRecord, type ClerkItem, type ClerkVote, type Member } from "../convex/reader";
+import { normaliseClerkRecord, rosterOn, type ClerkItem, type ClerkVote, type Member } from "../convex/reader";
 import { convexRun } from "./convex-run.mjs";
 
 const [key] = process.argv.slice(2);
-const path = `data/official/${key}.json`;
-if (!key || !existsSync(path)) {
-  console.error(key ? `${path}: no such record. Save it with scripts/snapshot-official.py.` : "usage: npx tsx scripts/bring-clerk-record.ts <meetingKey>");
+const path = [`data/official/${key}.json`, `eval/official/${key}.json`].find((candidate) => existsSync(candidate)) ?? "";
+if (!key || !path) {
+  console.error(key ? `data/official/${key}.json: no such record. Save it with scripts/snapshot-official.py.` : "usage: npx tsx scripts/bring-clerk-record.ts <meetingKey>");
   process.exit(2);
 }
 
 const snapshot = JSON.parse(readFileSync(path, "utf8")) as {
   client: string;
+  event?: { EventDate?: string | null };
   items: ClerkItem[];
   votesByEventItemId: Record<string, ClerkVote[] | undefined>;
 };
@@ -28,7 +30,8 @@ if (!city) {
   process.exit(1);
 }
 
-const rows = normaliseClerkRecord(snapshot.items, snapshot.votesByEventItemId, city.members).map((row) => ({
+// The clerk's roll is matched to the members seated on the day of the meeting.
+const rows = normaliseClerkRecord(snapshot.items, snapshot.votesByEventItemId, rosterOn(city, snapshot.event?.EventDate)).map((row) => ({
   rowId: row.rowId,
   fileNumber: row.fileNumber,
   sequence: row.sequence,

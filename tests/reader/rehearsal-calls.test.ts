@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 import { findRollCalls, readMeeting } from "../../convex/reader/index";
+import { NAMED_IN_NO_ROLL_CALL } from "../../convex/reader/rollcalls";
 import type { AgendaLine, Decision, Member, Word } from "../../convex/reader/index";
 import { answers, votersOf } from "./helpers";
 
@@ -62,25 +63,51 @@ describe("a member whose name the transcript does not have in a roll call", () =
   });
 });
 
-describe("a member on the roster who is called in no roll call of the meeting", () => {
-  // Foster is on the roster and the clerk never says the name: not seated yet, perhaps.
+describe("a member seated on the day of the meeting whom the clerk names in no roll call", () => {
+  // The reader is handed the members seated on the meeting's own day (convex/reader/roster.ts), so
+  // Foster is a member of the council that day. The clerk never says the name.
   const withFoster: Member[] = [...roster, { id: "foster", name: "Pat Foster", lastName: "Foster" }];
   const opening = "Good morning. Would the clerk please take the roll? Adams? Here. Baker? Here. Clark? Here. Davis? Here. Evans? Here. 5 members present.";
 
-  it("gets no vote, not “absent”, and the reason says why", () => {
+  it("is absent where every vote the clerk announced was heard from another member, and the tab says why", () => {
     const vote = "Madam Clerk, roll call on item 2.1. Adams? Aye. Baker? Aye. Clark? Aye. Davis? Nay. Evans? Aye. Motion passes with a vote of 4 ayes, 1 no.";
+    const reading = readMeeting(say(`${opening} ${vote}`), withFoster, agenda);
+    expect(voteOf(reading.decisions[0], "foster")).toMatchObject({ vote: "absent", settledBy: "not-called", settledWhy: NAMED_IN_NO_ROLL_CALL });
+    expect(reading.decisions[0].tally).toMatchObject({ ayes: 4, noes: 1, absent: 1, blank: 0 });
+  });
+
+  it("is absent when the count settles its last vote on a member who was called: every vote is then another member's", () => {
+    // Five ayes, four heard, and Baker was called and not heard: the fifth is Baker's, not Foster's.
+    const vote = "Madam Clerk, roll call on item 2.1. Adams? Aye. Baker? Clark? Aye. Davis? Aye. Evans? Aye. 5 ayes. 5 ayes. Item 2.1 has been adopted.";
+    const reading = readMeeting(say(`${opening} ${vote}`), withFoster, agenda);
+    expect(voteOf(reading.decisions[0], "baker")).toMatchObject({ vote: "aye", settledBy: "count" });
+    expect(voteOf(reading.decisions[0], "foster")).toMatchObject({ vote: "absent", settledBy: "not-called", settledWhy: NAMED_IN_NO_ROLL_CALL });
+  });
+
+  it("refuses: a count with a vote that is nobody's yet, which may be this member's", () => {
+    // Four ayes announced, three heard, two members called and not heard: one aye is still nobody's.
+    const vote = "Madam Clerk, roll call on item 2.1. Adams? Aye. Baker? Clark? Davis? Aye. Evans? Aye. 4 ayes. 4 ayes. Item 2.1 has been adopted.";
     const reading = readMeeting(say(`${opening} ${vote}`), withFoster, agenda);
     const foster = voteOf(reading.decisions[0], "foster");
     expect(foster).toMatchObject({ vote: null, settledBy: null });
     expect(foster?.blankReason).toContain("was not heard in any roll call of this meeting");
-    expect(reading.decisions[0].tally).toMatchObject({ ayes: 4, noes: 1, absent: 0, blank: 1 });
+    // Six ayes announced and five heard: more than the members named can have cast.
+    const more = "Madam Clerk, roll call on item 2.1. Adams? Aye. Baker? Aye. Clark? Aye. Davis? Aye. Evans? Aye. 6 ayes. 6 ayes. Item 2.1 has been adopted.";
+    expect(voteOf(readMeeting(say(`${opening} ${more}`), withFoster, agenda).decisions[0], "foster")).toMatchObject({ vote: null, settledBy: null });
   });
 
-  it("is not somebody the count can be short of: the missing aye is the silent member's", () => {
-    const vote = "Madam Clerk, roll call on item 2.1. Adams? Aye. Baker? Clark? Aye. Davis? Aye. Evans? Aye. 5 ayes. 5 ayes. Item 2.1 has been adopted.";
+  it("refuses: a roll call with no count announced", () => {
+    const vote = "Madam Clerk, roll call on item 2.1. Adams? Aye. Baker? Aye. Clark? Aye. Davis? Aye. Evans? Aye. Item 2.1 has been adopted.";
     const reading = readMeeting(say(`${opening} ${vote}`), withFoster, agenda);
-    expect(voteOf(reading.decisions[0], "baker")).toMatchObject({ vote: "aye", settledBy: "count" });
-    expect(voteOf(reading.decisions[0], "foster")).toMatchObject({ vote: null });
+    expect(voteOf(reading.decisions[0], "foster")).toMatchObject({ vote: null, settledBy: null });
+  });
+
+  it("refuses: a meeting with one roll call, where the name may simply have been lost", () => {
+    const vote = "Good morning. Madam Clerk, roll call on item 2.1. Adams? Aye. Baker? Aye. Clark? Aye. Davis? Nay. Evans? Aye. Motion passes with a vote of 4 ayes, 1 no.";
+    const reading = readMeeting(say(vote), withFoster, agenda);
+    const foster = voteOf(reading.decisions[0], "foster");
+    expect(foster).toMatchObject({ vote: null, settledBy: null });
+    expect(foster?.blankReason).toContain("was not heard in any roll call of this meeting");
   });
 
   it("does not apply to a member who is called once, anywhere in the meeting", () => {
@@ -88,6 +115,7 @@ describe("a member on the roster who is called in no roll call of the meeting", 
     const vote = "Madam Clerk, roll call on item 2.1. Adams? Aye. Baker? Aye. Clark? Aye. Davis? Nay. Motion passes with a vote of 3 ayes, 1 no.";
     const reading = readMeeting(say(`${opening} ${vote}`), roster, agenda);
     expect(voteOf(reading.decisions[0], "evans")).toMatchObject({ vote: "absent", settledBy: "not-called" });
+    expect(voteOf(reading.decisions[0], "evans")?.settledWhy).toBeUndefined();
   });
 });
 

@@ -9,8 +9,12 @@
  */
 export type Word = { w: string; s: number; e: number; sp?: string; unsure?: boolean };
 
-/** A seated member of the council. */
-export type Member = { id: string; name: string; lastName: string; aliases?: string[] };
+/**
+ * A member of the council. `from` and `until` are the first and last day seated, where the council's
+ * list gives them (roster.ts). The reader is handed the members seated on the meeting's day and does
+ * not look at these days itself.
+ */
+export type Member = { id: string; name: string; lastName: string; aliases?: string[]; from?: string; until?: string };
 
 /** One line of the public agenda. Nothing here says what happened at the meeting. */
 export type AgendaLine = {
@@ -102,8 +106,6 @@ export type Announcement = {
   byRef: { ref: string; ayes: number | null; noes: number | null }[];
   /** Members the clerk names straight after a count: "7 ayes, 1 no. Gallo." */
   named?: { answer: Answer; memberIds: string[] }[];
-  /** The count of ayes and noes was said more than once, the same each time: "11 ayes. 11 ayes." */
-  repeated?: boolean;
 };
 
 export type RollCall = {
@@ -163,7 +165,10 @@ export type MemberVote = {
    * complete without them, and the clerk did not call them in any later roll call: they are absent.
    */
   settledBy: "heard" | "count" | "exception" | "not-called" | "not-called-again" | null;
-  /** For "not-called-again": the reason in the reader's own plain words. The app has its own sentence, with the member's name. */
+  /**
+   * For "not-called-again", and for an absence made by a count of both sides: the reason in the
+   * reader's own plain words. The app has its own sentence for the first, with the member's name.
+   */
   settledWhy?: string;
   /** For a vote that comes from an exception: where the transcript says so. */
   exceptionEvidence: Span | null;

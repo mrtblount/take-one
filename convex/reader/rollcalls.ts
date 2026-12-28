@@ -8,11 +8,14 @@ import type { Answer, Call, Exception, Member, RollCall, Word } from "./types";
 import { answerOf, isAyeOrNo, soundsLike } from "./answers";
 import { countAt, postponementResult, readAnnouncement, resultIn, type ReadAnnouncement } from "./announcement";
 import { acceptable, answerRemark, blankCall, isAnswerSentence, parseCalls, tryCall, type ParsedCall } from "./calls";
-import { heardRight, settleAttendance, settleUnderEach, settleVotes, type Counts, type Evidence, type Settled } from "./count";
+import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import { isTitle, nameIndex, type NameIndex } from "./names";
 import { readNotes, type NotesRead } from "./noted";
 import { clock, fingerprint, plain, sentenceEnd, spanOf, startsSentence, textOf, tokenize, type Tokens } from "./text";
 import { asksForTheRoll, findUnnamedRollCalls } from "./unnamed";
+
+/** How a speech model writes "aye" when it does not write "aye". */
+const WRITTEN_FOR_AYE = new Set(["i", "eye", "ay"]);
 
 /** A name followed at once by an answer, where the spelling alone identifies the member. */
 type Pair = { nameAt: number; answerAt: number; memberId: string };
@@ -32,12 +35,57 @@ export const NO_NAMES = "No name could be read in this roll call: the roll was a
 /** Why nothing is stated for a member the clerk never called, in any roll call of the meeting. */
 export const NEVER_CALLED = "This member's name was not heard in any roll call of this meeting, so nothing is stated for them.";
 
+/** Why a member is absent whom the clerk names in no roll call of the meeting: what the tab says. */
+export const NAMED_IN_NO_ROLL_CALL =
+  "This member was seated on the day of the meeting. The clerk named them in no roll call of it, and the count she announced here is complete without them.";
+
+/**
+ * A member named in no roll call of the meeting.
+ *
+ * The reader is handed the members seated on the meeting's own day (roster.ts), so a member on the
+ * roster is a member of the council that day, and one the clerk never names is one she passed over
+ * every time: a clerk calls every member who is in the room. Such a member is absent in a vote when
+ *
+ *   1. the meeting has at least two roll calls with names in them, and the member is in none;
+ *   2. the count the clerk announced after this roll call is complete without the member: every
+ *      vote she announced is another member's, heard from them or settled on them by that count
+ *      ("11 ayes", and eleven other members each with an aye);
+ *   3. no answer in this roll call belongs to nobody.
+ *
+ * Refused, and the member is left blank as before: a meeting with one roll call, where a name may
+ * simply have been lost; a roll call with no count, a count heard two ways, or a count some of whose
+ * votes are nobody's yet, one of which may be this member's; a roll call with an answer nobody owns,
+ * which may be theirs; a roll call with no names in it; the opening roll call, which decides nothing.
+ *
+ * `settled` is changed in place, for every member named in no roll call: whatever the count made of
+ * them otherwise is not kept, since a member never named is not somebody a count can be short of.
+ * (When the clerk counts such members herself, "6 ayes and 2 excused", the caller settles them from
+ * that and does not call this.)
+ */
+export function namedInNoRollCall(evidence: Evidence[], settled: Settled[], counts: Counts | null, rollCallsWithNames: number, vote: boolean): void {
+  // Every vote the clerk announced is some member's: as many ayes settled as she counted, and noes.
+  const held = (answer: Answer) => settled.filter((outcome) => outcome.vote === answer).length;
+  const announced = counts !== null && (counts.ayes !== null || counts.noes !== null);
+  const complete = announced && (counts.ayes === null || counts.ayes === held("aye")) && (counts.noes === null || counts.noes === held("no"));
+  evidence.forEach((entry, m) => {
+    if (entry.kind !== "not-called" || entry.never !== true) return;
+    const outcome = settled[m];
+    const passedOver = vote && rollCallsWithNames >= 2 && entry.unowned !== true && outcome.vote === "absent" && outcome.settledBy === "not-called" && complete;
+    settled[m] = passedOver ? { vote: "absent", settledBy: "not-called", blank: null, why: NAMED_IN_NO_ROLL_CALL } : { vote: null, settledBy: null, blank: NEVER_CALLED };
+  });
+}
+
 function findPairs(tok: Tokens, names: NameIndex): Pair[] {
   const pairs: Pair[] = [];
   const count = tok.words.length;
   for (let i = 1; i < count; i++) {
-    if (answerOf(tok.words[i].w) === null) continue;
+    // "Mr. Mosley, I.": how a speech model may write "aye" when it puts the answer in the name's own
+    // sentence ("I", "eye", "ay"). Such a word is an answer only there, straight after a seated member's
+    // name. "Yeah" and "yep" are answers once a roll call is known, and are too common in talk to find one by.
+    const plainly = answerOf(tok.words[i].w) !== null;
+    if (!plainly && !WRITTEN_FOR_AYE.has(tok.plain[i])) continue;
     if (startsSentence(tok, i)) {
+      if (!plainly) continue;
       // "Flynn? Aye." or "Ms. Gross? No on item 2026-1123..."
       if (!tok.end[i] && !(i + 1 < count && tok.plain[i + 1] === "on")) continue;
       const start = tok.sentStart[i - 1];
@@ -190,6 +238,11 @@ function extendForward(tok: Tokens, names: NameIndex, from: number, ceiling: num
         continue;
       }
       end = shape.next;
+      // "Miss Warwick, no on 1117, and aye on the others.": the answer runs to the end of its sentence.
+      if (shape.clauseFollows) {
+        end = Math.min(sentenceEnd(tok, end), ceiling);
+        continue;
+      }
       if (end < ceiling && isAnswerSentence(tok, end)) end++;
       continue;
     }
@@ -325,9 +378,6 @@ function resolveByOrder(draft: Draft, references: string[][], roster: Member[], 
   for (let index = 0; index < draft.calls.length; index++) {
     const call = draft.calls[index];
     if (call.memberId !== null) continue;
-    // A name out of turn is given a place only once the member it sounds like is accounted for in
-    // this roll call. Until then it may be theirs, and it stays nobody's.
-    if (call.outOfTurn !== undefined && !identified.has(call.outOfTurn)) continue;
     let before: string | null = null;
     let after: string | null = null;
     let lo = index - 1;
@@ -376,139 +426,6 @@ function resolveByOrder(draft: Draft, references: string[][], roster: Member[], 
       call.matchedBy = by;
       identified.add(decided);
     }
-  }
-}
-
-/**
- * "Gilmore? Sawyer? Aye. Aye. Flynn?": two names, then two answers. calls.ts reads the second answer as
- * the first name's. It may as well be the answer of the member the clerk called next, whose name was
- * not written: the calling order says whether there is one. When a member who has been answering is
- * due between the second name and the next call, and is called nowhere in this roll call, the second
- * answer goes back to being an answer with no name, to be placed by the calling order or left alone,
- * and the first name is a call nobody answered.
- */
-function unshareAnswers(draft: Draft, references: string[][], answering: Set<string> | null): void {
-  const calls = draft.calls;
-  const identified = new Set<string>();
-  for (const call of calls) if (call.memberId !== null) identified.add(call.memberId);
-  for (let index = 0; index + 1 < calls.length; index++) {
-    const first = calls[index];
-    const second = calls[index + 1];
-    if (!first.shared || first.answer === null || first.answerFrom === null || second.memberId === null) continue;
-    let after: string | null = null;
-    for (let k = index + 2; k < calls.length && after === null; k++) after = calls[k].memberId;
-    let due: string[] = [];
-    for (const order of references) {
-      const p = order.indexOf(second.memberId);
-      const q = after === null ? order.length : order.indexOf(after);
-      if (p < 0 || q < 0 || p >= q) continue;
-      due = order.slice(p + 1, q).filter((id) => !identified.has(id) && (answering === null || answering.has(id)));
-      break;
-    }
-    if (due.length === 0) continue;
-    const loose = blankCall(first.answerFrom, first.answerFrom, "");
-    loose.orphan = true;
-    loose.answer = first.answer;
-    loose.heard = first.heard;
-    loose.answerFrom = first.answerFrom;
-    loose.answerTo = first.answerTo;
-    first.answer = null;
-    first.heard = null;
-    first.answerFrom = null;
-    first.answerTo = null;
-    first.shared = false;
-    calls.splice(index + 2, 0, loose);
-  }
-}
-
-/** Where the member stands in one calling order against the calls before and after: in place, out of place, or (null) the order cannot say. */
-function inPlace(order: string[], memberId: string, before: string | null, after: string | null): boolean | null {
-  const at = order.indexOf(memberId);
-  if (at < 0) return null;
-  const p = before === null ? -1 : order.indexOf(before);
-  const q = after === null ? -1 : order.indexOf(after);
-  if (p < 0 && q < 0) return null;
-  return (p < 0 || p < at) && (q < 0 || at < q);
-}
-
-/**
- * A name out of turn. A clerk reads the roll from a list, and the roll calls of one meeting go down it
- * the same way. A name that sounds like one member, heard at the place where the list has another
- * member who is called nowhere else in this roll call, is as likely that other member's name written
- * wrongly as the first member called out of turn. The words do not say which, and a vote given to the
- * wrong one of them is a wrong vote: the call is taken as nobody's, and its answer with it.
- *
- * `earlier` and `later` are the calling orders of the roll calls before and after this one, nearest
- * first. The nearest on each side that has the member and one of the calls beside this one is asked.
- * The name is out of turn only when neither has the member at this place, which lets through a change
- * of order that lasts: the presiding member called last from here on, a member on the phone first.
- *
- * Refused, and the call stays the member's: nobody else is due at this place who has been answering
- * (a member called again after everybody else; the chair called last while the president is away).
- * One more case is withdrawn: the member also answered at their own place in this roll call, and this
- * call says something else (another answer, or a vote on particular items). A second call that says
- * the same is the clerk calling the member twice, and stays.
- */
-function withdrawNamesOutOfTurn(draft: Draft, earlier: string[][], later: string[][], answering: Set<string> | null, roster: Member[], words: Word[]): void {
-  const calls = draft.calls;
-  const identified = new Set<string>();
-  for (const call of calls) if (call.memberId !== null) identified.add(call.memberId);
-  const nearest = (orders: string[][], memberId: string, before: string | null, after: string | null): boolean | null => {
-    for (const order of orders) {
-      const verdict = inPlace(order, memberId, before, after);
-      if (verdict !== null) return verdict;
-    }
-    return null;
-  };
-  const neighbours = (index: number, memberId: string): { before: string | null; after: string | null } => {
-    let before: string | null = null;
-    let after: string | null = null;
-    for (let k = index - 1; k >= 0 && before === null; k--) if (calls[k].memberId !== null && calls[k].memberId !== memberId) before = calls[k].memberId;
-    for (let k = index + 1; k < calls.length && after === null; k++) if (calls[k].memberId !== null && calls[k].memberId !== memberId) after = calls[k].memberId;
-    return { before, after };
-  };
-  const turn = (index: number, memberId: string): boolean | null => {
-    const { before, after } = neighbours(index, memberId);
-    const sides = [nearest(earlier, memberId, before, after), nearest(later, memberId, before, after)];
-    if (sides.some((side) => side === true)) return true;
-    return sides.some((side) => side === false) ? false : null;
-  };
-  for (let index = 0; index < calls.length; index++) {
-    const call = calls[index];
-    if (call.memberId === null || call.orphan || call.falseStart || call.matchedBy === "position") continue;
-    const memberId = call.memberId;
-    if (turn(index, memberId) !== false) continue;
-    const { before, after } = neighbours(index, memberId);
-    // Who the list has at this place: between the calls on either side, called nowhere in this roll call.
-    const due = new Set<string>();
-    for (const orders of [earlier, later]) {
-      for (const order of orders) {
-        const p = before === null ? -1 : order.indexOf(before);
-        const q = after === null ? order.length : order.indexOf(after);
-        if ((before !== null && p < 0) || (after !== null && q < 0) || p >= q) continue;
-        for (const id of order.slice(p + 1, q)) if (id !== memberId && !identified.has(id) && (answering === null || answering.has(id))) due.add(id);
-        break;
-      }
-    }
-    // The member answered at their own place as well, and this call says something else: it cannot be theirs.
-    const answeredInPlace = calls.some(
-      (other, k) => k !== index && other.memberId === memberId && other.answer !== null && turn(k, memberId) === true && ((call.answer !== null && call.answer !== other.answer) || call.exceptions.length > 0),
-    );
-    if (due.size === 0 && !answeredInPlace) continue;
-    const name = roster.find((member) => member.id === memberId)?.lastName ?? memberId;
-    const others = [...due].map((id) => roster.find((member) => member.id === id)?.lastName ?? id);
-    draft.notes.push(
-      answeredInPlace
-        ? `“${call.calledAs}” at ${clock(words[call.nameFrom].s)} sounds like ${name}, who answered at their own place in the calling order and said something else there; it is not taken as ${name}'s call.`
-        : `“${call.calledAs}” at ${clock(words[call.nameFrom].s)} sounds like ${name}, but it was heard at the place where the clerk calls ${others.join(" or ")}, who is called nowhere else in this roll call. It is taken as nobody's call.`,
-    );
-    call.memberId = null;
-    call.sure = false;
-    call.matchedBy = null;
-    call.leaning = null;
-    call.outOfTurn = memberId;
-    identified.delete(memberId);
-    for (const other of calls) if (other.memberId !== null) identified.add(other.memberId);
   }
 }
 
@@ -568,7 +485,6 @@ function resolveRuns(draft: Draft, references: string[][], identified: Set<strin
     const members: string[] = due;
     const fits = run.every((call, k) => {
       if (call.falseStart || (call.leaning !== null && call.leaning !== members[k])) return false;
-      if (call.outOfTurn !== undefined && !identified.has(call.outOfTurn)) return false;
       const certain = call.hasTitle && !call.orphan && call.answer !== null;
       return certain || ((call.answer !== null || !call.orphan) && (answeredAround === null || answeredAround.has(members[k])));
     });
@@ -638,6 +554,28 @@ export const NOT_CALLED_AGAIN = "The clerk called this member and no answer came
  * vote nobody was heard to give, since there a name may have been lost and "not called" is not the
  * clerk's doing.
  */
+/** Why a member is taken as absent when the clerk counted both sides aloud and the count is complete without them. */
+export const BOTH_SIDES_COUNTED = "The clerk called this member and no answer came. The clerk counted both the ayes and the noes aloud, and the answers heard make up both counts, so this member cast neither.";
+
+/**
+ * A member who was called and from whom nothing came back, in a roll call where the clerk counted the
+ * ayes and the noes aloud and the answers heard meet both counts (count.ts marks them): absent. It
+ * comes after the rule for a member never called again, which says more where it applies.
+ */
+function absentWhenBothSidesCounted(words: Word[], roster: Member[], rollCalls: RollCall[], settledAll: Settled[][], callOfAll: (number | null)[][]): void {
+  rollCalls.forEach((rollCall, d) => {
+    if (rollCall.kind !== "vote") return;
+    roster.forEach((member, m) => {
+      const settled = settledAll[d][m];
+      const index = callOfAll[d][m];
+      if (index === null || settled.vote !== null || settled.neitherSide !== true) return;
+      settledAll[d][m] = { vote: "absent", settledBy: "count", blank: null, why: BOTH_SIDES_COUNTED };
+      const call = rollCall.calls[index];
+      rollCall.problems.push(`${member.lastName} was called at ${clock(words[Math.min(call.name.from, words.length - 1)].s)} and did not answer. The clerk counted the ayes and the noes aloud and both counts are complete without them, so they are taken as absent.`);
+    });
+  });
+}
+
 function absentWhenNotCalledAgain(words: Word[], roster: Member[], rollCalls: RollCall[], evidenceAll: Evidence[][], settledAll: Settled[][], callOfAll: (number | null)[][]): void {
   for (let d = 0; d + 1 < rollCalls.length; d++) {
     if (rollCalls[d].kind !== "vote") continue;
@@ -661,6 +599,8 @@ export type Analysis = {
   names: NameIndex;
   roster: Member[];
   rollCalls: RollCall[];
+  /** How many roll calls of the meeting have names in them. */
+  rollCallsWithNames: number;
   /** Per roll call, one entry per roster member in roster order: what the words alone show. */
   evidence: Evidence[][];
   /** Per roll call, one entry per roster member: the vote after the announced count is taken into account. */
@@ -671,16 +611,50 @@ export type Analysis = {
 
 const analysisCache = new WeakMap<Word[], { signature: string; analysis: Analysis }>();
 
+/** Why a member is absent whom the clerk stopped calling: what the tab says. */
+export const NO_LONGER_CALLED = "The clerk did not call this member in this roll call or in any roll call after it, and each count she announced is complete without them.";
+
+/**
+ * A member who leaves a meeting is sometimes never called without an answer: she tells the clerk, and
+ * from the next roll call on the clerk passes over her name. Each of those roll calls then has every
+ * announced vote heard from somebody else and one name missing. One such roll call may be a name the
+ * transcript lost, and is left blank as before. Two or more, running to the end of the meeting, are
+ * the clerk no longer calling her: a clerk calls every member who is in the room. The member is absent
+ * in each of them.
+ *
+ * Refused, and left blank as before: a single roll call at the end; a member called again in any later
+ * roll call; a roll call whose count is not complete without the member, or was not announced; a roll
+ * call that has an answer belonging to nobody, which may be hers; a member whose name is in no roll
+ * call of the meeting at all (rollcalls.ts leaves those blank: they may not be seated).
+ */
+function absentWhenNoLongerCalled(roster: Member[], rollCalls: RollCall[], evidenceAll: Evidence[][], settledAll: Settled[][], callOfAll: (number | null)[][], unnamedAt: boolean[]): void {
+  roster.forEach((member, m) => {
+    const run: number[] = [];
+    for (let d = rollCalls.length - 1; d >= 0; d--) {
+      // A roll call with no names says nothing about who was called.
+      if (unnamedAt[d]) continue;
+      const evidence = evidenceAll[d][m];
+      const settled = settledAll[d][m];
+      const passedOver = rollCalls[d].kind === "vote" && callOfAll[d][m] === null && evidence.kind === "not-called" && evidence.expected && !evidence.unowned && settled.vote === null && settled.fullWithout === true;
+      if (!passedOver) break;
+      run.push(d);
+    }
+    if (run.length < 2) return;
+    for (const d of run) settledAll[d][m] = { vote: "absent", settledBy: "not-called", blank: null, why: NO_LONGER_CALLED };
+    const first = run[run.length - 1];
+    rollCalls[first].problems.push(`${member.lastName} is not called in this roll call or in any of the ${run.length - 1} after it, and each count is complete without them, so they are taken as absent from here on.`);
+  });
+}
+
 /** What about a roster changes the reading: who is seated and how their names are spelled. */
 function rosterSignature(roster: Member[], words: Word[]): string {
   return `${fingerprint(words)}#${roster.map((member) => `${member.id}|${member.lastName}|${(member.aliases ?? []).join(",")}`).join(";")}`;
 }
 
-/** The counts announced, with what count.ts needs to tell whether they were heard right. */
-function countsOf(ann: ReadAnnouncement | null, seats: number): Counts | null {
+function countsOf(ann: ReadAnnouncement | null): Counts | null {
   if (!ann) return null;
   const a = ann.announcement;
-  return { ayes: a.ayes, noes: a.noes, abstain: a.abstain, excused: a.excused, absent: a.absent, present: a.present, repeated: a.repeated === true, seats };
+  return { ayes: a.ayes, noes: a.noes, abstain: a.abstain, excused: a.excused, absent: a.absent, present: a.present };
 }
 
 function participated(vote: Answer | null): boolean {
@@ -760,16 +734,6 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       const sides = [named(d - 1, -1), named(d + 1, 1)].filter((side): side is Draft => side !== null);
       const answeredAround = sides.length > 0 ? new Set(sides.flatMap((side) => answering(side))) : null;
       const answeredNearby = neighbour ? new Set(neighbour.calls.filter((call) => call.memberId !== null && call.answer !== null && call.answer !== "absent" && call.answer !== "excused").map((call) => call.memberId as string)) : null;
-      const ordersOf = (list: { index: number; order: string[] }[]) => list.map((other) => other.order);
-      unshareAnswers(drafts[d], ordersOf(others), answeredAround);
-      withdrawNamesOutOfTurn(
-        drafts[d],
-        ordersOf(others.filter((other) => other.index < d)),
-        ordersOf(others.filter((other) => other.index > d)),
-        answeredAround,
-        roster,
-        words,
-      );
       resolveByOrder(
         drafts[d],
         others.map((other) => other.order),
@@ -794,7 +758,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
   for (const draft of drafts) {
     const present = new Set(draft.calls.map((call) => call.memberId).filter((id): id is string => id !== null));
     for (const call of draft.calls) {
-      if (call.memberId !== null || call.orphan || call.outOfTurn !== undefined) continue;
+      if (call.memberId !== null || call.orphan) continue;
       const memberId = learned.get(plain(call.calledAs));
       if (memberId && !present.has(memberId)) {
         call.memberId = memberId;
@@ -804,10 +768,11 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     }
   }
 
-  // Who the clerk called at least once, in any roll call of the meeting. A roster can list somebody who
-  // was not seated yet on the day, or whose name the transcript never has: nothing is stated for them.
+  // Who the clerk called at least once, in any roll call of the meeting. A member she names in none
+  // is absent where the count shows it, and otherwise nothing is stated for them (namedInNoRollCall).
   const calledSomewhere = new Set<string>();
   for (const draft of drafts) for (const call of draft.calls) if (call.memberId !== null) calledSomewhere.add(call.memberId);
+  const rollCallsWithNames = drafts.filter((draft) => !draft.unnamed && draft.calls.some((call) => call.memberId !== null)).length;
 
   // 4. One call per member; then check against the announced count.
   const rollCalls: RollCall[] = [];
@@ -865,42 +830,22 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       }
       return true;
     };
-    // A clerk calls every member who is in the room. A member whose name is missing from one roll call
-    // and whom she calls in the next was in the room, and the name was lost; so one missing name does
-    // not make a member absent. It takes the name missing from the next roll call with names as well
-    // or, in the last roll call of the meeting, from the one before it (or the member's absence
-    // already settled there).
-    const withNames = (from: number, step: number): number | null => {
-      for (let k = from; k >= 0 && k < drafts.length; k += step) if (!drafts[k].unnamed) return k;
-      return null;
-    };
-    const stillCalled = (m: number): boolean => {
-      // "Councilmember Fife is excused" names the member and says she is not there: not a call to her.
-      const calledIn = (k: number) => drafts[k].calls.some((call) => call.memberId === roster[m].id && call.answer !== "excused" && call.answer !== "absent");
-      const next = withNames(d + 1, 1);
-      if (next !== null) return calledIn(next);
-      const previous = withNames(d - 1, -1);
-      if (previous === null || !calledIn(previous)) return false;
-      const there = settledAll[previous][m].vote;
-      return there !== "absent" && there !== "excused";
-    };
     const evidence: Evidence[] = roster.map((member, m) => {
       const index = callOf[m];
       // Never called in the whole meeting: not somebody the count can be short of.
-      if (index === null && !calledSomewhere.has(member.id)) return { kind: "not-called", expected: false, unowned };
+      if (index === null && !calledSomewhere.has(member.id)) return { kind: "not-called", expected: false, unowned, never: true };
       // In a roll call with no names nobody was heard being called, so nobody's absence from it says
       // anything: every seated member may have answered. The count then settles a vote only when it
       // needs them all ("9 ayes" of nine seated), and nobody is printed absent for not being named.
       if (index === null && draft.unnamed) return { kind: "not-called", expected: true, unowned };
-      if (index === null) return { kind: "not-called", expected: tookPart(m) || stillCalled(m), unowned };
+      if (index === null) return { kind: "not-called", expected: tookPart(m), unowned };
       const call = draft.calls[index];
       if (call.answer !== null) return { kind: "heard", answer: call.answer, word: call.heard, source: "call" };
       if (call.unclear !== null) return { kind: "unclear", word: call.unclear, lean: call.unsure ? answerOf(call.unclear) : soundsLike(call.unclear), unsure: call.unsure };
       return { kind: "silent" };
     });
-    const counts = countsOf(draft.ann, roster.length);
-    // A count heard two ways was not said twice the same: each way gives a vote only if it adds up to every seat.
-    const alternatives = draft.ann ? draft.ann.alternatives.map((each) => ({ ...each, repeated: false, seats: roster.length })) : [];
+    const counts = countsOf(draft.ann);
+    const alternatives = draft.ann ? draft.ann.alternatives : [];
     const settled = alternatives.length > 1 ? settleUnderEach(evidence, alternatives, kind) : kind === "attendance" ? settleAttendance(evidence, counts ? counts.present : null) : settleVotes(evidence, counts);
 
     // "7 ayes, 1 no. Gallo.": the clerk names the member. That settles a blank, and is checked against a heard answer.
@@ -915,16 +860,6 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       }
     }
 
-    // In a roll call with no names the count gives a vote only to a member who has been answering. One
-    // who was away at the roll calls around it may have come back, and one misheard number ("9 ayes"
-    // for 8) would otherwise put a vote in their mouth.
-    if (draft.unnamed) {
-      settled.forEach((one, m) => {
-        if (one.vote !== null && one.settledBy === "count" && !tookPart(m) && !stillCalled(m)) {
-          settled[m] = { vote: null, settledBy: null, blank: "No name could be read in this roll call. The count the clerk announced needs every seat, but this member had not been answering in the roll calls around it, so whether they were back is not known." };
-        }
-      });
-    }
     // In a roll call with no names, a blank says so: the answers were heard and belong to nobody.
     if (draft.unnamed) {
       const told = counts && (counts.ayes !== null || counts.noes !== null) ? `The clerk announced ${[counts.ayes !== null ? `${counts.ayes} ayes` : "", counts.noes !== null ? `${counts.noes} noes` : ""].filter(Boolean).join(" and ")}, which does not say whose they were.` : "No count was announced either.";
@@ -933,16 +868,18 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       });
     }
 
-    // A member whose name is in no roll call of the meeting gets no vote, whatever the count would
-    // make of them: not "absent" either, which would say they were expected. Unless the clerk counts
-    // them: "6 ayes and 2 excused", with one member heard to be excused and one seated member never
-    // called, says that member is the other one excused.
+    // A member whose name is in no roll call of the meeting. When the clerk counts them ("6 ayes and
+    // 2 excused", with one member heard to be excused and one seated member never called) that member
+    // is the other one excused. Otherwise they are absent where the count is complete without them
+    // and the clerk has passed over them in two roll calls or more, and blank where it is not
+    // (namedInNoRollCall).
     const never = roster.map((member, m) => (calledSomewhere.has(member.id) ? -1 : m)).filter((m) => m >= 0);
     if (never.length > 0) {
       const told = counts !== null && (counts.excused !== null || counts.absent !== null) ? (counts.excused ?? 0) + (counts.absent ?? 0) : null;
       const others = settled.filter((outcome, m) => !never.includes(m) && (outcome.vote === "excused" || outcome.vote === "absent")).length;
-      const counted = kind === "vote" && alternatives.length <= 1 && told !== null && told - others === never.length && counts !== null && heardRight(counts, evidence.filter((e) => e.kind === "not-called" && !e.expected && !e.unowned).length);
-      for (const m of never) settled[m] = counted ? { vote: counts !== null && counts.excused !== null ? "excused" : "absent", settledBy: "count", blank: null } : { vote: null, settledBy: null, blank: NEVER_CALLED };
+      const counted = kind === "vote" && alternatives.length <= 1 && told !== null && told - others === never.length;
+      if (counted) for (const m of never) settled[m] = { vote: counts !== null && counts.excused !== null ? "excused" : "absent", settledBy: "count", blank: null };
+      else namedInNoRollCall(evidence, settled, counts, rollCallsWithNames, kind === "vote" && !draft.unnamed && alternatives.length <= 1);
     }
 
     const problems: string[] = [];
@@ -1012,7 +949,11 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       if (afterTo > draft.end) {
         const answers = new Map<string, Answer>();
         for (const call of draft.calls) if (call.memberId !== null && call.answer !== null) answers.set(call.memberId, call.answer);
-        const late = readNotes(tok, names, draft.end, afterTo, { answers });
+        // Votes on named items that are already known with their member: said in the member's own
+        // answer, or noted by name in the motion. A count of them after the roll call tells nothing new.
+        const stated: { memberId: string; answer: Answer; refs: string[] }[] = noted.map((exception) => ({ memberId: exception.memberId, answer: exception.answer, refs: exception.refs }));
+        for (const call of draft.calls) if (call.memberId !== null) for (const exception of call.exceptions) stated.push({ memberId: call.memberId, answer: exception.answer, refs: exception.refs });
+        const late = readNotes(tok, names, draft.end, afterTo, { answers, stated });
         for (const exception of late.noted) noted.push(exception);
         for (const note of late.partial) {
           partial.push(note);
@@ -1052,8 +993,17 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
   }
 
   absentWhenNotCalledAgain(words, roster, rollCalls, evidenceAll, settledAll, callOfAll);
+  absentWhenBothSidesCounted(words, roster, rollCalls, settledAll, callOfAll);
+  absentWhenNoLongerCalled(
+    roster,
+    rollCalls,
+    evidenceAll,
+    settledAll,
+    callOfAll,
+    drafts.map((draft) => draft.unnamed === true),
+  );
 
-  const analysis: Analysis = { tok, names, roster, rollCalls, evidence: evidenceAll, settled: settledAll, callOf: callOfAll };
+  const analysis: Analysis = { tok, names, roster, rollCalls, rollCallsWithNames, evidence: evidenceAll, settled: settledAll, callOf: callOfAll };
   analysisCache.set(words, { signature, analysis });
   return analysis;
 }

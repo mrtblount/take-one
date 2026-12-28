@@ -50,18 +50,20 @@ export function HeldSlip({ page, grip, leaving, onGone }: Props) {
       onGone={onGone}
       onArrived={() => setArrived(true)}
       onBusy={setBusy}
+      foot={
+        <>
+          <PlayButton tab={tab} />
+          <CopyLink address={`/t/${tab.id}`} />
+          <Link to={`/tab/${tab.id}`}>Open</Link>
+          <button type="button" onClick={letGo}>
+            Pocket it
+          </button>
+        </>
+      }
     >
       <Said tab={tab} />
       <Settled page={page} />
       <RecordsDiffer tab={tab} />
-      <div className="slip-foot">
-        <PlayButton tab={tab} />
-        <CopyLink address={`/t/${tab.id}`} />
-        <Link to={`/tab/${tab.id}`}>Open</Link>
-        <button type="button" onClick={letGo}>
-          Pocket it
-        </button>
-      </div>
     </Slip>
   );
 }

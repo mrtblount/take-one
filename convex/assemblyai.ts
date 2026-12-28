@@ -193,9 +193,10 @@ const PATIENCE_MS = 30_000;
 type QuotesHeard = {
   /** The meeting it went through, or null when there was none to go through. */
   meeting: string | null;
-  /** Quotes that now have a second hearing, and how many of those differ from the printed words. */
+  /** Quotes that now have a second hearing, how many of those differ from the printed words at all, and in how many a tab has a word to mark. */
   heard: number;
   differ: number;
+  marked: number;
   /** Quotes it tried and has no second hearing for: the listener could not be reached, or wrote nothing. They are tried again next time. */
   noOpinion: number;
   /** Why the first of those has none, in words: what the gateway answered, for one. Null when every quote was heard. */
@@ -211,7 +212,8 @@ type QuotesHeard = {
  * word can be wrong ("department" where the member says "debarment"). So one of the other listeners
  * hears the same seconds: the start of the tab's own clip, up to where the words end and the roll call
  * begins. What it wrote goes back to code (quotes.ts, tabs.ts), which compares the two hearings word by
- * word and keeps the places where they differ. Nothing is decided here, and the printed words stay.
+ * word and keeps every place where they differ, with whether it is one a tab marks. Nothing is decided
+ * here, and the printed words stay.
  *
  * A difference has to come back, as with a roll call: a quote the listener heard differently is heard
  * once more, and both hearings are kept. A listener that cannot be reached, or writes nothing, has no
@@ -237,7 +239,7 @@ export const listenAgainToQuotes = internalAction({
     const waiting = async () => (await ctx.runQuery(internal.tabs.secondHearings, {})).meetings.filter((meeting) => meeting.waiting > 0).map((meeting) => meeting.meeting);
     const queue: string[] = meetingKeys ?? (await waiting());
     const [meetingKey, ...later] = queue;
-    if (meetingKey === undefined || (limit !== undefined && limit <= 0)) return { meeting: null, heard: 0, differ: 0, noOpinion: 0, why: null, said: null, next: [] };
+    if (meetingKey === undefined || (limit !== undefined && limit <= 0)) return { meeting: null, heard: 0, differ: 0, marked: 0, noOpinion: 0, why: null, said: null, next: [] };
 
     const { trace, quotes } = await ctx.runQuery(internal.tabs.quotesToHear, { meetingKey });
     const todo = quotes.slice(0, Math.min(QUOTES_A_RUN, limit ?? QUOTES_A_RUN));
@@ -298,7 +300,7 @@ export const listenAgainToQuotes = internalAction({
         if (unreached && reporting()) Sentry.captureException(unreached.unreached, { extra: { meetingKey, listener, quotes: todo.length, noOpinion: noOpinion.length } });
       });
     }
-    const kept = heard.length > 0 ? await ctx.runMutation(internal.tabs.keepSecondHearings, { meetingKey, heard, ms: Date.now() - started }) : { kept: 0, differ: 0, said: null };
+    const kept = heard.length > 0 ? await ctx.runMutation(internal.tabs.keepSecondHearings, { meetingKey, heard, ms: Date.now() - started }) : { kept: 0, differ: 0, marked: 0, said: null };
 
     // What comes next: more of this meeting, if some of it was heard and more is waiting, and then the
     // meetings after it. A meeting where nothing could be heard is not gone round again.
@@ -306,7 +308,7 @@ export const listenAgainToQuotes = internalAction({
     const next = quotes.length > todo.length && kept.kept > 0 ? queue : later;
     const goOn = next.length > 0 && (left === undefined || left > 0);
     if (goOn) await ctx.scheduler.runAfter(pauseMs, internal.assemblyai.listenAgainToQuotes, { meetingKeys: next, limit: left, pauseMs, listener });
-    return { meeting: meetingKey, heard: kept.kept, differ: kept.differ, noOpinion: noOpinion.length, why: noOpinion[0]?.why ?? null, said: kept.said, next: goOn ? next : [] };
+    return { meeting: meetingKey, heard: kept.kept, differ: kept.differ, marked: kept.marked, noOpinion: noOpinion.length, why: noOpinion[0]?.why ?? null, said: kept.said, next: goOn ? next : [] };
   },
 });
 

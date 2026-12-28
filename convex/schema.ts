@@ -2,7 +2,7 @@ import { vWorkflowId } from "@convex-dev/workflow";
 import { defineSchema, defineTable } from "convex/server";
 import { v, type Validator } from "convex/values";
 import { flyerState } from "./states";
-import { difference, paper, timedWord, vote } from "./views";
+import { keptDifference, paper, timedWord, vote } from "./views";
 
 const orNull = <T extends Validator<string | number | boolean, "required", string>>(x: T) => v.union(x, v.null());
 const span = v.object({ startMs: v.number(), endMs: v.number() });
@@ -13,8 +13,11 @@ export default defineSchema({
   cities: defineTable({ slug: v.string(), name: v.string(), state: v.string(), body: v.string(), seats: v.number(), legistar: orNull(v.string()) })
     .index("by_slug", ["slug"]),
 
-  // A seated member.
-  members: defineTable({ cityId: v.id("cities"), slug: v.string(), name: v.string(), lastName: v.string() })
+  // A member of the council, seated now or earlier. `from` and `until` are the first and last day
+  // seated ("2026-11-30"), where the council's list gives them: no `from` means seated since before
+  // the list begins, no `until` means still seated. A row with neither is a member seated all along,
+  // which is what every row was before members carried their days (seated.ts, reader/roster.ts).
+  members: defineTable({ cityId: v.id("cities"), slug: v.string(), name: v.string(), lastName: v.string(), from: v.optional(v.string()), until: v.optional(v.string()) })
     .index("by_city", ["cityId", "slug"]),
 
   // One meeting. Its flyers go up on its city's pole once they are posted. "waiting": seen on the clerk's
@@ -99,9 +102,9 @@ export default defineSchema({
         turn: span,
         // A second speech model's hearing of the same seconds: which model, what it wrote each time it
         // listened (twice when the first time differed), and where code found that differs from `words`
-        // (quotes.ts). It is part of the remark, so new words never keep an old hearing. Absent until a
-        // second model has heard them.
-        heardAgain: v.optional(v.object({ model: v.string(), listens: v.array(v.string()), differences: v.array(difference), apart: v.boolean() })),
+        // (quotes.ts). Every difference is kept, and each says whether it is one a tab marks. It is part
+        // of the remark, so new words never keep an old hearing. Absent until a second model has heard them.
+        heardAgain: v.optional(v.object({ model: v.string(), listens: v.array(v.string()), differences: v.array(keptDifference), apart: v.boolean() })),
       }),
       v.null(),
     ),

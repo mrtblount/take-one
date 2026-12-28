@@ -28,6 +28,8 @@ export type CallShape = {
   shape: "bare" | "answer" | "stated" | "dash" | "address";
   answerAt: number | null;
   answer: Answer | null;
+  /** The member's answer on named items follows in the same sentence: "Miss Warwick, no on 1117, …". */
+  clauseFollows?: boolean;
   /**
    * The "name" is an office word after an honorific: "Mr. Chairman?", "Madam President?". Either the
    * clerk calls the presiding member by office, or the speech model wrote a surname as a word it knows
@@ -70,18 +72,6 @@ export type ParsedCall = {
    * herself right at the opening roll call. In a vote it is not an answer: nobody votes "here".
    */
   putRight?: boolean;
-  /**
-   * The name sounds like this member, whose place in the clerk's calling order is elsewhere, and the
-   * order has somebody else at this place who is called nowhere else in the roll call. The call is
-   * taken as nobody's (rollcalls.ts).
-   */
-  outOfTurn?: string;
-  /**
-   * The answer is the second of two said after the next name: "Alvarez? Flynn? Nay. Nay." It is this
-   * member's unless the calling order has somebody due straight after the next name who is called
-   * nowhere in the roll call: then it may be that member's, whose name was not written (rollcalls.ts).
-   */
-  shared?: boolean;
   exceptions: SpokenException[];
 };
 
@@ -264,6 +254,9 @@ export function tryCall(tok: Tokens, names: NameIndex, at: number, limit: number
       }
       return null;
     }
+    // "Miss Warwick, no on 1117, and aye on the others.": the member's own answer on named items, in the
+    // sentence of the call. The call is the name; the answer is read after it, as when it stands alone.
+    if (tok.comma[next - 1] && match && match.strong && answerOf(tok.words[next].w) !== null && next + 1 < count && tok.plain[next + 1] === "on") return { ...shape, clauseFollows: true };
     if (tok.comma[next - 1] && match) return { ...shape, shape: "address" };
     return null;
   };
@@ -634,7 +627,6 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
             const earlier = later ? backToBack.get(later) : undefined;
             if (later && earlier && later.answer === answer && later.answerTo === i && earlier.answer === null && earlier.unclear === null && !tok.words[i].unsure) {
               giveAnswer(earlier, answer, i, i + 1);
-              earlier.shared = true;
               backToBack.delete(later);
             } else {
               const orphan = blankCall(i, i, "");

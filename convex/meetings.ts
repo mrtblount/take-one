@@ -5,11 +5,16 @@ import { clerkAgrees, clerkSaysOtherwise } from "./checks";
 import { flyer as flyerRules } from "./flyers";
 import { internalMutation, internalQuery } from "./functions";
 import { matchClerkRows, type Reading } from "./reader";
+import { everyMember, seatedAt } from "./seated";
 import { score, vote } from "./views";
 
 const orNull = v.union(v.string(), v.null());
 
-/** Adds a council and its seated members, or brings an existing one up to date. */
+/**
+ * Adds a council and its members, or brings an existing one up to date. The members are everyone who
+ * sat on it, each with the first and last day seated where the list gives them; a day the list no
+ * longer gives is taken off the stored member.
+ */
 export const saveCity = internalMutation({
   args: {
     slug: v.string(),
@@ -18,7 +23,7 @@ export const saveCity = internalMutation({
     body: v.string(),
     seats: v.number(),
     legistar: orNull,
-    members: v.array(v.object({ id: v.string(), name: v.string(), lastName: v.string() })),
+    members: v.array(v.object({ id: v.string(), name: v.string(), lastName: v.string(), from: v.optional(v.string()), until: v.optional(v.string()) })),
   },
   handler: async (ctx, { members, ...city }) => {
     const existing = await ctx.db
@@ -32,7 +37,7 @@ export const saveCity = internalMutation({
         .query("members")
         .withIndex("by_city", (q) => q.eq("cityId", cityId).eq("slug", member.id))
         .unique();
-      const fields = { cityId, slug: member.id, name: member.name, lastName: member.lastName };
+      const fields = { cityId, slug: member.id, name: member.name, lastName: member.lastName, from: member.from, until: member.until };
       if (seated) await ctx.db.patch("members", seated._id, fields);
       else await ctx.db.insert("members", fields);
     }
@@ -165,10 +170,8 @@ export const compareWithClerk = internalMutation({
       .query("clerkRows")
       .withIndex("by_meeting", (q) => q.eq("meetingId", meeting._id))
       .take(500);
-    const members = await ctx.db
-      .query("members")
-      .withIndex("by_city", (q) => q.eq("cityId", meeting.cityId))
-      .take(60);
+    // Looked up by id, to find whose tab each stored tab is.
+    const members = await everyMember(ctx.db, meeting.cityId);
     // The same pairing rule the evaluation uses (reader/match.ts), over the same decisions in the same order.
     const pairing = matchClerkRows(
       rows.map((row) => ({
@@ -229,11 +232,11 @@ export const compareWithClerk = internalMutation({
         .withIndex("by_meeting", (q) => q.eq("meetingId", meeting._id))
         .take(120);
       const standing = up.filter((flyer) => flyer.state.kind === "posted" || flyer.state.kind === "flagged");
-      const city = await ctx.db.get("cities", meeting.cityId);
       const lead = standing.find((flyer) => flyer.kind === "decision");
       await ctx.db.patch("meetings", meeting._id, {
         flyers: standing.length,
-        tabs: standing.length * (city?.seats ?? 0),
+        // Every flyer has one tab for each member seated on the meeting's day.
+        tabs: standing.length * (await seatedAt(ctx.db, meeting)).length,
         lead: lead ? { headline: lead.headline, outcomeWord: lead.outcome.word, ayes: lead.outcome.ayes, noes: lead.outcome.noes } : undefined,
       });
     }

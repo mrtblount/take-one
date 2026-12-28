@@ -23,7 +23,7 @@ export type Evidence =
    * `unowned`: this roll call has an answer that could not be given to anyone (no name before it, or a
    * name that matched nobody), so the member may have answered after all.
    */
-  | { kind: "not-called"; expected: boolean; unowned?: boolean };
+  | { kind: "not-called"; expected: boolean; unowned?: boolean; never?: boolean };
 
 export type Counts = {
   ayes: number | null;
@@ -32,33 +32,7 @@ export type Counts = {
   excused: number | null;
   absent: number | null;
   present: number | null;
-  /** The count of ayes and noes was said more than once, the same each time: "11 ayes. 11 ayes." */
-  repeated?: boolean;
-  /**
-   * How many seats there are for a count to account for. When given, the count gives a vote to a
-   * member who was not heard only if something shows the number was heard right (`heardRight`).
-   * Not given: the count is taken as it is.
-   */
-  seats?: number;
 };
-
-/**
- * Whether anything shows a count was heard right. A count is one or two numbers, and a speech model
- * that writes "9" for "8" changes what the count says about every member who was not heard. Two
- * things would not survive such a slip: the number said twice the same (the clerk, then the chair),
- * and numbers that account for every seat: the votes, with the members announced as not voting or,
- * when none were announced, the members known to be away (`away`), add up to the seats.
- *
- * A count that has neither still checks the answers that were heard: more answers than it allows are
- * left blank as before. It gives nobody a vote.
- */
-export function heardRight(counts: Counts, away: number): boolean {
-  if (counts.seats === undefined || counts.repeated === true) return true;
-  if (counts.ayes === null && counts.noes === null) return false;
-  const voting = (counts.ayes ?? 0) + (counts.noes ?? 0) + (counts.abstain ?? 0);
-  const notVoting = Math.max((counts.excused ?? 0) + (counts.absent ?? 0), away);
-  return voting + notVoting === counts.seats;
-}
 
 export type Settled = {
   vote: Answer | null;
@@ -70,6 +44,11 @@ export type Settled = {
    * heard alone: it is complete without this member. The count does not say whether they were there.
    */
   fullWithout?: boolean;
+  /**
+   * The same, when the clerk counted both the ayes and the noes aloud and the answers heard meet both:
+   * the member cast neither.
+   */
+  neitherSide?: boolean;
   /** For a vote that is neither heard nor made by the count: how it was settled, in plain words. */
   why?: string;
 };
@@ -127,17 +106,11 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
   });
   const uncertain = [...unclear, ...silent, ...expected];
 
-  const A = counts.ayes;
-  const N = counts.noes;
-  const sure = heardRight(counts, away.length);
   const give = (i: number, vote: Answer, by: "count" | "not-called") => {
-    if (by === "count" && !sure) {
-      const told = [A !== null ? side("aye", A) : null, N !== null ? side("no", N) : null].filter((part) => part !== null).join(" and ");
-      blank(i, `. The clerk's count${told ? ` (${told})` : ""} was said once and does not add up to every member, so it settles no vote that was not heard.`);
-      return;
-    }
     out[i] = { vote, settledBy: by, blank: null };
   };
+  const A = counts.ayes;
+  const N = counts.noes;
   const blank = (i: number, rest: string) => {
     const e = evidence[i];
     // One plain sentence for an answer the speech models disagreed on, whatever the count looks like.
@@ -150,11 +123,16 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
   const notCalledAbsent = (list: number[]) => {
     for (const i of list) give(i, "absent", "not-called");
   };
-  // Called, not heard, and every announced vote was heard from somebody else. Only a count known to be
-  // heard right says so: one said once, a number too low, would be complete without a member who voted.
+  // Called, not heard, and every announced vote was heard from somebody else.
   const fullWithout = () => {
-    if (!sure) return;
     for (const i of silent) if (evidence[i].kind === "silent" && out[i].vote === null) out[i] = { ...out[i], fullWithout: true };
+    // So is the count complete without a member whose name was not heard at all and who had been answering.
+    for (const i of expected) if (out[i].vote === null) out[i] = { ...out[i], fullWithout: true };
+  };
+  // And without a member whose name was not heard and who had not been answering. rollcalls.ts asks
+  // this of a member named in no roll call of the meeting (namedInNoRollCall).
+  const fullWithoutAway = () => {
+    for (const i of away) out[i] = { ...out[i], fullWithout: true };
   };
 
   const a = heardAye.length;
@@ -193,16 +171,14 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
     const fits = `. The clerk announced ${said}; ${side("aye", a)} and ${side("no", n)} were heard, and more than one reading fits.`;
     const completeWithout = () => {
       for (const i of silent) blank(i, `, and the count the clerk announced (${said}) is complete without this member.`);
-      // Both sides were counted and neither has room for this member: they did not vote. That rests on
-      // the numbers, so it takes a count known to be heard right.
-      if (sure) notCalledAbsent(expected);
-      else for (const i of expected) blank(i, `, and the count the clerk announced (${said}) is complete without this member, but it was said once and does not add up to every member.`);
+      notCalledAbsent(expected);
     };
     if (need === 0) {
       for (const i of unclear) blank(i, `, and the count the clerk announced (${said}) is complete without it.`);
       completeWithout();
       fullWithout();
       notCalledAbsent(away);
+      fullWithoutAway();
     } else if (need <= unclear.length) {
       // The unclear answers account for every missing vote. They are settled when all of them are needed
       // on one side; otherwise it is not known which is which.
@@ -260,15 +236,6 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
     const completeWithout = () => {
       for (const i of quiet) blank(i, `. The clerk's count of ${said} is complete without this member, so it was not ${which === "aye" ? "an aye" : "a no"}.`);
     };
-    // An unclear answer the count needs on the announced side. Not when the word itself sounds like
-    // the other side: then the count and the word disagree, and neither is taken.
-    const giveUnclear = () => {
-      for (const i of unclear) {
-        const e = evidence[i];
-        if (e.kind === "unclear" && e.lean === other) blank(i, `. The clerk's count of ${said} would make this ${which === "aye" ? "an aye" : "a no"}, and the word heard sounds like ${other === "aye" ? "an aye" : "a no"}.`);
-        else give(i, which, "count");
-      }
-    };
     if (short === 0) {
       for (const i of unclear) {
         const e = evidence[i];
@@ -281,45 +248,48 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
       completeWithout();
       fullWithout();
       notCalledAbsent(away);
-    } else if (short < u) {
+      fullWithoutAway();
+    } else if (short < u && q === 0) {
       // Fewer votes are missing than there are unclear answers: some of them are the missing votes, and
       // the words do not say which.
       for (const i of unclear) blank(i, `. The clerk announced ${said} and ${heard} were heard; more than one of the unclear answers could be the missing ${aMissing}.`);
-      completeWithout();
       notCalledAbsent(away);
     } else if (short === u && q === 0) {
-      // Exactly as many votes are missing as there are unclear answers, and nobody else was left
-      // unheard: each of them is one.
-      giveUnclear();
+      // Exactly as many votes are missing as there are unclear answers, and nobody else could have
+      // given them: each of them is one.
+      for (const i of unclear) give(i, which, "count");
       notCalledAbsent(away);
-    } else if (short === u) {
-      // As many votes are missing as there are unclear answers, and a member was called from whom
-      // nothing came back. Only one side was counted aloud, so an unclear answer may have been on the
-      // other side and the missing vote that member's: the words do not say.
-      for (const i of [...unclear, ...quiet]) blank(i, `. The clerk announced ${said} and ${heard} were heard; more than one member could be the missing ${aMissing}.`);
+    } else if (short < u + q) {
+      // More members could have given the missing votes than there are votes missing. Only one side was
+      // counted aloud, so an unclear answer may have been on the other side, and a missing vote may be
+      // that of a member whose answer was not heard at all. (Denver 12987, 0:35:01: "Cashman? Lewis? Nay."
+      // and "10 ayes" with nine heard. Two speech models disagreed about the nay, and it was read as the
+      // tenth aye. It was a nay; the tenth aye was the member not heard.) The words do not say who.
+      for (const i of unclear) blank(i, `. The clerk announced ${said} and ${heard} were heard; the missing ${aMissing} may be this answer, or that of a member whose answer was not heard.`);
+      for (const i of quiet) blank(i, `. The clerk announced ${said} and ${heard} were heard; more than one member could be the missing ${aMissing}.`);
+      // When members from whom nothing was heard are needed, the count cannot vouch for the other side.
+      if (short > u) unconfirmed(opposite);
       notCalledAbsent(away);
-    } else if (short <= u + q) {
-      // Members from whom nothing was heard are needed as well. When every one of them is needed, each
-      // unclear answer is one of the missing votes; when fewer are, an unclear answer may have been on
-      // the side that was not counted aloud. A silent member is one of the missing votes when all are
-      // needed and no answer was heard on the other side; if any was, that answer may be the misheard
-      // one and the member may be away.
-      const allNeeded = short === u + q;
-      if (allNeeded) giveUnclear();
-      else for (const i of unclear) blank(i, `. The clerk announced ${said} and ${heard} were heard; more than one member could be the missing ${aMissing}.`);
+    } else if (short === u + q) {
+      // Every member whose answer is open is needed to make the count: each unclear answer is one of the
+      // missing votes. A silent member is one of them when no answer was heard on the other side; if any
+      // was, that answer may be the misheard one and the member may be away.
+      for (const i of unclear) give(i, which, "count");
       for (const i of quiet) {
-        if (allNeeded && o === 0) give(i, which, "count");
-        else if (allNeeded) blank(i, `. The clerk announced ${said} and ${heard} were heard. The missing ${aMissing} may be this member's, or an answer heard as ${other === "aye" ? "an aye" : "a no"} may have been misheard.`);
-        else blank(i, `. The clerk announced ${said} and ${heard} were heard; more than one member could be the missing ${aMissing}.`);
+        if (o === 0) give(i, which, "count");
+        else blank(i, `. The clerk announced ${said} and ${heard} were heard. The missing ${aMissing} may be this member's, or an answer heard as ${other === "aye" ? "an aye" : "a no"} may have been misheard.`);
       }
-      unconfirmed(opposite);
+      if (q > 0) unconfirmed(opposite);
       notCalledAbsent(away);
     } else if (short <= u + q + o) {
       // Even with every uncertain member the count is short, so an answer on the other side was misheard.
       // An unclear answer is one of the missing votes. A member who may not have answered at all is one
       // of them only if every other possibility is needed too.
       const everyoneNeeded = short === u + q + o;
-      giveUnclear();
+      for (const i of unclear) {
+        if (everyoneNeeded) give(i, which, "count");
+        else blank(i, `. The clerk announced ${said} and ${heard} were heard, so at least one answer was misheard; this answer may be one of the missing votes, or not.`);
+      }
       for (const i of quiet) {
         if (everyoneNeeded) give(i, which, "count");
         else blank(i, `. The clerk announced ${said} and ${heard} were heard, so at least one answer was misheard; this member may have given one of the missing votes, or none.`);
@@ -329,7 +299,7 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
       notCalledAbsent(away);
     } else {
       // More votes were announced than everyone heard could have cast: someone whose name was not heard voted.
-      giveUnclear();
+      for (const i of unclear) give(i, which, "count");
       for (const i of quiet) blank(i, `. The clerk announced ${said}, more than the answers heard can account for.`);
       for (const i of opposite) blank(i, `, but the clerk announced ${said}, more than the answers heard can account for, so at least one answer was misheard.`);
       for (const i of away) blank(i, `, and the clerk's count of ${said} leaves a vote unaccounted for.`);
@@ -351,6 +321,17 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
       for (const i of open) give(i, short[0].answer, "count");
     }
   }
+  // Both sides were counted aloud ("8 ayes, 0 nos") and the answers heard meet both counts exactly. A
+  // member who was called by name and from whom nothing came back then cast neither an aye nor a no:
+  // the clerk's own count of the noes rules out a no said off the microphone, which is why the same
+  // member stays blank when only the ayes are counted. Not when a count of members abstaining, excused
+  // or absent was announced as well (that count decides, above), and not when any answer was unclear.
+  // Marked here; rollcalls.ts states the absence, after the rule for a member never called again.
+  if (A !== null && N !== null && a === A && n === N && unclear.length === 0 && counts.abstain === null && counts.excused === null && counts.absent === null) {
+    evidence.forEach((e, i) => {
+      if (e.kind === "silent" && out[i].vote === null) out[i] = { ...out[i], neitherSide: true };
+    });
+  }
   return out;
 }
 
@@ -370,10 +351,6 @@ export function settleAttendance(evidence: Evidence[], present: number | null): 
   const notCalled: number[] = [];
   evidence.forEach((e, i) => {
     if (e.kind === "unclear" || e.kind === "silent") uncertain.push(i);
-    // The clerk calls every seat at the opening roll call. A member she calls elsewhere in the meeting
-    // and whose name is not here was called here too, and the name was lost: they may be one of the
-    // members counted present, like a member whose answer was lost.
-    else if (e.kind === "not-called" && e.expected) uncertain.push(i);
     else if (e.kind === "not-called") notCalled.push(i);
   });
   const blank = (i: number, rest: string) => {

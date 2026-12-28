@@ -4,6 +4,8 @@
 export type * from "./types";
 
 export { findRollCalls } from "./rollcalls";
+export { dayOf, rosterOn, seatedOn } from "./roster";
+export type { Seated } from "./roster";
 export { readMeeting, toExport } from "./read";
 export { findTurns } from "./turns";
 export { checkLinkProposal } from "./proposal";

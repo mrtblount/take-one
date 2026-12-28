@@ -54,19 +54,25 @@ and whose vote (one member). A state legislature would use the same line.
 6. **Pointing at a thing.** A pointer resting on something along the street, or the keyboard reaching
    it, brings up a scrap of paper that says what it is: a small flyer on a far pole gives its
    decision and how it came out, a date gives what that meeting decided, and a pole's name gives who
-   votes there.
+   votes there. Resting is lying still on it for a quarter of a second. A pointer on its way across
+   brings up nothing, and neither does a page that changes or scrolls under a pointer that is not
+   moving. The keyboard gets the paper at once, and Escape puts it down.
 7. **Moving.** The pole's name travels to the pole in front of the visitor and the street goes by.
    Going on comes from the right, Back returns the way they came, and a newer or older meeting slides
-   the paper. None of it moves for anyone who asks for reduced motion.
+   the paper while the pole stands still. A move to a pole waits for what hangs on it, for 0.6 of a
+   second at most, so that the paper is there to be seen arriving. On a slower line the pole comes
+   bare and its paper slides on when it gets here. None of it moves for anyone who asks for reduced
+   motion.
 8. **Every vote** (`/votes/<city>`). One sheet per council: every decision down the side, grouped
    by meeting, every member across the top, and how each voted. A blank answer stays blank and
    says why. A name narrows the sheet to one member. On a phone each decision lists the names by
    vote. A state's members of Congress have a sheet of their own (`/congress/<state>/votes`).
 9. **A tab** (`/tab/<id>`). The shareable page for one torn tab: the member, the vote, the words,
    the clip, a link to that moment in the official recording, the clerk's record, all of that
-   member's votes, and what was checked. A word a second speech model heard differently has a
-   dotted line under it and a note that says what was heard. Pressing the word plays the voice from
-   just before it.
+   member's votes, and what was checked. A word of substance a second speech model heard
+   differently has a dotted line under it and a note that says what was heard. Pressing the word
+   plays the voice from just before it. A smaller difference is not marked, and what was checked
+   says how many of those are kept.
 10. **The pocket.** The tabs this visitor has torn, kept in the browser. They can be put back one at a
     time or all at once, and a flyer with tabs missing says "You tore 3 of these. Put them back."
 11. **How it works** (`/how`). The checks, the measured result against the clerks' records, what it
@@ -113,9 +119,11 @@ the recording; the clerk's record is the answer key.
    by copying whole MP3 frames out of the stored audio. Each flyer goes up as its last clip arrives.
 8. **Hear each quote again.** Once a meeting is posted, a second speech model hears the seconds of
    every quote: the start of the tab's own clip, up to where the words end. Code compares the two
-   hearings word by word. Where they differ, the tab keeps the printed word, marks it, and says
-   what the second model heard. A difference has to come back when the quote is heard once more.
-   Nothing is replaced and no flyer comes down: the clip is the record.
+   hearings word by word. Where the second model heard a different word of substance, the tab
+   keeps the printed word, marks it, and says what the second model heard. Smaller differences (a
+   repeated word, a filler, "a" for "an") are kept in the record and not marked. A difference has
+   to come back when the quote is heard once more. Nothing is replaced and no flyer comes down: the
+   clip is the record.
 
 ### The checks (code, not a model)
 
@@ -128,9 +136,9 @@ the recording; the clerk's record is the answer key.
   or the transcript of that item.
 - **The speech models agree.** Three models hear every roll call. An answer they hear two ways is
   not taken as heard.
-- **Two models hear each quote.** A second model hears every quote, and a word the two hear
-  differently is marked on the tab with both hearings. This one is not a guard: it is made after
-  the flyer is up, and it only adds a mark.
+- **Two models hear each quote.** A second model hears every quote, and a word of substance the
+  two hear differently is marked on the tab with both hearings. Every difference is kept, marked
+  or not. This one is not a guard: it is made after the flyer is up, and it only adds a mark.
 - **The clerk agrees.** Where the clerk publishes votes, each tab is compared with the record. A
   difference is shown, not hidden. Where the record says something else was decided (a motion that
   passed without adopting every item put to it), the flyer comes down, with what the record says.
@@ -405,11 +413,84 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
       difference at the same place both times is kept, as with a roll call.
     - **What is the same.** Listed at the top of `convex/quotes.ts` and tested one by one. Two
       words that sound alike are a difference. So is a name spelled two ways.
+    - **Which differences are marked** (CVX-38, 2026-12-28). On the first 31 quotes heard twice,
+      nine differed and only two had a different word: the other seven were the first model
+      tidying speech. Nine marks in 31 quotes would teach a reader to ignore the mark. So every
+      difference is still kept, and each says whether a tab marks it: only one with a word of
+      substance on either side. Kept and not marked:
+      - words only one model wrote that repeat or restart what is printed next to them: a word or
+        phrase said twice, a false start of two to four words that ends in the same word with at
+        least half of its words said again, a word begun before the whole word, with "you know"
+        or "I mean" between or not;
+      - a difference of small words only: a, an, the, and, or, but, so, that, to, in, of, on, at,
+        by, for, as;
+      - a quote's first word when it is only "And", "So" or "But".
+
+      A number is never a small word, and neither is a word that turns a sentence round (no, not,
+      never, none, nor, neither, nothing, nobody, nowhere, cannot, without, and every contraction
+      of "not"): "can" for "can't" is marked, and a restart is marked when it has a number or a
+      "not" that the words after it do not. Where a place has a word of substance, the mark is on
+      that word and a small word beside it is kept as a difference of its own. The nine are in
+      `tests/fixtures/second-hearings-live.json` and come out as Lewis's two "department" marked,
+      Hinds's "us" marked and his restart not, and the other six unmarked. Far apart counts marked
+      differences only, and a word of substance has to come back as one. What the second model
+      wrote at a place is kept without its fillers and stumbles ("debarment" for "deb-debarment"),
+      and everything it wrote is kept as it was. A hearing kept before this takes its marks from
+      `tabs:compareAgain`. `get_tab` gives every difference with `marked`, and the record's version
+      goes to 1.3.0. To undo: revert the pull request; the extra field on a kept difference is
+      optional and can stay.
     - **More than a third of the words, or more than four places,** and no word is marked: the tab
       says once that the passage was heard differently.
     - **"A second speech model"**, not "a second listener", on the tab. A listener could be read as
       a person, and nobody has checked the voices by ear yet.
     - **The marked word is a button** that plays the voice from a second and a half before it. The
       note is always printed, not shown on hover.
-    - **The record for agents** gives the same in `get_tab` (`quoteHeardAgain`), and its version is
-      now 1.2.0.
+    - **The record for agents** gives the same in `get_tab` (`quoteHeardAgain`), and its version
+      went to 1.2.0.
+24. **The card of a torn tab always fits in the window** (CVX-33). A long remark used to push the
+    card's name or its buttons off the screen. Now it has the room between the sign and the pocket.
+    When that is not enough, the member's words move under a torn edge, with any notes about them,
+    and the name, the vote and the buttons stay where they are. The words keep up with the voice
+    until somebody moves them by hand, and again from the next play. To undo: revert the pull
+    request for CVX-33 and run `npm run deploy`. The smaller decisions in it:
+    - **On a phone or a tablet the card opens below the sign.** It used to cover it.
+    - **In a window under 560 px high** (a phone on its side, a page at 200%) the name, the vote and
+      its stamp are set smaller, and from 480 px of width the card stands beside the pocket, not
+      above it.
+    - **If the words would be left with less than about two lines**, as with a long note under the
+      vote in a very low window, everything between the name and the buttons moves together.
+25. **When a tip comes up, and what a move waits for.** On 2026-12-27, while the film of the new
+    streets was being shot, Tony saw four things go wrong and said that not working is not acceptable:
+    a tip opened for whatever a changing page put under a pointer that nobody had moved, tips flashed
+    as the pointer crossed the signs, between two meetings the new paper appeared instead of sliding,
+    and the pole went pale for a moment on the way. Claude fixed them the same night (CVX-30) and
+    measured each fix in Chromium and WebKit, at desk and phone widths. Tony has not looked yet. To
+    undo: revert the pull request for CVX-30 and run `npm run deploy`. The decisions in it:
+    - **A tip comes up when the pointer has lain still on the thing for 250 ms** (`REST` in
+      `src/tip/rest.ts`). The wait begins again while the pointer goes on by more than 4 px, so
+      crossing a sign, however slowly, opens nothing. It was 90 ms after arriving.
+    - **Beside a tip that is up, or came down in the last 0.3 s, the next comes after 90 ms** of
+      lying still. A tip stays 180 ms after the pointer leaves, as before.
+    - **A pointer has moved only when it is somewhere it was not the last time it was seen.** What the
+      browser reports when a page changes, scrolls or grows under it is not a move. The first time a
+      pointer is seen on a freshly opened page, it only tells the page where it is.
+    - **Escape, or a press, puts a tip down until the pointer has been away** from the thing.
+    - **A move to a pole waits at most 600 ms for the meeting** (`WAIT` in `src/data/ahead.ts`),
+      whichever way it is asked for: a press, the sign's lists, a day typed in, Back or Forward. A
+      press on a link asks at once, so the wait is usually over before the press is. The page the
+      site opens on never waits. Nothing shows that a press is waiting.
+    - **Between two meetings the words beside the pole change at once**, as the paper starts to move.
+      The pole and the street beyond it are not faded at all.
+    - **An old page's picture is drawn only through its animation.** At the end of every move, Chrome
+      draws one more frame after the animations are over, and in that frame the page being left used
+      to stand back in place at full strength.
+    - **A move is shown from its beginning.** Safari starts the clock of a move as the move is made,
+      before it has drawn the first frame of the new page, and a pole takes a while to draw: in about
+      half of the moves measured there, the move was well along or all but over before anything was
+      seen. In Safari, and in every browser on an iPhone or an iPad, which are Safari underneath, a
+      move is held at its first frame until the browser is drawing again (two frames in a row, each
+      within 50 ms of the one before), for 0.6 of a second at most (`src/street/held.ts`). Those
+      browsers are told by the vendor they give, `Apple Computer, Inc.`.
+      Chrome starts the clock with the frame, and is left alone. Paper that comes after the move is
+      over, because the meeting took longer than the 600 ms, is held at its start in the same way, in
+      every browser.
