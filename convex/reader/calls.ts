@@ -5,6 +5,7 @@
 // does not decide who an unrecognisable name belongs to (the calling order does, also in rollcalls.ts).
 
 import type { Answer } from "./types";
+import type { NotesRead } from "./noted";
 import { answerOf, spokenAnswerOf } from "./answers";
 import { isTitle, matchName, soundOfDigits, type NameIndex, type NameMatch } from "./names";
 import { bare, isNumeric, sentenceEnd, startsSentence, type Tokens } from "./text";
@@ -412,8 +413,64 @@ export function blankCall(nameFrom: number, nameTo: number, calledAs: string): P
 /** The calls of one roll call, and any statement of a vote on named items whose speaker is not clear. */
 export type ParsedCalls = { calls: ParsedCall[]; strays: { from: number; to: number }[] };
 
+/** How the notes between two points are read (noted.ts); handed in by the caller. */
+export type NoteReader = (from: number, to: number) => NotesRead;
+
+/** How far a member's answer in sentences, and what is said back to them, may run before the next name is called, in words. */
+const OWN_STATEMENT = 150;
+
+/**
+ * A member who answers their name with a sentence that notes their own vote on particular items:
+ * "Council Member Fife? I would like to register a no vote on item 6.26 due to the waivers … Otherwise,
+ * aye. … Council member, that was an aye on the rest of the consent calendar? Yes." `from` is the word
+ * after the name; the words run to the next name the clerk calls.
+ *
+ * Who is speaking is known from the roll call itself: the clerk has just called this member, and
+ * calls the next one afterwards. What they say is read by the rules for a vote noted on items
+ * (noted.ts), and it has to be that and nothing else: at least one note that names its items, none
+ * that names another member, none that could not be read. Their answer on everything else is what
+ * the answers in the same words say, when they all say the same: an answer that ends a sentence
+ * ("Otherwise, aye.", "Yes.") or one said of the rest ("an aye on the rest of the consent calendar").
+ * When they do not agree, or there is none, no answer is taken for the rest.
+ *
+ * Null when the words are not such a statement.
+ */
+export function ownStatement(tok: Tokens, names: NameIndex, notesIn: NoteReader, from: number, to: number, look: number): { exceptions: SpokenException[]; rest: { answer: Answer; at: number; to: number } | null; stop: number } | null {
+  // Where the next name is called.
+  let stop = -1;
+  for (let s = sentenceEnd(tok, from); s < to && s - from <= OWN_STATEMENT; s = sentenceEnd(tok, s)) {
+    const shape = tryCall(tok, names, s, look);
+    if (shape && shape.shape !== "address" && shape.next <= to && (shape.answerAt === null || shape.answerAt < to) && (shape.match !== null || shape.hasTitle) && acceptable(tok, shape, look)) {
+      stop = s;
+      break;
+    }
+  }
+  if (stop < 0) {
+    if (to - from > OWN_STATEMENT) return null;
+    stop = to;
+  }
+  const notes = notesIn(from, stop);
+  if (notes.partial.length === 0 || notes.noted.length > 0 || notes.unread.length > 0 || notes.partial.some((note) => note.why !== "no-name")) return null;
+  const exceptions = notes.partial.map((note) => ({ answer: note.answer, refs: note.refs, from: note.evidence.from, to: note.evidence.to }));
+  const inANote = (at: number) => exceptions.some((exception) => at >= exception.from && at < exception.to);
+  const said: { answer: Answer; at: number; to: number }[] = [];
+  for (let k = from; k < stop; k++) {
+    if (inANote(k)) continue;
+    const answer = answerOf(tok.words[k].w);
+    if (answer === null) continue;
+    if (tok.end[k]) said.push({ answer, at: k, to: k + 1 });
+    else {
+      const clause = readExceptionClause(tok, k);
+      if (clause && clause.isDefault) said.push({ answer, at: k, to: Math.min(clause.to, stop) });
+      else if (clause) return null;
+    }
+  }
+  const rest = said.length > 0 && said.every((one) => one.answer === said[0].answer && !tok.words[one.at].unsure) ? said[0] : null;
+  return { exceptions, rest, stop };
+}
+
 /** Read every call between `from` and `to`. Words that are neither a name nor an answer are skipped as interruptions. */
-export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: number): ParsedCalls {
+export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: number, notesIn?: NoteReader): ParsedCalls {
   const calls: ParsedCall[] = [];
   const strays: { from: number; to: number }[] = [];
   let waiting: ParsedCall | null = null;
@@ -586,6 +643,22 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
       }
 
       const clause = readExceptionClause(tok, i);
+      // The member just called answers in sentences that note their own vote on particular items.
+      if (!clause && notesIn && waiting !== null && waiting === current && gap === 0 && !waiting.falseStart && waiting.unclear === null && waiting.exceptions.length === 0 && !tok.end[i]) {
+        const own = ownStatement(tok, names, notesIn, i, to, look);
+        if (own) {
+          for (const exception of own.exceptions) waiting.exceptions.push(exception);
+          if (own.rest) {
+            giveAnswer(waiting, own.rest.answer, own.rest.at, own.rest.to);
+            waiting = null;
+          }
+          gap = 0;
+          gapIsFiller = true;
+          i = own.stop;
+          fresh = true;
+          continue;
+        }
+      }
       if (clause && current && gap > 0 && !gapIsFiller) {
         // Other words came between the last name and this statement ("Ms. No on item 1123..."): a name
         // may have been lost there, so it is not clear whose statement this is.

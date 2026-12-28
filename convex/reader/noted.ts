@@ -259,7 +259,8 @@ function addsOn(tok: Tokens, at: number, to: number): number {
 /**
  * Whether the list of items that ends just before `at` is finished there: by punctuation, by the end
  * of the motion, by the names that follow ("from Council Member…"), by words that start another note,
- * or by a word that says the note adds to what was said before ("as well", "also", "too"). "On items
+ * by a word that says the note adds to what was said before ("as well", "also", "too"), or by a word
+ * that begins the reason for the vote ("a no vote on item 6.26 due to the waivers"). "On items
  * 6.33 through 6.36" and "on item 6.33 and the two after it" go on in words code does not read, and a
  * list that may be longer than what was read cannot say where the doubt lies.
  */
@@ -267,12 +268,15 @@ function listEnds(tok: Tokens, at: number, to: number): boolean {
   if (at >= to || tok.end[at - 1] || tok.comma[at - 1]) return true;
   if (["from", "by", "for"].includes(tok.plain[at])) return true;
   if (addsOn(tok, at, to) > 0) return true;
+  if (GIVES_A_REASON.has(tok.plain[at])) return true;
   if (!ON_TO_THE_NEXT.has(tok.plain[at])) return false;
   let next = at + 1;
   while (next < to && BEFORE_THE_NEXT.has(tok.plain[next])) next++;
   return next < to && (notedAnswer(tok.plain[next]) !== null || isTitle(tok.plain[next]));
 }
 
+/** Words that begin the reason for a vote. A list of items does not go on with one of them. */
+const GIVES_A_REASON = new Set(["because", "due", "since"]);
 /** Words that carry a list of items on past the numbers that were read: "items 4.2 through 4.4". */
 const CARRIES_ON = new Set(["through", "thru", "including", "onward", "onwards"]);
 /** After "and", "or" or "plus": words that speak of more items without numbering them: "and the one after it". */

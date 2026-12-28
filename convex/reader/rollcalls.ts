@@ -7,7 +7,7 @@
 import type { Answer, Call, Exception, Member, RollCall, Word } from "./types";
 import { answerOf, isAyeOrNo, soundsLike } from "./answers";
 import { countAt, postponementResult, readAnnouncement, resultIn, type ReadAnnouncement } from "./announcement";
-import { acceptable, answerRemark, blankCall, isAnswerSentence, parseCalls, tryCall, type ParsedCall } from "./calls";
+import { acceptable, answerRemark, blankCall, isAnswerSentence, ownStatement, parseCalls, tryCall, type ParsedCall } from "./calls";
 import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import { isTitle, nameIndex, type NameIndex } from "./names";
 import { readNotes, type NotesRead } from "./noted";
@@ -71,12 +71,35 @@ function hasBoundary(tok: Tokens, from: number, to: number): boolean {
   return result !== null && result.words.includes(" ");
 }
 
-function clusterPairs(tok: Tokens, pairs: Pair[]): Pair[][] {
+/** How far apart two pairs may be when a member was called between them and is stating their vote at length. */
+const WHILE_A_MEMBER_VOTES = 4 * MAX_GAP;
+
+/**
+ * Whether the roll call is going on between two clear pairs that stand further apart than MAX_GAP:
+ * straight after the earlier answer the clerk calls another member, one the roll call has not heard
+ * yet, and that member answers in sentences that state their vote on particular items ("Council
+ * Member Fife? I would like to register a no vote on item 6.26 due to … Otherwise, aye. Okay, in the
+ * future, please do those on item 3."). Somebody voting is the roll call going on, however long they
+ * take. Any other talk that long is taken, as before, to end it. The caller has checked that no
+ * count, result or motion is stated in between.
+ */
+function aMemberIsVoting(tok: Tokens, names: NameIndex, group: Pair[], last: Pair, pair: Pair): boolean {
+  if (pair.nameAt - last.answerAt > WHILE_A_MEMBER_VOTES) return false;
+  const at = sentenceEnd(tok, last.answerAt);
+  if (at >= pair.nameAt) return false;
+  const shape = tryCall(tok, names, at, pair.nameAt);
+  if (!shape || !shape.match || !shape.match.strong || shape.shape !== "bare") return false;
+  const called = shape.match.memberId;
+  if (called === pair.memberId || group.some((earlier) => earlier.memberId === called)) return false;
+  return ownStatement(tok, names, (a, b) => readNotes(tok, names, a, b), shape.next, pair.nameAt, Math.min(tok.words.length, pair.nameAt + 12)) !== null;
+}
+
+function clusterPairs(tok: Tokens, names: NameIndex, pairs: Pair[]): Pair[][] {
   const groups: Pair[][] = [];
   let current: Pair[] = [];
   for (const pair of pairs) {
     const last = current[current.length - 1];
-    if (last && (pair.nameAt - last.answerAt > MAX_GAP || hasBoundary(tok, last.answerAt + 1, pair.nameAt))) {
+    if (last && (hasBoundary(tok, last.answerAt + 1, pair.nameAt) || (pair.nameAt - last.answerAt > MAX_GAP && !aMemberIsVoting(tok, names, current, last, pair)))) {
       groups.push(current);
       current = [];
     }
@@ -556,7 +579,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
 
   const tok = tokenize(words);
   const names = nameIndex(roster);
-  const groups = clusterPairs(tok, findPairs(tok, names));
+  const groups = clusterPairs(tok, names, findPairs(tok, names));
 
   // 1. Where each roll call runs, and its calls as the words alone give them.
   const drafts: Draft[] = [];
@@ -568,7 +591,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     const lastAnswer = group[group.length - 1].answerAt;
     const afterLast = STATED_WORDS.has(tok.plain[lastAnswer]) ? Math.min(sentenceEnd(tok, lastAnswer), ceiling) : lastAnswer + 1;
     const end = extendForward(tok, names, afterLast, ceiling);
-    const parsed = parseCalls(tok, names, start, end);
+    const parsed = parseCalls(tok, names, start, end, (a, b) => readNotes(tok, names, a, b));
     if (parsed.calls.length === 0) continue;
     drafts.push({ start, end, firstAt: start, calls: parsed.calls, strays: parsed.strays, ann: null, leadFrom: start, notes: [] });
     floor = end;
