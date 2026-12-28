@@ -443,6 +443,20 @@ describe("a smaller difference, which is kept and not marked", () => {
   it("keeps its place when a quote opens on words that are said twice further on", () => {
     // The second model's "and" opens the quote: it is not given up to the phrase said twice.
     expect(compare("and what these institutions do for the city matters", "and what these, what these, uh, institutions do for the city matters").differences).toEqual([{ at: 1, words: 0, heard: "what these", marked: false }]);
+    // Nor are a quote's first words given up to the same words said again later.
+    const moment = "Give me one moment here while I give instructions in Spanish.";
+    expect(asRead(moment, compare(moment, "Give me one moment here while, moment here while I give instructions in Spanish."))).toEqual([{ after: "one", heard: "moment here while", marked: false }]);
+  });
+
+  it("takes a word added just after a quote's first word as added, not as the first word changed", () => {
+    const segue = "the perfect segue to tell me that you should head to Broadway";
+    expect(asRead(segue, compare(segue, "the budget perfect segue to tell me that you should head to Broadway"))).toEqual([{ after: "the", heard: "budget", marked: true }]);
+    expect(asRead(segue, compare(segue, "the by perfect segue to tell me that you should head to Broadway"))).toEqual([{ after: "the", heard: "by", marked: false }]);
+    // With a word before the quote in the second model's piece of the recording, as there often is.
+    expect(asRead(segue, compare(segue, "and the budget perfect segue to tell me that you should head to Broadway"))).toEqual([{ after: "the", heard: "budget", marked: true }]);
+    // A first word that really was heard as another is still that.
+    expect(asRead(segue, compare(segue, "and a perfect segue to tell me that you should head to Broadway"))).toEqual([{ printed: "the", heard: "a", marked: false }]);
+    expect(asRead(segue, compare(segue, "so this perfect segue to tell me that you should head to Broadway"))).toEqual([{ printed: "the", heard: "this", marked: true }]);
   });
 });
 
