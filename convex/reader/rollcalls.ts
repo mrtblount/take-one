@@ -678,6 +678,14 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       }
     }
 
+    // In a roll call with no names, a blank says so: the answers were heard and belong to nobody.
+    if (draft.unnamed) {
+      const told = counts && (counts.ayes !== null || counts.noes !== null) ? `The clerk announced ${[counts.ayes !== null ? `${counts.ayes} ayes` : "", counts.noes !== null ? `${counts.noes} noes` : ""].filter(Boolean).join(" and ")}, which does not say whose they were.` : "No count was announced either.";
+      settled.forEach((one, m) => {
+        if (one.vote === null) settled[m] = { vote: null, settledBy: null, blank: `No name could be read in this roll call, so the answers heard in it cannot be given to any member. ${told}` };
+      });
+    }
+
     // A member whose name is in no roll call of the meeting gets no vote, whatever the count would
     // make of them: not "absent" either, which would say they were expected.
     roster.forEach((member, m) => {
@@ -725,7 +733,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     }
     const heardAyes = evidence.filter((e) => e.kind === "heard" && e.answer === "aye").length;
     const heardNoes = evidence.filter((e) => e.kind === "heard" && e.answer === "no").length;
-    if (kind === "vote" && counts) {
+    if (kind === "vote" && counts && !draft.unnamed) {
       if (counts.ayes !== null && counts.ayes !== settled.filter((s) => s.vote === "aye").length) {
         problems.push(`The clerk announced ${counts.ayes} ayes; ${heardAyes} were heard.`);
       }

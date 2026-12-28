@@ -71,7 +71,7 @@ describe("a roll call in which no name can be read", () => {
     // and nobody is printed absent for not being named.
     expect(reading.decisions[0].result).toBe("passed");
     expect(votersOf(reading.decisions[0], null)).toEqual(everyone);
-    expect(reading.decisions[0].votes[0].blankReason).toContain("more than one member could be the missing aye");
+    expect(reading.decisions[0].votes[0].blankReason).toContain("No name could be read in this roll call, so the answers heard in it cannot be given to any member. The clerk announced 4 ayes, which does not say whose they were.");
     // The roll call after it is read as if the one with no names said nothing about anyone.
     expect(votersOf(reading.decisions[1], "aye")).toEqual(everyone);
   });
@@ -81,7 +81,7 @@ describe("a roll call in which no name can be read", () => {
     expect(files(reading)[0]).toEqual(["2031-0975", "2031-1180", "2031-1181"]);
     expect(reading.decisions[0].result).toBe("passed");
     expect(votersOf(reading.decisions[0], null)).toEqual(everyone);
-    expect(reading.decisions[0].votes[0].blankReason).toContain("no count was announced");
+    expect(reading.decisions[0].votes[0].blankReason).toContain("cannot be given to any member. No count was announced either.");
   });
 
   it("states every vote only when the count needs every seated member", () => {
@@ -216,6 +216,17 @@ describe("calls the spelling does not settle, in a row, where the calling order 
     expect(answers(firstVote(reading))).toEqual(["adams=aye", "baker=aye", "clark=aye", "davis=aye", "evans=aye"]);
     expect(firstVote(reading).problems.some((problem) => problem.includes("had no name before it; by the calling order it is Adams's"))).toBe(true);
     expect(votersOf(reading.decisions[0], "aye")).toEqual(everyone);
+  });
+
+  it("one such answer before a name that is read is the one member due before it", () => {
+    const reading = read(`${opening} ${streets} Aye. Mr. Baker? Aye. ${rest} ${passed}`);
+    expect(answers(firstVote(reading))).toEqual(["adams=aye", "baker=aye", "clark=aye", "davis=aye", "evans=aye"]);
+    expect(firstVote(reading).calls[0]).toMatchObject({ memberId: "adams", matchedBy: "position", calledAs: "" });
+    // And not when that member did not answer the roll call before: he is not assumed to be there.
+    const withoutAdams = opening.replace("Mr. Adams? Here.", "Mr. Adams?").replace("5 members present", "4 members present");
+    const second = read(`${withoutAdams} ${streets} Aye. Mr. Baker? Aye. ${rest} ${passed}`);
+    expect(votersOf(second.decisions[0], "aye")).toEqual(["baker", "clark", "davis", "evans"]);
+    expect(votersOf(second.decisions[0], null)).toEqual(["adams"]);
   });
 
   it("refuses: an answer with no name is given no place when the member due there has not been answering", () => {
