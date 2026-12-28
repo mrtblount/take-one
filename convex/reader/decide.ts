@@ -4,8 +4,14 @@
 // One roll call is usually one decision. It becomes several when members vote differently on some of
 // the items ("No on 1123 and 1124. Aye on all other bills."): each such item gets its own decision
 // with its own tally, and the rest stay together.
+//
+// An item the motion notes votes on without settling whose ("noting nos on item 6.33 from Council
+// Member Ramachandran": more than one no, one name) also gets its own decision. It carries the
+// announced result and no votes: every member is left blank on it, because somebody's vote on it
+// differs from their answer and it is not known whose. When no result was announced either, there is
+// nothing to state about the item and it gets no decision.
 
-import type { Answer, Decision, Exception, MemberVote, RollCall, Span } from "./types";
+import type { Answer, Decision, Exception, MemberVote, PartialNote, RollCall, Span, Word } from "./types";
 import type { AgendaIndex } from "./agenda";
 import { settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import type { Link, LinkedItem } from "./link";
@@ -52,6 +58,36 @@ export function resolveRef(index: AgendaIndex, units: Unit[], ref: string): { un
   return index.fullDigits.has(digits) || index.suffix.has(digits) ? "outside" : "unknown";
 }
 
+/** Why every member is blank on an item a partial note names, as a sentence without the time to listen at. */
+function doubtInWords(note: PartialNote, words: Word[]): string {
+  const said = textOf(words, note.evidence.from, note.evidence.to).replace(/[.,;:?!]+$/, "");
+  return note.why === "one-name-for-several"
+    ? `More than one vote of “${note.answer}” was noted on this item and one name could be read, so it is not known whose they are: “${said}”.`
+    : `A vote of “${note.answer}” was noted on this item with no name that could be read: “${said}”.`;
+}
+
+/**
+ * Why code makes no decisions from a roll call whose motion carries a partial note, in plain words:
+ * one sentence for each item that stands in the way, and none when the roll call can be decided.
+ *
+ * A partial note is carried on its own items alone. That needs every item it names to be an item of
+ * this vote, so that it is known where the doubt lies. A note that names anything else is like any
+ * other note that could not be read: somebody's vote differs, and it is not known on what.
+ */
+export function partialNoteRefusals(index: AgendaIndex, words: Word[], rollCall: RollCall, items: LinkedItem[]): string[] {
+  const reasons: string[] = [];
+  const units = unitsOf(index, items);
+  for (const note of rollCall.partialNotes ?? []) {
+    const said = textOf(words, note.evidence.from, note.evidence.to).replace(/[.,;:?!]+$/, "");
+    for (const ref of note.refs) {
+      const where = resolveRef(index, units, ref);
+      if (where === "outside") reasons.push(`The motion notes a vote on ${ref}, which is not among the items of this roll call, in words that do not settle whose it is: “${said}”.`);
+      else if (where === "unknown") reasons.push(`The motion notes a vote on “${ref}”, which matches nothing on the agenda, in words that do not settle whose it is: “${said}”.`);
+    }
+  }
+  return reasons;
+}
+
 function tallyOf(votes: MemberVote[]): Decision["tally"] {
   const tally = { ayes: 0, noes: 0, abstain: 0, excused: 0, absent: 0, blank: 0 };
   for (const vote of votes) {
@@ -95,6 +131,17 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
   const notes: string[] = [...link.notes];
   const announcement = rollCall.announcement;
   const units = unitsOf(index, link.items);
+  // The callers check this before they build. If one did not, it gets no decisions and not wrong ones.
+  const refused = partialNoteRefusals(index, words, rollCall, link.items);
+  if (refused.length > 0) return { decisions: [], notes: [...notes, ...refused] };
+  // The units a partial note names. Somebody's vote on each differs from their answer, and it is not known whose.
+  const doubted = new Map<string, PartialNote>();
+  for (const note of rollCall.partialNotes ?? []) {
+    for (const ref of note.refs) {
+      const where = resolveRef(index, units, ref);
+      if (typeof where !== "string" && !doubted.has(where.unit.key)) doubted.set(where.unit.key, note);
+    }
+  }
 
   // Votes that apply to some items only, said by the member or noted by the clerk.
   const exceptions: Exception[] = [...rollCall.exceptions];
@@ -136,19 +183,34 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
     return null;
   };
 
-  const excepted = units.filter((unit) => byUnit.has(unit.key));
-  const rest = units.filter((unit) => !byUnit.has(unit.key));
-  const groups: { items: LinkedItem[]; overrides: Exception[]; counts: Counts | null; isRest: boolean }[] = [];
-  for (const unit of excepted) groups.push({ items: unit.items, overrides: byUnit.get(unit.key) ?? [], counts: countsForUnit(unit), isRest: false });
+  const excepted = units.filter((unit) => byUnit.has(unit.key) || doubted.has(unit.key));
+  const rest = units.filter((unit) => !byUnit.has(unit.key) && !doubted.has(unit.key));
+  const groups: { items: LinkedItem[]; overrides: Exception[]; counts: Counts | null; isRest: boolean; doubt: PartialNote | null }[] = [];
+  for (const unit of excepted) {
+    const doubt = doubted.get(unit.key) ?? null;
+    // On a doubted unit a vote the clerk noted for a named member is not taken either: the note that
+    // could not be read may be about that same member. Only a member's own statement of their vote on
+    // this very item stands.
+    const overrides = (byUnit.get(unit.key) ?? []).filter((exception) => doubt === null || exception.saidBy === "member");
+    groups.push({ items: unit.items, overrides, counts: countsForUnit(unit), isRest: false, doubt });
+  }
   if (rest.length > 0) {
     let counts: Counts | null = anyCount(topCounts) ? topCounts : null;
     if (counts === null && excepted.length === 0 && rest.length === 1) counts = countsForUnit(rest[0]);
-    groups.push({ items: rest.flatMap((unit) => unit.items), overrides: [], counts, isRest: true });
+    groups.push({ items: rest.flatMap((unit) => unit.items), overrides: [], counts, isRest: true, doubt: null });
   }
 
   const floor: Span = spanOf(words, Math.min(link.floorFrom, rollCall.lead.from), rollCall.lead.from);
   const decisions: Decision[] = [];
   for (const group of groups) {
+    if (group.doubt !== null && (!announcement || announcement.result === null)) {
+      // No votes can be stated on this item, and no result was announced either. A decision with
+      // neither would say nothing, and whatever counted its votes would take it for a motion that
+      // failed. The item is left out; the rest of the roll call does not depend on it.
+      const files = group.items.map((item) => item.fileNumber ?? item.lineId).join(", ");
+      notes.push(`Nothing is stated about ${files}: ${doubtInWords(group.doubt, words).replace(/^./, (first) => first.toLowerCase())} No result was announced for the roll call either.`);
+      continue;
+    }
     const override = new Map<string, Exception>();
     for (const exception of group.overrides) override.set(exception.memberId, exception);
     let settled: Settled[];
@@ -182,6 +244,13 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
         vote = null;
         settledBy = null;
         blankReason = `${unsettled.get(member.id)} Listen at ${clock(rollCall.lead.startMs)}.`;
+      }
+      if (group.doubt !== null && !(exception !== null && vote !== null)) {
+        // Nobody's vote on this item is stated from the roll call's answers: not an aye, and not an
+        // "excused" either. What is left is a member's own statement on this item, when there is one.
+        vote = null;
+        settledBy = null;
+        blankReason = `${doubtInWords(group.doubt, words)} Listen at ${clock(group.doubt.evidence.startMs)}.`;
       }
       if (vote === null && blankReason === null) blankReason = `The words do not settle this vote. Listen at ${listenAt}.`;
       // The member's own voice: their answer in the roll call, or their own statement of an exception.

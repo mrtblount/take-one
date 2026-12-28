@@ -123,3 +123,25 @@ flyer down when the clerk's record says something else was decided than the flye
 Oakland 9622, item 5.2, where one motion adopted two of four files). The second change cannot move
 the score: the score is computed from what the reader produced before any record is consulted, and
 a flyer taken down afterwards still counts exactly as it was read.
+
+**2026-12-28, about 00:30 Eastern. A note the reader can only half read now costs one item, not
+the whole roll call.** On a development meeting (Oakland 9632, first read on 2026-12-27 in a
+rehearsal) the reader found 3 of the clerk's 40 rows. The other 37 are the consent calendar, passed
+by one roll call, and the clerk stated its motion "noting nos on item 6.33 from Council Member
+Ramachandran and no on item 6.34 from Council Members Fife and Wong". The reader does not take a
+plural with one name as read, because a name may be missing, and a motion with a note it could not
+read was not turned into decisions at all: 37 items were lost to a doubt about one. The doubt was
+sound. The clerk's record has two noes on 6.33; on the recording the second is added after the roll
+call, in words the reader does not read. The method was changed for every meeting from here on.
+When a note names its items and the reader cannot be sure of its members, every member is left
+blank on those items, with the note quoted as the reason, and the other items are decided as if the
+note were not there. Such an item keeps the result announced for the roll call; when no result was
+announced, nothing is stated about it. A note with no item the reader can make out, a list of items
+that goes on in words it does not read, or an item that is not part of the motion still stops the
+whole roll call, as before. This changes the method after the lock, so it is written down here. It
+was prompted by a development meeting. No recording or transcript of a locked meeting has been
+read, and the locked set has still not been run. The eight development meetings were read from
+files before and after (`npx tsx eval/local.ts`, which leaves out the second and third speech
+models): seven are unchanged, vote for vote, and Oakland 9632 goes from 3 rows found to 39 with no
+wrong vote. The row still missing is 6.33: the clerk announces "the consent calendar passing with
+a vote of 7 ayes", which the reader does not take as a result.

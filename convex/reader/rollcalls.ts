@@ -10,7 +10,7 @@ import { countAt, readAnnouncement, resultIn, type ReadAnnouncement } from "./an
 import { acceptable, blankCall, isAnswerSentence, parseCalls, tryCall, type ParsedCall } from "./calls";
 import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import { nameIndex, type NameIndex } from "./names";
-import { readNoted, unreadNotes } from "./noted";
+import { readNotes } from "./noted";
 import { clock, fingerprint, plain, sentenceEnd, spanOf, startsSentence, textOf, tokenize, type Tokens } from "./text";
 
 /** A name followed at once by an answer, where the spelling alone identifies the member. */
@@ -568,9 +568,9 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
 
     const firstName = draft.calls.length > 0 ? draft.calls[0].nameFrom : draft.start;
     const leadFrom = Math.min(draft.leadFrom, draft.start);
-    const noted = kind === "vote" ? readNoted(tok, names, leadFrom, draft.start) : [];
-    const unread = kind === "vote" ? unreadNotes(tok, leadFrom, draft.start, noted) : [];
+    const { noted, partial, unread }: ReturnType<typeof readNotes> = kind === "vote" ? readNotes(tok, names, leadFrom, draft.start) : { noted: [], partial: [], unread: [] };
     for (const span of unread) problems.push(`The motion notes a vote in words that could not be read: “${textOf(words, span.from, span.to)}”.`);
+    for (const note of partial) problems.push(`The motion notes a vote on ${note.refs.join(", ")} in words that do not settle whose it is: “${textOf(words, note.evidence.from, note.evidence.to)}”.`);
     if (kind === "vote") {
       for (const stray of draft.strays) {
         unread.push(spanOf(words, stray.from, stray.to));
@@ -590,6 +590,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       exceptions: noted,
       problems,
     };
+    if (partial.length > 0) rollCall.partialNotes = partial;
     if (unread.length > 0) rollCall.unreadNotes = unread;
     rollCalls.push(rollCall);
     evidenceAll.push(evidence);

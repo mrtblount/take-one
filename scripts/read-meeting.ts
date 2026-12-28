@@ -69,6 +69,7 @@ function summary(meetingKey: string, reading: Reading, agenda: AgendaLine[], ros
     if (rollCall.notCalled.length > 0) lines.push(`  not called: ${rollCall.notCalled.join(", ")}`);
     lines.push(`  announced: ${rollCall.announcement ? shorten(rollCall.announcement.text, 160) : "nothing heard"}`);
     for (const exception of rollCall.exceptions) lines.push(`  noted by the clerk: ${exception.memberId} ${exception.answer} on ${exception.refs.join(", ")}`);
+    for (const note of rollCall.partialNotes ?? []) lines.push(`  noted by the clerk, and whose is not settled: ${note.answer} on ${note.refs.join(", ")}`);
     for (const decision of reading.decisions.filter((candidate) => candidate.rollCall === rollCall.index)) {
       for (const line of decisionLines(decision, byId, roster)) lines.push(line);
     }

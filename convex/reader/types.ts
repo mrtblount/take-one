@@ -40,6 +40,23 @@ export type Exception = {
   saidBy: "member" | "clerk";
 };
 
+/**
+ * A note in the motion that names its items and not, for certain, its members: "noting nos on item 6.33
+ * from Council Member Ramachandran" (more than one no, and one name), "with a no vote on item 3" (no
+ * name). Somebody's vote on those items differs from their answer in the roll call, and the words do
+ * not settle whose. Nobody's vote on those items is stated from the roll call; the other items are
+ * not touched.
+ */
+export type PartialNote = {
+  answer: Answer;
+  /** The items it names, as spoken: file numbers ("2026-1123", "1123") or agenda numbers ("6.5"). */
+  refs: string[];
+  /** Where the transcript says so. */
+  evidence: Span;
+  /** "no-name": no member's name could be read. "one-name-for-several": the answer word speaks of several members and one name was read. */
+  why: "no-name" | "one-name-for-several";
+};
+
 /** One name called in a roll call, and what came back. */
 export type Call = {
   /** Who the clerk called. null when the name matched nobody on the roster. */
@@ -93,9 +110,16 @@ export type RollCall = {
   /** Exceptions noted in the motion or by the clerk rather than in a member's own answer. */
   exceptions: Exception[];
   /**
-   * Words that state someone's vote on particular items in a form code could not read: a note in the
-   * motion ("with two abstentions"), or a statement inside the roll call whose speaker is not clear.
-   * When there are any, code does not turn this roll call into decisions.
+   * Notes in the motion whose items were read and whose members were not. Code still decides the roll
+   * call when every item they name is one of its items: on those items every member is left blank
+   * (and with no announced result nothing at all is stated about them), and the other items are
+   * decided as if the note were not there.
+   */
+  partialNotes?: PartialNote[];
+  /**
+   * Words that state someone's vote on particular items in a form code could not read at all: a note
+   * in the motion with no item ("with two abstentions"), or a statement inside the roll call whose
+   * speaker is not clear. When there are any, code does not turn this roll call into decisions.
    */
   unreadNotes?: Span[];
   /** Plain-words notes on anything that did not parse cleanly. */

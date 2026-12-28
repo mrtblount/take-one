@@ -186,12 +186,14 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   };
 
   // 1. Named in the lead or in the announcement. Numbers inside a noted exception ("Houston's no on
-  //    item 6.5") say how someone voted, not what the motion is.
+  //    item 6.5") say how someone voted, not what the motion is. That holds as well for a note whose
+  //    members could not be read ("nos on item 6.33 from Council Member Ramachandran").
   //    The same goes for items a motion leaves out ("except item 6.12"), and for any number in a motion
   //    on the consent calendar: the calendar is the motion, the numbers qualify it.
   const out = leftOut(tok, index, lead.from, lead.to);
   const onConsent = /\bconsent (calendar|agenda)\b/i.test(rollCall.leadText);
-  const notedSpans = [...rollCall.exceptions.map((exception) => exception.evidence), ...out.spans];
+  const partialSpans = (rollCall.partialNotes ?? []).map((note) => note.evidence);
+  const notedSpans = [...rollCall.exceptions.map((exception) => exception.evidence), ...partialSpans, ...out.spans];
   if (onConsent) {
     // Every item number in a motion on the consent calendar qualifies it: a vote noted on an item, or an
     // item left out. One that is neither was said for a reason the words no longer show.
@@ -234,10 +236,11 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     for (const ref of use) add(ref.lineIds, ref.kind === "agenda" ? "agenda-number" : "file-number", spanOf(words, ref.at, ref.to));
   }
 
-  // 2. A list of numbers read into the motion just before the roll call.
+  // 2. A list of numbers read into the motion just before the roll call. Not the numbers of a note
+  //    whose members could not be read: they say what somebody voted differently on, not what the motion is.
   if (items.length === 0) {
     const block = findBlockList(tok, index, Math.max(floorStart, lead.from - 260), lead.to);
-    if (block && block.to >= lead.from - 60) {
+    if (block && block.to >= lead.from - 60 && !partialSpans.some((span) => block.from < span.to && block.to > span.from)) {
       for (const entry of block.items) add([entry.lineId], "block-list", spanOf(words, entry.at, entry.at + 1));
       for (const number of block.unknown) notes.push(`${number} was read in the list of items but is not on the agenda.`);
       const start = tok.sentStart[block.from];

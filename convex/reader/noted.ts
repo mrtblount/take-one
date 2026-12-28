@@ -1,7 +1,7 @@
 // Votes a clerk or chair notes for a member inside the motion, instead of the member saying so in
 // their own answer: "to approve the consent calendar, noting Councilmember Houston's no on item 6.5".
 
-import type { Answer, Exception, Span } from "./types";
+import type { Answer, Exception, PartialNote, Span } from "./types";
 import { answerOf, notedAnswer } from "./answers";
 import { isTitle, matchName, type NameIndex } from "./names";
 import { isNumeric, spanOf, type Tokens } from "./text";
@@ -123,12 +123,41 @@ function readNamesBefore(tok: Tokens, names: NameIndex, at: number, floor: numbe
   return { memberIds, from };
 }
 
+/** A note whose items were read and whose members were not, and where its answer word stands. */
+type Half = PartialNote & { at: number };
+
+/** Words that go on from one note to the next: "…on item 6.33 and a no on item 6.34". */
+const ON_TO_THE_NEXT = new Set(["and", "also", "with", "noting", "plus"]);
+/** Words that may stand between those and the next note's name or answer. */
+const BEFORE_THE_NEXT = new Set(["a", "an", "also", "noting", "with"]);
+
 /**
- * Find votes noted for named members between `from` and `to` (the clerk's statement of the motion).
- * Only complete notes are returned: a member, an answer and at least one item number together.
+ * Whether the list of items that ends just before `at` is finished there: by punctuation, by the end
+ * of the motion, by the names that follow ("from Council Member…"), or by words that start another
+ * note. "On items 6.33 through 6.36" and "on item 6.33 and the two after it" go on in words code does
+ * not read, and a list that may be longer than what was read cannot say where the doubt lies.
  */
-export function readNoted(tok: Tokens, names: NameIndex, from: number, to: number): Exception[] {
-  const found: Exception[] = [];
+function listEnds(tok: Tokens, at: number, to: number): boolean {
+  if (at >= to || tok.end[at - 1] || tok.comma[at - 1]) return true;
+  if (["from", "by", "for"].includes(tok.plain[at])) return true;
+  if (!ON_TO_THE_NEXT.has(tok.plain[at])) return false;
+  let next = at + 1;
+  while (next < to && BEFORE_THE_NEXT.has(tok.plain[next])) next++;
+  return next < to && (notedAnswer(tok.plain[next]) !== null || isTitle(tok.plain[next]));
+}
+
+/**
+ * Read the notes between `from` and `to` (the clerk's statement of the motion). `noted`: complete
+ * notes, with a member, an answer and at least one item number together. `halves`: notes that name
+ * their items and not, for certain, their members.
+ */
+function scan(tok: Tokens, names: NameIndex, from: number, to: number): { noted: Exception[]; halves: Half[] } {
+  const noted: Exception[] = [];
+  const halves: Half[] = [];
+  // Where the last half ended. Its words are spoken for: a later note does not take a name from them
+  // ("abstentions on item 6.14 from Council Member Jenkins and a no on item 6.20" does not say Jenkins
+  // voted no on 6.20).
+  let floor = from;
   for (let a = from; a < to; a++) {
     const answer: Answer | null = notedAnswer(tok.plain[a]);
     if (answer === null) continue;
@@ -143,12 +172,12 @@ export function readNoted(tok: Tokens, names: NameIndex, from: number, to: numbe
     let start = a;
     let end = items.to;
     // "Houston's no on item 6.5"
-    if (a > from) {
+    if (a > floor) {
       const owner = possessive(tok, names, a - 1);
       if (owner) {
         memberIds = [owner];
         start = a - 1;
-        while (start > from && isTitle(tok.plain[start - 1])) start--;
+        while (start > floor && isTitle(tok.plain[start - 1])) start--;
       }
     }
     // "abstentions on item 6.14 from Council Members Jenkins and Ramachandran"
@@ -162,24 +191,41 @@ export function readNoted(tok: Tokens, names: NameIndex, from: number, to: numbe
     // "Councilmember Gallo voting no on item 5", "Councilmembers Fife and Gallo abstaining on item 3"
     if (memberIds.length === 0) {
       let k = a - 1;
-      while (k > from && BETWEEN_NAME_AND_ANSWER.has(tok.plain[k])) k--;
-      if (k >= from) {
-        const who = readNamesBefore(tok, names, k, from);
+      while (k > floor && BETWEEN_NAME_AND_ANSWER.has(tok.plain[k])) k--;
+      if (k >= floor) {
+        const who = readNamesBefore(tok, names, k, floor);
         if (who.memberIds.length > 0) {
           memberIds = who.memberIds;
           start = who.from;
         }
       }
     }
-    if (memberIds.length === 0) continue;
     // "abstentions ... from Council Members Jenkins": a plural with one name means a name was lost.
-    if (PLURALS.has(tok.plain[a]) && memberIds.length < 2) continue;
+    const oneForSeveral = PLURALS.has(tok.plain[a]) && memberIds.length < 2;
+    if (memberIds.length === 0 || oneForSeveral) {
+      // The items are known and the members are not. That is a half only where the words do note a
+      // vote ("aye on item 5" with no name, or a "No." that happens to stand before "On item 5", is
+      // passed over as it always was), and only when the list of items is known to be whole.
+      if (notesAVote(tok, from, a, to) && listEnds(tok, items.to, to)) {
+        halves.push({ at: a, answer, refs: items.refs, evidence: spanOf(tok.words, start, end), why: memberIds.length === 0 ? "no-name" : "one-name-for-several" });
+        floor = Math.max(floor, end);
+      }
+      continue;
+    }
     for (const memberId of memberIds) {
-      found.push({ memberId, answer, refs: items.refs, evidence: spanOf(tok.words, start, end), saidBy: "clerk" });
+      noted.push({ memberId, answer, refs: items.refs, evidence: spanOf(tok.words, start, end), saidBy: "clerk" });
     }
     a = Math.max(a, end - 1);
   }
-  return found;
+  return { noted, halves };
+}
+
+/**
+ * Find votes noted for named members between `from` and `to` (the clerk's statement of the motion).
+ * Only complete notes are returned: a member, an answer and at least one item number together.
+ */
+export function readNoted(tok: Tokens, names: NameIndex, from: number, to: number): Exception[] {
+  return scan(tok, names, from, to).noted;
 }
 
 /** Answer nouns that speak of more than one member. */
@@ -188,27 +234,40 @@ const PLURALS = new Set(["abstentions", "recusals", "noes", "nos", "nays", "ayes
 const ABSTAIN_WORDS = new Set(["abstain", "abstains", "abstained", "abstaining", "abstention", "abstentions", "recuse", "recuses", "recused", "recusing", "recusal", "recusals"]);
 const NO_WORDS = new Set(["no", "nos", "noes", "nay", "nays"]);
 
+/** Whether the word at `a` notes someone's vote: an abstention or a recusal, or a no said of a vote and not in passing. */
+function notesAVote(tok: Tokens, from: number, a: number, to: number): boolean {
+  const word = tok.plain[a];
+  if (ABSTAIN_WORDS.has(word)) return true;
+  if (!NO_WORDS.has(word)) return false;
+  const next = a + 1 < to ? tok.plain[a + 1] : "";
+  const after = a + 2 < to ? tok.plain[a + 2] : "";
+  const before = a > from ? tok.plain[a - 1] : "";
+  const owned = a > from && /['’]s[.,;:]?$/i.test(tok.words[a - 1].w);
+  return owned || ["voting", "votes", "voted", "registering", "recording", "noting"].includes(before) || ((next === "vote" || next === "votes") && ["on", "from", "for", "by"].includes(after)) || (next === "on" && !tok.end[a]);
+}
+
 /**
- * Words between `from` and `to` that note someone's vote but were not read by `readNoted`: an
- * abstention or a no with no member or no item that code could make out. A motion that carries such
- * a note cannot be turned into votes by code, because somebody's vote differs and it is not known
- * whose or on what.
+ * Everything the motion's words (between `from` and `to`) say about votes on particular items, in
+ * three piles.
+ *
+ * `noted`: complete notes, as `readNoted` gives them.
+ *
+ * `partial`: notes that name their items and not, for certain, their members: no name could be read,
+ * or the answer word is a plural and one name was read. Somebody's vote on those items differs, and
+ * it is not known whose, so nobody's vote on them can be stated from the roll call.
+ *
+ * `unread`: words that note a vote and could not be read even that far: an abstention or a no with no
+ * item that code could make out. A motion that carries such a note cannot be turned into votes by
+ * code, because somebody's vote differs and it is not known whose or on what.
  */
-export function unreadNotes(tok: Tokens, from: number, to: number, read: Exception[]): Span[] {
-  const spans: Span[] = [];
+export function readNotes(tok: Tokens, names: NameIndex, from: number, to: number): { noted: Exception[]; partial: PartialNote[]; unread: Span[] } {
+  const { noted, halves } = scan(tok, names, from, to);
+  const unread: Span[] = [];
   for (let a = from; a < to; a++) {
-    const word = tok.plain[a];
-    let noting = ABSTAIN_WORDS.has(word);
-    if (!noting && NO_WORDS.has(word)) {
-      const next = a + 1 < to ? tok.plain[a + 1] : "";
-      const after = a + 2 < to ? tok.plain[a + 2] : "";
-      const before = a > from ? tok.plain[a - 1] : "";
-      const owned = a > from && /['’]s[.,;:]?$/i.test(tok.words[a - 1].w);
-      noting = owned || ["voting", "votes", "voted", "registering", "recording", "noting"].includes(before) || ((next === "vote" || next === "votes") && ["on", "from", "for", "by"].includes(after)) || (next === "on" && !tok.end[a]);
-    }
-    if (!noting) continue;
-    if (read.some((exception) => a >= exception.evidence.from && a < exception.evidence.to)) continue;
-    spans.push(spanOf(tok.words, Math.max(from, a - 4), Math.min(to, a + 6)));
+    if (!notesAVote(tok, from, a, to)) continue;
+    if (noted.some((exception) => a >= exception.evidence.from && a < exception.evidence.to)) continue;
+    if (halves.some((half) => half.at === a)) continue;
+    unread.push(spanOf(tok.words, Math.max(from, a - 4), Math.min(to, a + 6)));
   }
-  return spans;
+  return { noted, partial: halves.map(({ answer, refs, evidence, why }) => ({ answer, refs, evidence, why })), unread };
 }

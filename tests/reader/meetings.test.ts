@@ -44,6 +44,28 @@ function counts(score: MeetingScore) {
   };
 }
 
+// First read on 2026-12-27, in a rehearsal, after the reader was finished. Its consent calendar is
+// what showed that a note the reader could only half read cost the whole roll call.
+const haveRehearsal = existsSync(citiesPath) && pathsFor("oakland-9632").every((path) => existsSync(path));
+
+describe.skipIf(!haveRehearsal)("a meeting first read in the rehearsal, against the clerk's record", () => {
+  it("oakland-9632: the consent calendar is decided, all but the one item its motion leaves in doubt", () => {
+    const { reading, score } = load("oakland-9632");
+    expect(reading.rollCalls).toHaveLength(6);
+    // The opening of a hearing, with no item named.
+    expect(reading.unlinked).toEqual([2]);
+    // The clerk announces "the consent calendar passing with a vote of 7 ayes", which is not read as a
+    // result. So the 36 consent items that are decided carry no result, and nothing is stated about
+    // 27-0201 (item 6.33), where no vote can be stated either.
+    expect(counts(score)).toEqual({ rows: 40, found: 39, resultCorrect: 3, resultWrong: 0, resultNone: 36, votes: 320, correct: 312, wrong: 0, blank: 0, votesNotFound: 8 });
+    expect(score.rowScores.filter((row) => row.decision === null).map((row) => row.row.fileNumber)).toEqual(["27-0201"]);
+    // Item 6.34: the note that could be read, "no on item 6.34 from Council Members Fife and Wong".
+    const axon = reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === "27-0235"));
+    expect(axon?.votes.filter((vote) => vote.vote === "no").map((vote) => vote.memberId)).toEqual(["fife", "wang"]);
+    expect(reading.rollCalls[5].partialNotes).toMatchObject([{ answer: "no", refs: ["6.33"], why: "one-name-for-several" }]);
+  });
+});
+
 describe.skipIf(!haveData)("whole development meetings against the clerks' records", () => {
   it("denver-13100: every row found, no wrong vote, 19 blanks", () => {
     const { reading, score } = load("denver-13100");
