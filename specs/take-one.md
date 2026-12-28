@@ -400,3 +400,9 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
     - **An old page's picture is drawn only through its animation.** At the end of every move, Chrome
       draws one more frame after the animations are over, and in that frame the page being left used
       to stand back in place at full strength.
+    - **A move is shown from its beginning.** Safari starts the clock of a move as the move is made,
+      before it has drawn the first frame of the new page, and a pole takes a while to draw: in about
+      half of the moves measured there, the move was well along or all but over before anything was
+      seen. Such a browser's moves are held at their first frame until it is drawing again, for 0.6
+      of a second at most (`src/street/Going.tsx`). The page learns which kind a browser is from the
+      first move it makes there, and keeps that in the browser. Chrome is left alone.

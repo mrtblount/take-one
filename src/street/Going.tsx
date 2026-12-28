@@ -1,14 +1,33 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation } from "react-router";
 import { useNewestDay } from "../congress/data";
+import { persisted } from "../lib/persisted";
 import { useAddress } from "../signs/useAddress";
 import { polesOn, standsAt } from "./street";
 import { wayTo, type Spot } from "./way";
 
 /** How many frames a move's animations are looked for before it is taken that nothing is going to move. */
 const LOOKS = 6;
-/** A move that is further along than this when it is first met, in milliseconds, is begun again. Less is one frame. */
-const LATE = 20;
+/** Two frames no further apart than this, in milliseconds, and the browser is drawing at its own pace again. */
+const FLOWING = 34;
+/** The longest a move is held at its first frame, in milliseconds. */
+const HELD_AT_MOST = 600;
+
+/**
+ * Whether this browser starts the clock of a move as the move is made, and not with the frame that first
+ * shows it. Safari does. The first frame of a move takes a while to draw (a pole has a dozen flyers on it),
+ * so in about half of Safari's moves the paper was well on its way, or all but there, before anything was
+ * seen. Such a browser's moves are held at their first frame (src/styles/going.css) until it is drawing
+ * again. Chrome starts the clock as the frame is shown, and is left alone.
+ *
+ * Which kind a browser is shows in the first move it makes: its animations are met already started, where
+ * Chrome's are met not started yet. That is kept in the browser, so the first move of a later visit is held too.
+ */
+const startsEarly = persisted<boolean>(
+  "take-one/moves-start-early",
+  false,
+  (value): value is boolean => typeof value === "boolean",
+);
 
 /** The animations of the pictures the browser is holding up, while a move is being shown. */
 const moving = () =>
@@ -60,26 +79,40 @@ export function Going() {
       `${window.scrollY - was.current}px`,
     );
   }, [key]);
-  // A move is seen from its beginning. Safari starts the clock of a move before it has drawn the first
-  // frame of the new page, and a pole with a dozen flyers on it takes a while to draw: in about half of
-  // its moves the paper was well on its way, or all but there, before anything was seen. So if a move is
-  // more than a frame along the first time its animations are met, which is as that first frame is
-  // done, they are put back to their start. Chrome starts the clock as the frame is shown, and is always
-  // met at the start.
+  // A move is seen from its beginning (see `startsEarly`). The stylesheet holds it, and it is let go by
+  // playing each animation. The word that held it is taken off the page later, when nothing is moving:
+  // taking it off at once made a long frame of its own in Safari.
   useLayoutEffect(() => {
+    const root = document.documentElement;
+    const isHeld = startsEarly.get();
+    if (isHeld) root.dataset.held = "";
+    const letGo = () => moving().forEach((animation) => animation.play());
+    const began = performance.now();
+    let before = began;
     let looks = 0;
     let next = requestAnimationFrame(function look() {
+      const now = performance.now();
+      const isFlowing = now - before <= FLOWING;
+      before = now;
       const met = moving();
       if (!met.length) {
         if (++looks < LOOKS) next = requestAnimationFrame(look);
-        return;
-      }
-      const along = Math.max(
-        ...met.map(({ currentTime }) => Number(currentTime ?? 0)),
-      );
-      if (along > LATE) for (const animation of met) animation.currentTime = 0;
+      } else if (!isHeld) {
+        if (met.some(({ startTime }) => startTime !== null))
+          startsEarly.set(true);
+      } else if (isFlowing || now - began > HELD_AT_MOST) letGo();
+      else next = requestAnimationFrame(look);
     });
-    return () => cancelAnimationFrame(next);
+    // Whatever becomes of the frames, a move is never left held.
+    const atMost = setTimeout(() => {
+      letGo();
+      delete root.dataset.held;
+    }, HELD_AT_MOST * 2);
+    return () => {
+      cancelAnimationFrame(next);
+      clearTimeout(atMost);
+      letGo();
+    };
   }, [key]);
   return null;
 }

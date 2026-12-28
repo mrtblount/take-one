@@ -49,6 +49,15 @@
 ::view-transition-new(root) {
   animation-duration: 220ms;
 }
+/* A browser that starts the clock of a move before it has drawn the move's first frame is held at that frame
+   until it is drawing again, so that the move is seen from its beginning (src/street/Going.tsx). */
+[data-held] {
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation-play-state: paused;
+  }
+}
 /* The browser puts what is new to the page over what was there before. This is the order they belong in. */
 ::view-transition-group(near) {
   z-index: 1;
