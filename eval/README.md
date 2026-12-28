@@ -648,12 +648,13 @@ heard, and here the clerk said "presents the 1255, report of the Committee on Fi
 *The scorer now counts it.* For each meeting: the different bills the reader states a decision on,
 less the bills the clerk's record of that meeting has a vote for (`statedNotRecorded` in
 `eval/score.ts`; `eval/scoring.md` says how). It is the fifth line of every report, the last column of
-the table `eval/local.ts` prints, and in what `eval/run.ts` writes to `eval/results`. It changes none
-of the four numbers. Read from files as the reader stood at the locked run, it is 63 of 934 bills
-stated on the thirty-three development meetings: 27 of 50 on Pittsburgh 12167, 33 of 53 on Pittsburgh
-12183, and one each on Oakland 9609, 9560 and 9540. `eval/results/locked.json` was written before the
-count existed and does not have it; nothing in this note comes from a new run of the deployed
-pipeline.
+the table `eval/local.ts` prints, and in what `eval/run.ts` writes to `eval/results`.
+`eval/results/from-files.json` is the thirty-three development meetings read from files with it (`npx
+tsx eval/local.ts --write`). It changes none of the four numbers. Read from files as the reader stood
+at the locked run, it is 63 of 934 bills stated on the thirty-three development meetings: 27 of 50 on
+Pittsburgh 12167, 33 of 53 on Pittsburgh 12183, and one each on Oakland 9609, 9560 and 9540.
+`eval/results/locked.json` was written before the count existed and does not have it; nothing in this
+note comes from a new run of the deployed pipeline.
 
 The four meetings were then studied, and every change below was prompted by one of them. Each is
 tested on made-up words with the cases it must refuse (`tests/reader/pittsburgh-round-three.test.ts`,
@@ -685,14 +686,15 @@ other three inside a title or on a bill that was only presented.
 *A roll call whose ayes are written "I".* On 12183 one whole roll call was not seen: "Mr. Charlene, I.
 Miss Gross, I. Mr. Mosley, I. … Miss Warwick, no on 1117, and I. on the others." The reader knows a
 roll call by names with plain answers, and took "I" for an answer only after a name it already knew to
-be a call. Now a seated member's name with "I" (or another spoken form of aye) after it in the same
-sentence counts towards finding a roll call, three such members or more. Three smaller readings were
-needed for that one roll call to be decided, and each fires only there: a member's answer on a named
-bill may follow the name after a comma ("Miss Warwick, no on 1117"); a count may name its bill after
-it ("…and 1 no on 1117", where only the counts joined to the last by "and" are that bill's); and an
-aside that only repeats the bill just counted ("1117, yes.") does not end the announcement. Support: 1
-roll call in 1 meeting (12183: rows 2026-1005 and 2026-1117, 15 member votes). A patch, four parts of
-it.
+be a call. Now a seated member's name with "I" after it in the same sentence (or "eye" or "ay", the
+other ways a speech model writes "aye") counts towards finding a roll call, three such members or
+more; "yeah" does not, being too common in talk. Three smaller readings were needed for that one roll
+call to be decided, and each fires only there: a member's answer on a named bill may follow the name
+after a comma ("Miss Warwick, no on 1117"); a count may name its one bill after it ("…and 1 no on
+1117", where only the counts joined to the last by "and" are that bill's, and a run of items such as
+"on items 6.1 through 6.9" is not read so); and an aside that only repeats the bill just counted
+("1117, yes.") does not end the announcement. Support: 1 roll call in 1 meeting (12183: rows 2026-1005
+and 2026-1117, 15 member votes). A patch, four parts of it.
 
 *A count of noes already stated is not a note.* After a roll call the reader takes "a no on item 6.9"
 with no member named as a note of somebody's vote, and leaves the item, or the whole roll call,

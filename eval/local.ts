@@ -1,6 +1,10 @@
 // Score what the reader makes of the development meetings (thirty-three of them), read from files on this machine.
 //
-//   npx tsx eval/local.ts [--details] [meetingKey ...]
+//   npx tsx eval/local.ts [--details] [--write] [meetingKey ...]
+//
+// --write (with no meeting named) records the totals by council and the counts of every meeting in
+// eval/results/from-files.json, in the shape eval/run.ts writes. It is the only results file a read
+// from files makes, and it says so in itself.
 //
 // Each meeting is read with readMeeting from data/transcripts/<key>.words.json, data/agenda/<key>.json
 // and the roster in data/cities.json, the way scripts/read-meeting.ts does, and scored with
@@ -16,7 +20,7 @@
 // test: they were scored once, blind, and then opened (eval/README.md). The meetings set aside now
 // (`held` and `cross` in eval/run.ts) are not listed here, and their records are not in the repository. Nor are the nine meetings kept aside (the
 // `held` set in eval/run.ts): they are scored and never studied, so they are not for comparing changes.
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readMeeting, toExport } from "../convex/reader/index";
@@ -108,6 +112,27 @@ function main(argv: string[]): number {
   if (details) for (const one of scores) console.log(`${formatScore(one)}\n`);
   console.log("Read from files, without the second and third speech models: not the published figures.\n");
   console.log(table([...scores.map((one) => row(one.meetingKey, one)), row("total", addScores(scores))]));
+  if (argv.includes("--write")) {
+    if (asked.length > 0) {
+      console.error("--write records all the development meetings; name none.");
+      return 2;
+    }
+    const rows = cities
+      .map((city) => ({ city, of: scores.filter((one) => one.meetingKey.startsWith(`${city.slug}-`)) }))
+      .filter(({ of }) => of.length > 0)
+      .map(({ city, of }) => {
+        const total = addScores(of, city.name);
+        return { city: city.name, meetings: of.length, decisions: total.rows, found: total.found, votes: total.votes, right: total.correct, wrong: total.wrong, blank: total.blank, missed: total.votesNotFound, stated: total.stated, statedNotRecorded: total.statedNotRecorded };
+      });
+    const record = {
+      set: "from-files",
+      note: "The development meetings read from files by eval/local.ts, without the second and third speech models. Not the published figures, and not a test: these meetings have been studied.",
+      rows,
+      meetings: scores.map(({ rowScores: _rows, noFileRows: _noFile, ...counts }) => counts),
+    };
+    writeFileSync(resolve(root, "eval/results/from-files.json"), `${JSON.stringify(record, null, 1)}\n`);
+    console.log("\nWritten to eval/results/from-files.json");
+  }
   return 0;
 }
 

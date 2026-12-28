@@ -5,7 +5,7 @@
 // answer. Voice votes ("All in favor say aye. Aye.") have no names, and debate has names without answers.
 
 import type { Answer, Call, Exception, Member, RollCall, Word } from "./types";
-import { answerOf, isAyeOrNo, soundsLike, spokenAnswerOf } from "./answers";
+import { answerOf, isAyeOrNo, soundsLike } from "./answers";
 import { countAt, postponementResult, readAnnouncement, resultIn, type ReadAnnouncement } from "./announcement";
 import { acceptable, answerRemark, blankCall, isAnswerSentence, parseCalls, tryCall, type ParsedCall } from "./calls";
 import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evidence, type Settled } from "./count";
@@ -13,6 +13,9 @@ import { isTitle, nameIndex, type NameIndex } from "./names";
 import { readNotes, type NotesRead } from "./noted";
 import { clock, fingerprint, plain, sentenceEnd, spanOf, startsSentence, textOf, tokenize, type Tokens } from "./text";
 import { asksForTheRoll, findUnnamedRollCalls } from "./unnamed";
+
+/** How a speech model writes "aye" when it does not write "aye". */
+const WRITTEN_FOR_AYE = new Set(["i", "eye", "ay"]);
 
 /** A name followed at once by an answer, where the spelling alone identifies the member. */
 type Pair = { nameAt: number; answerAt: number; memberId: string };
@@ -37,9 +40,10 @@ function findPairs(tok: Tokens, names: NameIndex): Pair[] {
   const count = tok.words.length;
   for (let i = 1; i < count; i++) {
     // "Mr. Mosley, I.": how a speech model may write "aye" when it puts the answer in the name's own
-    // sentence. Such a word is an answer only there, straight after a seated member's name.
+    // sentence ("I", "eye", "ay"). Such a word is an answer only there, straight after a seated member's
+    // name. "Yeah" and "yep" are answers once a roll call is known, and are too common in talk to find one by.
     const plainly = answerOf(tok.words[i].w) !== null;
-    if (!plainly && spokenAnswerOf(tok.words[i].w) === null) continue;
+    if (!plainly && !WRITTEN_FOR_AYE.has(tok.plain[i])) continue;
     if (startsSentence(tok, i)) {
       if (!plainly) continue;
       // "Flynn? Aye." or "Ms. Gross? No on item 2026-1123..."

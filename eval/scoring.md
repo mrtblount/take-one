@@ -93,7 +93,9 @@ error: a clerk may leave a vote out of the record, and the count cannot tell tha
 under the wrong roll call, so each one has to be looked up. It was added on 2026-12-28, after the
 locked run, when two of Pittsburgh's four locked meetings turned out to list sixty bills that were
 only read and referred (27 of 50 and 33 of 53 bills stated) while scoring 23 of 23 and 20 of 24 rows
-found. `eval/results/locked.json` was written before the count existed and does not have it.
+found. `eval/results/locked.json` was written before the count existed and does not have it;
+`eval/results/from-files.json` has it for every development meeting, read from files
+(`npx tsx eval/local.ts --write`).
 
 ## What a difference can mean
 

@@ -5,8 +5,11 @@
 // invented. Each rule has the cases it must refuse.
 
 import { describe, expect, it } from "vitest";
+import { readAnnouncement } from "../../convex/reader/announcement";
 import { readMeeting } from "../../convex/reader/index";
 import type { AgendaLine, Member, Reading, Word } from "../../convex/reader/index";
+import { nameIndex } from "../../convex/reader/names";
+import { tokenize } from "../../convex/reader/text";
 import { answers, filesOf, votersOf } from "./helpers";
 
 const roster: Member[] = ["Adams", "Baker", "Clark", "Davis", "Evans"].map((name) => ({ id: name.toLowerCase(), name: `Pat ${name}`, lastName: name }));
@@ -149,6 +152,11 @@ describe("a roll call whose ayes the speech model wrote as “I”", () => {
     expect(votes(reading)).toHaveLength(0);
   });
 
+  it("refuses: “yeah” after a name is talk, and does not make a roll call", () => {
+    const reading = read(`${streets} Mr. Adams, yeah. Mr. Baker, yeah. Ms. Clark, yeah. Mr. Davis, yeah. Ms. Evans, yeah. The meeting is adjourned.`);
+    expect(votes(reading)).toHaveLength(0);
+  });
+
   it("refuses: “I.” by itself after a name does not make a roll call", () => {
     const reading = read(`${streets} Mr. Adams? I. Mr. Baker? I. Ms. Clark? I. Mr. Davis? I. Ms. Evans? I. The meeting is adjourned.`);
     expect(votes(reading)).toHaveLength(0);
@@ -197,6 +205,17 @@ describe("a count that names its bill after it", () => {
     expect(reading.decisions[1]).toMatchObject({ announcedAyes: 5 });
     expect(votersOf(reading.decisions[0], "no")).toEqual(["clark"]);
     expect(votersOf(reading.decisions[1], "aye")).toEqual(everyone);
+  });
+
+  it("refuses: a count on a run of items is not one item's count", () => {
+    const announced = (text: string) => readAnnouncement(tokenize(say(text)), nameIndex(roster), 0, 200)?.announcement;
+    // One item, and the words go no further with it.
+    expect(announced("4 ayes and 1 no on 847. Motion passes.")).toMatchObject({ ayes: null, noes: null, byRef: [{ ref: "847", ayes: 4, noes: 1 }], result: "passed" });
+    // A run of items: the ayes stay the count of the whole vote.
+    expect(announced("5 ayes on items 6.1 through 6.9. Motion passes.")).toMatchObject({ ayes: 5, byRef: [], result: "passed" });
+    expect(announced("5 ayes on bills 847 and 1190. Motion passes.")).toMatchObject({ ayes: 5, byRef: [] });
+    // "On all other bills" names no item.
+    expect(announced("5 ayes on all other bills. Motion passes.")).toMatchObject({ ayes: 5, byRef: [] });
   });
 
   it("refuses: two noes counted where one was stated", () => {

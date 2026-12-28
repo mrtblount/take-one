@@ -200,7 +200,8 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
         if (k < e && tok.plain[k] === "on") {
           k++;
           while (k < e && AFTER_ON.has(tok.plain[k])) k++;
-          const item = k < e ? itemNumber(tok.words[k].w) : null;
+          // One item, and the words go no further with it: "on items 6.1 through 6.9" is not read here.
+          const item = k < e && (tok.end[k] || tok.comma[k]) ? itemNumber(tok.words[k].w) : null;
           if (item) {
             ref = item;
             listed.push(item);
