@@ -475,6 +475,38 @@ describe("hearing again the quotes that are already up", () => {
     expect(await t.query(internal.tabs.secondHearings, {})).toMatchObject({ quotes: 4, heardAgain: 2, waiting: 2 });
   });
 
+  it("compares again what was already written, at no cost, and forgets a hearing so it is made afresh", async () => {
+    const { t, quotes, tab, stored, made } = await street(["denver-13100"], 1, true);
+    const { asked, says } = gateway(quotes);
+    says(tab("gilmore"), (printed) => printed.replace("gross", "growth"));
+    await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once });
+    expect(asked).toHaveLength(3);
+
+    // Nothing has changed in the rules, so nothing changes on the tabs.
+    expect(await t.mutation(internal.tabs.compareAgain, { meetingKey: "denver-13100" })).toEqual({ compared: 2, changed: 0, said: "2 quotes, 1 with a difference" });
+    // A tab compared under other rules is brought back to what the rules now say, from the words kept on it.
+    await t.run(async (ctx) => {
+      const row = (await ctx.db.get(tab("gilmore").tabId))!;
+      await ctx.db.patch(row._id, { remark: { ...row.remark!, heardAgain: { ...row.remark!.heardAgain!, differences: [], apart: true } } });
+    });
+    expect(await t.mutation(internal.tabs.compareAgain, { meetingKey: "denver-13100" })).toEqual({ compared: 2, changed: 1, said: "2 quotes, 1 with a difference" });
+    expect(await stored(tab("gilmore"))).toMatchObject({ differences: [{ at: 14, words: 1, heard: "growth" }], apart: false });
+    expect(asked).toHaveLength(3);
+
+    // Forgetting one hearing leaves the other, and the log says one is waiting.
+    expect(await t.mutation(internal.tabs.forgetSecondHearings, { meetingKey: "denver-13100", tabId: tab("gilmore").tabId })).toEqual({ forgotten: 1, said: "1 of 2 quotes, 0 with a difference" });
+    expect(await stored(tab("gilmore"))).toBeUndefined();
+    expect(await stored(tab("sawyer"))).toBeDefined();
+    expect((await t.run((ctx) => ctx.db.get(tab("gilmore").tabId)))?.remark?.text).toBe(SAID[0].gilmore);
+    // Forgetting them all takes the line out of the log, and the next run hears both again.
+    expect(await t.mutation(internal.tabs.forgetSecondHearings, { meetingKey: "denver-13100" })).toEqual({ forgotten: 1, said: null });
+    expect((await made()).map((step) => step.step)).not.toContain("hearing again");
+    asked.length = 0;
+    expect(await t.action(internal.assemblyai.listenAgainToQuotes, { meetingKeys: ["denver-13100"], ...once })).toMatchObject({ heard: 2, differ: 1 });
+    expect(asked).toHaveLength(3);
+    expect((await made()).filter((step) => step.step === "hearing again")).toHaveLength(1);
+  });
+
   it("leaves alone a meeting that is still going up, and words that were written again since", async () => {
     const { t, quotes, tab, stored } = await street();
     const { asked } = gateway(quotes);

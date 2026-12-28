@@ -326,10 +326,6 @@ export const keepSecondHearings = internalMutation({
 async function logSecondHearings({ db }: Pick<AppCtx<DataModel>, "db">, meetingId: Id<"meetings">, ms: number): Promise<string | null> {
   const quoted = await quotesOf(db, meetingId);
   const heard = quoted.filter((tab) => tab.remark.heardAgain);
-  if (heard.length === 0) return null;
-  const differ = heard.filter((tab) => differs(tab.remark.heardAgain!)).length;
-  const quotes = `${quoted.length} quote${quoted.length === 1 ? "" : "s"}`;
-  const detail = `${heard.length === quoted.length ? quotes : `${heard.length} of ${quotes}`}, ${differ} with a difference`;
   // The steps of the run that put this meeting up: every row since it last began to listen.
   const latest = await db
     .query("runs")
@@ -337,10 +333,75 @@ async function logSecondHearings({ db }: Pick<AppCtx<DataModel>, "db">, meetingI
     .order("desc")
     .take(12);
   const line = latest.slice(0, latest.findIndex((run) => run.step === "listening") + 1).find((run) => run.step === HEARING_AGAIN);
+  if (heard.length === 0) {
+    // No quote has a second hearing (any more), so the log does not speak of one.
+    if (line) await db.delete("runs", line._id);
+    return null;
+  }
+  const differ = heard.filter((tab) => differs(tab.remark.heardAgain!)).length;
+  const quotes = `${quoted.length} quote${quoted.length === 1 ? "" : "s"}`;
+  const detail = `${heard.length === quoted.length ? quotes : `${heard.length} of ${quotes}`}, ${differ} with a difference`;
   if (line) await db.patch("runs", line._id, { detail, ms: (line.ms ?? 0) + ms });
   else await db.insert("runs", { meetingId, step: HEARING_AGAIN, status: "done", startedAt: Date.now(), ms, detail });
   return detail;
 }
+
+/**
+ * Compares again what a second model already wrote for a meeting's quotes, without asking it for
+ * anything: for when the rules in quotes.ts change. What the model wrote is kept on each tab, so the
+ * comparison can be made afresh at no cost. Returns how many quotes were compared and how many came
+ * out differently from before.
+ */
+export const compareAgain = internalMutation({
+  args: { meetingKey: v.string() },
+  handler: async (ctx, { meetingKey }): Promise<{ compared: number; changed: number; said: string | null }> => {
+    const meeting = await ctx.db
+      .query("meetings")
+      .withIndex("by_key", (q) => q.eq("key", meetingKey))
+      .unique();
+    if (!meeting || meeting.status !== "posted") return { compared: 0, changed: 0, said: null };
+    let compared = 0;
+    let changed = 0;
+    for (const tab of await quotesOf(ctx.db, meeting._id)) {
+      const second = tab.remark.heardAgain;
+      if (!second) continue;
+      compared++;
+      const now = secondHearing(tab.remark.words.map((word) => word.w), second.listens);
+      const asBefore =
+        now.apart === second.apart &&
+        now.differences.length === second.differences.length &&
+        now.differences.every((one, i) => one.at === second.differences[i].at && one.words === second.differences[i].words && one.heard === second.differences[i].heard);
+      if (asBefore) continue;
+      await ctx.db.patch("tabs", tab._id, { remark: { ...tab.remark, heardAgain: { ...second, ...now } } });
+      changed++;
+    }
+    return { compared, changed, said: await logSecondHearings(ctx, meeting._id, 0) };
+  },
+});
+
+/**
+ * Forgets the second hearing of a meeting's quotes, so that listenAgainToQuotes hears them afresh:
+ * for when a listener turns out to have been the wrong one to ask. Give a tab's id to forget only
+ * that one. The printed words are not touched. Returns how many were forgotten.
+ */
+export const forgetSecondHearings = internalMutation({
+  args: { meetingKey: v.string(), tabId: v.optional(v.id("tabs")) },
+  handler: async (ctx, { meetingKey, tabId }): Promise<{ forgotten: number; said: string | null }> => {
+    const meeting = await ctx.db
+      .query("meetings")
+      .withIndex("by_key", (q) => q.eq("key", meetingKey))
+      .unique();
+    if (!meeting || meeting.status !== "posted") return { forgotten: 0, said: null };
+    let forgotten = 0;
+    for (const tab of await quotesOf(ctx.db, meeting._id)) {
+      if (!tab.remark.heardAgain || (tabId !== undefined && tab._id !== tabId)) continue;
+      const { heardAgain: _forgotten, ...remark } = tab.remark;
+      await ctx.db.patch("tabs", tab._id, { remark });
+      forgotten++;
+    }
+    return { forgotten, said: await logSecondHearings(ctx, meeting._id, 0) };
+  },
+});
 
 /**
  * Where the second hearing stands, for whoever runs it by hand: for each meeting that is up and prints

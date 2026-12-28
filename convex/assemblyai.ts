@@ -165,10 +165,13 @@ export const listenAgainTo = internalAction({
 /** How many quotes are heard at a time, and the wait before the next few, so that a long list never reaches the gateway all at once. */
 const QUOTES_AT_ONCE = 3;
 const PAUSE_MS = 1000;
-/** The most quotes one run of the action hears, to finish well inside the time an action is given. The rest go to the next run. */
-const QUOTES_A_RUN = 30;
-/** A listener that has not answered in this long is not waited for. */
-const PATIENCE_MS = 60_000;
+/**
+ * The most quotes one run of the action hears. The rest go to the next run. Eight lots of three, each
+ * heard at most twice, finish inside the ten minutes an action is given even if every answer is slow.
+ */
+const QUOTES_A_RUN = 24;
+/** A listener that has not answered in this long is not waited for. A quote is under thirty seconds, and is usually heard in two or three. */
+const PATIENCE_MS = 30_000;
 
 /** What one run of listenAgainToQuotes did. */
 type QuotesHeard = {
