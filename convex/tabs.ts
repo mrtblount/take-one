@@ -422,7 +422,7 @@ export const secondHearings = internalQuery({
           .withIndex("by_status_date", (q) => q.eq("status", "posted"))
           .order("desc")
           .take(40);
-    type Found = { tab: Id<"tabs">; member: string; model: string; apart: boolean; differences: { printed: string; heard: string }[] };
+    type Found = { tab: Id<"tabs">; member: string; model: string; apart: boolean; differences: { printed: string; heard: string }[]; printed: string; wrote: string[] };
     const rows: { meeting: string; quotes: number; heardAgain: number; waiting: number; differ: number; found: Found[] }[] = [];
     for (const meeting of meetings) {
       const quoted = meeting.status === "posted" ? await quotesOf(ctx.db, meeting._id) : [];
@@ -444,6 +444,9 @@ export const secondHearings = internalQuery({
               .join(" "),
             heard,
           })),
+          // Both hearings in full, to read side by side: the printed words, and what the second model wrote each time.
+          printed: tab.remark.text,
+          wrote: second.listens,
         });
       }
       const heardAgain = quoted.filter((tab) => tab.remark.heardAgain).length;

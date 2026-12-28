@@ -434,7 +434,13 @@ describe("hearing again the quotes that are already up", () => {
     expect(status).toMatchObject({ quotes: 8, heardAgain: 8, waiting: 0, differ: 2 });
     expect(status.meetings.find((meeting) => meeting.meeting === "denver-13112")).toMatchObject({
       quotes: 4, heardAgain: 4, waiting: 0, differ: 1,
-      found: [{ tab: tab("sawyer", "denver-13112", 1).tabId, member: "Sawyer", model: SCRIBE, apart: false, differences: [{ printed: "voters", heard: "motors" }] }],
+      found: [
+        {
+          tab: tab("sawyer", "denver-13112", 1).tabId, member: "Sawyer", model: SCRIBE, apart: false, differences: [{ printed: "voters", heard: "motors" }],
+          // Both hearings in full, to read side by side. It was heard twice because it differed.
+          printed: SAID[1].sawyer, wrote: [SAID[1].sawyer.replace("voters", "motors"), SAID[1].sawyer.replace("voters", "motors")],
+        },
+      ],
     });
     expect(await t.query(internal.tabs.secondHearings, { meetingKey: "denver-13100" })).toMatchObject({ quotes: 4, heardAgain: 4, meetings: [{ meeting: "denver-13100" }] });
     for (const key of KEYS) {
