@@ -1104,7 +1104,7 @@ to damage).
    nothing else in the meeting names that item. An item taken out of a block is named where it is
    taken out: when it is called out, postponed, or voted by itself. This reverses a refusal of
    03:38 ("one word is enough: 'and hallelujah 0370' may as well be 'and not 0370'"), and it is the
-   first thing to review. Without it the table above reads 4,820 rows lost in place of 1,029, with
+   first thing to review. Without it the table above reads 4,698 rows lost in place of 1,029, with
    the same wrong votes and misplaced items: change 2 alone costs rows on short lists, which this
    gives back.
 7. *Three headings close together are a batch only when they name three different items.* "Council
