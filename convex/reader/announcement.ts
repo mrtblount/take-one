@@ -33,7 +33,7 @@ export function countAt(tok: Tokens, i: number, limit: number): { label: CountLa
   return null;
 }
 
-const PASS_WORDS = new Set(["passes", "passed", "pass", "carries", "carried", "adopted", "approved", "published", "amended", "introduced"]);
+const PASS_WORDS = new Set(["passes", "passed", "pass", "passing", "carries", "carried", "adopted", "approved", "published", "amended", "introduced"]);
 const FAIL_WORDS = new Set(["fails", "failed", "fail", "defeated", "lost", "rejected", "denied"]);
 /** Words that may sit between "has" and the result word. */
 const RESULT_LEAD = new Set(["has", "have", "had", "is", "are", "was", "be", "been", "not", "ordered", "do", "does", "may", "motion", "now"]);
@@ -50,6 +50,8 @@ export function resultIn(tok: Tokens, from: number, to: number): { result: "pass
     // "pass" counts only as "do pass" or "does not pass"; "introduced" only as "may be introduced".
     if (word === "pass" && !(i > from && ["do", "does", "not", "shall"].includes(tok.plain[i - 1]))) continue;
     if (word === "introduced" && !(i > from && tok.plain[i - 1] === "be")) continue;
+    // "passing" counts only as "passing with": "the consent calendar passing with a vote of 7 ayes".
+    if (word === "passing" && !(i + 1 < to && tok.plain[i + 1] === "with")) continue;
     if (word === "lost" && !(i > from && ["is", "has", "motion"].includes(tok.plain[i - 1]))) continue;
     let start = i;
     let negated = false;

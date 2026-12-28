@@ -2,7 +2,7 @@
 
 import type { AgendaLine, Decision, DecisionsExport, Member, Reading, RollCall, Word } from "./types";
 import { indexAgenda, type AgendaIndex } from "./agenda";
-import { buildDecisions } from "./decide";
+import { buildDecisions, partialNoteRefusals } from "./decide";
 import { linkRollCall, newLinkState, rememberLink, traceAgenda, type AgendaTraces, type Link } from "./link";
 import { analyse, type Analysis } from "./rollcalls";
 
@@ -40,13 +40,19 @@ export function workOn(words: Word[], roster: Member[], agenda: AgendaLine[]): M
     const found = linkRollCall(analysis.tok, index, traces, rollCall, floorStartOf(analysis.rollCalls, rollCall.index), state, why);
     // A motion that notes someone's vote in words code could not read is not decided by code: a member
     // voted differently on something, and stating everyone's vote as answered would misstate theirs.
+    // A note that names its items and not its members is carried on those items alone (decide.ts), as
+    // long as each of them is an item of this vote. Otherwise it stops the roll call like any other
+    // note that could not be read.
     const unread = (rollCall.unreadNotes ?? []).length > 0;
-    const link = unread ? null : found;
+    const refusals = found && !unread ? partialNoteRefusals(index, words, rollCall, found.items) : [];
+    const refused = unread || refusals.length > 0;
+    const link = refused ? null : found;
     links.push(link);
     rememberLink(state, found);
     if (!link) {
       unlinked.push(rollCall.index);
-      extra[rollCall.index].push(unread ? "No decisions are made from this roll call, because its motion notes a vote that could not be read." : "This roll call could not be tied to an agenda line.");
+      extra[rollCall.index].push(refused ? "No decisions are made from this roll call, because its motion notes a vote that could not be read." : "This roll call could not be tied to an agenda line.");
+      for (const reason of refusals) extra[rollCall.index].push(reason);
       for (const reason of why) extra[rollCall.index].push(reason);
       continue;
     }

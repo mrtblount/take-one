@@ -1,0 +1,71 @@
+// Score what the reader makes of the eight development meetings, read from files on this machine.
+//
+//   npx tsx eval/local.ts [--details] [meetingKey ...]
+//
+// Each meeting is read with readMeeting from data/transcripts/<key>.words.json, data/agenda/<key>.json
+// and the roster in data/cities.json, the way scripts/read-meeting.ts does, and scored with
+// scoreMeeting against the clerk's record in data/official/<key>.json. No deployment is reached.
+//
+// THESE ARE NOT THE PUBLISHED FIGURES. The deployed app also has two more speech models hear every
+// roll call again, and an answer either of them hears differently is no longer taken as heard
+// (convex/hearing.ts). A read from files does not do that, so a figure here can differ from the one
+// eval/run.ts prints for the same meeting. This script is for comparing the reader before and after a
+// change to it: the same files go in both times, so any difference in the table is the change.
+//
+// Only development meetings are read. The locked meetings (eval/README.md) are not listed here, and
+// their records are in a folder this script never opens.
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { readMeeting, toExport } from "../convex/reader/index";
+import type { AgendaLine, Word } from "../convex/reader/types";
+import { addScores, formatScore, scoreMeeting, type City, type MeetingScore, type OfficialSnapshot } from "./score";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+/** The four the reader was shaped on, then the four it first met in the rehearsal of 2026-12-27. */
+const DEVELOPMENT = ["denver-13100", "denver-13112", "pittsburgh-12187", "oakland-9622", "pittsburgh-12200", "pittsburgh-12150", "oakland-9632", "oakland-9636"];
+
+function json<T>(...parts: string[]): T {
+  return JSON.parse(readFileSync(resolve(root, ...parts), "utf8")) as T;
+}
+
+function score(key: string, cities: City[]): MeetingScore {
+  const city = cities.find((candidate) => key.startsWith(`${candidate.slug}-`));
+  if (!city) throw new Error(`No city in data/cities.json matches ${key}.`);
+  const { words } = json<{ words: Word[] }>("data/transcripts", `${key}.words.json`);
+  const { lines } = json<{ lines: AgendaLine[] }>("data/agenda", `${key}.json`);
+  const official = json<OfficialSnapshot>("data/official", `${key}.json`);
+  return scoreMeeting(toExport(key, readMeeting(words, city.members, lines)), official, cities);
+}
+
+const COLUMNS = ["meeting", "rows found", "results right", "results wrong", "member votes right", "wrong", "blank", "votes in rows not found"];
+
+function row(name: string, of: MeetingScore): string[] {
+  return [name, `${of.found} of ${of.rows}`, `${of.resultCorrect} of ${of.resultRows}`, String(of.resultWrong), `${of.correct} of ${of.votes}`, String(of.wrong), String(of.blank), String(of.votesNotFound)];
+}
+
+function table(rows: string[][]): string {
+  const widths = COLUMNS.map((heading, column) => Math.max(heading.length, ...rows.map((cells) => cells[column].length)));
+  const line = (cells: string[]) => cells.map((cell, column) => (column === 0 ? cell.padEnd(widths[column]) : cell.padStart(widths[column]))).join("   ");
+  return [line(COLUMNS), widths.map((width) => "-".repeat(width)).join("   "), ...rows.map(line)].join("\n");
+}
+
+function main(argv: string[]): number {
+  const details = argv.includes("--details");
+  const asked = argv.filter((arg) => !arg.startsWith("--"));
+  const unknown = asked.filter((key) => !DEVELOPMENT.includes(key));
+  if (unknown.length > 0) {
+    console.error(`Not a development meeting: ${unknown.join(", ")}. This script reads only ${DEVELOPMENT.join(", ")}.`);
+    return 2;
+  }
+  const keys = asked.length > 0 ? DEVELOPMENT.filter((key) => asked.includes(key)) : DEVELOPMENT;
+  const cities = json<City[]>("data/cities.json");
+  const scores = keys.map((key) => score(key, cities));
+  if (details) for (const one of scores) console.log(`${formatScore(one)}\n`);
+  console.log("Read from files, without the second and third speech models: not the published figures.\n");
+  console.log(table([...scores.map((one) => row(one.meetingKey, one)), row("total", addScores(scores))]));
+  return 0;
+}
+
+process.exitCode = main(process.argv.slice(2));
