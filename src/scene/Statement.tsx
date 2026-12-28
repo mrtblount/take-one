@@ -33,8 +33,7 @@ export function Statement({ meeting, city, flyers, held = 0, busy }: Props) {
             </b>{" "}
             <span className="unless-small">Each flyer is one. </span>
             Each tab <span className="unless-small">on it </span>
-            is one member&rsquo;s vote. Tear a tab to hear them.{" "}
-            <NotesSwitch />
+            is one member&rsquo;s vote. Tear a tab to hear them. <NotesSwitch />
           </>
         )}
       </p>
