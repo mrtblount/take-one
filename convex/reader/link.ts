@@ -134,7 +134,7 @@ function findBlockList(
   index: AgendaIndex,
   from: number,
   to: number,
-): { items: { lineId: string; at: number }[]; from: number; to: number; unknown: string[]; outOfOrder: string[]; cutShort: { words: string; numbers: number } | null } | null {
+): { items: { lineId: string; at: number }[]; from: number; to: number; unknown: string[]; outOfOrder: string[]; cutShort: { words: string; numbers: number } | null; announced: boolean } | null {
   // `piece`: one or two digits standing alone inside the list. A speech model sometimes writes a file
   // number as two of them ("14, 14," for 1414), and sometimes leaves a stray one behind ("1380, 13, and 1370").
   type Token = { at: number; digits: string; piece: boolean };
@@ -302,7 +302,51 @@ function findBlockList(
     while (until < to && until - stoppedAt < 4 && !/\d/.test(tok.words[until].w)) until++;
     if (numbers > 0) cutShort = { words: textOf(tok.words, stoppedAt, Math.max(until, stoppedAt + 1)), numbers };
   }
-  return { items, from: runs[chosenAt].numbers[0].at, to: lastAt + 1, unknown, outOfOrder, cutShort };
+  return { items, from: runs[chosenAt].numbers[0].at, to: lastAt + 1, unknown, outOfOrder, cutShort, announced: cue >= 0 };
+}
+
+/**
+ * What a block motion is on besides the numbers that could be read in its list.
+ *
+ * A block vote passes a part of the agenda in one roll call, less what the meeting took out of it:
+ * every item taken out is named, by the chair who recaps what was called out, by the member who
+ * postpones it, by the roll call it gets of its own. So an item of that part which nothing in the
+ * whole meeting names by number, outside the motion itself, was not taken out. When the list as it
+ * could be read holds the rest of the part, such an item is in the block too: its number was lost in
+ * the reading or the writing down ("1779, 1784" where the agenda has 1771 between them), or stands
+ * after words the list was not read past ("and hallelujah 1730").
+ *
+ * A part of the agenda is what stands under one of its main headings: the headings written in
+ * capitals where the agenda has such, otherwise every heading.
+ *
+ * Refused, and nothing is added: the motion has a word that says no after its list ("but not 0395");
+ * the list holds fewer than three of a part's items, or less than three quarters of what the part has
+ * left once the items named elsewhere are set aside; an item named by number anywhere else in the
+ * meeting, whatever is said of it there.
+ */
+function restOfTheBlock(tok: Tokens, index: AgendaIndex, refs: Ref[], listed: string[], listFrom: number, listTo: number, motionTo: number): string[] {
+  for (let i = listTo; i < motionTo; i++) if (SAYS_NO.has(tok.plain[i])) return [];
+  const capitals = (candidate: AgendaLine) => !candidate.fileNumber && /[A-Z]{3}/.test(candidate.title) && !/[a-z]/.test(candidate.title);
+  const hasCapitals = index.lines.some(capitals);
+  const opensPart = (candidate: AgendaLine) => (hasCapitals ? capitals(candidate) : !candidate.fileNumber);
+  // Named by number anywhere in the meeting outside this motion.
+  const named = new Set<string>();
+  for (const ref of refs) if (ref.at < listFrom || ref.at >= motionTo) for (const lineId of ref.lineIds) named.add(lineId);
+  const inList = new Set(listed);
+  const rest: string[] = [];
+  let part: AgendaLine[] = [];
+  const closePart = () => {
+    const held = part.filter((candidate) => inList.has(candidate.id));
+    const left = part.filter((candidate) => !inList.has(candidate.id) && !named.has(candidate.id));
+    if (held.length >= 3 && left.length > 0 && held.length >= 3 * left.length) for (const candidate of left) rest.push(candidate.id);
+    part = [];
+  };
+  for (const candidate of index.lines) {
+    if (opensPart(candidate)) closePart();
+    else if (candidate.fileNumber) part.push(candidate);
+  }
+  closePart();
+  return rest;
 }
 
 /** Items the motion leaves out: "approve the consent calendar except item 6.12". Returns the lines and where they are named. */
@@ -734,6 +778,25 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       if (block.cutShort) {
         notes.push(
           `The list of items was read as far as “${block.cutShort.words}…”. ${block.cutShort.numbers === 1 ? "One more number that is on the agenda follows those words and is" : `${block.cutShort.numbers} more numbers that are on the agenda follow those words and are`} not listed: the words may take ${block.cutShort.numbers === 1 ? "it" : "them"} out of the motion.`,
+        );
+      }
+      // The rest of the part of the agenda the list covers, when nothing in the meeting names it apart.
+      const rest = block.announced
+        ? restOfTheBlock(
+            tok,
+            index,
+            traces.refs,
+            block.items.map((entry) => entry.lineId),
+            block.from,
+            block.to,
+            lead.to,
+          )
+        : [];
+      if (rest.length > 0) {
+        add(rest, "section", spanOf(words, block.from, block.to));
+        const files = rest.map((lineId) => line(lineId)?.fileNumber ?? lineId).join(", ");
+        notes.push(
+          `${files} ${rest.length === 1 ? "is" : "are"} not in the list of items as it could be read. ${rest.length === 1 ? "It stands" : "They stand"} in a part of the agenda that the list covers, and nothing in the meeting names ${rest.length === 1 ? "it" : "them"} apart from this motion, so ${rest.length === 1 ? "it is" : "they are"} taken as part of the block.`,
         );
       }
       const start = tok.sentStart[block.from];

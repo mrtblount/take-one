@@ -255,15 +255,18 @@ describe.skipIf(!haveDenverLocked)("Denver's meetings of the locked test, opened
     expect(blockOf(reading)).toHaveLength(43);
   });
 
-  it("denver-13094: something said aside in the middle of the list", () => {
+  it("denver-13094: something said aside in the middle of the list, and two items the list does not hold", () => {
     const { reading, score } = load("denver-13094");
-    expect(counts(score)).toEqual({ rows: 32, found: 30, resultCorrect: 30, resultWrong: 0, resultNone: 0, votes: 416, correct: 389, wrong: 0, blank: 1, votesNotFound: 26 });
+    expect(counts(score)).toEqual({ rows: 32, found: 32, resultCorrect: 32, resultWrong: 0, resultNone: 0, votes: 416, correct: 415, wrong: 0, blank: 1, votesNotFound: 0 });
     // "... 1798, 1741. See back of page. 1728, 1727, 1729, and hallelujah 1730.": the list goes on past
     // the sentence said aside, and ends at "hallelujah", a word in the sentence the numbers are in.
-    expect(blockOf(reading)).toHaveLength(23);
+    const block = reading.decisions.find((decision) => decision.items.some((item) => item.how === "block-list"));
+    expect(block?.items.filter((item) => item.how === "block-list")).toHaveLength(23);
     expect(blockOf(reading)).toContain("26-1729");
-    // 26-1771 is not in the list as transcribed; 26-1730 follows "hallelujah".
-    expect(notFound(score).sort()).toEqual(["26-1730", "26-1771"]);
+    // 26-1771 is not in the list as transcribed, and 26-1730 follows "hallelujah". Both stand in parts
+    // of the agenda the list covers, and nothing in the meeting names either apart from the motion.
+    expect(block?.items.filter((item) => item.how === "section").map((item) => item.fileNumber)).toEqual(["26-1771", "26-1730"]);
+    expect(notFound(score)).toEqual([]);
   });
 });
 

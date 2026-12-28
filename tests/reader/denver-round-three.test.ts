@@ -40,14 +40,16 @@ const calls = (called: string[] = names, said: Record<string, string> = {}) => c
 // long enough to stand clear of the roll call; here it is short, so these words do that.
 const reminder =
   "Thank you. Council members, remember that this is a block vote and you will need to vote aye. Otherwise this is your last chance to call something out for a separate vote, and I see nobody in the queue, so we will go ahead. Thank you, Council Member Greer, for reading all of that into the record for us tonight.";
-const block = (list: string): Reading =>
+/** A block motion with `list` read into it. `before` is said earlier in the meeting, `after` once the block has passed. */
+const block = (list: string, before = "", after = ""): Reading =>
   readMeeting(
     say(
-      `${opening} I move that the resolutions be adopted and the bills on final consideration do pass in a block for the following items: Series 31, ${list} ${reminder} It has been moved and seconded. Madam Secretary, roll call. ${calls()} 7 ayes. 7 ayes. The resolutions have been adopted and the bills do pass.`,
+      `${opening} ${before} I move that the resolutions be adopted and the bills on final consideration do pass in a block for the following items: Series 31, ${list} ${reminder} It has been moved and seconded. Madam Secretary, roll call. ${calls()} 7 ayes. 7 ayes. The resolutions have been adopted and the bills do pass. ${after}`,
     ),
     roster,
     agenda,
   );
+const postponed = (file: string) => `Council Resolution ${file} has been called out for a postponement by Council Member Greer. No motion is required. Council Resolution ${file} has been postponed to Monday, March 3rd. Madam Secretary, please put the next item on our screens.`;
 const notes = (reading: Reading) => reading.rollCalls.flatMap((rollCall) => rollCall.problems);
 
 describe("a list read into a block motion, past what the reader of it says besides the numbers", () => {
@@ -68,8 +70,9 @@ describe("a list read into a block motion, past what the reader of it says besid
   });
 
   it("leaves out a number that steps out of the agenda's order, says so, and keeps the rest", () => {
-    // 0395 stands after 0415 on the agenda; said between 0413 and 0414 it was misheard.
-    const reading = block("0412, 0413, 0395, 0414, 0415, 0396, 0335 and 0370.");
+    // 0395 stands after 0415 on the agenda; said between 0413 and 0414 it was misheard. The item it
+    // names was postponed earlier in the meeting, so nothing else puts it in the block.
+    const reading = block("0412, 0413, 0395, 0414, 0415, 0396, 0335 and 0370.", postponed("31-0395"));
     expect(filesOf(reading.decisions[0])).toEqual(["31-0412", "31-0413", "31-0414", "31-0415", "31-0396", "31-0335", "31-0370"]);
     expect(notes(reading).some((note) => note.includes("31-0395 was read in the list of items out of the agenda's order"))).toBe(true);
   });
@@ -108,6 +111,43 @@ describe("a list read into a block motion, past what the reader of it says besid
     const reading = readMeeting(say(text), roster, agenda);
     // With nothing to mark the list off, the last unbroken run of four is the list.
     expect(filesOf(reading.decisions[0])).toEqual(["31-0395", "31-0396", "31-0335", "31-0370"]);
+  });
+});
+
+describe("an item of the block's part of the agenda that the list, as it could be read, does not hold", () => {
+  const inBlock = (reading: Reading) => reading.decisions[0].items.map((entry) => `${entry.fileNumber} ${entry.how}`);
+
+  it("is in the block when the list holds the rest of that part and nothing in the meeting names the item apart", () => {
+    // "1779, 1784" where the agenda has 1771 between them: here 0414 is the number lost.
+    const reading = block("0412, 0413, 0415, 0395, 0396, 0335 and 0370.");
+    expect(reading.decisions).toHaveLength(1);
+    expect(inBlock(reading)).toContain("31-0414 section");
+    expect(inBlock(reading).filter((entry) => entry.endsWith("block-list"))).toHaveLength(7);
+    expect(notes(reading).some((note) => note.includes("31-0414 is not in the list of items as it could be read") && note.includes("taken as part of the block"))).toBe(true);
+  });
+
+  it("refuses: an item the meeting names by number anywhere else, before the block or after it", () => {
+    // Postponed before the block, with no roll call: the list leaves it out on purpose.
+    expect(filesOf(block("0412, 0413, 0415, 0395, 0396, 0335 and 0370.", postponed("31-0414")).decisions[0])).not.toContain("31-0414");
+    // Taken up after the block: whatever is done with it there, it was not in the block.
+    const later = block("0412, 0413, 0415, 0395, 0396, 0335 and 0370.", "", "Madam Secretary, please put Council Resolution 31-0414 on our screens. Council Member Greer, your comments.");
+    expect(filesOf(later.decisions[0])).not.toContain("31-0414");
+  });
+
+  it("refuses: a word that says no in the motion after its list", () => {
+    expect(filesOf(block("0412, 0413, 0415, 0395, 0396, 0335 and 0370, but nothing else on that page.").decisions[0])).not.toContain("31-0414");
+  });
+
+  it("refuses: a part of the agenda the list holds too little of", () => {
+    // Three of the six resolutions, and three left: the list does not hold the rest of the part.
+    expect(filesOf(block("0412, 0413, 0414, 0335 and 0370.").decisions[0])).toEqual(["31-0412", "31-0413", "31-0414", "31-0335", "31-0370"]);
+    // One of the two bills: fewer than three items of that part are in the list.
+    expect(filesOf(block("0412, 0413, 0414, 0415, 0395, 0396 and 0335.").decisions[0])).not.toContain("31-0370");
+  });
+
+  it("refuses: a motion that does not say where its list begins", () => {
+    const text = `${opening} I move that the resolutions be adopted in a block: Series 31, 0412, 0413, 0415, 0395, 0396, 0335 and 0370. ${reminder} It has been moved and seconded. Madam Secretary, roll call. ${calls()} 7 ayes. 7 ayes. The resolutions have been adopted.`;
+    expect(filesOf(readMeeting(say(text), roster, agenda).decisions[0])).not.toContain("31-0414");
   });
 });
 
