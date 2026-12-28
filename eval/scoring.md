@@ -22,8 +22,10 @@ member. A vote can be blank.
 - A member is matched to the roster by name. Stray spaces are ignored (the clerk writes "Ken Houston "
   and "Kevin  Jenkins"), and so are accents and capitals. If the full name does not match, the
   surname is used when exactly one seated member has it.
-- Vote values are read as: Aye, Yes, In favor = aye. No, Nay, Opposed = no. Absent and Excused are
-  one kind. Abstain, Abstained and Recused are one kind.
+- Vote values are read as: Aye, Yes, In favor = aye. No, Nay, Opposed = no. Absent, Excused and Out
+  of Room are one kind. Abstain, Abstained and Recused are one kind. ("Out of Room" is Pittsburgh's
+  word for a member who was not there for one vote. It was added on 2026-12-28, before the locked
+  run, after a development meeting showed it: see the note of that date in `eval/README.md`.)
 - A person in the clerk's roll who is not on the roster, or a vote value that is none of the above,
   cannot be scored as right. It is counted as a blank.
 

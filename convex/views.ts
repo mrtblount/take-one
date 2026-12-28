@@ -47,7 +47,11 @@ export const tabView = v.object({
   // How the vote was settled. "heard": the member's answer right after their name. "count": the answer was
   // unclear and only this vote makes the clerk's announced count. "exception": the member (or the clerk for
   // them) said they vote differently on this item. "not-called": the clerk did not call them, so they were away.
-  settledBy: v.union(v.literal("heard"), v.literal("count"), v.literal("exception"), v.literal("not-called"), v.null()),
+  // "not-called-again": the clerk called them, no answer came, the announced count is complete without them,
+  // and the clerk did not call them in any later roll call, so they were away for this one.
+  settledBy: v.union(v.literal("heard"), v.literal("count"), v.literal("exception"), v.literal("not-called"), v.literal("not-called-again"), v.null()),
+  // For "not-called-again": the reader's reason in its own words. The page says it with the member's name.
+  settledWhy: v.optional(v.string()),
   // The audio for this tab: the member's remark (when there is one), a short gap, then their roll-call answer.
   clipUrl: v.union(v.string(), v.null()),
   clipMs: v.number(),

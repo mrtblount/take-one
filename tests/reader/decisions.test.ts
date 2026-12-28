@@ -61,8 +61,16 @@ describe("linking a roll call to the agenda", () => {
     expect(filesOf(proclamation)).toEqual(["26-1941"]);
     expect(suspend).toMatchObject({ kind: "together", motion: "procedural", result: "passed" });
     expect(filesOf(suspend)).toEqual(["26-1942", "26-1943"]);
-    expect(votersOf(suspend, "absent")).toEqual(["hinds"]);
-    expect(suspend.votes.find((vote) => vote.memberId === "hinds")?.settledBy).toBe("not-called");
+    // Hinds is called in neither roll call of this excerpt, and nothing in it says he is away. The
+    // reader used to print him absent in the second because his name was missing from the first; a
+    // name that is not heard is not a member who is gone. In the whole meeting he is called at the
+    // opening roll call and does not answer, and there the reader still has him absent
+    // (tests/reader/meetings.test.ts).
+    expect(votersOf(suspend, "absent")).toEqual([]);
+    for (const decision of [proclamation, suspend]) {
+      expect(decision.votes.find((vote) => vote.memberId === "hinds")).toMatchObject({ vote: null, settledBy: null });
+      expect(decision.votes.find((vote) => vote.memberId === "hinds")?.blankReason).toContain("was not heard in any roll call of this meeting");
+    }
   });
 
   it("follows Oakland's hearings: opened by one roll call, decided by the next, and leaves one unlinked", () => {
@@ -149,23 +157,33 @@ describe("declining to say", () => {
     expect(first.tally).toMatchObject({ ayes: 7, noes: 6, blank: 0 });
     for (const decision of [second, third]) {
       expect(decision).toMatchObject({ motion: "amendment", result: "failed", resultWords: "has not been amended", announcedNoes: 7 });
-      // 7 nays were announced and 6 were heard. One of the seven members heard as "Aye" voted nay; the words do not say which.
-      expect(votersOf(decision, null)).toEqual(["alvidrez", "gonzales-gutierrez", "hinds", "lewis", "mejia", "torres", "watson"]);
-      expect(votersOf(decision, "no")).toEqual(["flynn", "gilmore", "kashmann", "romero-campbell", "sandoval", "sawyer"]);
+      // 7 nays were announced and 5 were heard clearly. Flynn's answer is written "May." and seven members were
+      // heard as "Aye": at least one of those was a nay, and the words do not say which. "May." may be one of the
+      // two missing nays, or not: with the count already against what was heard, it is not stated either.
+      // (In the third roll call Flynn's "Nay." is written as such, and stands.)
+      const flynn = decision === second ? ["flynn"] : [];
+      expect(votersOf(decision, null)).toEqual(["alvidrez", ...flynn, "gonzales-gutierrez", "hinds", "lewis", "mejia", "torres", "watson"]);
+      expect(votersOf(decision, "no")).toEqual([...(decision === second ? [] : ["flynn"]), "gilmore", "kashmann", "romero-campbell", "sandoval", "sawyer"]);
       expect(votersOf(decision, "aye")).toEqual([]);
       expect(decision.checks).toEqual({ everyoneAccountedFor: true, matchesAnnouncement: false });
     }
     const torres = second.votes.find((vote) => vote.memberId === "torres");
     expect(torres?.blankReason).toMatch(/^The transcript has “Aye”, but the clerk announced 7 noes and only 6 can be accounted for, so at least one answer was misheard\. Listen at \d:\d\d:\d\d\.$/);
-    expect(second.votes.find((vote) => vote.memberId === "flynn")).toMatchObject({ vote: "no", settledBy: "count", heard: "May" });
+    expect(second.votes.find((vote) => vote.memberId === "flynn")).toMatchObject({ vote: null, settledBy: null, heard: "May" });
   });
 
   it("blanks two members when one aye is missing and either could be it", () => {
     const { reading } = read("denver-13100-late");
     const [proclamation, hearing, bill] = reading.decisions;
-    // Hinds is called, nothing is heard, and 12 ayes are complete without him: not an aye, but nay or absent is unknown.
-    expect(votersOf(proclamation, null)).toEqual(["hinds"]);
-    expect(proclamation.votes.find((vote) => vote.memberId === "hinds")?.blankReason).toContain("No answer could be heard");
+    // Hinds is called, nothing is heard, and 12 ayes are complete without him. That alone left him
+    // blank: not an aye, but nay or absent was unknown. The clerk then calls him in neither of the two
+    // roll calls that follow, so she took him as gone at that unanswered call: he is absent, and the
+    // tab is given the reason. (A long wait after his name is still no reason at all.)
+    expect(votersOf(proclamation, null)).toEqual([]);
+    const hinds = proclamation.votes.find((vote) => vote.memberId === "hinds");
+    expect(hinds).toMatchObject({ vote: "absent", settledBy: "not-called-again", blankReason: null });
+    expect(hinds?.settledWhy).toContain("no answer came");
+    expect(hinds?.settledWhy).toContain("did not call them again");
     expect(hearing.kind).toBe("together");
     expect(filesOf(hearing)).toEqual(["26-1844", "26-1845"]);
     expect(hearing.announcedAyes).toBe(11);

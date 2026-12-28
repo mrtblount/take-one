@@ -39,7 +39,7 @@ const meetingId = await convexRun("meetings:saveMeeting", {
   date: agenda.date,
   title: agenda.body.replace(/^\*\s*/, ""),
   sourceUrl: agenda.sourceUrl ?? `https://${agenda.client}.legistar.com/Calendar.aspx`,
-  // A link for a person to open. Take One does not fetch from the video host.
+  // A link for a person to open. The recording itself comes through scripts/fetch-recording.mjs.
   playerUrl: agenda.mediaId ? `https://${agenda.client}.granicus.com/player/clip/${agenda.mediaId}` : "",
   durationMs: seconds * 1000,
   agenda: agenda.lines,

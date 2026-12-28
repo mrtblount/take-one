@@ -363,6 +363,8 @@ function tabOf(heard: MemberVote | undefined, reading: Reading, decision: Decisi
     vote,
     blankReason: vote === null ? (heard.blankReason ?? "The answer could not be made out.") : null,
     settledBy: vote === null ? null : heard.settledBy,
+    // The reader's own words for a vote it settled by what the clerk did afterwards.
+    ...(vote !== null && heard.settledWhy ? { settledWhy: heard.settledWhy } : {}),
     answer,
   };
 }

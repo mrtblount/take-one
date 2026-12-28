@@ -80,7 +80,10 @@ export default defineSchema({
     order: v.number(),
     vote: v.union(vote, v.null()),
     blankReason: orNull(v.string()),
-    settledBy: v.union(literals("heard", "count", "exception", "not-called"), v.null()),
+    settledBy: v.union(literals("heard", "count", "exception", "not-called", "not-called-again"), v.null()),
+    // For "not-called-again": the reader's reason in its own words. Absent on every other tab, and on
+    // every tab stored before there was such a value.
+    settledWhy: v.optional(v.string()),
     // The roll-call moment in the recording: the clerk calls the name, the member answers.
     answer: v.union(
       v.object({ heard: v.string(), calledAs: v.string(), saidBy: literals("member", "clerk"), startMs: v.number(), atMs: v.number(), endMs: v.number() }),

@@ -82,6 +82,8 @@ const COUNT_LABELS: Record<string, "ayes" | "noes" | "abstain" | "excused" | "ab
   ayes: "ayes",
   yes: "ayes",
   yeses: "ayes",
+  // "Seven eyes.": how a speech model writes "ayes" after a number.
+  eyes: "ayes",
   yeas: "ayes",
   yea: "ayes",
   no: "noes",

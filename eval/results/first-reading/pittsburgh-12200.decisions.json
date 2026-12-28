@@ -1,0 +1,359 @@
+{
+  "decisions": [
+    {
+      "atMs": 2854315,
+      "fileNumbers": [
+        "2026-1326",
+        "2026-1328",
+        "2026-1329",
+        "2026-1330",
+        "2026-1331",
+        "2026-1332",
+        "2026-1333",
+        "2026-1334",
+        "2026-1335",
+        "2026-1336",
+        "2026-1271",
+        "2026-1272",
+        "2026-1273",
+        "2026-1274"
+      ],
+      "kind": "together",
+      "lineIds": [
+        "385911",
+        "385914",
+        "385915",
+        "385907",
+        "385917",
+        "385919",
+        "385921",
+        "385922",
+        "385923",
+        "385924",
+        "385929",
+        "385930",
+        "385931",
+        "385932"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "charland",
+          "vote": "aye"
+        },
+        {
+          "memberId": "coghill",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gross",
+          "vote": "aye"
+        },
+        {
+          "memberId": "lavelle",
+          "vote": "aye"
+        },
+        {
+          "memberId": "mosley",
+          "vote": "aye"
+        },
+        {
+          "memberId": "salinetro",
+          "vote": "aye"
+        },
+        {
+          "memberId": "strassburger",
+          "vote": "aye"
+        },
+        {
+          "memberId": "warwick",
+          "vote": "aye"
+        },
+        {
+          "memberId": "wilson",
+          "vote": "aye"
+        }
+      ]
+    },
+    {
+      "atMs": 2947448,
+      "fileNumbers": [
+        "2026-1270"
+      ],
+      "kind": "decision",
+      "lineIds": [
+        "385935"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "charland",
+          "vote": "aye"
+        },
+        {
+          "memberId": "coghill",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gross",
+          "vote": "aye"
+        },
+        {
+          "memberId": "lavelle",
+          "vote": "aye"
+        },
+        {
+          "memberId": "mosley",
+          "vote": "aye"
+        },
+        {
+          "memberId": "salinetro",
+          "vote": "aye"
+        },
+        {
+          "memberId": "strassburger",
+          "vote": "aye"
+        },
+        {
+          "memberId": "warwick",
+          "vote": "aye"
+        },
+        {
+          "memberId": "wilson",
+          "vote": "aye"
+        }
+      ]
+    },
+    {
+      "atMs": 3110693,
+      "fileNumbers": [
+        "2026-1261",
+        "2026-1262",
+        "2026-1263"
+      ],
+      "kind": "together",
+      "lineIds": [
+        "385938",
+        "385939",
+        "385940"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "charland",
+          "vote": "aye"
+        },
+        {
+          "memberId": "coghill",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gross",
+          "vote": "aye"
+        },
+        {
+          "memberId": "lavelle",
+          "vote": "aye"
+        },
+        {
+          "memberId": "mosley",
+          "vote": "aye"
+        },
+        {
+          "memberId": "salinetro",
+          "vote": "aye"
+        },
+        {
+          "memberId": "strassburger",
+          "vote": "aye"
+        },
+        {
+          "memberId": "warwick",
+          "vote": "aye"
+        },
+        {
+          "memberId": "wilson",
+          "vote": "aye"
+        }
+      ]
+    },
+    {
+      "atMs": 3353491,
+      "fileNumbers": [
+        "2026-1275",
+        "2026-1276",
+        "2026-1277",
+        "2026-1278",
+        "2026-1279",
+        "2026-1280",
+        "2026-1281",
+        "2026-1283"
+      ],
+      "kind": "together",
+      "lineIds": [
+        "385943",
+        "385944",
+        "385945",
+        "385946",
+        "385947",
+        "385948",
+        "385949",
+        "385950"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "charland",
+          "vote": "aye"
+        },
+        {
+          "memberId": "coghill",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gross",
+          "vote": "aye"
+        },
+        {
+          "memberId": "lavelle",
+          "vote": "aye"
+        },
+        {
+          "memberId": "mosley",
+          "vote": "aye"
+        },
+        {
+          "memberId": "salinetro",
+          "vote": "aye"
+        },
+        {
+          "memberId": "strassburger",
+          "vote": "aye"
+        },
+        {
+          "memberId": "warwick",
+          "vote": "aye"
+        },
+        {
+          "memberId": "wilson",
+          "vote": "aye"
+        }
+      ]
+    },
+    {
+      "atMs": 3464713,
+      "fileNumbers": [
+        "2026-1303",
+        "2026-1315"
+      ],
+      "kind": "together",
+      "lineIds": [
+        "385953",
+        "385954"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "charland",
+          "vote": "aye"
+        },
+        {
+          "memberId": "coghill",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gross",
+          "vote": "aye"
+        },
+        {
+          "memberId": "lavelle",
+          "vote": "aye"
+        },
+        {
+          "memberId": "mosley",
+          "vote": "aye"
+        },
+        {
+          "memberId": "salinetro",
+          "vote": "aye"
+        },
+        {
+          "memberId": "strassburger",
+          "vote": "aye"
+        },
+        {
+          "memberId": "warwick",
+          "vote": "aye"
+        },
+        {
+          "memberId": "wilson",
+          "vote": "aye"
+        }
+      ]
+    },
+    {
+      "atMs": 3620434,
+      "fileNumbers": [
+        "2026-1219",
+        "2026-1266",
+        "2026-1267",
+        "2026-1268",
+        "2026-1269"
+      ],
+      "kind": "together",
+      "lineIds": [
+        "385958",
+        "385959",
+        "385960",
+        "385961",
+        "385962"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "charland",
+          "vote": "aye"
+        },
+        {
+          "memberId": "coghill",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gross",
+          "vote": "aye"
+        },
+        {
+          "memberId": "lavelle",
+          "vote": "aye"
+        },
+        {
+          "memberId": "mosley",
+          "vote": "aye"
+        },
+        {
+          "memberId": "salinetro",
+          "vote": "aye"
+        },
+        {
+          "memberId": "strassburger",
+          "vote": "aye"
+        },
+        {
+          "memberId": "warwick",
+          "vote": "aye"
+        },
+        {
+          "memberId": "wilson",
+          "vote": "aye"
+        }
+      ]
+    }
+  ],
+  "meetingKey": "pittsburgh-12200"
+}

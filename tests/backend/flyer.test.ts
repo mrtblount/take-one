@@ -68,7 +68,7 @@ function reading(announcedAyes = 8) {
 }
 
 /** A deployment with Denver's council, this meeting, the excerpt's words, and one drafted flyer. */
-async function drafted(announcedAyes = 8, disputes: { rollCallAtMs: number; member: string; note: string }[] = []) {
+async function drafted(announcedAyes = 8, disputes: { rollCallAtMs: number; member: string; note: string }[] = [], change: (read: ReturnType<typeof reading>) => void = () => {}) {
   const t = convexTest(schema, modules);
   registerMachines(t);
   aggregateTest.register(t, "tornTabs");
@@ -87,8 +87,10 @@ async function drafted(announcedAyes = 8, disputes: { rollCallAtMs: number; memb
       meetingKey: KEY, index, offsetMs: index * CHUNK, text: "", words: chunk, model: "test",
     });
   }
+  const read = reading(announcedAyes);
+  change(read);
   const [flyerId] = await t.mutation(internal.billposter.draft, {
-    meetingId, json: JSON.stringify(reading(announcedAyes)), turns: [TURNS], disputes, words: words.length, ms: 0,
+    meetingId, json: JSON.stringify(read), turns: [TURNS], disputes, words: words.length, ms: 0,
   });
   const tabs = await t.run((ctx) => ctx.db.query("tabs").withIndex("by_flyer", (q) => q.eq("flyerId", flyerId)).collect());
   const members = await t.run((ctx) => ctx.db.query("members").collect());
@@ -118,6 +120,37 @@ describe("drafting a flyer from a roll call", () => {
     expect(tabOf("gilmore").answer?.calledAs).toBe("Gilmore");
     expect(tabOf("hinds").answer?.calledAs).toBe("Hines");
     expect((await stateOf()).kind).toBe("drafted");
+  });
+});
+
+describe("a member the clerk called once and not again", () => {
+  const WHY = "The clerk called this member and no answer came. The count the clerk announced is complete without them, and the clerk did not call them again in any later roll call of the meeting.";
+
+  it("is stored with the reader's reason and served with it; every other tab is as it always was", async () => {
+    // As the reader gives it: Hinds was called, no answer came, and he is absent for the reason given.
+    const wasAye = reading().decisions[0].votes.find((vote) => vote.memberId === "hinds")!.vote === "aye";
+    const { t, meetingId, flyerId, tabOf } = await drafted(wasAye ? 7 : 8, [], (read) => {
+      const [decision] = read.decisions;
+      const hinds = decision.votes.find((vote) => vote.memberId === "hinds")!;
+      Object.assign(hinds, { vote: "absent", settledBy: "not-called-again", settledWhy: WHY, heard: null, answerAtMs: null, answerEndMs: null });
+      if (wasAye) decision.tally.ayes--;
+      else decision.tally.noes--;
+      decision.tally.absent++;
+    });
+    expect(tabOf("hinds")).toMatchObject({ vote: "absent", settledBy: "not-called-again", settledWhy: WHY, blankReason: null });
+    // The moment to play is the one after the name, as for any answer with no word in it.
+    expect(tabOf("hinds").answer).toMatchObject({ heard: "", calledAs: "Hines" });
+    expect(tabOf("flynn")).toMatchObject({ settledBy: "heard" });
+    expect(tabOf("flynn")).not.toHaveProperty("settledWhy");
+
+    await t.mutation(internal.billposter.check, { flyerId });
+    await cutEveryClip(t);
+    await t.mutation(internal.billposter.staple, { meetingId });
+    const pole = await t.query(api.poles.pole, { key: KEY });
+    const tabs = pole!.flyers[0].tabs;
+    expect(tabs.find((tab) => tab.lastName === "Hinds")).toMatchObject({ vote: "absent", state: "posted", settledBy: "not-called-again", settledWhy: WHY });
+    expect(tabs.find((tab) => tab.lastName === "Hinds")?.clipUrl).not.toBeNull();
+    expect(tabs.find((tab) => tab.lastName === "Flynn")).not.toHaveProperty("settledWhy");
   });
 });
 

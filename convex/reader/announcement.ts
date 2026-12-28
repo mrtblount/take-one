@@ -33,7 +33,7 @@ export function countAt(tok: Tokens, i: number, limit: number): { label: CountLa
   return null;
 }
 
-const PASS_WORDS = new Set(["passes", "passed", "pass", "carries", "carried", "adopted", "approved", "published", "amended", "introduced"]);
+const PASS_WORDS = new Set(["passes", "passed", "pass", "passing", "carries", "carried", "adopted", "approved", "published", "amended", "introduced"]);
 const FAIL_WORDS = new Set(["fails", "failed", "fail", "defeated", "lost", "rejected", "denied"]);
 /** Words that may sit between "has" and the result word. */
 const RESULT_LEAD = new Set(["has", "have", "had", "is", "are", "was", "be", "been", "not", "ordered", "do", "does", "may", "motion", "now"]);
@@ -50,6 +50,8 @@ export function resultIn(tok: Tokens, from: number, to: number): { result: "pass
     // "pass" counts only as "do pass" or "does not pass"; "introduced" only as "may be introduced".
     if (word === "pass" && !(i > from && ["do", "does", "not", "shall"].includes(tok.plain[i - 1]))) continue;
     if (word === "introduced" && !(i > from && tok.plain[i - 1] === "be")) continue;
+    // "passing" counts only as "passing with": "the consent calendar passing with a vote of 7 ayes".
+    if (word === "passing" && !(i + 1 < to && tok.plain[i + 1] === "with")) continue;
     if (word === "lost" && !(i > from && ["is", "has", "motion"].includes(tok.plain[i - 1]))) continue;
     let start = i;
     let negated = false;
@@ -69,6 +71,43 @@ function itemNumber(raw: string): string | null {
   const cleaned = raw.replace(/^[#(]/, "").replace(/[.,;:?!)]+$/, "");
   const digits = cleaned.replace(/\D/g, "");
   if (digits.length >= 3 || /\d[.\-–]\d/.test(cleaned)) return cleaned;
+  return null;
+}
+
+/** Words that take the meeting to its next business. A sentence with one of them is not the name of the item just voted on. */
+const MOVING_ON = new Set(["next", "moving", "move", "now", "item", "items", "screens", "okay", "thank", "thanks", "turning", "going"]);
+
+/**
+ * Whether a sentence between the counts and the result only says which item the result is about:
+ * the item's number and nothing else, or up to sixteen words with no number and no word that moves
+ * the meeting on.
+ */
+function namesTheItem(tok: Tokens, from: number, to: number, hasNumber: boolean): boolean {
+  if (to - from === 1) return itemNumber(tok.words[from].w) !== null;
+  if (hasNumber || to - from > 16) return false;
+  for (let i = from; i < to; i++) if (MOVING_ON.has(tok.plain[i])) return false;
+  return true;
+}
+
+/**
+ * What became of a vote on a postponement, which the chair states as what became of the item: "8 ayes.
+ * 8 ayes. Council Bill 261435 has been postponed to November 9th." The motion carried. Looked for only
+ * when the roll call's own words say it is on a postponement: the same sentence is said of an item
+ * postponed with no vote at all.
+ */
+export function postponementResult(tok: Tokens, from: number, limit: number): { result: "passed" | "failed"; words: string; to: number } | null {
+  const end = Math.min(limit, from + 30, tok.words.length);
+  for (let i = from; i < end; i++) {
+    if (tok.plain[i] !== "postponed") continue;
+    let k = i - 1;
+    let negated = false;
+    while (k >= from && i - k <= 3 && ["has", "have", "been", "not", "is", "was"].includes(tok.plain[k])) {
+      if (tok.plain[k] === "not") negated = true;
+      k--;
+    }
+    if (k === i - 1) continue;
+    return { result: negated ? "failed" : "passed", words: textOf(tok.words, k + 1, i + 1).replace(/[.,;:?!]+$/, ""), to: Math.min(sentenceEnd(tok, i), limit) };
+  }
   return null;
 }
 
@@ -127,6 +166,8 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
       const e = Math.min(sentenceEnd(tok, s), windowEnd);
       const found: { label: CountLabel; value: number; at: number }[] = [];
       let ref: string | null = null;
+      // Every item the count is stated for: "And on bills 982, 983, 984 and 994, 9 ayes."
+      const listed: string[] = [];
       let others = false;
       let hasNumber = false;
       let lastMark = s;
@@ -142,16 +183,33 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
         if (found.length === 0) {
           const item = itemNumber(tok.words[i].w);
           if (item && ref === null) ref = item;
+          if (item && !listed.includes(item)) listed.push(item);
           if (["other", "others", "remaining", "rest", "remainder", "balance"].includes(tok.plain[i])) others = true;
         }
       }
       const outcome = resultIn(tok, s, e);
+      // Once the count and the result have both been announced, a later sentence with no count in it
+      // is about something else, whatever result word it holds: "Motion passes with a vote of 8 ayes.
+      // Going to your next item, which is item 5.4, adopt a resolution … approved by the commission."
+      if (found.length === 0 && result !== null && lastCount !== null) break;
       if (found.length === 0 && !outcome) {
         // One short aside ("Thank you.") may sit between the counts and the result.
         if (e - s <= 3 && skipped === 0 && !hasNumber) {
           skipped++;
           s = e;
           continue;
+        }
+        // So may the item the result is about, when the very next sentence states that result: its
+        // number alone ("10 ayes. 26-16-73. Councilmember ... has passed."), or its name where the
+        // speech model ended the sentence early ("Seven ayes. ... amendment number one to the mayor's
+        // proposed. 2027 budget has passed."). Not a sentence that moves the meeting on.
+        if (skipped === 0 && e < windowEnd && namesTheItem(tok, s, e, hasNumber)) {
+          const next = resultIn(tok, e, Math.min(sentenceEnd(tok, e), windowEnd));
+          if (next !== null && next.words.includes(" ")) {
+            skipped++;
+            s = e;
+            continue;
+          }
         }
         break;
       }
@@ -164,6 +222,8 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
             if (count.label === "noes" && entry.noes === null) entry.noes = count.value;
           }
           byRef.push(entry);
+          // The same count for each of the other items listed with it.
+          for (const other of listed) if (other !== ref) byRef.push({ ...entry, ref: other });
         } else {
           for (const count of found) {
             const seen = heardValues[count.label];

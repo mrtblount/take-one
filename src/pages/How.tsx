@@ -10,8 +10,8 @@ import { WoodType } from "../type/WoodType";
 
 const STEPS = [
   [
-    "Someone brings the recording.",
-    "A person downloads it from the city's own player. The video host asks robots to stay out, so Take One does not fetch it.",
+    "Fetch the recording.",
+    "Take One takes the sound from the city's own player. The video host asks robots to stay out. These are public meetings, so Take One fetches them all the same, one copy of each.",
   ],
   [
     "Listen.",
@@ -68,13 +68,14 @@ const CHECKS = [
 ];
 
 const LIMITS = [
+  "It misses whole blocks of decisions too often. In the real test, five of twelve meetings each lost twenty to forty decisions.",
   "It works only on recordings, not live meetings.",
   "It needs a roll call. A voice vote has no individual voices to find.",
   "Three cities so far: Denver, Pittsburgh and Oakland.",
   "A second speech model hearing a quote shows a doubt. It does not settle it. The printed words stay the first model's, the tab marks a word the second heard differently, and Take One never says which is right. A word both mishear the same way is not marked. The voice is the record.",
   "Outside Denver most tabs play only the roll call. A member's reasons are quoted only when code can tell whose turn it was.",
   "A motion that adopts only some of the items put to it sounds the same as one that adopts them all. Where a clerk publishes a record, that flyer comes down.",
-  "Someone has to bring each recording. Take One does not fetch them by itself.",
+  "It fetches recordings although the cities' video host asks robots to stay out. Someone still has to start each meeting: nothing watches a council's calendar yet.",
   "Nobody outside the project has checked the voices by ear yet.",
 ];
 

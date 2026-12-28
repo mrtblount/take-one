@@ -65,7 +65,9 @@ export function checkLinkProposal(
   }
   if (rollCall.kind !== "vote") return { ok: false, decisions: [], reasons: [`Roll call ${proposal.rollCall} is an attendance call, not a vote.`] };
   if (proposal.lineIds.length === 0) return { ok: false, decisions: [], reasons: ["The proposal names no agenda line."] };
-  if ((rollCall.unreadNotes ?? []).length > 0) {
+  // The same holds for a note code read only as far as its items. Code carries such a note by itself
+  // when it can tie the roll call to its items; a model's suggestion is not taken for that.
+  if ((rollCall.unreadNotes ?? []).length > 0 || (rollCall.partialNotes ?? []).length > 0) {
     return { ok: false, decisions: [], reasons: ["The motion notes a vote in words code could not read, so nobody's vote on it can be stated from the roll call alone."] };
   }
 

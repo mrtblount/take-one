@@ -80,7 +80,11 @@ subject), `congress_roll_call`, `congress_member_votes` and `congress_members`.
 
 ## How a meeting goes up
 
-1. **Someone brings the recording.** A person downloads it from the city's public player.
+1. **Fetch the recording.** A script takes the meeting's sound from the city's public player
+   (`scripts/fetch-recording.mjs`). The video host's `robots.txt` asks programs to stay out, and its
+   media server turns away anything that does not say it is a browser. These are public meetings of
+   public bodies, and on 2026-12-27 the project's owner decided that Take One fetches them all the
+   same: saying it is a browser, one file at a time, one copy of each.
 2. **Listen.** AssemblyAI transcribes it with the millisecond each word starts and ends.
 3. **Find the roll calls.** Plain code. A roll call is a run of names, each followed by an answer.
    The code matches each name to the roster, reads each answer and the count the clerk announces,
@@ -125,33 +129,42 @@ can do is add a mark.
 
 ## How well it works
 
-**The real test has not been run yet.** It was fixed before the reader was written: twelve meetings
-from Denver, Pittsburgh and Oakland, to be read blind (the recording, the public agenda and the
-roster) and scored once against the clerks' own records of every vote. It waits for a person to
-bring the twelve recordings. [eval/README.md](eval/README.md) has the list, the scoring, and notes
-on everything that did not go to plan.
-
-What exists is the result on the four meetings the reader was built on, which is its best case.
-The app read each recording and was then compared with the clerk's record
-([eval/results/development.json](eval/results/development.json), `npx tsx eval/run.ts development`):
+**The real test was run once, on 2026-12-28. The reader found 60 in 100 decisions.** The test was
+fixed before the reader was written: twelve meetings from Denver, Pittsburgh and Oakland, read
+blind (the recording, the public agenda and the roster) and scored against the clerks' own records
+of every vote ([eval/results/locked.json](eval/results/locked.json), `npx tsx eval/run.ts locked`):
 
 | | Denver | Pittsburgh | Oakland | All |
 |---|---|---|---|---|
-| Meetings | 2 | 1 | 1 | 4 |
-| Decisions found | 74 of 74 | 14 of 14 | 48 of 49 | 136 of 137 |
-| Member votes right | 955 of 962 | 126 of 126 | 382 of 392 | 1,463 of 1,480 (98.9%) |
-| Member votes wrong | 0 | 0 | 2 | 2 |
-| Left blank | 7 | 0 | 0 | 7 |
-| In a decision that was not found | 0 | 0 | 8 | 8 |
+| Meetings | 4 | 4 | 4 | 12 |
+| Decisions found | 100 of 171 | 82 of 86 | 54 of 136 | 236 of 393 (60.1%) |
+| Member votes right | 1,238 of 2,133 | 703 of 774 | 417 of 1,088 | 2,358 of 3,995 (59.0%) |
+| Member votes wrong | 0 | 0 | 5 | 5 |
+| Left blank | 38 | 35 | 10 | 83 |
+| In a decision that was not found | 857 | 36 | 656 | 1,549 |
 
-- **The two wrong votes** are on one Oakland item. On the recording the chair says "my 6.14
-  abstention"; the clerk's record gives that abstention to another member. The tabs show both.
-- **The seven blanks** are members whose answer the first speech model did not make out, where the
-  count the clerk announced leaves more than one possibility. In one case another model did make
-  the answer out. It is still blank: a second hearing is not allowed to add a vote.
-- **The decision that was not found** is a motion made from the floor, filed under a number that is
-  not on the public agenda.
-- A blank is never counted as right.
+- **When it states a vote it is nearly always right:** 2,358 right and 5 wrong, four of the five in
+  one Oakland meeting. A blank is never counted as right.
+- **Five meetings hold almost all of the loss.** Denver 13049 and 13060 and Oakland 9578, 9589 and
+  9597 account for 147 of the 157 decisions not found, twenty to forty in each. In the other seven
+  meetings the reader found 195 of 205.
+- **It is lower than the rehearsals said.** The reader failed a first rehearsal (145 of 330
+  decisions on nine meetings nobody had studied), was revised, and then had to clear a mark written
+  down beforehand on eighteen more unseen meetings before the locked twelve were run. It cleared it
+  with 369 of 398 decisions found and one wrong vote. The locked twelve then came in at 236 of 393.
+  Unseen meetings differ that much from one another, and two sets of nine were too few to say so.
+- **What happens now:** the twelve are opened and studied, since they can no longer be a blind test.
+  Whatever is fixed is measured on meetings that have not been heard, and that figure is reported
+  beside this one, never in place of it.
+
+[eval/README.md](eval/README.md) has the list, the scoring, and a dated note for every step,
+including the ones that did not go to plan.
+
+On the 21 meetings the reader was built and revised on, read from files, it finds 649 of 655
+decisions and states 6,215 of 6,486 member votes rightly, with 7 wrong (`npx tsx eval/local.ts`).
+That is its best case, and the test above shows how little it says about a meeting it has not met.
+Two of those seven wrong votes are on one Oakland item: on the recording the chair says "my 6.14
+abstention", and the clerk's record gives that abstention to another member. The tabs show both.
 
 Nobody has listened to the clips yet, so a speech model did: each of the 360 clips on the four
 poles was cut, fetched from the live site and heard back on its own. All 31 quotes are in their
@@ -184,6 +197,8 @@ work, HTTP, and the site itself.
 
 ## What it cannot do yet
 
+- It misses whole blocks of decisions too often. In the real test, five of twelve meetings each lost
+  twenty to forty decisions (see "How well it works").
 - It works on recordings, not live meetings.
 - It needs a roll call. A voice vote has no individual voices to find.
 - A motion that adopts only some of the items put to it sounds the same as one that adopts them all.
@@ -197,8 +212,10 @@ work, HTTP, and the site itself.
   way is not marked, and a name they spell two ways is. The clip is the record.
 - Outside Denver most tabs play only the roll-call moment. A member's reasons are quoted only when
   code can tell whose turn it was, and that is harder where the chair does not name each speaker.
-- Someone has to bring each recording. The video host these cities use asks robots to stay out
-  (its `robots.txt` disallows automated clients), so Take One does not fetch recordings by itself.
+- It fetches recordings against the wishes of the cities' video host, whose `robots.txt` asks
+  programs to stay out (see "How a meeting goes up"). That is the owner's decision, made knowingly,
+  and it is said here so that nobody has to find it out. Someone still has to start each meeting:
+  nothing watches a council's calendar yet.
 - Nobody outside the project has checked the voices by ear yet.
 
 ## How it was built

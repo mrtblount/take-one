@@ -14,7 +14,9 @@ const run = promisify(execFile);
  * @returns {Promise<any>} What it returned.
  */
 export async function convexRun(fn, args = {}) {
-  const { stdout } = await run("npx", ["convex", "run", fn, JSON.stringify(args)], { maxBuffer: 64 * 1024 * 1024 });
+  // TAKE_ONE_DEPLOYMENT=prod reaches the production deployment. Anything else is the development one.
+  const target = process.env.TAKE_ONE_DEPLOYMENT === "prod" ? ["--prod"] : [];
+  const { stdout } = await run("npx", ["convex", "run", ...target, fn, JSON.stringify(args)], { maxBuffer: 64 * 1024 * 1024 });
   // The CLI prints the result as JSON, sometimes after log lines, and prints nothing at all for null.
   const start = stdout.search(/^[[{"]|^(null|true|false|-?\d)/m);
   return start === -1 ? null : JSON.parse(stdout.slice(start));

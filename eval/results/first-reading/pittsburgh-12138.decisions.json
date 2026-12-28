@@ -1,0 +1,255 @@
+{
+  "decisions": [
+    {
+      "atMs": 9941491,
+      "fileNumbers": [
+        "2026-1092",
+        "2026-1093",
+        "2026-1094",
+        "2026-1095",
+        "2026-1096",
+        "2026-1097",
+        "2026-1098",
+        "2026-1099",
+        "2026-1100",
+        "2026-1101",
+        "2026-1102",
+        "2026-1103",
+        "2026-1104",
+        "2026-1105",
+        "2026-1106",
+        "2026-1107",
+        "2026-1108",
+        "2026-1109",
+        "2026-1110",
+        "2026-1111",
+        "2026-1112",
+        "2026-1113",
+        "2026-1114",
+        "2026-1115",
+        "2026-1116",
+        "2026-1121",
+        "2026-1122",
+        "2026-1123",
+        "2026-1124",
+        "2026-1125",
+        "2026-1126",
+        "2026-1127",
+        "2026-1128",
+        "2026-1129",
+        "2026-1130",
+        "2026-1131",
+        "2026-1132",
+        "2026-1133",
+        "2026-1134",
+        "2026-1117",
+        "2026-1118",
+        "2026-1119",
+        "2026-1120",
+        "2026-1037",
+        "2026-1044",
+        "2026-1045",
+        "2026-1046",
+        "2026-1050"
+      ],
+      "kind": "together",
+      "lineIds": [
+        "383786",
+        "383787",
+        "383788",
+        "383790",
+        "383791",
+        "383792",
+        "383794",
+        "383796",
+        "383797",
+        "383798",
+        "383799",
+        "383800",
+        "383802",
+        "383803",
+        "383804",
+        "383805",
+        "383806",
+        "383807",
+        "383808",
+        "383810",
+        "383811",
+        "383812",
+        "383813",
+        "383814",
+        "383815",
+        "383816",
+        "383817",
+        "383818",
+        "383819",
+        "383820",
+        "383821",
+        "383822",
+        "383823",
+        "383824",
+        "383825",
+        "383826",
+        "383827",
+        "383828",
+        "383829",
+        "383831",
+        "383833",
+        "383834",
+        "383835",
+        "383840",
+        "383841",
+        "383842",
+        "383843",
+        "383844"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "charland",
+          "vote": "aye"
+        },
+        {
+          "memberId": "coghill",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gross",
+          "vote": "aye"
+        },
+        {
+          "memberId": "lavelle",
+          "vote": "aye"
+        },
+        {
+          "memberId": "mosley",
+          "vote": "aye"
+        },
+        {
+          "memberId": "salinetro",
+          "vote": "aye"
+        },
+        {
+          "memberId": "strassburger",
+          "vote": "aye"
+        },
+        {
+          "memberId": "warwick",
+          "vote": null
+        },
+        {
+          "memberId": "wilson",
+          "vote": "aye"
+        }
+      ]
+    },
+    {
+      "atMs": 10076210,
+      "fileNumbers": [
+        "2026-1035",
+        "2026-1036"
+      ],
+      "kind": "together",
+      "lineIds": [
+        "383847",
+        "383848"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "charland",
+          "vote": "aye"
+        },
+        {
+          "memberId": "coghill",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gross",
+          "vote": "aye"
+        },
+        {
+          "memberId": "lavelle",
+          "vote": "aye"
+        },
+        {
+          "memberId": "mosley",
+          "vote": "aye"
+        },
+        {
+          "memberId": "salinetro",
+          "vote": "aye"
+        },
+        {
+          "memberId": "strassburger",
+          "vote": "aye"
+        },
+        {
+          "memberId": "warwick",
+          "vote": "absent"
+        },
+        {
+          "memberId": "wilson",
+          "vote": "aye"
+        }
+      ]
+    },
+    {
+      "atMs": 10278502,
+      "fileNumbers": [
+        "2026-1055",
+        "2026-1047",
+        "2026-1067"
+      ],
+      "kind": "together",
+      "lineIds": [
+        "383851",
+        "383854",
+        "383855"
+      ],
+      "motion": "passage",
+      "result": "passed",
+      "votes": [
+        {
+          "memberId": "charland",
+          "vote": "aye"
+        },
+        {
+          "memberId": "coghill",
+          "vote": "aye"
+        },
+        {
+          "memberId": "gross",
+          "vote": "aye"
+        },
+        {
+          "memberId": "lavelle",
+          "vote": "aye"
+        },
+        {
+          "memberId": "mosley",
+          "vote": "aye"
+        },
+        {
+          "memberId": "salinetro",
+          "vote": "aye"
+        },
+        {
+          "memberId": "strassburger",
+          "vote": "aye"
+        },
+        {
+          "memberId": "warwick",
+          "vote": "absent"
+        },
+        {
+          "memberId": "wilson",
+          "vote": "aye"
+        }
+      ]
+    }
+  ],
+  "meetingKey": "pittsburgh-12138"
+}

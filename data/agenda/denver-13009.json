@@ -1,0 +1,666 @@
+{
+ "client": "denver",
+ "eventId": 13009,
+ "date": "2026-10-19",
+ "body": "City Council",
+ "mediaId": "20495",
+ "sourceUrl": "https://denver.legistar.com/MeetingDetail.aspx?LEGID=13009&GID=655&G=928A1C29-26D7-4A5D-8DD4-947A533B1CC6",
+ "lines": [
+  {
+   "id": "239269",
+   "order": 1,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PLEDGE OF ALLEGIANCE",
+   "matterType": null
+  },
+  {
+   "id": "239270",
+   "order": 2,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "LAND ACKNOWLEDGEMENT",
+   "matterType": null
+  },
+  {
+   "id": "239271",
+   "order": 3,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ROLL CALL",
+   "matterType": null
+  },
+  {
+   "id": "239272",
+   "order": 4,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "MAYOR'S PROPOSED 2027 BUDGET AND PUBLIC HEARING NOTICE",
+   "matterType": null
+  },
+  {
+   "id": "239433",
+   "order": 5,
+   "agendaNumber": null,
+   "fileNumber": "26-1547",
+   "title": "Mayor’s Proposed 2027 Budget",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239434",
+   "order": 6,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "(1) The Mayor's Proposed Budget for 2027 is open for inspection from 9:00 a.m. to 5:00 p.m. Mondays through Fridays in the City Council Office, Room 451 of the City and County Building located at 1437 Bannock Street starting the week of October 19, 2026; (2) at its regular meeting on Monday, October 26, 2026, the City Council will conduct a public hearing, beginning at 5:30 p.m. or as soon thereafter as the agenda permits, on the Mayor's Proposed Budget for 2027; and (3) any citizen may inspect the budget prior to or at the public hearing and register any objection to the budget prior to or at the public hearing on the budget, and Council shall take any objections into consideration.",
+   "matterType": null
+  },
+  {
+   "id": "239432",
+   "order": 7,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "APPROVAL OF THE MINUTES",
+   "matterType": null
+  },
+  {
+   "id": "239273",
+   "order": 8,
+   "agendaNumber": null,
+   "fileNumber": "26-1543",
+   "title": "Minutes of Tuesday, October 13, 2026",
+   "matterType": "Approved Minutes"
+  },
+  {
+   "id": "239274",
+   "order": 9,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCIL ANNOUNCEMENTS",
+   "matterType": null
+  },
+  {
+   "id": "239275",
+   "order": 10,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRESENTATIONS",
+   "matterType": null
+  },
+  {
+   "id": "239276",
+   "order": 11,
+   "agendaNumber": null,
+   "fileNumber": "26-1465",
+   "title": "Denver Colfax Marathon Government Relay Presentation",
+   "matterType": "Presentation"
+  },
+  {
+   "id": "239277",
+   "order": 12,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COMMUNICATIONS",
+   "matterType": null
+  },
+  {
+   "id": "239278",
+   "order": 13,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS",
+   "matterType": null
+  },
+  {
+   "id": "239279",
+   "order": 14,
+   "agendaNumber": null,
+   "fileNumber": "26-1501",
+   "title": "A Proclamation Opposing Colorado Amendment 81 (Law Enforcement Communication with Federal Immigration Authorities) and Affirming Denver’s Public Safety Priorities Act",
+   "matterType": "Proclamation"
+  },
+  {
+   "id": "239344",
+   "order": 15,
+   "agendaNumber": null,
+   "fileNumber": "26-1545",
+   "title": "A Proclamation Recognizing National Lights on Afterschool Week",
+   "matterType": "Proclamation"
+  },
+  {
+   "id": "239326",
+   "order": 16,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RECAP OF BILLS TO BE CALLED OUT",
+   "matterType": null
+  },
+  {
+   "id": "239280",
+   "order": 17,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RESOLUTIONS",
+   "matterType": null
+  },
+  {
+   "id": "239281",
+   "order": 18,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "239282",
+   "order": 19,
+   "agendaNumber": null,
+   "fileNumber": "26-1428",
+   "title": "A resolution approving a proposed Amendment to a Master Purchase Order between the City and County of Denver and Greening Enterprises, Inc., to continue the purchase of fire hoses for the Denver Fire Department, citywide. Amends a Master Purchase Order with Greening Enterprises, Inc dba CoPro EFP to add $100,000.00 for a new total of $585,000.00 and to add 1 year for a new end date of 10-31-2027 for the purchase of fire hoses for the Denver Fire Department, citywide (SC-00007376). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239283",
+   "order": 20,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Governance and Intergovernmental Relations Committee",
+   "matterType": null
+  },
+  {
+   "id": "239284",
+   "order": 21,
+   "agendaNumber": null,
+   "fileNumber": "26-1426",
+   "title": "A resolution approving the Mayor’s appointment to the Civil Service Commission. Approves the Mayor’s appointment to the Civil Service Commission. Approves the Mayor’s appointment of Hannah Lucey to the Civil Service Commission for a term from 10-1-2026 through 9-30-2028 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239285",
+   "order": 22,
+   "agendaNumber": null,
+   "fileNumber": "26-1427",
+   "title": "A resolution approving the Mayor’s reappointment to the Denver African American Commission. Approves the Mayor’s reappointment to the Denver African American Commission. Approves the Mayor’s reappointment of Karen Grissom to the Denver African American Commission for a term from 9-25-2025 through 9-25-2028 or until a successor is duly appointed, citywide. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239435",
+   "order": 23,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "239286",
+   "order": 24,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Health and Safety Committee",
+   "matterType": null
+  },
+  {
+   "id": "239287",
+   "order": 25,
+   "agendaNumber": null,
+   "fileNumber": "26-1432",
+   "title": "A resolution approving and providing for the execution of a proposed Grant Agreement between the City and County of Denver and the Caring for Denver Foundation for the “Caring for Denver Support Team Assisted Response (STAR) Program FY26-27” and the funding therefor. Approves a grant agreement with Caring for Denver Foundation for $2,734,639.00 with an end date of 7-31-2027 to accept the Care Over Incarceration Grant to continue the Support Team Assisted Response (STAR) Program, citywide (ENVHL-202685981). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239345",
+   "order": 26,
+   "agendaNumber": null,
+   "fileNumber": "26-1544",
+   "title": "A resolution authorizing and approving the expenditure and payment from the appropriation account designated “liability claims,” the sum of Thirty-Nine Thousand Dollars and No Cents ($39,000.00) made payable to Civil Rights Litigation Group, PLLC, in full payment and satisfaction of all claims related to civil action captioned Omar J. Rocwa v. Detective Brandon Isabelle, which was filed in the District Court, City and County of Denver, Colorado, Case No. 2025CV34006. Settles a claim involving the Denver Police Department. This item was approved for filing at the Mayor-Council meeting on 10-13-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239288",
+   "order": 27,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Parks, Art, and Culture Committee",
+   "matterType": null
+  },
+  {
+   "id": "239289",
+   "order": 28,
+   "agendaNumber": null,
+   "fileNumber": "26-1436",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Bauen Studios LLC for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide. Approves a contract with Bauen Studios LLC for $7,500,000.00 with a five-year term for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide (PARKS- 202685501). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239290",
+   "order": 29,
+   "agendaNumber": null,
+   "fileNumber": "26-1437",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Colorado DesignScapes, Inc. for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide. Approves a contract with Colorado DesignScapes, Inc. DBA Deisgnscapes Colorado for $20,000,000.00 with a five-year term for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide (PARKS-202685434). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239291",
+   "order": 30,
+   "agendaNumber": null,
+   "fileNumber": "26-1438",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and CPC Constructors, Inc. for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide. Approves a contract with CPC Constructors, Inc. for $7,500,000.00 with a five-year term for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide (PARKS-202685498). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239292",
+   "order": 31,
+   "agendaNumber": null,
+   "fileNumber": "26-1439",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and CTM INC for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide. Approves a contract with CTM INC for $7,500,000.00 with a five-year term for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide (PARKS- 202685457). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239293",
+   "order": 32,
+   "agendaNumber": null,
+   "fileNumber": "26-1440",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and ECI Site Construction Management Inc for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide. Approves a contract with ECI Site Construction Management Inc for $20,000,000.00 with a five-year term for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide (PARKS-202685435). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239294",
+   "order": 33,
+   "agendaNumber": null,
+   "fileNumber": "26-1441",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Elite Industries, Inc. for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide. Approves a contract with Elite Industries, Inc. for $20,000,000.00 with a five-year term for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide (PARKS-202685499). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239295",
+   "order": 34,
+   "agendaNumber": null,
+   "fileNumber": "26-1442",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Fransen-Pittman Construction Co., Inc. for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide. Approves a contract with Fransen-Pittman Construction Co., Inc. for $20,000,000.00 with a five-year term for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide (PARKS-202685432). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239296",
+   "order": 35,
+   "agendaNumber": null,
+   "fileNumber": "26-1443",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Halcyon Construction, Inc. for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide. Approves a contract with Halcyon Construction, Inc. for $7,500,000.00 with a five-year term for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide (PARKS- 202685441). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239297",
+   "order": 36,
+   "agendaNumber": null,
+   "fileNumber": "26-1444",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Iron Woman Construction & Environmental Services, LLC for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide. Approves a contract with Iron Woman Construction & Environmental Services, LLC for $20,000,000.00 with a five-year term for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide (PARKS-202685438). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239298",
+   "order": 37,
+   "agendaNumber": null,
+   "fileNumber": "26-1445",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Krische Construction, Inc. for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide. Approves a contract with Krische Construction, Inc. for $20,000,000.00 with a five-year term for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide (PARKS-202685437). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239299",
+   "order": 38,
+   "agendaNumber": null,
+   "fileNumber": "26-1446",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Richdell Construction, Inc. for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide. Approves a contract with Richdell Construction, Inc.for $20,000,000.00 with a five-year term for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide (PARKS-202685439). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239300",
+   "order": 39,
+   "agendaNumber": null,
+   "fileNumber": "26-1447",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Spectrum General Contractors, Inc. for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide. Approves a contract with Spectrum General Contractors, Inc.for $20,000,000.00 with a five-year term for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide (PARKS-202685436). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239301",
+   "order": 40,
+   "agendaNumber": null,
+   "fileNumber": "26-1448",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and T2 CONSTRUCTION, INC. for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide. Approves a contract with T2 CONSTRUCTION, INC. for $20,000,000.00 with a five-year term for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide (PARKS-202685442). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239302",
+   "order": 41,
+   "agendaNumber": null,
+   "fileNumber": "26-1449",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Western States Reclamation LLC for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide. Approves a contract with Western States Reclamation LLC for $20,000,000.00 with a five-year term for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide (PARKS-202685433). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239303",
+   "order": 42,
+   "agendaNumber": null,
+   "fileNumber": "26-1450",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and WILDERNESS CONSTRUCTION CO. for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide. Approves a contract with WILDERNESS CONSTRUCTION CO. for $7,500,000.00 with a five-year term for citywide on-call parks installation, maintenance, rehabilitation and restoration services, citywide (PARKS- 202685440). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239304",
+   "order": 43,
+   "agendaNumber": null,
+   "fileNumber": "26-1452",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Handprint Architecture, Inc. to provide Architectural and Engineering Design Services for the Blair-Caldwell African American Research Library & Museum renovation, Montebello Branch Library renovation, and Montbello Civic Center Park Cultural Plaza and Shade Structure. Approves a contract with Handprint Architecture Inc for $3,005,589.87 with an end date of 3-15-2030 to provide Architectural and Engineering Design Services for Blair-Caldwell African American Research Library & Museum renovation, Montebello Branch Library renovation, and Montbello Civic Center Park Cultural Plaza and Shade Structure, 2401 Welton Street, 12955 Albrook Drive, and 4401 Crown Blvd, Council Districts 8 and 9 (DOTI-202686018). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239305",
+   "order": 44,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "239477",
+   "order": 45,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "South Platte River Committee",
+   "matterType": null
+  },
+  {
+   "id": "239306",
+   "order": 46,
+   "agendaNumber": null,
+   "fileNumber": "26-1454",
+   "title": "A resolution approving a proposed Revocable License Agreement between the City and County of Denver and Colorado Village Collaborative to operate a micro-community shelter for those experiencing homelessness, located on a portion of 621 W. Wesley Avenue in the Overland Neighborhood, in Council District 7. Approves the Revocable License Agreement with Colorado Village Collaborative for $10 per year beginning approximately October 1, 2026, to December 31, 2026, to operate a micro-community shelter for those experiencing homelessness located on a portion of 621 W. Wesley Avenue in the Overland Neighborhood, in Council District 7 (FINAN-202685969). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-7-2026. This item was called out at the 10-19-2026 meeting for a one-week postponement to the next regular Council meeting on 10-26-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239307",
+   "order": 47,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Transportation and Infrastructure Committee",
+   "matterType": null
+  },
+  {
+   "id": "239308",
+   "order": 48,
+   "agendaNumber": null,
+   "fileNumber": "26-1456",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and Flatiron Dragados Constructors, Inc. to provide construction services for the Taxiway (TW) L Extension project at Denver International Airport. Approves a contract with Flatiron Dragados Constructors, Inc. for $93,050,253.84 and for 669 consecutive calendar days to provide construction services for the Taxiway (TW) L Extension project at Denver International Airport, in Council District 11 (PLANE-202684162). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239309",
+   "order": 49,
+   "agendaNumber": null,
+   "fileNumber": "26-1457",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and RNN Architects, Inc. for engineering support in the form of Building Information Modeling On-Call Services at Denver International Airport. Approves a contract with RNN Architects, Inc. for $700,000.00 and for five (5) years for engineering support in the form of Building Information Modeling On-Call Services at Denver International Airport, in Council District 11 (PLANE-202684197). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239310",
+   "order": 50,
+   "agendaNumber": null,
+   "fileNumber": "26-1458",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and ServiceSource, Inc. for the DEN New Heights Program, which provides career development, training, wrap around services, and employment pathways for justice involved individuals at Denver International Airport. Approves a contract with ServiceSource, Inc. for $1,163,663.75 through 3-31-2027 for the DEN New Heights Program, which provides career development, training, wrap around services, and employment pathways for justice involved individuals at Denver International Airport, in Council District 11 (PLANE-202685584). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239311",
+   "order": 51,
+   "agendaNumber": null,
+   "fileNumber": "26-1459",
+   "title": "A resolution approving a proposed Agreement between the City and County of Denver and Syn Energy, LLC for engineering support in the form of Building Information Modeling On-Call Services at Denver International Airport. Approves a contract with Syn Energy, LLC for $700,000.00 and for five (5) years for engineering support in the form of Building Information Modeling On-Call Services at Denver International Airport in Council District 11 (PLANE-202684198). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239312",
+   "order": 52,
+   "agendaNumber": null,
+   "fileNumber": "26-1460",
+   "title": "A resolution granting a revocable permit to Fishwater Properties, LLC, to encroach into the right-of-way at 3801 West 32nd Avenue. Grants a revocable permit, subject to certain terms and conditions, to Fishwater Properties, LLC, their successors and assigns, to encroach into the right-of-way with an elevated deck and nine-foot-tall by 30 feet long pergola at 3801 West 32nd Avenue, in Council District 1. The Committee approved filing this item at its meeting on 10-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239313",
+   "order": 53,
+   "agendaNumber": null,
+   "fileNumber": "26-1461",
+   "title": "A resolution laying out, opening and establishing as part of the City street system a parcel of land as East Warren Avenue, located near the intersection of East Warren Avenue and South Ash Street. Dedicates a City-owned parcel of land as Public Right-of-Way as East Warren Avenue, located near the intersection of East Warren Avenue and South Ash Street, in Council District 4. The Committee approved filing this item at its meeting on 10-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239314",
+   "order": 54,
+   "agendaNumber": null,
+   "fileNumber": "26-1462",
+   "title": "A resolution approving a proposed Contract between the City and County of Denver and GERALD H. PHIPPS, INC. for CM/GC construction services to replace a portion of the exterior dry pipe fire sprinkler system near 14th and Stout streets in Council District 10. Approves a contract with GERALD H. PHIPPS, INC. for $11,266,893.00 with a term of NTP + 147 days for CM/GC construction services to replace a portion of the exterior dry pipe fire sprinkler system near 14th and Stout streets in Council District 10 (DOTI-202685774). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-7-2026.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "239315",
+   "order": 55,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "BILLS FOR INTRODUCTION",
+   "matterType": null
+  },
+  {
+   "id": "239316",
+   "order": 56,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Finance and Business Committee",
+   "matterType": null
+  },
+  {
+   "id": "239317",
+   "order": 57,
+   "agendaNumber": null,
+   "fileNumber": "26-1429",
+   "title": "A bill for an ordinance amending Ordinance No. 400, Series of 2008, as subsequently amended by Ordinance No. 1659, Series of 2024, Ordinance No. 1208, Series of 2025, Ordinance No. 1279, Series of 2025, Ordinance No. 1427, Series of 2025, Ordinance No. 1606, Series of 2025, Ordinance No. 2149, Series of 2025, Ordinance No. 1187, Series of 2026, and Ordinance No. 1333, Series of 2026, thereby amending the boundaries of the Denver Downtown Development Authority. A bill for an ordinance amending Ordinance No. 400, Series of 2008, as subsequently amended by Ordinance No. 1659, Series of 2024, Ordinance No. 1208, Series of 2025, Ordinance No. 1279, Series of 2025, Ordinance No. 1427, Series of 2025, Ordinance No. 1606, Series of 2025, Ordinance No. 2149, Series of 2025, and Ordinance No. 1187, Series of 2026, and Ordinance No. 1333, Series of 2026, thereby amending the boundaries of the Denver Downtown Development Authority. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "239318",
+   "order": 58,
+   "agendaNumber": null,
+   "fileNumber": "26-1430",
+   "title": "A bill for an ordinance designating certain properties as being required for public use and authorizing use and acquisition thereof by negotiation or through condemnation proceedings of fee simple, easement and other interests, including any rights and interests related or appurtenant to properties designated as needed for the East Colfax Sidewalk Project, which segment runs from Willow Street west to Quebec Street and between North 16th Avenue and North 13th Avenue. Approves Land Acquisition Ordinance granting the authority to acquire through negotiated purchase or condemnation all property interests needed for Package 2 of the East Colfax CD8 Sidewalk Project. Adds sidewalks where none currently exist, as well as ADA compliant ramps. Property interests may include, without limitation, fee interests, easements, access rights, improvements, fixtures, licenses and permits as needed for the Project. The Committee approved filing this item at its meeting on 10-6-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "239319",
+   "order": 59,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Health and Safety Committee",
+   "matterType": null
+  },
+  {
+   "id": "239320",
+   "order": 60,
+   "agendaNumber": null,
+   "fileNumber": "26-1431",
+   "title": "A bill for an ordinance approving a proposed Contract between the City and County of Denver and Denver Health & Hospital Authority, to provide EMTs/paramedics and vans for the Support Team Assisted Response Program (STAR), citywide. Approves a contract with Denver Health & Hospital Authority for $2,837,767.92 with an end date of 12-31-2027 to provide EMTs/paramedics and vans for the Support Team Assisted Response Program (STAR), citywide. (ENVHL-202685289). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-7-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "239321",
+   "order": 61,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "South Platte River Committee",
+   "matterType": null
+  },
+  {
+   "id": "239322",
+   "order": 62,
+   "agendaNumber": null,
+   "fileNumber": "26-1455",
+   "title": "A bill for an ordinance approving a proposed Intergovernmental Agreement between the City and County of Denver and Urban Drainage and Flood Control District, to complete the Valverde Outfall System Plan. No change to IGA term, Council Districts 3 and 7. Amends an IGA with Urban Drainage and Flood Control District dba Mile High Flood District (MHFD) to add $217,216.00 for a new total of $517,216.00 to complete the Valverde Outfall System Plan. No change to IGA term, Council Districts 3 and 7 (DOTI-202264113/DOTI-202686038-02). The last regularly scheduled Council meeting within the 30-day review period is on 11-9-2026. The Committee approved filing this item at its meeting on 10-7-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "239323",
+   "order": 63,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "BILLS FOR FINAL CONSIDERATION",
+   "matterType": null
+  },
+  {
+   "id": "239324",
+   "order": 64,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Transportation and Infrastructure Committee",
+   "matterType": null
+  },
+  {
+   "id": "239325",
+   "order": 65,
+   "agendaNumber": null,
+   "fileNumber": "26-1394",
+   "title": "A bill for an ordinance relinquishing the wastewater easement, in its entirety, reserved in the Permanent Non-Exclusive Easement, recorded with the Denver Clerk & Recorder at Reception No. 2019059501, located at East Elmendorf Drive and North Telluride Street. Relinquishes the wastewater easement in its entirety established in the Permanent Non-Exclusive Easement Reception No. 2019059501. Located at East Elmendorf Drive and North Telluride Street, in Council District 11. The last regularly scheduled Council meeting within the 30-day review period is on 11-2-2026. The Committee approved filing this item at its meeting on 9-30-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "239327",
+   "order": 66,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRE-RECESS ANNOUNCEMENT",
+   "matterType": null
+  },
+  {
+   "id": "239328",
+   "order": 67,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Council President Romero Campbell announced that tonight, there will be a required public hearing on Council Bill 26-1405, designating 740 North Washington Street as a structure for preservation; and a required public hearing on Council Bill 26-1302, changing the zoning classification for 2246 North Federal Boulevard in Jefferson Park.",
+   "matterType": null
+  },
+  {
+   "id": "239329",
+   "order": 68,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "RECESS",
+   "matterType": null
+  },
+  {
+   "id": "239330",
+   "order": 69,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCIL RECONVENES AND RESUMES ITS REGULAR SESSION",
+   "matterType": null
+  },
+  {
+   "id": "239331",
+   "order": 70,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "UNFINISHED BUSINESS",
+   "matterType": null
+  },
+  {
+   "id": "239332",
+   "order": 71,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS",
+   "matterType": null
+  },
+  {
+   "id": "239343",
+   "order": 72,
+   "agendaNumber": null,
+   "fileNumber": "26-1546",
+   "title": "A Proclamation Recognizing 100 Years of the Hebrew Education Alliance Sisterhood",
+   "matterType": "Proclamation"
+  },
+  {
+   "id": "239436",
+   "order": 73,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "page break",
+   "matterType": null
+  },
+  {
+   "id": "239333",
+   "order": 74,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PUBLIC HEARINGS - BILLS FOR FINAL CONSIDERATION",
+   "matterType": null
+  },
+  {
+   "id": "239334",
+   "order": 75,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Community Planning and Housing Committee",
+   "matterType": null
+  },
+  {
+   "id": "239336",
+   "order": 76,
+   "agendaNumber": null,
+   "fileNumber": "26-1405",
+   "title": "A bill for an ordinance designating 740 North Washington Street as a structure for preservation. Approves the landmark designation application for 740 N. Washington St - The Stonehouse, in Council District 7. The Committee approved filing this item at its meeting on 9-29-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "239335",
+   "order": 77,
+   "agendaNumber": null,
+   "fileNumber": "26-1302",
+   "title": "A bill for an ordinance changing the zoning classification for 2246 North Federal Boulevard in Jefferson Park. Approves a map amendment to rezone property from G-MX-3, DO-8 to U-MS-5, DO-8, located at 2246 N. Federal Blvd., in Council District 1. The Committee approved filing this item at its meeting on 9-15-2026.",
+   "matterType": "Bill"
+  },
+  {
+   "id": "239338",
+   "order": 78,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRE-ADJOURNMENT ANNOUNCEMENT",
+   "matterType": null
+  },
+  {
+   "id": "239340",
+   "order": 79,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ADJOURN",
+   "matterType": null
+  },
+  {
+   "id": "239341",
+   "order": 80,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PENDING",
+   "matterType": null
+  },
+  {
+   "id": "239342",
+   "order": 81,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "FOR 11-9-2026",
+   "matterType": null
+  },
+  {
+   "id": "239337",
+   "order": 82,
+   "agendaNumber": null,
+   "fileNumber": "26-1406",
+   "title": "A bill for an ordinance changing the zoning classification for 3343, 3345, and 3351 North Mariposa Street in Highland. Approves a map amendment to rezone property from C-MX-5 & U-TU-B2, DO-4 to U-RX-3, located 3343, 3345, and 3351 North Mariposa Street, in Council District 1. The Committee approved filing this item at its meeting on 9-29-2026.",
+   "matterType": "Bill"
+  }
+ ]
+}

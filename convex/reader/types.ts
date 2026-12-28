@@ -40,6 +40,32 @@ export type Exception = {
   saidBy: "member" | "clerk";
 };
 
+/**
+ * A note in the motion that names its items and not, for certain, its members: "noting nos on item 6.33
+ * from Council Member Ramachandran" (more than one no, and one name), "with a no vote on item 3" (no
+ * name). Somebody's vote on those items differs from their answer in the roll call, and the words do
+ * not settle whose. Nobody's vote on those items is stated from the roll call; the other items are
+ * not touched.
+ */
+export type PartialNote = {
+  answer: Answer;
+  /** The items it names, as spoken: file numbers ("2026-1123", "1123") or agenda numbers ("6.5"). */
+  refs: string[];
+  /**
+   * The members whose names could be read in it. Their votes are not taken from the note, because it
+   * speaks of others too. They are kept so that a member's own statement is not printed against it.
+   */
+  named: string[];
+  /** Where the transcript says so. */
+  evidence: Span;
+  /**
+   * "no-name": no member's name could be read. "one-name-for-several": the words speak of several
+   * members (a plural answer noun, or a plural title) and one name was read. "name-not-read": the list
+   * of names goes on to a word the reader does not know ("from Council Members Boone and Quill").
+   */
+  why: "no-name" | "one-name-for-several" | "name-not-read";
+};
+
 /** One name called in a roll call, and what came back. */
 export type Call = {
   /** Who the clerk called. null when the name matched nobody on the roster. */
@@ -93,9 +119,16 @@ export type RollCall = {
   /** Exceptions noted in the motion or by the clerk rather than in a member's own answer. */
   exceptions: Exception[];
   /**
-   * Words that state someone's vote on particular items in a form code could not read: a note in the
-   * motion ("with two abstentions"), or a statement inside the roll call whose speaker is not clear.
-   * When there are any, code does not turn this roll call into decisions.
+   * Notes in the motion whose items were read and whose members were not. Code still decides the roll
+   * call when every item they name is one of its items: on those items every member is left blank
+   * (and with no announced result nothing at all is stated about them), and the other items are
+   * decided as if the note were not there.
+   */
+  partialNotes?: PartialNote[];
+  /**
+   * Words that state someone's vote on particular items in a form code could not read at all: a note
+   * in the motion with no item ("with two abstentions"), or a statement inside the roll call whose
+   * speaker is not clear. When there are any, code does not turn this roll call into decisions.
    */
   unreadNotes?: Span[];
   /** Plain-words notes on anything that did not parse cleanly. */
@@ -120,7 +153,16 @@ export type MemberVote = {
   answerEndMs: number | null;
   calledAs: string | null;
   heard: string | null;
-  settledBy: "heard" | "count" | "exception" | "not-called" | null;
+  /**
+   * How the vote was settled. "heard": the member's answer after their name. "count": the answer was
+   * unclear and only this vote makes the announced count. "exception": the member, or the clerk for
+   * them, said they vote differently on this item. "not-called": the clerk did not call them, so they
+   * were away. "not-called-again": the clerk called them, no answer came, the announced count is
+   * complete without them, and the clerk did not call them in any later roll call: they are absent.
+   */
+  settledBy: "heard" | "count" | "exception" | "not-called" | "not-called-again" | null;
+  /** For "not-called-again": the reason in the reader's own plain words. The app has its own sentence, with the member's name. */
+  settledWhy?: string;
   /** For a vote that comes from an exception: where the transcript says so. */
   exceptionEvidence: Span | null;
 };
