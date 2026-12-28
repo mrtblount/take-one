@@ -8,8 +8,11 @@ import { wayTo, type Spot } from "./way";
 
 /** How many frames a move's animations are looked for before it is taken that nothing is going to move. */
 const LOOKS = 6;
-/** Two frames no further apart than this, in milliseconds, and the browser is drawing at its own pace again. */
-const FLOWING = 34;
+/**
+ * Two frames no further apart than this, in milliseconds, and the browser is drawing at its own pace again.
+ * It is more than a frame at 30 a second, which is all a phone saving its battery draws.
+ */
+const FLOWING = 50;
 /** The longest a move is held at its first frame, in milliseconds. */
 const HELD_AT_MOST = 600;
 
