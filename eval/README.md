@@ -1202,11 +1202,126 @@ absent. Those two wrong votes were there before this change and are there after 
 made-up words are in `tests/reader/every-owner.test.ts`; the three meetings are pinned in
 `tests/reader/meetings.test.ts`.
 
-**2026-12-28, 05:45 Eastern. Oakland, fourth round: a roll call that has been tied to its lines is
+**2026-12-28, 05:55 Eastern. Ten of the changes found by damaging the words are back, each measured
+by itself on meetings nobody has opened; the one that cost thirty decisions is not.** The change
+taken back out at 05:12 was eleven changes in one: nine as it was described, two of them at two
+places in the code. They were put behind switches, one each, and each was switched off alone on the
+seven unseen Denver meetings of April to July:
+
+| seven unseen Denver meetings | decisions found | votes right | wrong | bills stated, no vote in the record |
+| --- | --- | ---: | ---: | ---: |
+| all off (main) | 314 of 329 | 3,957 | 2 | 0 |
+| all on (the change as it was merged at 04:59) | 284 | 3,603 | 2 | 0 |
+| "the list is the whole reading" off, the other ten on | 316 | 3,983 | 2 | 0 |
+| "dashes anywhere" off, the other ten on | 282 | 3,577 | 2 | 0 |
+| any other one off, the other ten on | 284 | 3,603 | 2 | 0 |
+
+One change is the thirty. With it off and the other ten on, against main, on every unseen set: the
+first nine go from 213 to 216 decisions found, the second nine state one bill fewer that the clerk
+has no vote on (3 to 2), the nine fetched after the locked run and Oakland's four are unchanged, and
+the Denver seven go from 314 to 316. Nothing is lost anywhere, five decisions are gained, and one
+false statement is gone. Those ten are fixed in code here and the switches are out again.
+
+*The tool.* `tests/reader/damage.ts` holds 32 small functions that damage clean words the way the
+speech model was seen to (a number in pieces, two numbers run together, a digit lost or misheard, a
+word between two numbers of a list, a result not written, a sentence ended early; each names the
+meeting and time where it was seen). `npx tsx eval/damage.ts` applies one accident at a time, with
+fixed seeds, to the development meetings and reports what the reading lost: rows, votes blanked,
+votes made wrong, items newly tied to a roll call, and bills stated that the clerk's record has no
+vote on. `npx tsx eval/damage.ts --list` names the kinds. It finds accidents. What merges is
+decided by the totals on unseen meetings, change by change.
+
+*The ten changes,* all in `convex/reader/link.ts`:
+
+1. *A motion that announces a list which cannot be read is tied to nothing.* One stray word in
+   Denver 13025's list ("1576, 1577, also 1497, …") and the block vote was stated on fifteen bills
+   read out for introduction seven minutes earlier: the reader fell back to "the items most recently
+   taken up". A motion that says "for the following items" is on that list.
+2. *Two numbers of a list run together* ("14041407") are read as the two when each is on the agenda.
+   This is real in Denver 12780, where it finds two decisions.
+3. *A file number is read with its dashes wherever they were put* ("26-14-74", "2614-74"). On the
+   unseen seven this one alone is worth two decisions.
+4. *A list is started over where its series is named again* ("26-685, a series of 26-1685, 1686").
+5. *A number said again is listed once, where it goes down the agenda,* so a first number misheard
+   as a later one costs nothing.
+6. *Something said aside with a hesitation before it* ("1741. Uh see back of page. 1728") is still
+   an aside.
+7. *One or two words between two numbers of an announced list* ("1729, and hallelujah 1730.") do not
+   end it, when nothing is said about the number after them, none of the words says no or takes a
+   number out, the words hold the meeting from its opening roll call, and nothing else in the
+   meeting names that item. This is Denver 13094's thirty-first decision.
+8. *Three headings close together are a batch only when they name three different items.* With the
+   number in "roll call on Council Resolution 260502" damaged (Denver 13112), twelve noes were
+   stated on a resolution postponed a minute before.
+9. *An item named by its whole number after the one taken up* means the roll call is tied to
+   neither. With its result lost, a proclamation's vote was stated on a letter read out under
+   communications (Denver 13049, 13041).
+10. *A roll call whose own words name items in more than one place, with no result that names one,*
+    is tied to nothing ("roll call on the motion to take Council Bill 1843 out of order to after the
+    public hearing and vote on Council Bills 1844 and 1845", Denver 13100).
+
+*The one left out: an announced list that stands next to its roll call is the whole reading.* A
+short list sits inside the words that introduce the roll call, where its numbers are also read one
+by one as numbers named before it, and that reading is taken whenever it gives more items than the
+list. So a number the list leaves out comes back: on made-up words, "0412, 0413, 0414, 0415, but
+not 0395, 0396, 0335 or 0370" states all eight, and a number misheard as an item postponed earlier
+is stated with the block (Denver 13025 with "1515" written "1512"). Making the list the whole
+reading closes that. It also takes away every number the one-by-one reading had been getting right
+after words the list reader does not read past. Denver 12639 at 0:56:16 shows it: "0382, 0383, 0393,
+scrolling, 0385, …, 0402, getting stuck here, 0403, …, 0430. 0388, …, 0366, 18— oh, 25, 1861, 25,
+2086. 260336." The list reader stops at "getting stuck here" with nine numbers; the one-by-one
+reading had the last thirteen, and lost them. On the studied meetings that is four decisions in
+that one meeting; on the unseen seven the change as it was merged lost thirty against main, and
+this part of it thirty-two against the other ten. What it guards against has no instance in any
+meeting read so far. It comes back when it costs only the numbers the list has a reason to leave
+out. Until then three tests state the gap (`known, not fixed` in
+`tests/reader/lists-and-leads-under-damage.test.ts` and `tests/reader/damage.test.ts`).
+
+*On the 43 meetings that are studied,* main at `980edfe` against the ten:
+
+| | decisions found | votes right | wrong | blank |
+| --- | --- | --- | ---: | ---: |
+| denver-13094 before | 30 of 32 | 389 of 416 | 0 | 1 |
+| denver-13094 after | 31 of 32 | 402 of 416 | 0 | 1 |
+| denver-12780 before | 27 of 29 | 338 of 377 | 1 | 12 |
+| denver-12780 after | 29 of 29 | 364 of 377 | 1 | 12 |
+| all 43 before | 1,289 of 1,423 | 13,188 of 15,106 | 11 | 446 |
+| all 43 after | 1,292 of 1,423 | 13,227 of 15,106 | 11 | 446 |
+
+The other 41 meetings read the same.
+
+*Under damage,* 17 kinds that touch a list or the number in the words around a roll call, 25 trials
+for each kind and meeting, the same 43 meetings, about 10,950 accidents:
+
+| what one accident did, summed | main | the ten |
+| --- | ---: | ---: |
+| rows lost | 10,634 | 1,671 |
+| votes blanked | 130,587 | 19,329 |
+| votes made wrong | 9 | 6 |
+| bills stated that the clerk has no vote on | 71 | 7 |
+
+Denver's share is 10,062 rows lost to 1,094 and 71 bills to 7; Pittsburgh and Oakland barely move
+(145 to 149 and 427 to 428 rows; Oakland's wrong votes 9 to 6). The study's fifth figure, items
+newly tied to a roll call, is left out here: in the two meetings whose block is only partly read
+(12639, 12667) an accident often ties items the clean reading had missed, rightly, and the figure
+counts them with the wrong ones.
+
+*Not fixed.* A digit heard wrong that makes another item's number is what the words then say: the 7
+bills still stated and 5 of the 6 wrong votes. The gap above. A list the motion does not announce
+is still read only as an unbroken run. Change 7 refuses when the item after the word is named
+anywhere else in the meeting, and Denver's items called out for comments are named before the
+block and then voted in it, so a stray word before one of those still costs the rest of the list.
+And the two fresh meetings with most of their block unread (12639: 29 of 49 decisions not found;
+12667: 36 of 58) need more than any of this: "the rest series of 26, 0264, …", seven numbers run
+together, three words of the reader's own between two numbers.
+
+**2026-12-28, 06:00 Eastern. Oakland, fourth round: a roll call that has been tied to its lines is
 not refused whole when its doubt has a name; three more meetings opened; and a vote that puts an
 item off.** Oakland 9433, 9412 and 9391 were opened for this round, with 9376's calendar still
 refused from the round before. With the reader as it stood (`64c39ad`) the four gave 53 of 143
 rows. Four consent calendars had been found and then thrown away whole, each over one clause.
+Main moved twice while this round was written (the two notes above); every figure below that is
+not marked otherwise was measured again after both were merged in.
 
 *What they showed, most rows first.*
 
@@ -1238,7 +1353,7 @@ doubt lies. A doubt that names a member costs that member. A doubt that names an
 item for everyone. A doubt that names neither still costs the roll call, and the roll call says
 why in a sentence.
 
-| | the reason | fired at the start, in the 39 meetings on disk | what it costs now |
+| | the reason | fired at the start, in the 39 meetings then on disk | what it costs now |
 |---|---|---|---|
 | 1 | a named member's note whose list of items may go on ("Houston's no on items 6.5 through 6.8") | 1 (9412) | the noted vote stands on the items read; that member is blank on the others |
 | 2 | a note with no item that names a member, in the motion ("noting Council Member Fife's abstention") | 0 | that member is blank on the roll call |
@@ -1252,13 +1367,25 @@ why in a sentence.
 | 10 | a run of items said the wrong way round ("items 4.12 through 4.2") | 0 | the items between its two ends are the run |
 | 11 | a number in the consent motion that nothing placed | 0 | that item is set aside when it is the calendar's; an item of another part as in row 9 |
 
-None of the eleven fired in a Denver or Pittsburgh meeting (159 of the 313 vote roll calls on
-disk are theirs). Rows 4, 6 and 8 still refuse the roll call whole. Their count across
-the studied meetings is **0**, and `npx tsx eval/local.ts` now prints it under its table every time,
-with the meeting and the time of each, so that a new one is seen the day it appears. One more case
-is kept whole on purpose: a named note with no item whose words are shared with a half-read note,
-because nothing says which reading of those words is right. For row 7 no sentence was found that
-reaches it, in the meetings or in 12,000 made-up motions; it is narrowed all the same.
+None of the eleven fired in a Denver or Pittsburgh meeting of those 39 (159 of their 313 vote roll
+calls). Rows 4, 6 and 8 still refuse the roll call whole. `npx tsx eval/local.ts` now prints their
+count under its table every time, with the meeting and the time of each, so that a new one is seen
+the day it appears. One more case is kept whole on purpose: a named note with no item whose words
+are shared with a half-read note, because nothing says which reading of those words is right. For
+row 7 no sentence was found that reaches it, in the meetings or in 12,000 made-up motions; it is
+narrowed all the same.
+
+The count was **0** in the 37 meetings this round was measured on, and it is **1** in the 46
+studied now: the nine Denver meetings that came onto main during the round brought one, and the
+line under the table showed it the first time it was run. Denver 12639, at 0:20:23, row 4: in the
+debate on a proclamation a member says "sorry that I'm going to have to abstain", and those words
+note a vote with no name and no item. Main refuses that roll call in the same way; this round only
+adds the sentence. It is a case the sentence does not fit well. The roll call is on one item, one
+member then answers "abstain" in it, and the announced "11 ayes" agrees with the answers heard. A
+narrower reading is there to be had (a member's own words in the debate about how she will vote
+add nothing when the roll call is on one item and an answer of that kind is heard in it), and it
+is not made in this round, because it can state a decision where none is stated now and has not
+been measured on meetings nobody has opened.
 
 Row 9 uses the adopting words ("to approve the consent calendar", "On roll for the consent calendar,
 moved by …") in one direction only: to let a calendar through. This is the same evidence that
@@ -1271,8 +1398,8 @@ of 624 votes right, 76 blank and no wrong vote. Before the round they gave 6 of 
 mostly the two named members on the rest of their calendars, and reading the words turns 69 of the
 76 into votes.
 
-*The other rules*, with the number of roll calls, over the 39 meetings on disk, in which each one
-alone changes what is decided (measured by switching it off by itself on `575710c`):
+*The other rules*, with the number of roll calls, over the 39 meetings then on disk, in which each
+one alone changes what is decided (measured by switching it off by itself on `575710c`):
 
 | rule | roll calls | where |
 |---|---|---|
@@ -1322,7 +1449,7 @@ found it: the rule that a motion "to continue this item" or "to schedule this it
 the way. The statement it removed was false. But the clerk records the vote on such a motion as a
 row on the item, with the action "Continued", and the pairing sets procedural steps aside when the
 counts differ, so the row was no longer found. Every other rule stayed as it was. The switches are
-gone again; nothing reads the environment, and with them out the reader reads all 39 meetings on
+gone again; nothing reads the environment, and with them out the reader read all 39 meetings on
 disk byte for byte as `575710c` did.
 
 *A vote that puts an item off* was changed after that measurement, in two steps that are two
@@ -1336,10 +1463,11 @@ commits, so that they can be measured apart.
   whatever shows the outcome says the word and never "passed" (`outcomeWord`). The pairing gives
   such a decision the clerk's row whose action begins with one of the same five words, and no other
   row (`eval/scoring.md`, step 3): it cannot be set aside with the procedural steps, and it cannot
-  stand for the item's passage. Four decisions in the 39 meetings carry the word (two Denver
-  postponements, 9636 item 6, 9433 item 9); each reading differs by that one line, and no figure
-  moves. The app's comparison with the clerk's record uses the same pairing and is handed the
-  clerk's action for it.
+  stand for the item's passage. Eight decisions in the 46 studied meetings carry the word by this
+  step (six Denver postponements, 9636 item 6, 9433 item 9). Each is paired with the clerk's row
+  of that kind, "postponed to a date certain" or "Continued", as it was before; each reading
+  differs by that one line, and no figure moves. The app's comparison with the clerk's record uses
+  the same pairing and is handed the clerk's action for it.
 - An item a consent motion itself continues is stated as continued by that vote: "…to approve the
   consent calendar, which also includes continuing item 6.5 to the next council meeting", "which
   includes continuing item 6.5, 6.6, and 6.7, and the amendment to item 6.21". The clerk records
@@ -1370,21 +1498,26 @@ change; it is written under this note when it has been.
 | oakland-9538 after | 36 of 36 | 288 of 288 | 0 | 0 | 0 of 36 |
 | oakland-9597 before | 37 of 40 | 294 of 320 | 0 | 2 | 0 of 37 |
 | oakland-9597 after | 40 of 40 | 318 of 320 | 0 | 2 | 0 of 40 |
-| all 37 before | 1,088 of 1,191 | 10,495 of 11,625 | 9 | 283 | 6 of 1,080 |
-| all 37 after | 1,181 of 1,191 | 11,238 of 11,625 | 7 | 286 | 6 of 1,173 |
+| all 46 on main | 1,341 of 1,516 | 13,610 of 15,850 | 13 | 453 | 6 of 1,324 |
+| all 46 after | 1,434 of 1,516 | 14,353 of 15,850 | 11 | 456 | 6 of 1,417 |
 
-Wrong votes rise in no meeting, and the two that went were the only ones in these four. The seven
-left are the five of Pittsburgh 12138 and the two of Oakland 9622, where the record and the
-recording differ. The count of bills stated with no vote in the record is six before and six
-after: 9433 loses the withdrawn item S5.25, and 9391 gains item 5.1 of its calendar, which the
-clerk's record lists with no action and no member's vote. All six are calendar items the record
-lists without votes.
+"Before" is main as it stands (`62afb22`), with the three opened meetings added to its list. No
+other row of the table differs. Wrong votes rise in no meeting, and the two that went were the
+only ones in these four; the eleven left are in meetings this round does not touch. The count of
+bills stated with no vote in the record is six before and six after: 9433 loses the withdrawn item
+S5.25, and 9391 gains item 5.1 of its calendar, which the clerk's record lists with no action and
+no member's vote. All six are calendar items the record lists without votes.
 
-Of the 39 meetings on disk, 24 are read byte for byte as before the round. Seven change what they
+Merging main changed no figure of any Oakland meeting. One statement in them changed, by the rule
+about who can own a count's remainder: in 9376's vote on withdrawing item 5.21, a member the count
+had made "excused" is now stated "absent", as not called. The scorer takes the two for one kind.
+
+Of the 48 meetings on disk, 29 are read byte for byte as main reads them. Seven change what they
 decide: the four above, 9538 and 9597 by their continued items, and 9636, where item 6 is now
-"continued" and was "passed". In 9559 two halves of one roll call are one roll call. Two Denver
-meetings gain the word "postponed" on one decision each. Five Oakland meetings gain one flag on
-an announcement that names a member with its count, and nothing else.
+"continued" and was "passed". In 9559 two halves of one roll call are one roll call. Five Denver
+meetings gain the word "postponed" on a decision, and Denver 12639 gains the sentence on its
+refused roll call. Five Oakland meetings gain one flag on an announcement that names a member with
+its count, and nothing else.
 
 *The scoring rules changed in two places*, both written out in `eval/scoring.md`. The pairing has
 the new step for a vote that puts an item off; a decision that carries no such word is paired
@@ -1407,9 +1540,9 @@ only by "Going to the vote." Its own words state no motion, and the reader does 
 motion from the roll call it starts over. Four
 rows the clerk marks "Not Adopted" with a motion that passed (a motion "to reject the slate" in
 9597 and 9412, an option chosen over another in 9578 and 9622) are stated as passed: the motion
-did pass, and what it did to the item is not said. The other rows not found are in Denver 13049
-and 13094, 9560 (item 6.25), 9559 (two hearings of the joint meeting) and 9622 (a matter that is
-not on the agenda as it was fetched). The tests on made-up words are in
+did pass, and what it did to the item is not said. The other Oakland rows not found are in 9560
+(item 6.25), 9559 (two hearings of the joint meeting) and 9622 (a matter that is not on the agenda
+as it was fetched). The tests on made-up words are in
 `tests/reader/never-refused-whole.test.ts`, `tests/reader/oakland-round-four.test.ts` and
 `tests/reader/put-off.test.ts`, with the pairing in `tests/reader/match.test.ts`; every one of the
 first two files' tests fails on the reader as it stood before the round. The meetings are pinned in
