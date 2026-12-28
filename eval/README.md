@@ -1031,3 +1031,13 @@ on 4.1 has two blanks and no result, because its announcement says "6 ayes to ex
 Fife". The tests on made-up words are in `tests/reader/one-item-in-doubt.test.ts` and
 `tests/reader/the-calendar-is-adopted-once.test.ts`; the five meetings are pinned in
 `tests/reader/meetings.test.ts`.
+
+**2026-12-28, 05:12 Eastern. The hardening of lists and leads is taken back out: it loses thirty
+decisions on unseen Denver meetings.** The change merged at 04:59 (nine changes to how a list and a
+lead are read, found by damaging clean words) had been measured on four unseen sets, where it
+gained three decisions and lost none. A fifth unseen set did not exist yet. On it, seven Denver
+meetings of April to July 2026, the reader finds 314 of 329 decisions without the change and 284
+with it; on the nine Denver meetings of the same months that are studied, 217 of 292 without and
+215 with. Five of its nine changes turn a statement into no statement, and at least one of them
+refuses a real block. It was never deployed. It is reverted here and goes back to its author to be
+put behind switches and measured change by change, as Oakland's are.
