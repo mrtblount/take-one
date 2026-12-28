@@ -13,9 +13,11 @@ export type Evidence =
   /**
    * The name was called and what came back does not settle the answer: a word that is not an answer
    * ("Right."), or an answer word another speech model heard differently (`unsure`). `lean`: what the
-   * word sounds like or reads as. A lean never settles a vote; only the count does.
+   * word sounds like or reads as. A lean never settles a vote; only the count does. `notAVote`: the
+   * word is "present" or "here", said in a vote. The member was there; whether a vote was cast is as
+   * open as for a member from whom nothing was heard, so the count asks them last, as it asks those.
    */
-  | { kind: "unclear"; word: string; lean: Answer | null; unsure?: boolean }
+  | { kind: "unclear"; word: string; lean: Answer | null; unsure?: boolean; notAVote?: boolean }
   /** The name was called and nothing was heard. */
   | { kind: "silent" }
   /**
@@ -74,6 +76,7 @@ function side(answer: "aye" | "no", count: number): string {
 function opening(evidence: Evidence): string {
   switch (evidence.kind) {
     case "unclear":
+      if (evidence.notAVote) return `“${evidence.word}” was heard where the answer should be, which says the member was there and not how they voted`;
       return evidence.unsure ? "Speech models disagreed about this answer" : `The answer was not clear (the transcript has “${evidence.word}”)`;
     case "silent":
       return "No answer could be heard";
@@ -109,7 +112,7 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
     if (e.kind === "heard") {
       if (e.answer === "aye") heardAye.push(i);
       else if (e.answer === "no") heardNo.push(i);
-    } else if (e.kind === "unclear") unclear.push(i);
+    } else if (e.kind === "unclear") (e.notAVote ? silent : unclear).push(i);
     else if (e.kind === "silent") silent.push(i);
     else if (e.unowned) silent.push(i);
     else if (e.expected) expected.push(i);
@@ -330,7 +333,7 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
   }
 
   // "7 ayes, 1 excused": a count of members not voting can account for someone still unsettled.
-  const open = evidence.map((_e, i) => i).filter((i) => out[i].vote === null && (evidence[i].kind === "silent" || evidence[i].kind === "not-called"));
+  const open = evidence.map((e, i) => ({ e, i })).filter(({ e, i }) => out[i].vote === null && (e.kind === "silent" || e.kind === "not-called" || (e.kind === "unclear" && e.notAVote === true))).map(({ i }) => i);
   if (open.length > 0) {
     const labels: { answer: Answer; told: number | null }[] = [
       { answer: "excused", told: counts.excused },
