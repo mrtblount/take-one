@@ -124,6 +124,23 @@
     }
   }
 
+  /* Whoever else is at the pole is counted beside its name, where it moves nothing down. */
+  @media (22.5rem <= width < 48rem) and (height >= 500px) {
+    .meeting > .people-here {
+      position: absolute;
+      top: 7px;
+      right: 14px;
+      display: grid;
+      align-content: center;
+      width: 7.4em;
+      height: 36px;
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.15;
+      text-align: right;
+    }
+  }
+
   /* The narrowest phones. The first flyer also leaves out how many of its tabs are torn (Flyer.tsx). */
   @media (width < 22.5rem) {
     .beside {
@@ -159,14 +176,17 @@
         min-width: 0;
       }
       .signs-address ol:not(.sign-list *) {
-        width: auto;
+        width: fit-content;
       }
       .signs-more {
         gap: 12px;
         font-size: 13.5px;
       }
       .sign-plate:is(button) {
-        padding-inline: 8px 20px;
+        padding-inline: 8px 21px;
+      }
+      .sign-plate:is(button)::after {
+        right: 5px;
       }
       .sign-value {
         font-size: 14.5px;
@@ -338,8 +358,22 @@
     .example a {
       --reach: -6px -6px -10px;
     }
-    .flyer-yours button {
-      --reach: -22px -8px -3px;
+    .flyer-yours {
+      z-index: 2;
+      pointer-events: none;
+      button {
+        pointer-events: auto;
+        --reach: -22px -8px -3px;
+      }
+    }
+    /* On a wider sheet the way to say something is wrong is right above it, so it goes to the other side. */
+    @container flyer (min-width: 470px) {
+      .flyer:not([data-flipped]) .flyer-yours {
+        text-align: right;
+      }
+      .flyer[data-flipped] .flyer-yours button {
+        --reach: -9px -8px -3px;
+      }
     }
     .day-plate:is(a) {
       --reach: -4.5px -5px;
