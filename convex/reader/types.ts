@@ -102,6 +102,8 @@ export type Announcement = {
   byRef: { ref: string; ayes: number | null; noes: number | null }[];
   /** Members the clerk names straight after a count: "7 ayes, 1 no. Gallo." */
   named?: { answer: Answer; memberIds: string[] }[];
+  /** The count of ayes and noes was said more than once, the same each time: "11 ayes. 11 ayes." */
+  repeated?: boolean;
 };
 
 export type RollCall = {

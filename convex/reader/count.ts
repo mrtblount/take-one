@@ -32,7 +32,33 @@ export type Counts = {
   excused: number | null;
   absent: number | null;
   present: number | null;
+  /** The count of ayes and noes was said more than once, the same each time: "11 ayes. 11 ayes." */
+  repeated?: boolean;
+  /**
+   * How many seats there are for a count to account for. When given, the count gives a vote to a
+   * member who was not heard only if something shows the number was heard right (`heardRight`).
+   * Not given: the count is taken as it is.
+   */
+  seats?: number;
 };
+
+/**
+ * Whether anything shows a count was heard right. A count is one or two numbers, and a speech model
+ * that writes "9" for "8" changes what the count says about every member who was not heard. Two
+ * things would not survive such a slip: the number said twice the same (the clerk, then the chair),
+ * and numbers that account for every seat: the votes, with the members announced as not voting or,
+ * when none were announced, the members known to be away (`away`), add up to the seats.
+ *
+ * A count that has neither still checks the answers that were heard: more answers than it allows are
+ * left blank as before. It gives nobody a vote.
+ */
+export function heardRight(counts: Counts, away: number): boolean {
+  if (counts.seats === undefined || counts.repeated === true) return true;
+  if (counts.ayes === null && counts.noes === null) return false;
+  const voting = (counts.ayes ?? 0) + (counts.noes ?? 0) + (counts.abstain ?? 0);
+  const notVoting = Math.max((counts.excused ?? 0) + (counts.absent ?? 0), away);
+  return voting + notVoting === counts.seats;
+}
 
 export type Settled = {
   vote: Answer | null;
@@ -101,11 +127,17 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
   });
   const uncertain = [...unclear, ...silent, ...expected];
 
-  const give = (i: number, vote: Answer, by: "count" | "not-called") => {
-    out[i] = { vote, settledBy: by, blank: null };
-  };
   const A = counts.ayes;
   const N = counts.noes;
+  const sure = heardRight(counts, away.length);
+  const give = (i: number, vote: Answer, by: "count" | "not-called") => {
+    if (by === "count" && !sure) {
+      const told = [A !== null ? side("aye", A) : null, N !== null ? side("no", N) : null].filter((part) => part !== null).join(" and ");
+      blank(i, `. The clerk's count${told ? ` (${told})` : ""} was said once and does not add up to every member, so it settles no vote that was not heard.`);
+      return;
+    }
+    out[i] = { vote, settledBy: by, blank: null };
+  };
   const blank = (i: number, rest: string) => {
     const e = evidence[i];
     // One plain sentence for an answer the speech models disagreed on, whatever the count looks like.
@@ -118,8 +150,10 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
   const notCalledAbsent = (list: number[]) => {
     for (const i of list) give(i, "absent", "not-called");
   };
-  // Called, not heard, and every announced vote was heard from somebody else.
+  // Called, not heard, and every announced vote was heard from somebody else. Only a count known to be
+  // heard right says so: one said once, a number too low, would be complete without a member who voted.
   const fullWithout = () => {
+    if (!sure) return;
     for (const i of silent) if (evidence[i].kind === "silent" && out[i].vote === null) out[i] = { ...out[i], fullWithout: true };
   };
 
@@ -159,7 +193,10 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
     const fits = `. The clerk announced ${said}; ${side("aye", a)} and ${side("no", n)} were heard, and more than one reading fits.`;
     const completeWithout = () => {
       for (const i of silent) blank(i, `, and the count the clerk announced (${said}) is complete without this member.`);
-      notCalledAbsent(expected);
+      // Both sides were counted and neither has room for this member: they did not vote. That rests on
+      // the numbers, so it takes a count known to be heard right.
+      if (sure) notCalledAbsent(expected);
+      else for (const i of expected) blank(i, `, and the count the clerk announced (${said}) is complete without this member, but it was said once and does not add up to every member.`);
     };
     if (need === 0) {
       for (const i of unclear) blank(i, `, and the count the clerk announced (${said}) is complete without it.`);
@@ -315,6 +352,10 @@ export function settleAttendance(evidence: Evidence[], present: number | null): 
   const notCalled: number[] = [];
   evidence.forEach((e, i) => {
     if (e.kind === "unclear" || e.kind === "silent") uncertain.push(i);
+    // The clerk calls every seat at the opening roll call. A member she calls elsewhere in the meeting
+    // and whose name is not here was called here too, and the name was lost: they may be one of the
+    // members counted present, like a member whose answer was lost.
+    else if (e.kind === "not-called" && e.expected) uncertain.push(i);
     else if (e.kind === "not-called") notCalled.push(i);
   });
   const blank = (i: number, rest: string) => {

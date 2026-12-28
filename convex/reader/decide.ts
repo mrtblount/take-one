@@ -203,14 +203,17 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
     }
   }
 
+  // A count gives a vote nobody heard only when something shows it was heard right (count.ts): it was
+  // said twice the same, or its numbers add up to every seat. A count stated for one item is said once.
+  const seats = roster.length;
   const topCounts: Counts | null = announcement
-    ? { ayes: announcement.ayes, noes: announcement.noes, abstain: announcement.abstain, excused: announcement.excused, absent: announcement.absent, present: announcement.present }
+    ? { ayes: announcement.ayes, noes: announcement.noes, abstain: announcement.abstain, excused: announcement.excused, absent: announcement.absent, present: announcement.present, repeated: announcement.repeated === true, seats }
     : null;
   const countsForUnit = (unit: Unit): Counts | null => {
     if (!announcement) return null;
     for (const entry of announcement.byRef) {
       const where = resolveRef(index, [unit], entry.ref);
-      if (typeof where !== "string") return { ayes: entry.ayes, noes: entry.noes, abstain: null, excused: null, absent: null, present: null };
+      if (typeof where !== "string") return { ayes: entry.ayes, noes: entry.noes, abstain: null, excused: null, absent: null, present: null, repeated: false, seats };
     }
     return null;
   };

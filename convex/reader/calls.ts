@@ -70,6 +70,18 @@ export type ParsedCall = {
    * herself right at the opening roll call. In a vote it is not an answer: nobody votes "here".
    */
   putRight?: boolean;
+  /**
+   * The name sounds like this member, whose place in the clerk's calling order is elsewhere, and the
+   * order has somebody else at this place who is called nowhere else in the roll call. The call is
+   * taken as nobody's (rollcalls.ts).
+   */
+  outOfTurn?: string;
+  /**
+   * The answer is the second of two said after the next name: "Alvarez? Flynn? Nay. Nay." It is this
+   * member's unless the calling order has somebody due straight after the next name who is called
+   * nowhere in the roll call: then it may be that member's, whose name was not written (rollcalls.ts).
+   */
+  shared?: boolean;
   exceptions: SpokenException[];
 };
 
@@ -622,6 +634,7 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
             const earlier = later ? backToBack.get(later) : undefined;
             if (later && earlier && later.answer === answer && later.answerTo === i && earlier.answer === null && earlier.unclear === null && !tok.words[i].unsure) {
               giveAnswer(earlier, answer, i, i + 1);
+              earlier.shared = true;
               backToBack.delete(later);
             } else {
               const orphan = blankCall(i, i, "");

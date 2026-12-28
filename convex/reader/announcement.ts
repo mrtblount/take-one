@@ -143,6 +143,8 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
   const notes: string[] = [];
   const disputed = new Set<CountLabel>();
   const heardValues: Record<CountLabel, number[]> = { ayes: [], noes: [], abstain: [], excused: [], absent: [], present: [] };
+  // How many times each count was said: the clerk says it, and often the chair says it again.
+  const times: Record<CountLabel, number> = { ayes: 0, noes: 0, abstain: 0, excused: 0, absent: 0, present: 0 };
   let result: { result: "passed" | "failed"; words: string } | null = null;
   let start: number;
   let end: number;
@@ -227,6 +229,7 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
         } else {
           for (const count of found) {
             const seen = heardValues[count.label];
+            times[count.label]++;
             if (!seen.includes(count.value)) seen.push(count.value);
             if (disputed.has(count.label)) continue;
             if (counts[count.label] === null) counts[count.label] = count.value;
@@ -265,6 +268,17 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
     }
   }
 
+  // "Noting that Councilmember Jenkins is excused, the motion passes with a vote of 7 ayes.": the clerk
+  // says in so many words who did not vote.
+  for (let i = start; i < end; i++) {
+    const shape = tryCall(tok, names, i, end);
+    if (!shape || shape.shape !== "stated" || shape.answerAt === null || !shape.match || !shape.match.strong) continue;
+    if (shape.answer !== "excused" && shape.answer !== "absent") continue;
+    const memberId = shape.match.memberId;
+    if (!named.some((naming) => naming.memberIds.includes(memberId))) named.push({ answer: shape.answer, memberIds: [memberId] });
+    i = shape.answerAt;
+  }
+
   const span = spanOf(tok.words, start, end);
   const announcement: Announcement = {
     span,
@@ -280,6 +294,8 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
     byRef,
   };
   if (named.length > 0) announcement.named = named;
+  const sides = (["ayes", "noes"] as const).filter((label) => counts[label] !== null);
+  if (sides.length > 0 && sides.every((label) => times[label] >= 2)) announcement.repeated = true;
   // Each way a disputed count could be, with the undisputed counts as they are.
   let alternatives: Counts[] = [];
   if (disputed.size > 0) {
