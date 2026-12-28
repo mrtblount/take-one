@@ -267,6 +267,12 @@
     color: #1d1d1c;
     line-height: 1.25;
   }
+  /* One that is opened low down, by a signpost: beside its blade, and up from there. */
+  .sign-list[data-beside] {
+    inset: auto calc(var(--beside, 0px) + 10px) var(--foot, 8px) auto;
+    max-height: calc(100svh - var(--foot, 8px) - var(--sign-kept) - 14px);
+    overscroll-behavior: contain;
+  }
   .sign-list li + li,
   .sign-list :is(ul, section) + section,
   .sign-list-other {

@@ -1,12 +1,9 @@
-import type { ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
+import type { Place } from "../congress/places";
 import { useTowns } from "../data/hooks";
-import {
-  EVERY_STATE,
-  statesWithTowns,
-  streetNamed,
-  streetOf,
-} from "../street/street";
-import { StatesSays, StreetSays } from "../tip/says";
+import { inWords } from "../street/street";
+import { StateList } from "../signs/lists";
+import { SignList } from "../signs/SignList";
 import { TipLink } from "../tip/TipLink";
 import { widthOnSign } from "../type/signs";
 
@@ -21,53 +18,94 @@ export type Blade = {
   says: ReactNode;
 };
 
+type Props = {
+  blades: Blade[];
+  /** How many of the first ones have their own pole in sight, and are not on the post. */
+  poles?: number;
+  /** How many there is height for. The rest are folded into one that says how many. */
+  room: number;
+  /** How far up it is moved from where it would stand, in pixels, and whether that is to be seen. */
+  raise: number;
+  slides: boolean;
+  /** The state whose street this is. */
+  here: Place | null;
+};
+
 /** A signpost by itself at the end of the wires, pointing on to everything that is not in sight. */
-export function Signpost({ blades }: { blades: Blade[] }) {
+export function Signpost({
+  blades,
+  poles = 0,
+  room,
+  raise,
+  slides,
+  here,
+}: Props) {
+  const list = useId();
+  const [open, setOpen] = useState(false);
+  const folded = blades.slice(poles + room);
+  // The ones that are not up stay in the page, not shown, for useStanding to try on.
+  const isUp = (i: number) => i >= poles && i < poles + room;
   return (
-    <div className="signpost">
-      <p>Further along</p>
-      <ul>
-        {blades.map(({ name, state = "", to, follow, says }) => (
-          <li key={to}>
-            <TipLink
-              to={to}
-              side="left"
-              says={says}
-              style={{
-                "--wide": widthOnSign({ name, state }).toFixed(2),
-                viewTransitionName: follow,
-                viewTransitionClass: follow && "travels",
-              }}
+    <>
+      <div
+        className="signpost"
+        style={{ "--raise": `${raise}px` }}
+        data-slides={slides || undefined}
+      >
+        <p>Further along</p>
+        <ul>
+          {blades.map(({ name, state = "", to, follow, says }, i) => (
+            <li key={to} data-folded={!isUp(i) || undefined}>
+              <TipLink
+                to={to}
+                side="left"
+                says={says}
+                style={{
+                  "--wide": widthOnSign({ name, state }).toFixed(2),
+                  viewTransitionName: follow,
+                  viewTransitionClass: follow && "travels",
+                }}
+              >
+                {name}
+                {state && (
+                  <>
+                    &nbsp;<small>{state}</small>
+                  </>
+                )}
+              </TipLink>
+            </li>
+          ))}
+          <li data-folded={!folded.length || undefined}>
+            <button
+              type="button"
+              popoverTarget={list}
+              aria-expanded={open}
+              style={{ "--wide": MORE }}
             >
-              {name}
-              {state && (
-                <>
-                  &nbsp;<small>{state}</small>
-                </>
-              )}
-            </TipLink>
+              {room > 0 && "And "}
+              {folded.length} more
+              <span className="sr-only normal-case">
+                {`: ${inWords(folded.map(({ name }) => name))}. Opens the list of every state.`}
+              </span>
+            </button>
           </li>
-        ))}
-      </ul>
-    </div>
+        </ul>
+      </div>
+      {/* Not inside the signpost, where its links would be blades. */}
+      {folded.length > 0 && (
+        <SignList id={list} beside onOpen={setOpen}>
+          <EveryState here={here} />
+        </SignList>
+      )}
+    </>
   );
 }
 
-/** From a page that is on no street, the way to the states: the ones with a town, and then all of them. */
-export function StatesSignpost() {
+/** How wide "And 12 more" is, as `widthOnSign` has it. */
+const MORE = widthOnSign({ name: "And 12 more", state: "" }).toFixed(2);
+
+/** The same list as the State plate over the street opens. */
+function EveryState({ here }: { here: Place | null }) {
   const towns = useTowns();
-  if (!towns) return null;
-  return (
-    <Signpost
-      blades={[
-        ...statesWithTowns(towns).map(({ place, towns: its }) => ({
-          name: place.name,
-          to: streetOf(place),
-          follow: streetNamed(place),
-          says: <StreetSays place={place} towns={its} />,
-        })),
-        { name: "Every state", to: EVERY_STATE, says: <StatesSays /> },
-      ]}
-    />
-  );
+  return <StateList towns={towns ?? []} here={here} />;
 }

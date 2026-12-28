@@ -682,12 +682,36 @@
     margin: 18px 12px 0 calc(46% + 32px);
     padding-block: 10px 76px;
     line-height: 1;
+    /* Moved up in a low window, to end above the pocket (src/scene/useStanding.ts). */
+    translate: 0 calc(var(--raise, 0px) * -1);
+    /* Beside the words on a pole, the room they were given may reach under a blade. The blade is what is pressed. */
+    z-index: 4;
+    pointer-events: none;
+  }
+  .signpost li {
+    pointer-events: auto;
+  }
+  /* The pocket has just filled or emptied. */
+  .signpost[data-slides] {
+    transition: translate 260ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .signpost[data-slides] {
+      transition: none;
+    }
+  }
+  /* What there is no room for: poles that have a blade instead, and blades that are folded into the last. */
+  .distance[data-poles="0"] .far-pole,
+  .distance[data-poles="1"] .far-pole:nth-of-type(2),
+  .distance:not([data-trying]) .signpost li[data-folded] {
+    display: none;
   }
   /* The steel kind, punched all the way down. */
   .signpost::before {
     content: "";
     position: absolute;
-    inset: 0 auto 0 calc(50% - var(--post) / 2);
+    /* Still in the ground, however far up the rest of it is. */
+    inset: 0 auto calc(var(--raise, 0px) * -1) calc(50% - var(--post) / 2);
     width: var(--post);
     background: #6d706c;
     mask: radial-gradient(circle, transparent 1.7px, #000 2.2px) 0 0 / 100% 13px;
@@ -712,7 +736,7 @@
     justify-items: center;
     margin-top: 8px;
   }
-  .signpost a {
+  .signpost :is(a, button) {
     position: relative;
     isolation: isolate;
     display: block;
@@ -724,8 +748,8 @@
     text-transform: uppercase;
   }
   /* Black, cut to a point, with a chalk line just inside the edge. */
-  .signpost a::before,
-  .signpost a::after {
+  .signpost :is(a, button)::before,
+  .signpost :is(a, button)::after {
     --edge: calc(100% - var(--tip));
     content: "";
     position: absolute;
@@ -734,7 +758,7 @@
     background: #1d1d1c;
     clip-path: polygon(0 0, var(--edge) 0, 100% 50%, var(--edge) 100%, 0 100%);
   }
-  .signpost a::after {
+  .signpost :is(a, button)::after {
     background: var(--color-chalk);
     clip-path: polygon(
       evenodd,
@@ -752,13 +776,13 @@
       4px 4px
     );
   }
-  .signpost a:hover::before {
+  .signpost :is(a:hover, button:hover, [aria-expanded="true"])::before {
     background: var(--color-chalk);
   }
-  .signpost a:hover::after {
+  .signpost :is(a:hover, button:hover, [aria-expanded="true"])::after {
     background: #1d1d1c;
   }
-  .signpost a:hover {
+  .signpost :is(a:hover, button:hover, [aria-expanded="true"]) {
     color: #1d1d1c;
   }
   .signpost small {
@@ -769,7 +793,7 @@
   .signpost li {
     max-width: calc(var(--room) + 26px);
   }
-  .signpost a {
+  .signpost :is(a, button) {
     text-align: center;
     text-wrap: balance;
   }
@@ -790,7 +814,7 @@
   .distance[data-poles="0"] .signpost p {
     font-size: 16px;
   }
-  .distance[data-poles="0"] .signpost a {
+  .distance[data-poles="0"] .signpost :is(a, button) {
     font-size: clamp(14px, calc(var(--room) / (var(--wide) + 1.4)), 21px);
   }
 
