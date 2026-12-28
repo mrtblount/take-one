@@ -7,7 +7,7 @@
 import type { Answer, Call, Exception, Member, RollCall, Word } from "./types";
 import { answerOf, isAyeOrNo, soundsLike } from "./answers";
 import { countAt, postponementResult, readAnnouncement, resultIn, type ReadAnnouncement } from "./announcement";
-import { acceptable, answerRemark, blankCall, isAnswerSentence, ownCarveAt, ownStatement, parseCalls, strayItems, tryCall, type ParsedCall } from "./calls";
+import { acceptable, answerRemark, blankCall, firstPersonClauseAt, isAnswerSentence, ownCarveAt, ownStatement, parseCalls, strayItems, tryCall, type ParsedCall } from "./calls";
 import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import { isTitle, nameIndex, type NameIndex } from "./names";
 import { readNotes, saidOtherwiseAfter, type NotesRead } from "./noted";
@@ -310,6 +310,12 @@ function extendForward(tok: Tokens, names: NameIndex, from: number, ceiling: num
         continue;
       }
       if (end < ceiling && isAnswerSentence(tok, end)) end++;
+      else if (end < ceiling && on("TAKE_ONE_FIRST_PERSON_ANSWER")) {
+        // "Mr. Lavelle, President. I have to abstain on Bill 260. Aye on all other bills.": the last
+        // member called answers in the first person about a named bill; what follows is read above.
+        const own = firstPersonClauseAt(tok, end, ceiling);
+        if (own) end = own.to;
+      }
       continue;
     }
     if (isAnswerSentence(tok, end)) {

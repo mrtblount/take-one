@@ -415,6 +415,26 @@ export function ownCarveAt(tok: Tokens, at: number, limit: number): SpokenExcept
   return { answer: clause.answer, refs: clause.refs, from: k, to: clause.to };
 }
 
+/** How a member begins a sentence about their own vote. */
+const FIRST_PERSON = new Set(["i", "im", "ill", "id"]);
+/** Words that may stand between that beginning and the answer: "I have to abstain", "I will be voting no", "I'd like to vote no". */
+const BEFORE_OWN_ANSWER = new Set(["have", "to", "will", "am", "going", "would", "like", "be", "voting", "vote", "need", "must", "wish", "want", "also", "just"]);
+
+/**
+ * A member's answer on named items said in the first person, as a sentence of its own: "I have to
+ * abstain on Bill 260.", "I will be voting no on 1123 and 1124." Read like "No on 1123 and 1124." once
+ * the words before the answer are passed over. Null when the sentence is not that.
+ */
+export function firstPersonClauseAt(tok: Tokens, at: number, limit: number): { answer: Answer; refs: string[]; isDefault: boolean; to: number } | null {
+  if (at >= limit || !startsSentence(tok, at) || !FIRST_PERSON.has(tok.plain[at]) || tok.end[at]) return null;
+  let k = at + 1;
+  while (k < limit && k - at <= 6 && BEFORE_OWN_ANSWER.has(tok.plain[k]) && !tok.end[k]) k++;
+  if (k === at + 1 || k >= limit) return null;
+  const clause = readExceptionClause(tok, k);
+  if (!clause || clause.unreadable || clause.isDefault || clause.refs.length === 0 || clause.to > limit) return null;
+  return { answer: clause.answer, refs: clause.refs, isDefault: false, to: clause.to };
+}
+
 /**
  * Where a sentence states the speaker's own answer: "No, my answer is no.", "My vote is aye." Returns
  * the position of the answer word after "my answer is" or "my vote is", or null when the sentence
@@ -767,7 +787,9 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
         }
       }
 
-      const clause = readExceptionClause(tok, i);
+      // "Mr. Lavelle, President. I have to abstain on Bill 260.": said straight after the member's name.
+      const firstPerson = current !== null && !current.orphan && gap === 0 && on("TAKE_ONE_FIRST_PERSON_ANSWER") ? firstPersonClauseAt(tok, i, to) : null;
+      const clause = firstPerson ? { ...firstPerson, unreadable: false } : readExceptionClause(tok, i);
       // The member just called answers in sentences that note their own vote on particular items.
       if (!clause && notesIn && waiting !== null && waiting === current && gap === 0 && !waiting.falseStart && waiting.unclear === null && waiting.exceptions.length === 0 && !tok.end[i]) {
         const own = ownStatement(tok, names, notesIn, i, to, look);

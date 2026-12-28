@@ -220,6 +220,18 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
             ref = item;
             listed.push(item);
             lastMark = k + 1;
+            // "9 ayes on Bills 258, 259, 261, and 262.": the count is each listed bill's. A list is
+            // numbers with commas and "and" between them; "through" makes a run, which is not read.
+            if (!tok.end[k] && on("TAKE_ONE_COUNTED_BILLS")) {
+              for (let j = k + 1; j < e; j++) {
+                if (tok.plain[j] === "and") continue;
+                const more = tok.end[j] || tok.comma[j] ? itemNumber(tok.words[j].w) : null;
+                if (!more) break;
+                if (!listed.includes(more)) listed.push(more);
+                lastMark = j + 1;
+                if (tok.end[j]) break;
+              }
+            }
             ofTheWhole = found.length - 1;
             while (ofTheWhole > 0 && tok.plain.slice(found[ofTheWhole - 1].to, found[ofTheWhole].at).every((word) => word === "and")) ofTheWhole--;
           }

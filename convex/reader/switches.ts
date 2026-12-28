@@ -14,6 +14,18 @@ export const SWITCHES = {
   TAKE_ONE_TWO_CALLS_JOINED: "two-calls-joined",
   /** A count of both sides with no noes and at least three quarters of the seated members aye, where nobody says the result: the motion carried. */
   TAKE_ONE_RESULT_FROM_THE_COUNT: "result-from-the-count",
+  /** "Bill 290 has been amended. Any further discussion on the bills? … take the roll": a bill that is the subject of a result said before the roll is asked for closes a vote by voice; it does not name what this roll call is on. */
+  TAKE_ONE_AMENDED_IN_THE_LEAD: "amended-in-the-lead",
+  /** "9 ayes on Bills 258, 259, 261, and 262. 8 ayes, 1 abstention on Bill 260.": a count followed by a list of bills is the count of each, and with no count for the rest the bills counted are the bills of the vote. */
+  TAKE_ONE_COUNTED_BILLS: "counted-bills",
+  /** "Mr. Lavelle, President. I have to abstain on Bill 260. Aye on all other bills.": the last member called answers in the first person about a named bill. */
+  TAKE_ONE_FIRST_PERSON_ANSWER: "first-person-answer",
+  /** "I am motioning to recommit Bill 0414 … Bill 0414 will be on tomorrow's standing committee agenda": a bill sent back between its reading and the roll call is not voted on in it. */
+  TAKE_ONE_BILL_SENT_BACK: "bill-sent-back",
+  /** A bill from another part of the agenda inside a committee's batch (a number or a title misread) is left out of it. */
+  TAKE_ONE_STRAY_LEFT_OUT: "stray-left-out",
+  /** A list of bills the agenda lists as papers presented, read before a roll call with no committee's bill in it, is not voted on as a batch: the roll call is on the bill read last. */
+  TAKE_ONE_PAPERS_NOT_A_BATCH: "papers-not-a-batch",
 } as const;
 
 export type Switch = keyof typeof SWITCHES;
