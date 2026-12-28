@@ -123,3 +123,26 @@ flyer down when the clerk's record says something else was decided than the flye
 Oakland 9622, item 5.2, where one motion adopted two of four files). The second change cannot move
 the score: the score is computed from what the reader produced before any record is consulted, and
 a flyer taken down afterwards still counts exactly as it was read.
+
+**2026-12-27, about 23:45 Eastern. The recordings are fetched after all.** The project's owner was
+asked how the twelve locked recordings should be brought, and told that fetching them goes against
+the video host's `robots.txt` and means saying the program is a browser. He decided that Take One
+fetches public council recordings all the same. `scripts/fetch-recording.mjs` then took the sound
+of eleven of the locked meetings, and of the development meetings named in the next note, from the
+cities' public player, one file at a time. The player refuses the recording of Pittsburgh
+2026-11-23 (12160) to everyone ("Permission Denied"), so its sound was taken from the city's own
+upload of the same meeting on City Channel Pittsburgh
+(https://www.youtube.com/watch?v=SHrNor98_fw). That copy may begin and end at slightly different
+moments; nothing in the scoring depends on it. No clerk's record of a locked meeting was opened to
+do any of this: the id of each recording is in the public agenda file.
+
+**2026-12-27 and 28. A rehearsal before the locked run.** Before the locked set was run, eight more
+development meetings were read for the first time: Pittsburgh 12200, 12150 and 12138, Oakland 9632,
+9636 and 9634, Denver 13041 and 13025. Nine more were set aside, to be read and scored but never
+studied: Denver 13014, 13009 and 12987, Pittsburgh 12131 and 12124, Oakland 9560, 9559, 9540 and
+9538. None of the seventeen is in the locked set; their records are in `data/official/`. The first
+reading of the eight, by the reader as it then stood, is kept in `eval/results/first-reading/`:
+111 of 188 decisions found, 1,074 of 1,906 member votes right, 7 wrong, 49 blank. So the figure on
+the four meetings the reader was built on was indeed its best case. The reader was then changed
+where these meetings showed it wanting, and each change is noted here. No recording or transcript
+of a locked meeting has been opened, and the locked set has still not been run.
