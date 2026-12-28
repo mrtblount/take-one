@@ -225,6 +225,36 @@ function takenOut(tok: Tokens, at: number, to: number, floor: number, ceiling: n
   return null;
 }
 
+/** Of the words for an item taken out, those that also say an item was put off to today: "…which was continued from the June 2nd meeting". */
+const PUT_OFF_TO_TODAY = new Set(["continued", "postponed", "rescheduled", "deferred", "tabled"]);
+/** "Is", "was", "has been": words that state it as done. "Be" does when "will" or "shall" stands before it; "should be pulled" asks for it. */
+const IS_DONE = new Set(["is", "was", "are", "were", "been", "being"]);
+
+/**
+ * Whether the clerk, reading the calendar out, states that the item whose number ends at `to` is not
+ * on it: "Item 6.2, the Oakland Area annual budget for fiscal year '26 and '27, has been
+ * removed from this agenda", "items 6.1 and 6.2 have been removed", "6.7 continued to the next
+ * meeting", "item 6.40 will be continued". What is said of a number runs to the end of its sentence, or
+ * to `ceiling`, where the next number stands.
+ *
+ * Narrower than `takenOut`, which also takes a request for a doubt ("I would like to pull 6.21", "that
+ * item 6.40 be continued"): here the words have to state it as done or settled. And an item "continued
+ * from the last meeting" was put off to today, and is here.
+ */
+export function statedAsTakenOut(tok: Tokens, to: number, ceiling: number): boolean {
+  const end = Math.min(ceiling, sentenceEnd(tok, to - 1));
+  for (let i = to; i < Math.min(end, to + AFTER); i++) {
+    if (!TAKEN_OUT.has(tok.plain[i])) continue;
+    if (PUT_OFF_TO_TODAY.has(tok.plain[i]) && i + 1 < tok.words.length && tok.plain[i + 1] === "from") continue;
+    if (i === to) return true;
+    for (let k = i - 1; k >= Math.max(to, i - 3); k--) {
+      if (IS_DONE.has(tok.plain[k])) return true;
+      if (tok.plain[k] === "be" && k > to && (tok.plain[k - 1] === "will" || tok.plain[k - 1] === "shall")) return true;
+    }
+  }
+  return false;
+}
+
 /** What the numbers named in a consent motion do to it. */
 export type ConsentMotion = {
   /** Lines the motion takes out of the calendar, or leaves in doubt: not decided by this roll call. */

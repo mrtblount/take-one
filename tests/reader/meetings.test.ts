@@ -331,14 +331,21 @@ describe.skipIf(!haveOpened)("four Oakland meetings opened after they were score
     // How are we saying aye on something we didn't even see? …"), is one roll call now, left hanging
     // on him and taken up again.
     expect(reading.rollCalls).toHaveLength(30);
-    // The urgency finding for six items named before it, two hearings of the joint meeting, that roll
-    // call on "5.5", and a motion "to extend the meeting for an hour after 9:30". That last one used to
-    // be tied to consent item 6.11, which had been named a quarter of an hour before it, and 6.11 was
-    // then left out of the calendar as already decided. Both votes were 8 ayes, so no figure showed it.
-    expect(reading.unlinked).toEqual([1, 6, 7, 21, 28]);
+    // The urgency finding for six items named before it, two hearings of the joint meeting, and a
+    // motion "to extend the meeting for an hour after 9:30". That last one used to be tied to consent
+    // item 6.11, which had been named a quarter of an hour before it, and 6.11 was then left out of
+    // the calendar as already decided. Both votes were 8 ayes, so no figure showed it.
+    expect(reading.unlinked).toEqual([1, 6, 7, 28]);
     expect(reading.decisions.find((decision) => decision.items.length > 20)?.items.map((item) => item.fileNumber)).toContain("26-0848");
-    expect(counts(score)).toEqual({ rows: 51, found: 48, resultCorrect: 46, resultWrong: 0, resultNone: 2, votes: 408, correct: 382, wrong: 0, blank: 2, votesNotFound: 24 });
-    expect(notFound(score).sort()).toEqual(["26-0753", "26-0754", "26-0869"]);
+    expect(counts(score)).toEqual({ rows: 51, found: 49, resultCorrect: 47, resultWrong: 0, resultNone: 2, votes: 408, correct: 390, wrong: 0, blank: 2, votesNotFound: 16 });
+    // The two hearings of the joint meeting.
+    expect(notFound(score).sort()).toEqual(["26-0753", "26-0754"]);
+    // "Going to 5.5, also moved by Houston, seconded by Unger.": the roll call's own words take the
+    // item up, by a number with no "item" before it. It was tied to nothing. Houston breaks in ("How
+    // are we saying aye on something we didn't even see?") and then answers; the count makes eight.
+    const report = reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === "26-0869"));
+    expect(report).toMatchObject({ rollCall: 21, kind: "decision", motion: "passage", result: "passed", announcedAyes: 8 });
+    expect(report?.votes.every((vote) => vote.vote === "aye")).toBe(true);
     const calendar = reading.decisions.find((decision) => decision.items.length > 20);
     expect(calendar).toMatchObject({ kind: "together", motion: "passage", result: "passed", announcedAyes: 8 });
   });
@@ -616,14 +623,16 @@ describe.skipIf(!haveLateOpened)("three Oakland meetings of late 2025, opened fo
     expect(reading.rollCalls).toHaveLength(14);
     // Two motions "to suspend a portion of Rule 29". One was stated as item 9 failing.
     expect(reading.unlinked).toEqual([11, 12]);
-    expect(counts(score)).toEqual({ rows: 33, found: 32, resultCorrect: 32, resultWrong: 0, resultNone: 0, votes: 264, correct: 253, wrong: 0, blank: 3, votesNotFound: 8 });
-    // Item 5.19 was read out as "as well as 519, resolution regarding …", with no "item" before it.
-    expect(notFound(score)).toEqual(["26-0143"]);
+    expect(counts(score)).toEqual({ rows: 33, found: 33, resultCorrect: 33, resultWrong: 0, resultNone: 0, votes: 264, correct: 261, wrong: 0, blank: 3, votesNotFound: 0 });
+    // Item 5.19 was read out as "as well as 519, resolution regarding the senior companion program …",
+    // with no "item" before it and its own title after it. It was not found.
+    expect(notFound(score)).toEqual([]);
     // "Gallo? Present. Through the chair, is that an aye to open the public hearing? Aye."
     expect(on(reading, "26-0229", 3)?.votes.find((vote) => vote.memberId === "gallo")).toMatchObject({ vote: "aye", settledBy: "heard" });
     // "…as well as item 525, which will be withdrawn and rescheduled": not adopted with the calendar.
     const calendar = reading.decisions.find((decision) => decision.items.length > 10);
-    expect(calendar?.items).toHaveLength(26);
+    expect(calendar?.items).toHaveLength(27);
+    expect(calendar?.items.map((item) => item.fileNumber)).toContain("26-0143");
     expect(calendar?.items.map((item) => item.fileNumber)).not.toContain("26-0168");
     // "…to schedule this item to the 12/16 agenda on non-consent": a vote on item 9 that scheduled it
     // for another day. It is not item 9's passage. The clerk's row for it says "Continued".
@@ -631,6 +640,34 @@ describe.skipIf(!haveLateOpened)("three Oakland meetings of late 2025, opened fo
     // "…as well as item 525, which will be withdrawn and rescheduled": said of the item, not done by
     // this motion, and the clerk records no vote on it. Nothing is stated about it.
     expect(reading.decisions.some((decision) => decision.items.some((item) => item.fileNumber === "26-0168"))).toBe(false);
+  });
+});
+
+// A meeting that has been on disk since the rehearsal and is in no list of the scorer's. Its two
+// continued rows were studied on 2026-12-28 for the rules in the-smaller-ones.test.ts.
+const haveContinuedTwo = existsSync(citiesPath) && pathsFor("oakland-9548").every((path) => existsSync(path));
+
+describe.skipIf(!haveContinuedTwo)("a meeting that continued two consent items by a roll call of their own", () => {
+  it("oakland-9548: the two are continued 8 to 0, and neither passes with the calendar", () => {
+    const { reading, score } = load("oakland-9548");
+    const filesOf = (rollCall: number) => reading.decisions.filter((decision) => decision.rollCall === rollCall).map((decision) => decision.items.map((item) => item.fileNumber));
+    // "On the motion to continue item 6 6.1 and 6.2 to your next meeting, which I believe is July 7th.
+    // And I believe that was a motion by Council Member Brown and Council Member Gallo." The last
+    // sentence says only who moved it, and it was all the roll call had for its words: tied to nothing.
+    expect(reading.unlinked).toEqual([]);
+    expect(reading.rollCalls[1].leadText).toContain("On the motion to continue item 6 6.1 and 6.2 to your next meeting");
+    const continued = reading.decisions.find((decision) => decision.rollCall === 1);
+    expect(continued).toMatchObject({ kind: "together", motion: "procedural", putOff: "continued", result: "passed", announcedAyes: 8 });
+    expect(continued?.items.map((item) => item.fileNumber)).toEqual(["26-0753", "26-0754"]);
+    expect(outcomeWord(continued!)).toBe("continued");
+    // Hours later, as the calendar is read out: "…noting that items 6.1 and 6.2 have been removed from
+    // this agenda", and then each named with its title. 6.2 was stated as passed with the calendar.
+    const calendar = filesOf(7).find((files) => files.length > 10) ?? [];
+    expect(calendar).toHaveLength(20);
+    expect(calendar).not.toContain("26-0753");
+    expect(calendar).not.toContain("26-0754");
+    expect(score.passedNotSo).toBe(0);
+    expect(counts(score)).toMatchObject({ rows: 30, found: 27, wrong: 0 });
   });
 });
 

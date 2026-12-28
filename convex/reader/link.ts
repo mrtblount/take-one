@@ -9,9 +9,10 @@ import type { AgendaLine, LinkHow, MotionKind, PutOff, RollCall, Span, TurnedDow
 import { committeeSection, findHeadings, findReadings, findRefs, presentsOthers, undotted, type AgendaIndex, type Heading, type Ref } from "./agenda";
 import { countAt, resultIn } from "./announcement";
 import { isTitle, similarity, STRONG } from "./names";
-import { adoptsTheCalendar, announcesTheCalendar, consentHeading, isUrgencyFinding, readConsentMotion, supplementalLines, takenOutBefore, takesFromTheCalendar, urgencyNamesItems, type ConsentMotion } from "./consent";
+import { adoptsTheCalendar, announcesTheCalendar, consentHeading, isUrgencyFinding, readConsentMotion, statedAsTakenOut, supplementalLines, takenOutBefore, takesFromTheCalendar, urgencyNamesItems, type ConsentMotion } from "./consent";
 import { cleanNumber, readItemList } from "./noted";
 import { isNumeric, plain, sentenceEnd, smallNumber, spanOf, startsSentence, textOf, type Tokens } from "./text";
+import { on } from "./switches";
 
 export type LinkedItem = { lineId: string; fileNumber: string | null; how: LinkHow; evidence: Span };
 
@@ -245,6 +246,31 @@ function putsTheItemOff(text: string): RegExpExecArray | null {
   return PUTS_THE_ITEM_OFF.exec(text) ?? PUTS_THE_ITEM_OFF_SAID_AGAIN.exec(text);
 }
 
+/** "On the motion to continue item 6.1 and 6.2 to your next meeting": the verb, whether "item" is said, and the list of numbers the verb acts on. */
+const PUTS_NUMBERED_ITEMS_OFF = /\bto (schedule|reschedule|continue|postpone|refer) (items? )?(?:number )?((?:(?:and |or |items? )?[a-z]?\d{1,3}(?:\.\d{1,3})?,? ?)+)/;
+/** An agenda number as it is written: "6.1", "s5.41". */
+const A_NUMBER_WITH_ITS_DOT = /\b[a-z]?\d{1,3}\.\d{1,3}\b/g;
+
+/**
+ * The verb of a motion that puts off the items it names by number, in lower-case words: "to continue
+ * item 6.1 and 6.2 to your next meeting", "a motion to continue 6.1 and 6.2". With no "item" before
+ * them, the numbers have to be written as an agenda's are ("6.1"): "to continue 30 days" names none.
+ *
+ * Null when the words name another item anywhere outside the verb's list ("to continue item 6.5 and
+ * to approve item 6.6"): the motion then does two things, and the roll call's items are not all put
+ * off. The same items named again elsewhere in the words are the same items.
+ */
+function putsNumberedItemsOff(text: string): string | null {
+  const moved = PUTS_NUMBERED_ITEMS_OFF.exec(text);
+  if (!moved) return null;
+  const listed = new Set((moved[3].match(A_NUMBER_WITH_ITS_DOT) ?? []).map((number) => number));
+  if (moved[2] === undefined && listed.size === 0) return null;
+  const from = moved.index;
+  const to = moved.index + moved[0].length;
+  for (const number of text.matchAll(A_NUMBER_WITH_ITS_DOT)) if ((number.index < from || number.index >= to) && !listed.has(number[0])) return null;
+  return moved[1];
+}
+
 /**
  * What a motion that puts the item off does to it, from the motion's own words or the words that
  * announce its result: "continued", "scheduled", "postponed". Null for every other motion.
@@ -258,6 +284,8 @@ export function putOffBy(leadText: string, announcementText: string): PutOff | n
   const moved = putsTheItemOff(lead);
   if (moved) return word(moved[1]);
   if (ON_THE_POSTPONEMENT.test(lead)) return "postponed";
+  const numbered = on("TAKE_ONE_PUTS_NUMBERED_ITEMS_OFF") ? putsNumberedItemsOff(lead) : null;
+  if (numbered !== null) return word(numbered);
   const announced = putsTheItemOff(announcementText.toLowerCase());
   if (announced) return word(announced[1]);
   // "11 ayes. Council Resolution 0562 has been postponed to May 18th": the result says what was voted on.
@@ -300,6 +328,8 @@ export function motionKind(leadText: string, announcementText: string): MotionKi
   // The same with a word broken off and said again, and the same said when the result is announced:
   // "5 ayes … to schedule this item to the 12/16 agenda".
   if (putsTheItemOff(lead) !== null || putsTheItemOff(announced) !== null) return "procedural";
+  // "…moved by …, seconded by …, to continue items 6.5 and 6.6 to the next meeting": the same of items named by number.
+  if (on("TAKE_ONE_PUTS_NUMBERED_ITEMS_OFF") && putsNumberedItemsOff(lead) !== null) return "procedural";
   if (ANNOUNCED_AS_POSTPONED.test(announced)) return "procedural";
   if (isUrgencyFinding(leadText, announcementText)) return "procedural";
   // Opening a hearing is a step on the way; closing it together with adopting the item is the decision.
@@ -1569,6 +1599,30 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
         items = items.filter((existing) => !skipped.includes(existing.lineId));
         // An item the clerk said was already dispensed with is not put back by a vote noted on it.
         for (const lineId of skipped) votedOn.delete(lineId);
+        // "Item 6.2, the Oakland Area annual budget for fiscal year '26 and '27, has been removed from
+        // this agenda": said of the number with its title between them, too far on for the heading to
+        // carry it. "…noting that items 6.1 and 6.2 have been removed": said of a number that is no
+        // heading at all. The item is named as the calendar is read out, and is stated not to be on
+        // it. As for an item somebody asked to pull before the motion, a named member's vote noted on
+        // it in this roll call says it was voted on all the same.
+        if (on("TAKE_ONE_REMOVED_AFTER_ITS_TITLE")) {
+          const ours = traces.refs.filter((ref) => ref.at >= closedAt && ref.at < lead.from && ref.lineIds.length > 0 && ref.lineIds.every((lineId) => section.includes(lineId)));
+          // Only in a sentence of the reading itself: one in which an item is read with its title, or
+          // one of whose numbers already carries the word. A speaker who asks for an item to be pulled
+          // reads no title.
+          const reads = new Set(read.filter((heading) => heading.strength === 2 || heading.dispensed).map((heading) => tok.sentStart[heading.at]));
+          for (const heading of traces.headings) if (heading.undotted && heading.at >= closedAt && heading.at < lead.from) reads.add(tok.sentStart[heading.at]);
+          const gone: string[] = [];
+          ours.forEach((ref, k) => {
+            const ceiling = k + 1 < ours.length ? ours[k + 1].at : lead.from;
+            if (!reads.has(tok.sentStart[ref.at]) || !statedAsTakenOut(tok, ref.to, ceiling)) return;
+            for (const lineId of ref.lineIds) if (!votedOn.has(lineId) && !skipped.includes(lineId) && !gone.includes(lineId)) gone.push(lineId);
+          });
+          for (const lineId of gone) {
+            if (items.some((existing) => existing.lineId === lineId)) notes.push(`${index.numberOf.get(lineId) ?? "An item"} was said to be continued, withdrawn, removed or pulled as the consent calendar was read out; it is left out.`);
+          }
+          items = items.filter((existing) => !gone.includes(existing.lineId));
+        }
         floorFrom = Math.max(floorStart, read[0].at);
       } else {
         add(section, "section", said);
@@ -1608,21 +1662,29 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     why.push("This is a motion about the meeting itself (to extend, adjourn or recess it, or to suspend a rule), and its words name no item.");
     return null;
   }
-  if (items.length === 0 && !onConsent && window.length > 0) {
+  // "Going to 5.5, also moved by Houston, seconded by Unger.": the roll call's own words take the item
+  // up, by a number that nothing marks as an item's ("item 5.5"), so it was not read as named in them.
+  // It is the item the meeting took up last all the same.
+  const ownHeadings =
+    on("TAKE_ONE_TAKEN_UP_IN_ITS_OWN_WORDS") && items.length === 0 && !onConsent
+      ? traces.headings.filter((heading) => !heading.undotted && heading.how === "agenda-number" && heading.strength >= 1 && heading.lineIds.length > 0 && heading.at >= Math.max(closedAt, lead.from) && heading.at < lead.to)
+      : [];
+  const heads = ownHeadings.length > 0 ? [...window, ...ownHeadings] : window;
+  if (items.length === 0 && !onConsent && heads.length > 0) {
     let pick = -1;
-    for (let i = window.length - 1; i >= 0; i--) {
-      if (window[i].strength < 1) continue;
+    for (let i = heads.length - 1; i >= 0; i--) {
+      if (heads[i].strength < 1) continue;
       // "Going to item 5.3, as we've already dispensed with item 5.2": the item dispensed with is
       // named in passing, in the sentence that takes up the one before it.
-      if (window[i].dispensed && i > 0 && !window[i - 1].dispensed && window[i - 1].strength >= 1 && tok.sentStart[window[i].at] === tok.sentStart[window[i - 1].at]) continue;
+      if (heads[i].dispensed && i > 0 && !heads[i - 1].dispensed && heads[i - 1].strength >= 1 && tok.sentStart[heads[i].at] === tok.sentStart[heads[i - 1].at]) continue;
       pick = i;
       break;
     }
     if (pick < 0) {
       // Numbers that only open a sentence count when there is a run of them: a list being read out.
-      let i = window.length - 1;
-      while (i > 0 && window[i].at - window[i - 1].at <= RUN_GAP) i--;
-      if (window.length - i >= 3) pick = window.length - 1;
+      let i = heads.length - 1;
+      while (i > 0 && heads[i].at - heads[i - 1].at <= RUN_GAP) i--;
+      if (heads.length - i >= 3) pick = heads.length - 1;
     }
     // The clerk's announcement says what was decided ("Item 5.2 and all 3 pieces of legislation were
     // approved with 7 ayes, 1 no"). When the item named last before the roll call is another one, it
@@ -1630,12 +1692,12 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     // announcement names, as long as the meeting took that item up since the last roll call. When it
     // did not, the two disagree and the words do not say which is right.
     let announcedPick = false;
-    if (pick >= 0 && window[pick].lineIds.length > 0 && namedInAnnouncement.length > 0) {
+    if (pick >= 0 && heads[pick].lineIds.length > 0 && namedInAnnouncement.length > 0) {
       const announced = new Set(namedInAnnouncement.flatMap((ref) => ref.lineIds));
-      if (!window[pick].lineIds.some((lineId) => announced.has(lineId))) {
+      if (!heads[pick].lineIds.some((lineId) => announced.has(lineId))) {
         let takenUp = -1;
-        for (let i = window.length - 1; i >= 0; i--) {
-          if (window[i].lineIds.length > 0 && window[i].lineIds.every((lineId) => announced.has(lineId))) {
+        for (let i = heads.length - 1; i >= 0; i--) {
+          if (heads[i].lineIds.length > 0 && heads[i].lineIds.every((lineId) => announced.has(lineId))) {
             takenUp = i;
             break;
           }
@@ -1650,29 +1712,29 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
         pick = takenUp;
       }
     }
-    if (pick >= 0 && window[pick].lineIds.length > 0) {
+    if (pick >= 0 && heads[pick].lineIds.length > 0) {
       let first = pick;
       let last = pick;
       // A list read out for one vote is a list of neighbours on the agenda: items under one of its
       // headings. An item from another part of the agenda that was named nearby ("continue items 6.5
       // and 6.6 to the next meeting … skipping to item 5.2") is not part of the list.
-      const part = partOfAgenda(index, window[pick].lineIds);
+      const part = partOfAgenda(index, heads[pick].lineIds);
       const joins = (heading: Heading) => heading.lineIds.length > 0 && samePart(part, partOfAgenda(index, heading.lineIds));
-      while (!announcedPick && first > 0 && window[first].at - window[first - 1].at <= RUN_GAP && joins(window[first - 1])) first--;
-      while (!announcedPick && last + 1 < window.length && window[last + 1].at - window[last].at <= RUN_GAP && joins(window[last + 1])) last++;
+      while (!announcedPick && first > 0 && heads[first].at - heads[first - 1].at <= RUN_GAP && joins(heads[first - 1])) first--;
+      while (!announcedPick && last + 1 < heads.length && heads[last + 1].at - heads[last].at <= RUN_GAP && joins(heads[last + 1])) last++;
       // Everything named close by, whatever part of the agenda it stands in: an urgency finding made
       // after several items were named together is not tied to one of them by where it stands (below).
       let low = pick;
       let high = pick;
-      while (low > 0 && window[low].at - window[low - 1].at <= RUN_GAP && window[low - 1].lineIds.length > 0) low--;
-      while (high + 1 < window.length && window[high + 1].at - window[high].at <= RUN_GAP && window[high + 1].lineIds.length > 0) high++;
-      if (high - low + 1 >= 3) for (const heading of window.slice(low, high + 1)) for (const lineId of heading.lineIds) namedNearby.add(lineId);
+      while (low > 0 && heads[low].at - heads[low - 1].at <= RUN_GAP && heads[low - 1].lineIds.length > 0) low--;
+      while (high + 1 < heads.length && heads[high + 1].at - heads[high].at <= RUN_GAP && heads[high + 1].lineIds.length > 0) high++;
+      if (high - low + 1 >= 3) for (const heading of heads.slice(low, high + 1)) for (const lineId of heading.lineIds) namedNearby.add(lineId);
       // Two headings close together may be two separate items; three or more are a list read as one batch.
       // Three different items, that is: one item named twice and the next one ("Council Resolution
       // 26-1708. ... Council Resolution 26-1708 has been postponed. ... Council Resolution 26-0502.")
       // are two items, the first of them already dealt with.
-      const different = new Set(window.slice(first, last + 1).flatMap((heading) => heading.lineIds)).size;
-      let run = last - first + 1 >= 3 && different >= 3 ? window.slice(first, last + 1) : [window[pick]];
+      const different = new Set(heads.slice(first, last + 1).flatMap((heading) => heading.lineIds)).size;
+      let run = last - first + 1 >= 3 && different >= 3 ? heads.slice(first, last + 1) : [heads[pick]];
       // A committee's report read out inside the run starts the batch that is voted on. What was read
       // before it is other business: bills presented and referred, communications received and filed.
       for (let j = run.length - 1; j > 0; j--) {
@@ -1693,7 +1755,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       // Not taken back when this very roll call is the vote on taking it back.
       const takenBack = voteToRemove ? null : withdrawnAt(tok, run[0].to, lead.to);
       // An item named after the one the announcement names was named in passing: the announcement settles it.
-      const after = announcedPick ? undefined : window.slice(window.indexOf(run[run.length - 1]) + 1).find((heading) => heading.opens && heading.lineIds.length > 0 && !heading.lineIds.some((lineId) => picked.has(lineId)));
+      const after = announcedPick ? undefined : heads.slice(heads.indexOf(run[run.length - 1]) + 1).find((heading) => heading.opens && heading.lineIds.length > 0 && !heading.lineIds.some((lineId) => picked.has(lineId)));
       // Or another was named after it by its whole number with what it is in front ("please read
       // Proclamation 26-1764", "I move that Proclamation 26-1764 be adopted"), anywhere up to the roll
       // call. The meeting has moved on from what was taken up, to an item these words do not tie.
