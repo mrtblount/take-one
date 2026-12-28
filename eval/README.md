@@ -293,3 +293,68 @@ Nine more meetings of the same three councils, not yet heard by anything here, a
 take their place as the set that is scored and never studied (`held` in `eval/run.ts`; their keys
 are written there when they are scored). No recording or transcript of a locked meeting has been
 read.
+
+**2026-12-28, about 01:50 Eastern. Denver's three opened meetings.** Denver 12987, 13009 and 13014
+were among the nine that did not hold and were opened in the note above. Read from files they stood
+at 84 of 105 decisions found, 949 of 1,260 member votes right, none wrong, 59 blank. The causes were
+studied on those three meetings and the reader was changed for every meeting from here on. This is
+after the lock, so it is written down here. No recording or transcript of a locked meeting has been
+read, the locked set has not been run, and the nine meetings being fetched to be scored and never
+studied were not seen.
+
+The round before taught that a fix shaped on the meetings in front of it may carry to none of the
+next. So each rule below is given with its support: in how many of the twenty-one development
+meetings it changes what is read. Most of them change one meeting. They are kept because each says
+something a chair or clerk does by habit, or follows from the agenda itself, and because each has
+made-up tests with the cases it must refuse (`tests/reader/denver-round-two.test.ts`). That is a
+reason to expect them to hold, not proof.
+
+- *The block list is what follows the motion's own words for it.* Denver's block motion is one fixed
+  sentence in all seven Denver meetings: "...do pass in a block for the following items: Series 26,
+  1403, 1404, ...". The list is now read from those words on, as a list, even when it is short
+  enough to stand just before the roll call. One or two digits alone inside it are a file number the
+  speech model wrote in pieces ("1413, 13, 14, 14, 14, 15, 14, 16, 1395" for 1413, 1414, 1415, 1416,
+  1395). Two pieces make a number when it is on the agenda, not yet in the list, and where the list
+  has got to in the agenda's order, which is the order the motion reads in. A piece that makes
+  nothing is left out and noted, and the list goes on. Support: changes one roll call in one meeting
+  (Denver 12987, 12 of 20 bills lost before); the other six block lists have no pieces and read as
+  before.
+- *A run named by its two ends.* "Council Resolution 261348 through 261357" is every agenda line
+  numbered between the two. Support: one roll call in one meeting (Denver 12987, 8 rows). The same
+  ten resolutions are named that way eight times in that meeting.
+- *An answer said twice or put right.* "Sawyer? Aye, here." and "Gilmore? Aye, or present, excuse
+  me." answer the opening roll call. In a vote such words settle nothing. Support: read at three
+  opening roll calls (Denver 13009 and 13025, Oakland 9559); changes votes in one meeting. On Denver
+  13009 the first member's call went unread, the count of members present was then met by a member
+  who had not answered, and she was left blank on every decision instead of absent: 36 votes.
+- *A roll call on a postponement* has "has been postponed" for its result, and is a step, not the
+  item's passage. Only when the roll call's own words say it is on a postponement, because the same
+  sentence is said of items postponed with no vote. Support: one decision in one meeting (Denver
+  13014).
+- *A motion that says an item's title in its own words.* A roll call that names nothing ("It has
+  been moved and seconded. Madam Secretary, roll call.") is on the one agenda line whose whole short
+  title the motion on the floor says, its words close together in any order ("the mayor's proposed
+  budget for 2027" for "Mayor's Proposed 2027 Budget"), when no item has been named by number since
+  the last roll call. Support: one roll call in one meeting (Denver 13009, the vote to publish notice
+  of the budget). With the rule of 01:15 for a title that follows "roll call on", it is two roll
+  calls in two meetings, both on the same agenda line. This is the nearest thing here to a patch.
+
+All twenty-one development meetings were read from files before and after (`npx tsx eval/local.ts`):
+468 of 655 decisions found before and 489 after; 4,657 of 6,486 member votes right before and 4,933
+after; 15 wrong before and 15 after, the same in every meeting; 216 blank before and 192 after. The
+three Denver meetings go to 105 of 105 decisions found, 1,225 of 1,260 member votes right, none
+wrong and 35 blank. Eighteen of the twenty-one meetings have the same decisions and votes as before;
+in two of those an opening roll call reads one more member as present.
+
+What is still blank in Denver's seven development meetings, 101 votes, is of four kinds, and none was
+filled, because for none do the words say the vote:
+- 44: a member is called, nothing comes back, and the count announced is complete without them. The
+  clerk has all four such members absent (Denver 13025, 12987, 13100, 13014). The one case of this
+  kind outside Denver (Oakland 9559) the clerk has as an aye.
+- 28: more answers of one kind were written down than the clerk counted, so one was misheard and the
+  words do not say which (Denver 13100, 13025 and 13112). The deployed app's second and third speech models
+  settle some of these.
+- 23: one side was counted aloud, a called member's answer is not in the transcript, and answers
+  were heard on the other side. The missing vote may be that member's, or one of the others may have
+  been misheard (Denver 13041, 13025, 12987, 13014).
+- 6: two called members were not heard and one vote is missing (Denver 13100 and 13112).

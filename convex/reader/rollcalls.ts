@@ -6,8 +6,8 @@
 
 import type { Answer, Call, Exception, Member, RollCall, Word } from "./types";
 import { answerOf, isAyeOrNo, soundsLike } from "./answers";
-import { countAt, readAnnouncement, resultIn, type ReadAnnouncement } from "./announcement";
-import { acceptable, blankCall, isAnswerSentence, parseCalls, tryCall, type ParsedCall } from "./calls";
+import { countAt, postponementResult, readAnnouncement, resultIn, type ReadAnnouncement } from "./announcement";
+import { acceptable, answerRemark, blankCall, isAnswerSentence, parseCalls, tryCall, type ParsedCall } from "./calls";
 import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import { nameIndex, type NameIndex } from "./names";
 import { readNotes, type NotesRead } from "./noted";
@@ -99,6 +99,15 @@ function extendBack(tok: Tokens, names: NameIndex, first: number, floor: number)
       const before = tok.sentStart[s - 1];
       const earlier = before >= floor ? tryCall(tok, names, before, s) : null;
       if (earlier && earlier.next === s && earlier.shape === "bare" && (isAnswerSentence(tok, s) || earlier.match !== null)) {
+        start = before;
+        continue;
+      }
+    }
+    // "Sawyer? Aye, here.": the answer is a short sentence of answer words, with a seated member's name before it.
+    if (s > floor && answerRemark(tok, s, start) !== null) {
+      const before = tok.sentStart[s - 1];
+      const earlier = before >= floor ? tryCall(tok, names, before, s) : null;
+      if (earlier && earlier.next === s && earlier.shape === "bare" && earlier.match !== null) {
         start = before;
         continue;
       }
@@ -452,6 +461,17 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     const lower = previous ? (previous.ann ? Math.max(previous.end, previous.ann.announcement.span.to) : previous.end) : 0;
     drafts[d].leadFrom = findLead(tok, drafts[d].firstAt, Math.min(lower, drafts[d].firstAt));
   }
+  // A roll call "on the postponement" of an item: its result is said as "has been postponed".
+  for (let d = 0; d < drafts.length; d++) {
+    const read = drafts[d].ann;
+    if (!read || read.announcement.result !== null) continue;
+    if (!/\bpostpone(ment)?\b/i.test(textOf(words, Math.min(drafts[d].leadFrom, drafts[d].start), drafts[d].start))) continue;
+    const limit = d + 1 < drafts.length ? drafts[d + 1].start : words.length;
+    const outcome = postponementResult(tok, read.announcement.span.to, limit);
+    if (!outcome) continue;
+    const span = spanOf(words, read.announcement.span.from, outcome.to);
+    read.announcement = { ...read.announcement, result: outcome.result, resultWords: outcome.words, span, text: textOf(words, span.from, span.to) };
+  }
 
   // 3. Names the spelling did not settle: use the calling order, nearest roll call first. Two passes,
   //    so a name settled late in the meeting can help an earlier roll call.
@@ -521,6 +541,19 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     const voting = answers.filter((answer) => isAyeOrNo(answer) || answer === "abstain" || answer === "recused").length;
     const attending = answers.filter((answer) => answer === "present").length;
     const kind: "attendance" | "vote" = attending > voting ? "attendance" : "vote";
+    // "Aye, here." answers the opening roll call. In a vote it settles nothing: the words stay as what
+    // was heard, and only the announced count can say how the member voted.
+    if (kind === "vote") {
+      for (const call of draft.calls) {
+        if (!call.putRight || call.answer === null) continue;
+        call.unclear = (call.heard ?? "").replace(/[.,;:?!]+$/, "");
+        call.unclearAt = call.answerFrom;
+        call.answer = null;
+        call.heard = null;
+        call.answerFrom = null;
+        call.answerTo = null;
+      }
+    }
 
     const callOf: (number | null)[] = roster.map((member) => {
       const index = draft.calls.findIndex((call) => call.memberId === member.id);
