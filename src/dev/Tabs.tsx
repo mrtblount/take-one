@@ -9,7 +9,8 @@ import { Scene } from "../scene/Scene";
 import { useTearing } from "../tear/tearing";
 
 // Development only. Every state a tab can be in, made by altering one real tab, so that none of them
-// has to be waited for. Nothing here is a record of anything.
+// has to be waited for. Before them, nine real quotes with what a second speech model really wrote,
+// marked on this page by the rules as they stand. Nothing here is a record of anything.
 const heard = (tab: TabView, answer: Partial<NonNullable<TabView["answer"]>>) =>
   tab.answer && { ...tab.answer, ...answer };
 const TWO_WAYS = "One speech model wrote “Aye” for this answer. Another wrote “Nay”.";
@@ -220,7 +221,14 @@ export function Component() {
   const [flyer] = pole?.flyers ?? [];
   const tab = flyer?.tabs.find((candidate) => candidate.remark);
   return (
-    <Scene beside={<p>Layout test. One tab, altered. Not real records.</p>}>
+    <Scene
+      beside={
+        <p>
+          Layout test. Nine quotes as a second speech model really heard them,
+          then one tab, altered. Not real records.
+        </p>
+      }
+    >
       {asHeard([pole, ...others]).map(([name, page]) => (
         <section
           key={name}
