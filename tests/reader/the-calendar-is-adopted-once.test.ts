@@ -81,6 +81,25 @@ describe("a motion that names the consent calendar and does something else", () 
   });
 });
 
+describe("a motion about the meeting itself", () => {
+  it("is not a vote on the consent item that was named before it", () => {
+    const waiting = "It's on the consent calendar. Item 4.3 is the resolution on Juniper alley for the coming year. We will come back to it.";
+    const extend = "That was a motion by Councilmember Abel, seconded by Councilmember Boone, to, um, extend the meeting for an hour after 9:30. On roll.";
+    const adoption = `${motionBy} to approve the consent calendar. ${allAye} ${passes}`;
+    const reading = read(`${readOut} ${waiting} ${comment} ${extend} ${allAye} The approval to extend the meeting was approved by 6 ayes. ${comment} ${adoption}`);
+    // The item stays in the calendar and is decided with it.
+    expect(reading.unlinked).toEqual([0]);
+    expect(reading.rollCalls[0].problems.some((problem) => problem.startsWith("This is a motion about the meeting itself"))).toBe(true);
+    expect(files(reading)).toEqual([calendar]);
+  });
+
+  it("is still tied to an item its own words name", () => {
+    const reading = read(`${readOut} ${motionBy} to extend the meeting until item 7.1 is finished. ${allAye} ${passes}`);
+    expect(files(reading)).toEqual([["41-0360"]]);
+    expect(reading.decisions[0].motion).toBe("procedural");
+  });
+});
+
 describe("what makes a motion the one that adopts the calendar", () => {
   const adopted = (reading: Reading, how: string) => {
     expect(reading.unlinked, how).toEqual([]);

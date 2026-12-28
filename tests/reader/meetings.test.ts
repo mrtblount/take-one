@@ -303,9 +303,13 @@ describe.skipIf(!haveOpened)("four Oakland meetings opened after they were score
   it("oakland-9559: the calendar is known by “Item 6 was approved”, and an urgency finding is not a vote on items that were on the agenda from the start", () => {
     const { reading, score } = load("oakland-9559");
     expect(reading.rollCalls).toHaveLength(31);
-    // The urgency finding for six items named before it, two hearings of the joint meeting, and a
-    // roll call on "5.5" that broke off and was taken again.
-    expect(reading.unlinked).toEqual([1, 6, 7, 21, 22]);
+    // The urgency finding for six items named before it, two hearings of the joint meeting, a roll
+    // call on "5.5" that broke off and was taken again, and a motion "to extend the meeting for an hour
+    // after 9:30". That last one used to be tied to consent item 6.11, which had been named a quarter
+    // of an hour before it, and 6.11 was then left out of the calendar as already decided. Both votes
+    // were 8 ayes, so no figure showed it.
+    expect(reading.unlinked).toEqual([1, 6, 7, 21, 22, 29]);
+    expect(reading.decisions.find((decision) => decision.items.length > 20)?.items.map((item) => item.fileNumber)).toContain("26-0848");
     expect(counts(score)).toEqual({ rows: 51, found: 48, resultCorrect: 46, resultWrong: 0, resultNone: 2, votes: 408, correct: 382, wrong: 0, blank: 2, votesNotFound: 24 });
     expect(notFound(score).sort()).toEqual(["26-0753", "26-0754", "26-0869"]);
     const calendar = reading.decisions.find((decision) => decision.items.length > 20);

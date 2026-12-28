@@ -54,6 +54,21 @@ function inside(ref: Ref, spans: Span[]): boolean {
 }
 
 /** The motion's kind, from the words that state it and the words that announce its result. */
+/**
+ * Whether a motion is about the meeting itself and not about anything on the agenda: to extend the
+ * meeting past its hour, to adjourn or recess it, to go into closed session. Such a vote is tied to an
+ * item only when its own words name one. The item that was on the floor when it was made is not what
+ * it decides ("…to extend the meeting for an hour after 9:30. On roll." while a consent item waits).
+ */
+export function aboutTheMeeting(leadText: string): boolean {
+  const lead = leadText.toLowerCase();
+  return (
+    /\b(extend|extending|adjourn|adjourning|recess|recessing) (the |this |our |tonight's |today's )?(meeting|session)\b/.test(lead) ||
+    /\b(motion|move|moves|moved|moving) to (adjourn|recess)\b/.test(lead) ||
+    /\b(enter|go|move|adjourn) into (closed|executive) session\b/.test(lead)
+  );
+}
+
 export function motionKind(leadText: string, announcementText: string): MotionKind {
   const lead = leadText.toLowerCase();
   const announced = announcementText.toLowerCase();
@@ -756,7 +771,8 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // names the calendar and does something else (withdraws an item from it, moves one off it, takes
   // comment on it) is not its vote (consent.ts, adoptsTheCalendar).
   const adopts = consent.section.length > 0 ? adoptsTheCalendar(rollCall.leadText, announcement ? announcement.text : "", announcement !== null && announcement.result !== null, consent.number) : null;
-  const motion = adopts !== null ? "passage" : motionKind(rollCall.leadText, announcement ? announcement.text : "");
+  const meetingBusiness = adopts === null && aboutTheMeeting(rollCall.leadText);
+  const motion = adopts !== null ? "passage" : meetingBusiness ? "procedural" : motionKind(rollCall.leadText, announcement ? announcement.text : "");
 
   let items: LinkedItem[] = [];
   let motionText = rollCall.leadText;
@@ -986,6 +1002,10 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   const namedNearby = new Set<string>();
   // Whether the items were found by what was named before the roll call, and not by its own words.
   let byNearness = false;
+  if (items.length === 0 && meetingBusiness) {
+    why.push("This is a motion about the meeting itself (to extend, adjourn or recess it), and its words name no item.");
+    return null;
+  }
   if (items.length === 0 && !onConsent && window.length > 0) {
     let pick = -1;
     for (let i = window.length - 1; i >= 0; i--) {
