@@ -122,6 +122,7 @@ export function Roll({ id, says, children }: Props) {
   return (
     <div
       className="roll"
+      data-rolls={rolls || undefined}
       data-above={above || undefined}
       data-below={below || undefined}
     >

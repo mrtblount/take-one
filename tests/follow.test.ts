@@ -6,7 +6,7 @@ const LINE = 28;
 const sheet = (at = 0) => ({ at, shows: 4 * LINE, long: 10 * LINE });
 const word = (line: number) => ({ top: line * LINE + 2, bottom: line * LINE + 26 });
 /** In sight, and not under the torn edge at the foot, unless that is the end of the sheet and there is none. */
-const isSeen = (line: number, at: number, { shows, long } = sheet()) =>
+const isSeen = (line: number, at: number, { shows, long }: { shows: number; long: number } = sheet()) =>
   word(line).top >= at && word(line).bottom <= at + shows - (at < long - shows ? 11 : 0);
 
 describe("words that keep up with the voice", () => {

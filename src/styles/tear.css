@@ -231,6 +231,8 @@
     flex-direction: column;
     min-height: 0;
     padding-inline: 14px;
+  }
+  .slip .roll[data-rolls] > .roll-sheet {
     overflow: hidden auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
@@ -244,7 +246,7 @@
     flex: 0 1 auto;
   }
   /* Too low a window for even that. Then all of it moves, but for the name and the buttons. */
-  .slip[data-all] :is(.said, .roll .roll, .roll .roll .roll-sheet) {
+  .slip[data-all] :is(.said, .roll .roll, .roll .roll > .roll-sheet) {
     flex: none;
     overflow: visible;
   }
@@ -263,20 +265,20 @@
     position: absolute;
     right: 0;
     left: 0;
-    height: 11px;
+    height: 14px;
     pointer-events: none;
     opacity: 0;
     transition: opacity 160ms ease-out;
   }
   .roll-edge[data-torn="bottom"] {
-    top: 0;
-    /* The shadow is under the torn side only. */
-    clip-path: inset(0 0 -8px);
+    top: -3px;
+    /* The shadow is under the torn side only, and the line under the name stays whole. */
+    clip-path: inset(3px 0 -8px);
     filter: drop-shadow(0 2px 2px rgb(8 5 3 / 0.55));
   }
   .roll-edge[data-torn="top"] {
-    bottom: 0;
-    clip-path: inset(-8px 0 0);
+    bottom: -3px;
+    clip-path: inset(-8px 0 1px);
     filter: drop-shadow(0 -2px 2px rgb(8 5 3 / 0.55));
   }
   .roll[data-above] > .roll-edge[data-torn="bottom"],
