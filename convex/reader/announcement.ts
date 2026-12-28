@@ -144,6 +144,8 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
       const e = Math.min(sentenceEnd(tok, s), windowEnd);
       const found: { label: CountLabel; value: number; at: number }[] = [];
       let ref: string | null = null;
+      // Every item the count is stated for: "And on bills 982, 983, 984 and 994, 9 ayes."
+      const listed: string[] = [];
       let others = false;
       let hasNumber = false;
       let lastMark = s;
@@ -159,6 +161,7 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
         if (found.length === 0) {
           const item = itemNumber(tok.words[i].w);
           if (item && ref === null) ref = item;
+          if (item && !listed.includes(item)) listed.push(item);
           if (["other", "others", "remaining", "rest", "remainder", "balance"].includes(tok.plain[i])) others = true;
         }
       }
@@ -193,6 +196,8 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
             if (count.label === "noes" && entry.noes === null) entry.noes = count.value;
           }
           byRef.push(entry);
+          // The same count for each of the other items listed with it.
+          for (const other of listed) if (other !== ref) byRef.push({ ...entry, ref: other });
         } else {
           for (const count of found) {
             const seen = heardValues[count.label];

@@ -28,6 +28,12 @@ export type CallShape = {
   shape: "bare" | "answer" | "stated" | "dash" | "address";
   answerAt: number | null;
   answer: Answer | null;
+  /**
+   * The "name" is an office word after an honorific: "Mr. Chairman?", "Madam President?". Either the
+   * clerk calls the presiding member by office, or the speech model wrote a surname as a word it knows
+   * ("Mr. Chairman?" for Mr. Charland). It is a call only when an answer follows at once.
+   */
+  office?: boolean;
 };
 
 /** An answer that applies to named items only, as a member says it: "No on 1123 and 1124." */
@@ -174,6 +180,9 @@ export const NOT_A_NAME = new Set([
   "maam",
 ]);
 
+/** How a clerk addresses a member before the surname. */
+const HONORIFICS = new Set(["mr", "mrs", "ms", "miss", "mister", "madam", "madame"]);
+
 /** Words of apology or correction: what follows them is a fresh start ("sorry, Sawyer?"). */
 const APOLOGY = new Set(["sorry", "pardon", "apologies", "correction", "oops", "rather"]);
 
@@ -265,6 +274,12 @@ export function tryCall(tok: Tokens, names: NameIndex, at: number, limit: number
     if (shape) return shape;
   }
   if (candidates.length > 0) return null;
+
+  // "Mr. Chairman?": an honorific, then an office word that ends the sentence where a name should be.
+  if (hasTitle && j > at && HONORIFICS.has(tok.plain[j - 1]) && isTitle(tok.plain[j]) && !HONORIFICS.has(tok.plain[j]) && tok.cap[j] && tok.end[j]) {
+    const calledAs = bare(tok.words[j].w);
+    return { at, nameFrom: j, nameTo: j + 1, next: j + 1, match: null, calledAs, hasTitle, shape: "bare", answerAt: null, answer: null, office: true };
+  }
 
   // Not a spelling of anyone seated. Take it as a name only if it is shaped like one.
   let k = j;
@@ -625,6 +640,8 @@ export function acceptable(tok: Tokens, shape: CallShape, limit: number): boolea
     return false;
   }
   if (shape.match) return true;
+  // An office word in a name's place ("Mr. Chairman?"): a call only when an answer follows at once.
+  if (shape.office) return shape.shape === "bare" && isAnswerSentence(tok, shape.next);
   // An unrecognised name: believable after a title, or when an answer follows straight away.
   if (shape.shape === "answer") return shape.hasTitle;
   if (shape.shape === "bare") return shape.hasTitle || isAnswerSentence(tok, shape.next);

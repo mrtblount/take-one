@@ -23,7 +23,7 @@ export type UnnamedRollCall = { cue: number; from: number; to: number; answers: 
 const MOST_ANSWERS = 25;
 
 /** Whether the sentence that starts at `at` asks for the roll: "...please take the roll?", "Madam Secretary, roll call." */
-function asksForTheRoll(tok: Tokens, at: number, end: number): boolean {
+export function asksForTheRoll(tok: Tokens, at: number, end: number): boolean {
   if (end - at < 2) return false;
   const last = tok.plain[end - 1];
   const before = tok.plain[end - 2];

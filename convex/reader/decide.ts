@@ -234,6 +234,14 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
   if (rest.length > 0) {
     let counts: Counts | null = anyCount(topCounts) ? topCounts : null;
     if (counts === null && excepted.length === 0 && rest.length === 1) counts = countsForUnit(rest[0]);
+    // "On Bill 847, 5 ayes, 4 nos. And on bills 982, 983, 984 and 994, 9 ayes.": no count for "all
+    // other bills", and one count stated for a list. When every item decided together here was
+    // listed with that same count, it is their count.
+    if (counts === null && rest.length > 1) {
+      const each = rest.map((unit) => countsForUnit(unit));
+      const first = each[0];
+      if (first !== null && each.every((own) => own !== null && own.ayes === first.ayes && own.noes === first.noes)) counts = first;
+    }
     groups.push({ items: rest.flatMap((unit) => unit.items), overrides: [], counts, isRest: true, doubt: null, contested: new Map<string, [Exception, Exception]>() });
   }
 
