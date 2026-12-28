@@ -243,3 +243,82 @@ describe("a note read less far than that", () => {
     expect(out.decisions).toEqual([]);
   });
 });
+
+describe("over many made-up motions", () => {
+  // Motions put together from parts, the same every run: notes of every shape code reads, half reads
+  // and does not read, with names on and off the roster, lists that run on, and members who state an
+  // exception of their own in the roll call.
+  let seed = 20261228;
+  const next = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const pick = <T>(list: T[]): T => list[Math.floor(next() * list.length)];
+  const names = roster.map((member) => member.lastName);
+  const title = () => pick(["Councilmember", "Council Member", "Councilmembers", "Council Members", "Vice Mayor", ""]);
+  const who = () => pick([...names, ...names, "Zorbit", "5", "Quill"]);
+  const several = () => {
+    const list = [who(), who(), who()].filter((name, at, all) => all.indexOf(name) === at).slice(0, pick([1, 1, 2, 2, 3]));
+    return list.length === 1 ? list[0] : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`;
+  };
+  const number = () => pick(["4.1", "4.2", "4.3", "4.4", "4.5", "4.2", "4.4", "7.1", "9.9"]);
+  const list = () => pick([() => `item ${number()}`, () => `item ${number()}`, () => `items ${number()} and ${number()}`, () => `items ${number()}, ${number()} and ${number()}`, () => `items ${number()} through ${number()}`, () => `item ${number()} and the one after it`, () => number(), () => "the towing contract", () => `item ${number()} as well`])();
+  const one = () => pick(["no", "no", "abstention", "recusal", "aye", "nay"]);
+  const many = () => pick(["nos", "noes", "abstentions", "recusals", "nays", "ayes"]);
+  const answer = () => pick([one(), many(), `a ${one()}`, `a ${one()} vote`, `two ${many()}`]);
+  const note = () =>
+    pick([
+      () => `${title()} ${who()}'s ${pick([one(), many()])} on ${list()}`,
+      () => `${answer()} on ${list()} from ${title()} ${several()}`,
+      () => `${answer()} on ${list()}`,
+      () => `${title()} ${several()} ${pick(["voting no", "abstaining", "recusing herself", "voting aye", "recording a no", "registering a no vote"])} ${pick(["on", "from"])} ${list()}`,
+      () => `${pick(["two", "three", "some"])} ${many()}`,
+      () => `${title()} ${who()} opposed to ${list()}`,
+      () => `except ${list()}`,
+    ])();
+  const notes = () => {
+    const parts = Array.from({ length: pick([0, 1, 1, 1, 2, 2, 3]) }, note);
+    return parts.length === 0 ? "." : `, ${pick(["noting", "with", "noting", ""])} ${parts.join(pick([" and ", ", and ", ", ", " and also ", ", noting "]))}.`;
+  };
+  const call = (name: string) => pick([`Councilmember ${name}? Aye.`, `Councilmember ${name}? Aye.`, `Councilmember ${name}? Aye.`, `Councilmember ${name}? No on ${number()}, aye on the rest.`, `Councilmember ${name} is excused.`, `Councilmember ${name}? Aye. Except no on the towing.`]);
+  const announced = () => pick(["Motion passes with a vote of 6 ayes.", "Motion passes.", "6 ayes.", "Motion passes with a vote of 5 ayes, 1 excused.", "The motion carries.", "Noting the consent calendar passing with a vote of 6 ayes."]);
+  const numberOf = (lineId: string) => agenda.find((line) => line.id === lineId)?.agendaNumber ?? "";
+  /** Every stated or blank vote, by agenda line and member. */
+  const votesOf = (reading: Reading) => new Map(reading.decisions.flatMap((decision) => decision.items.flatMap((item) => decision.votes.map((vote) => [`${item.lineId}/${vote.memberId}`, String(vote.vote)] as const))));
+
+  it("states nothing on a doubted item but a member's own words, and reads every other item as if the note were not there", () => {
+    let carried = 0;
+    for (let round = 0; round < 3000; round++) {
+      const text = `${consentRead} ${motion.replace(/,$/, "")}${notes()} ${names.map(call).join(" ")} ${announced()}`.replace(/\s+/g, " ").replace(/ ,/g, ",");
+      const words = say(text);
+      const reading = readMeeting(words, roster, agenda);
+      const rollCall = reading.rollCalls.find((candidate) => candidate.kind === "vote");
+      const partial = rollCall?.partialNotes ?? [];
+      if (!rollCall || partial.length === 0 || reading.decisions.length === 0) continue;
+      carried++;
+      const doubted = new Set(partial.flatMap((half) => half.refs));
+      for (const decision of reading.decisions) {
+        const numbers = decision.items.map((item) => numberOf(item.lineId));
+        if (!numbers.some((agendaNumber) => doubted.has(agendaNumber))) continue;
+        expect(decision.result, text).not.toBeNull();
+        for (const vote of decision.votes) {
+          if (vote.vote === null) continue;
+          const own = rollCall.calls.some((heard) => heard.memberId === vote.memberId && heard.exceptions.some((exception) => exception.refs.some((ref) => numbers.includes(ref))));
+          expect([vote.settledBy, own], `${vote.memberId} on ${numbers.join(", ")} in: ${text}`).toEqual(["exception", true]);
+        }
+      }
+      // The same meeting with each partial note's words swapped for one word that says nothing.
+      const swapped = words.flatMap((word, at) => {
+        const half = partial.find((candidate) => at >= candidate.evidence.from && at < candidate.evidence.to);
+        if (!half) return [word.w];
+        return at === half.evidence.from ? [`accordingly${/[.,;:?!]+$/.exec(words[half.evidence.to - 1].w)?.[0] ?? ""}`] : [];
+      });
+      const without = readMeeting(say(swapped.join(" ")), roster, agenda);
+      expect(without.rollCalls.find((candidate) => candidate.kind === "vote")?.partialNotes, text).toBeUndefined();
+      const theirs = votesOf(without);
+      for (const [key, vote] of votesOf(reading)) {
+        if (doubted.has(numberOf(key.split("/")[0]))) continue;
+        expect(theirs.get(key), `${key} in: ${text}`).toBe(vote);
+      }
+    }
+    // Enough of the motions carry a partial note for the checks above to mean something (about 130 do).
+    expect(carried).toBeGreaterThan(40);
+  });
+});
