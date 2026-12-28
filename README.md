@@ -4,7 +4,7 @@
 each tear-off tab is one member's vote. Tear a tab and hear that member say it, and why, in their
 own voice from the recording.**
 
-![A pink flyer stapled to a telephone pole: "Services for residents of Park Avenue supportive housing, FAILED 0 to 12". One tab has been torn off, and beside the flyer is the member's own explanation, with the word being spoken marked. A black sign across the top reads: Denver CO, City Council, Mon Dec 21, 2026, 8 decisions.](docs/take-one.jpg)
+![A pink flyer stapled to a telephone pole: "Services for residents of Park Avenue supportive housing, FAILED 0 to 12". One tab has been torn off, and beside the flyer is the member's own explanation, with the word being spoken marked. A black sign across the top reads: Colorado, Denver City Council, Mon Dec 21, 2026, 8 decisions.](docs/take-one.jpg)
 
 Denver City Council, December 21, 2026. The council voted a contract down 0 to 12. Tear Amanda
 Sandoval's tab and she says why: "it has nothing to do with the merits of the contract".
@@ -22,18 +22,34 @@ Built for [Build Break](https://buildbreak.sh), December 2026.
 
 ## Getting around
 
-A sign across the top of every page says where you are: the town, who votes, the meeting, and how
-many decisions are on the pole. Each part opens a list.
+A state is a street. Each body that votes there has a pole on it, and Congress has the last one.
 
-![The same street on a first visit, with handwritten notes on it: "one flyer, one decision", "one tab, one member's vote", "other meetings", "other towns", and "take one" pointing at a tab.](docs/first-visit.jpg)
+![The first page. On the left, "Hear how they voted", a few lines on what a flyer and a tab are, "Where do you live?" with a list to pick a state from, and links to Denver, Oakland and Pittsburgh. In the middle, a pink flyer from Denver on a telephone pole, with handwritten notes: "try this one", "one tab, one member's vote", and "take one" pointing at a tab. On the right, a signpost to California, Colorado, Pennsylvania and every state.](docs/first-visit.jpg)
 
-On a first visit a few handwritten notes name the parts. They leave at the first tear.
+The first page (`/`) says what this is, puts up one real flyer with tabs to tear, and asks where you
+live. On a first visit a few handwritten notes name the parts. They leave at the first tear.
 
-- **A pole** is one city's council. It shows one meeting at a time.
+![Colorado's street: three telephone poles in a row, signed "Denver CO, City Council", "Colorado, State legislature, Not up yet" and "Washington DC, Congress". The pointer is on a small green flyer on Denver's pole, and a scrap of paper beside it reads "Celebrating 100 years of Denver's flag, adopted, 12 to 0, Go to this flyer".](docs/street.jpg)
+
+- **A state's street** (`/state/co`) has its towns' poles from A to Z, then a place kept for the
+  state legislature, marked "Not up yet", and Washington at the far end. A state with no town up yet
+  still has Washington.
+- **A pole** is one body that votes. Denver City Council's shows one meeting at a time.
 - **A flyer** is one decision.
-- **A tab** is one member's vote. Tear it to hear them.
+- **A tab** is one member's vote. Tear it to hear them. A torn tab goes in your pocket, and it can be
+  put back.
+- **Washington** (`/congress/co`) shows one day in Congress. Each flyer is one roll call, and each
+  tab is one of that state's own senators or representatives. These tabs have no voice: they give
+  the vote and link to the chamber's own file.
+- **The sign** across the top of every page says where you are: the state, who votes, the meeting (in
+  Congress, the day), and how many decisions are on the pole. Each part opens a list.
+- **Point at something** on a far pole, or reach it with the keyboard, and it says what it is: which
+  decision and how it came out, what a meeting decided, or who votes there.
 - **Every vote** (`/votes/denver`) is one sheet per council: every decision down the side, every
-  member across the top, and how each voted. A name narrows it to one member.
+  member across the top, and how each voted. A name narrows it to one member. A state's members of
+  Congress have a sheet too (`/congress/co/votes`).
+
+![Washington's pole on Colorado's street. A yellow flyer reads "Haiti Economic Lift Program Extension Act, FAILED 182 to 150", and its eight tabs are Colorado's representatives, each printed YEA, NAY or NOT VOTING. Denver's pole stands further along, and a signpost points to Colorado's street and to other states.](docs/washington.jpg)
 
 ## Ask it from an agent
 
@@ -54,7 +70,8 @@ subject), `congress_roll_call`, `congress_member_votes` and `congress_members`.
   recording and the clerk's record differ it gets both. Every answer carries the links to check it.
 - The Congress record is every roll call of the House and the Senate in 2026, copied each hour
   from the chambers' own published files. No model is involved, and there are no voices for it:
-  the House votes by card. Nothing on the site shows Congress yet.
+  the House votes by card. On the site it hangs on the Washington pole, at the end of every
+  state's street.
 - Checked with the official MCP client, which lists the tools and calls each one
   (`npx tsx scripts/try-mcp.ts https://tacit-marlin-861.convex.site/mcp CO`), and Claude Code
   connects to it. Not yet tried from inside claude.ai, ChatGPT or Cursor.
