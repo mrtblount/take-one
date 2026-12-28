@@ -4,7 +4,7 @@
 // when the meeting went through the pipeline, from the recording, the public agenda and the roster.
 // The clerk's record is opened here, by the scorer, and nowhere else.
 //
-// Usage: npx tsx eval/run.ts <development|locked> [--publish] [--details]
+// Usage: npx tsx eval/run.ts <development|fresh|locked> [--publish] [--details]
 //   --publish   put the result on the app's "how it works" page
 //   --details   list every failure (always on for the development meetings)
 //
@@ -21,6 +21,12 @@ const SETS = {
     records: "data/official",
     keys: ["denver-13100", "denver-13112", "pittsburgh-12187", "oakland-9622"],
   },
+  // Four more development meetings that the reader was never shaped on: their recordings were first brought on
+  // 2026-12-27, after the reader was finished. A dress rehearsal for the locked set, and not part of its score.
+  fresh: {
+    records: "data/official",
+    keys: ["pittsburgh-12200", "pittsburgh-12150", "oakland-9632", "oakland-9636"],
+  },
   // Chosen and committed before the reader was written (eval/README.md).
   locked: {
     records: "eval/official",
@@ -33,12 +39,12 @@ const SETS = {
 } as const;
 
 const [name, ...flags] = process.argv.slice(2);
-if (name !== "development" && name !== "locked") {
-  console.error("usage: npx tsx eval/run.ts <development|locked> [--publish] [--details]");
+if (name !== "development" && name !== "fresh" && name !== "locked") {
+  console.error("usage: npx tsx eval/run.ts <development|fresh|locked> [--publish] [--details]");
   process.exit(2);
 }
 const set = SETS[name];
-const details = name === "development" || flags.includes("--details");
+const details = name !== "locked" || flags.includes("--details");
 
 const cities = JSON.parse(readFileSync("data/cities.json", "utf8")) as City[];
 const scores: MeetingScore[] = [];
@@ -82,7 +88,7 @@ writeFileSync(
 );
 console.log(`\nWritten to eval/results/${name}.json`);
 
-if (flags.includes("--publish")) {
+if (flags.includes("--publish") && name !== "fresh") {
   const note =
     name === "locked"
       ? `Twelve meetings chosen before the reader was written, read blind, and scored against the clerks' own records.${notRead.length > 0 ? ` ${notRead.length} of them have not been read yet; their decisions count as not found.` : ""}`
