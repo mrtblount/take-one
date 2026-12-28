@@ -126,11 +126,18 @@ describe.skipIf(!haveAllRehearsal)("the other meetings first read in the rehears
 
   it("pittsburgh-12138: nobody is absent because a name was not heard, and no bill only read and referred is voted on", () => {
     const { reading, score } = load("pittsburgh-12138");
-    expect(reading.decisions.map((decision) => decision.items.length)).toEqual([5, 2, 2]);
-    // 2026-1055 was passed by a roll call the transcript has six ayes and no names for: not found.
-    expect(score.rowScores.filter((row) => row.decision === null).map((row) => row.row.fileNumber)).toEqual(["2026-1055"]);
+    expect(reading.decisions.map((decision) => decision.items.length)).toEqual([5, 2, 1, 2]);
+    // 2026-1055 was passed by a roll call the transcript has six ayes and no names for. Since
+    // 2026-12-28 that is read as a roll call: the bill is found, passed, with every vote blank
+    // ("8 ayes" of nine seated, and no name says who the ninth is).
+    expect(score.rowScores.filter((row) => row.decision === null)).toEqual([]);
+    const unnamed = reading.decisions[2];
+    expect(unnamed.items.map((item) => item.fileNumber)).toEqual(["2026-1055"]);
+    expect(reading.rollCalls[unnamed.rollCall].calls).toEqual([]);
+    expect(unnamed).toMatchObject({ result: "passed", announcedAyes: 8 });
+    expect(unnamed.votes.every((vote) => vote.vote === null)).toBe(true);
     expect(reading.decisions.flatMap((decision) => decision.votes).some((vote) => vote.vote === "absent")).toBe(false);
-    expect(counts(score)).toEqual({ rows: 10, found: 9, resultCorrect: 9, resultWrong: 0, resultNone: 0, votes: 90, correct: 59, wrong: 5, blank: 17, votesNotFound: 9 });
+    expect(counts(score)).toEqual({ rows: 10, found: 10, resultCorrect: 10, resultWrong: 0, resultNone: 0, votes: 90, correct: 59, wrong: 5, blank: 26, votesNotFound: 0 });
     // The five that differ: the transcript has "Mr. Coghill? Aye." at 2:45:43 and the clerk has him out
     // of the room. The reader follows the words it is given.
     const wrong = score.rowScores.flatMap((row) => row.votes.filter((vote) => vote.outcome === "wrong").map((vote) => [vote.memberId, vote.clerk, vote.ours]));
@@ -260,6 +267,73 @@ describe.skipIf(!haveOpened)("four Oakland meetings opened after they were score
     expect(counts(score)).toEqual({ rows: 36, found: 35, resultCorrect: 35, resultWrong: 0, resultNone: 0, votes: 288, correct: 280, wrong: 0, blank: 0, votesNotFound: 8 });
     // "…to approve the consent calendar, which also includes continuing item 6. 5 to the next council meeting".
     expect(notFound(score)).toEqual(["26-0535"]);
+  });
+});
+
+// Two of the nine meetings set aside in the rehearsal and opened on 2026-12-28. What they showed is set
+// out in eval/README.md under that date; the rules are tested on made-up words in
+// pittsburgh-round-two.test.ts.
+const pittsburghOpened = ["pittsburgh-12131", "pittsburgh-12124"];
+const havePittsburghOpened = existsSync(citiesPath) && pittsburghOpened.every((key) => pathsFor(key).every((path) => existsSync(path)));
+
+describe.skipIf(!havePittsburghOpened)("two Pittsburgh meetings opened on 2026-12-28, against the clerk's records", () => {
+  const votesOf = (reading: Reading, fileNumber: string) => reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === fileNumber))?.votes ?? [];
+  const members = (reading: Reading, fileNumber: string, vote: string | null) =>
+    votesOf(reading, fileNumber)
+      .filter((entry) => entry.vote === vote)
+      .map((entry) => entry.memberId);
+
+  it("pittsburgh-12131: three roll calls have no names, and the first two calls of the others are placed by the calling order", () => {
+    const { reading, score } = load("pittsburgh-12131");
+    expect(reading.unlinked).toEqual([]);
+    expect(counts(score)).toEqual({ rows: 21, found: 21, resultCorrect: 21, resultWrong: 0, resultNone: 0, votes: 189, correct: 99, wrong: 0, blank: 90, votesNotFound: 0 });
+    expect(score.extraDecisions).toEqual([]);
+    // Five committees, five roll calls. In three of them the clerk is not heard at all.
+    const voteCalls = reading.rollCalls.filter((rollCall) => rollCall.kind === "vote");
+    expect(voteCalls.map((rollCall) => rollCall.calls.length)).toEqual([9, 0, 8, 0, 0]);
+    expect(reading.decisions.map((decision) => decision.items.length)).toEqual([13, 4, 1, 1, 2]);
+    expect(reading.decisions.map((decision) => decision.result)).toEqual(["passed", "passed", "passed", "passed", "passed"]);
+    // "Please take the roll. Aye. Aye. Aye. President, aye. 8 ayes.": eight of nine, and no name. All blank.
+    for (const index of [1, 3, 4]) expect(reading.decisions[index].votes.every((vote) => vote.vote === null)).toBe(true);
+    expect(reading.decisions[1].announcedAyes).toBe(8);
+    // "Bill 917" is 2026-0917.
+    expect(reading.decisions[4].items.map((item) => item.fileNumber)).toEqual(["2026-1000", "2026-0917"]);
+    // "...take the roll? Aye. Ronco? Aye. Miss Gross? Aye.": two calls for the two places before Gross.
+    expect(voteCalls[0].calls.slice(0, 2).map((call) => [call.memberId, call.matchedBy, call.answer])).toEqual([
+      ["charland", "position", "aye"],
+      ["coghill", "position", "aye"],
+    ]);
+    // "Mr. Chairman? Aye. Mr. Buckler? Aye. Ms. Gross? Aye."
+    expect(voteCalls[2].calls.slice(0, 2).map((call) => [call.calledAs, call.memberId, call.matchedBy])).toEqual([
+      ["Chairman", "charland", "position"],
+      ["Buckler", "coghill", "position"],
+    ]);
+    // Called and not heard, with no count announced: blank. The clerk has one of them aye and the other absent.
+    expect(members(reading, "2026-1006", null)).toEqual(["mosley", "wilson"]);
+    // Not called, with no count announced: blank, not absent.
+    expect(members(reading, "2026-1012", null)).toEqual(["mosley"]);
+    expect(reading.decisions.flatMap((decision) => decision.votes).some((vote) => vote.vote === "absent")).toBe(false);
+  });
+
+  it("pittsburgh-12124: bills named by three digits are found, and a roll call that was interrupted costs one bill its votes, not eight bills", () => {
+    const { reading, score } = load("pittsburgh-12124");
+    expect(reading.unlinked).toEqual([]);
+    expect(counts(score)).toEqual({ rows: 19, found: 19, resultCorrect: 19, resultWrong: 0, resultNone: 0, votes: 171, correct: 164, wrong: 0, blank: 7, votesNotFound: 0 });
+    expect(score.extraDecisions).toEqual([]);
+    expect(reading.decisions.map((decision) => decision.items.length)).toEqual([1, 7, 1, 2, 2, 1, 3, 2]);
+    // "With an affirmative recommendation, Bill 975, ...", and "121st Street" for "1 21st Street".
+    expect(reading.decisions[6].items.map((item) => item.fileNumber)).toEqual(["2026-0975", "2026-0976", "2026-0992"]);
+    expect(reading.decisions[7].items.map((item) => item.fileNumber)).toEqual(["2026-0977", "2026-0978"]);
+    // The first roll call is broken off after "Mr. Charlan. No on 847." and taken up again half a
+    // minute later with "No on 847. No on 847." from nobody the words name. On 847 only the members
+    // who say their own no are stated; the clerk's count for it is 5 ayes, 4 noes.
+    expect(members(reading, "2026-0847", "no")).toEqual(["salinetro", "warwick"]);
+    expect(members(reading, "2026-0847", null)).toEqual(["charland", "coghill", "gross", "lavelle", "mosley", "strassburger", "wilson"]);
+    expect(reading.decisions[0]).toMatchObject({ result: "passed", announcedAyes: 5, announcedNoes: 4 });
+    // "And on bills 982, 983, 984, 985, 986, 987, and 994, 9 ayes.": nine seated, so every one of them.
+    expect(reading.decisions[1]).toMatchObject({ announcedAyes: 9, checks: { matchesAnnouncement: true } });
+    expect(members(reading, "2026-0994", "aye")).toHaveLength(9);
+    expect(votesOf(reading, "2026-0994").filter((entry) => entry.settledBy === "count").map((entry) => entry.memberId)).toEqual(["charland", "coghill"]);
   });
 });
 

@@ -248,6 +248,17 @@ describe("a count announced between an item and the roll call", () => {
 
   it("closes the item: its vote was a roll call the transcript has no names for", () => {
     const reading = readMeeting(say(`${finance} ${toTheRoll} ${theRoll} ${passed} ${works} ${toTheRoll} Aye. Aye. Aye. Aye. Aye. 7 ayes. Thank you. The bill, having received the legally required number of votes, is passed finally. ${next} ${toTheRoll} ${theRoll} ${passed}`), roster, reportAgenda);
+    // Since 2026-12-28 the roll call with no names is found as one (pittsburgh-round-two.test.ts): the
+    // bill it decided is no longer lost, and it is still not tied to the roll call after it.
+    expect(reading.rollCalls).toHaveLength(3);
+    expect(reading.rollCalls[1].calls).toEqual([]);
+    expect(reading.decisions.map((decision) => filesOf(decision))).toEqual([["2032-0037", "2032-0044", "2032-0045"], ["2032-0055"], ["2032-0047"]]);
+    // Seven ayes announced and seven members seated: the count needs every one of them.
+    expect(reading.decisions[1].votes.map((vote) => [vote.vote, vote.settledBy])).toEqual(roster.map(() => ["aye", "count"]));
+  });
+
+  it("closes the item when no result is announced with the count, and then nothing is stated about it", () => {
+    const reading = readMeeting(say(`${finance} ${toTheRoll} ${theRoll} ${passed} ${works} ${toTheRoll} Aye. Aye. Aye. Aye. Aye. 7 ayes. Thank you. ${next} ${toTheRoll} ${theRoll} ${passed}`), roster, reportAgenda);
     expect(reading.rollCalls).toHaveLength(2);
     expect(reading.decisions.map((decision) => filesOf(decision))).toEqual([["2032-0037", "2032-0044", "2032-0045"], ["2032-0047"]]);
   });
