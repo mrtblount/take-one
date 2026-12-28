@@ -91,12 +91,15 @@ export function adoptsTheCalendar(leadText: string, announcementText: string, an
  * adopting motion notes in passing ("noting that item 6.5 was removed from the consent calendar") is
  * not the motion's own act: the act is said as "to …".
  */
+/** Up to eighty characters that do not end a sentence. The dot inside a number ("item 5.21") does not. */
+const WITHIN_THE_SENTENCE = "(?:[^.?!]|\\.(?=\\d)){0,80}";
+
 export function takesFromTheCalendar(leadText: string): boolean {
   const lead = leadText.toLowerCase().replace(/\s+/g, " ");
   const calendar = "(?:the |our |this |today's |tonight's )?(?:non-?)?consent(?: (?:calendar|agenda))?";
   return (
-    new RegExp(`\\bto (?:be )?(?:withdraw|withdrawn|remove|removed|pull|pulled|take|taken|move|moved|add|added|continue|continued|postpone|postponed|defer|deferred|table|tabled|reschedule|rescheduled)\\b[^.?!]{0,80}\\b(?:from|off|out of|to|onto|on|in) ${calendar}\\b`).test(lead) ||
-    new RegExp(`\\bto (?:reorder|rearrange)\\b[^.?!]{0,80}\\b${calendar}\\b`).test(lead) ||
+    new RegExp(`\\bto (?:be )?(?:withdraw|withdrawn|remove|removed|pull|pulled|take|taken|move|moved|add|added|continue|continued|postpone|postponed|defer|deferred|table|tabled|reschedule|rescheduled)\\b${WITHIN_THE_SENTENCE}\\b(?:from|off|out of|to|onto|on|in) ${calendar}\\b`).test(lead) ||
+    new RegExp(`\\bto (?:reorder|rearrange)\\b${WITHIN_THE_SENTENCE}\\b${calendar}\\b`).test(lead) ||
     (/\bsuspend(?:ed|ing|s)? (?:the )?rules\b/.test(lead) && /\bconsent (?:calendar|agenda)\b/.test(lead))
   );
 }

@@ -121,7 +121,7 @@ export function partialNoteRefusals(index: AgendaIndex, words: Word[], rollCall:
   return reasons;
 }
 
-function tallyOf(votes: MemberVote[]): Decision["tally"] {
+export function tallyOf(votes: MemberVote[]): Decision["tally"] {
   const tally = { ayes: 0, noes: 0, abstain: 0, excused: 0, absent: 0, blank: 0 };
   for (const vote of votes) {
     switch (vote.vote) {

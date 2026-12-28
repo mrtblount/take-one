@@ -5,13 +5,11 @@
 
 /** The switches, each with the rule it turns off. */
 export const SWITCHES = {
-  /** The consent calendar is decided only by a roll call whose own words make it the motion that adopts it (consent.ts, adoptsTheCalendar). Off: by any roll call whose words name the calendar, as in round two. */
-  TAKE_ONE_FENCE_ADOPT: "adopt",
-  /** A roll call whose motion takes from, adds to, moves, continues or reorders the calendar, or is about the meeting, is not the calendar's vote. The narrower candidate; it only adds something when TAKE_ONE_FENCE_ADOPT is off. */
+  /** A roll call whose motion takes from, adds to, moves, continues or reorders the calendar, or is about the meeting, is not the calendar's vote. */
   TAKE_ONE_FENCE_TAKES_FROM: "takes-from",
   /** Not the calendar's vote before a share of the calendar's lines has been named in the meeting (TAKE_ONE_FENCE_READ_OUT_SHARE, default 0.5). */
   TAKE_ONE_FENCE_READ_OUT: "read-out",
-  /** Two roll calls each read as the calendar's vote decide nothing. */
+  /** When two roll calls are each read as the calendar's vote, a member's vote on the calendar is stated only where both give that member the same vote. */
   TAKE_ONE_FENCE_ONCE: "once",
   /** Several items of the calendar named before a roll call that is not its adoption are not voted on by it. */
   TAKE_ONE_FENCE_NEARNESS: "nearness",
@@ -23,7 +21,7 @@ export const SWITCHES = {
   TAKE_ONE_ONE_PART: "one-part",
   /** A member who answers her name with her vote on particular items is read, and the roll call goes on through it. */
   TAKE_ONE_OWN_STATEMENT: "own-statement",
-  /** An agenda number said without its dot ("Item 615") is read. */
+  /** An agenda number said without its dot ("Item 615") adds an item to the calendar as the clerk reads it out, and counts toward the calendar having been read out. It is used nowhere else. */
   TAKE_ONE_UNDOTTED: "undotted",
   /** A vote noted on a calendar item that was left out in doubt costs that item, not the roll call. */
   TAKE_ONE_SET_ASIDE: "set-aside",

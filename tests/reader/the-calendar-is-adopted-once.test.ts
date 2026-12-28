@@ -2,9 +2,15 @@
 //
 // In one council meeting a roll call on withdrawing one item from the consent calendar was read as
 // the vote on the calendar, because its words name the calendar. One member's "nay" on the withdrawal
-// was printed on forty-four items she voted for. Three things now have to hold before a roll call
-// decides the calendar: its own words make it the motion that adopts the calendar; the calendar has
-// been read out by then; and no other roll call of the meeting is taken for the same vote.
+// was printed on forty-four items she voted for. A roll call whose words name the calendar is its
+// vote unless one of three things says otherwise: the motion's own words do something else with the
+// calendar (take from it, add to it, move, continue or reorder it) or are about the meeting; the
+// calendar has not been read out yet; or another roll call of the meeting is read as the same vote,
+// and then a member's vote is stated only where the two agree.
+//
+// Requiring adopting words of every calendar vote ("to approve the consent calendar") was tried and
+// taken out: on meetings nobody had studied it refused a real calendar. Those words still count for
+// one thing: a motion that says them is the calendar's vote even when it also takes an item from it.
 //
 // The council, its members, its agenda and every sentence here are made up.
 
@@ -100,36 +106,45 @@ describe("a motion about the meeting itself", () => {
   });
 });
 
-describe("what makes a motion the one that adopts the calendar", () => {
+describe("a motion on the calendar that says nothing against it", () => {
   const adopted = (reading: Reading, how: string) => {
     expect(reading.unlinked, how).toEqual([]);
     expect(files(reading), how).toEqual([calendar]);
     expect(reading.decisions[0], how).toMatchObject({ motion: "passage", result: "passed" });
   };
 
-  it("its verb is to approve or adopt, and what it approves is the calendar", () => {
+  it("is the calendar's vote when its verb is to approve or adopt the calendar", () => {
     for (const motion of [`${motionBy} to approve the consent calendar.`, `${motionBy} to adopt the consent agenda as amended.`, `${motionBy} for approval of the consent calendar.`]) {
       adopted(read(`${readOut} ${motion} ${allAye} ${passes}`), motion);
     }
   });
 
-  it("the clerk puts the calendar to the vote in the words that state a motion or call the roll", () => {
+  it("is the calendar's vote when the clerk only names the calendar as what the motion is on", () => {
     for (const motion of [`On the consent calendar, ${movedBy}.`, `On the consent calendar, we have a motion by Councilmember Abel, seconded by Councilmember Boone.`, `I had a motion by Councilmember Abel, seconded by Councilmember Boone on the consent calendar. With that on roll,`]) {
       adopted(read(`${readOut} ${motion} ${allAye} ${passes}`), motion);
     }
   });
 
-  it("the calendar is what the result is announced of", () => {
-    for (const announced of ["The consent calendar has been approved with 6 ayes.", "Consent calendar passes as amended with a vote of 6 ayes.", "Item 4 was approved with 6 ayes."]) {
-      adopted(read(`${readOut} ${motionBy} as it was read into the record. ${allAye} ${announced}`), announced);
-    }
+  it("is the calendar's vote when the calendar is announced as passed by its place on the agenda", () => {
+    adopted(read(`${readOut} ${motionBy} as it was read into the record. ${allAye} Item 4 was approved with 6 ayes.`), "Item 4 was approved");
   });
 
-  it("not a result announced of something taken from the calendar, nor the clerk's words when they take something from it", () => {
-    const announced = read(`${readOut} ${motionBy} as stated. ${castroNo} The motion to pull item 4.5 from the consent calendar passes with 5 ayes, 1 no.`);
-    expect(onTheCalendar(announced)).toEqual([]);
+  it("is still the calendar's vote when it says it adopts the calendar and also takes an item from it", () => {
+    // Its own verb adopts the calendar; the item it removes is left out, and the rest is decided.
+    const moved = read(`${readOut} ${motionBy} to approve the consent calendar and to remove item 4.5 from the consent calendar. ${allAye} ${passes}`);
+    expect(onTheCalendar(moved)).toHaveLength(1);
+    expect(files(moved)[0]).toEqual(expect.arrayContaining(without("41-0305")));
+    // The same when the calendar is announced as passed, whatever the motion said of one item.
+    const announced = read(`${readOut} On the consent calendar, ${movedBy}, to pull item 4.5 from the consent calendar. ${allAye} Item 4 was approved with 6 ayes.`);
+    expect(onTheCalendar(announced)).toHaveLength(1);
+  });
+
+  it("is not the calendar's vote when the clerk's words take something from it and nothing says the calendar is adopted", () => {
     const put = read(`${readOut} On the consent calendar, ${movedBy}, to pull item 4.5 from the consent calendar. ${castroNo} ${fiveToOne}`);
     expect(onTheCalendar(put)).toEqual([]);
+    // A result announced of something taken from the calendar does not make it the calendar's vote either.
+    const announced = read(`${readOut} ${motionBy} as stated. ${castroNo} The motion to pull item 4.5 from the consent calendar passes with 5 ayes, 1 no.`);
+    expect(onTheCalendar(announced)).toEqual([]);
   });
 });
 
@@ -145,12 +160,27 @@ describe("a second fence that does not lean on the motion's words", () => {
     expect(files(read(`${readOut} ${motionBy} to approve the consent calendar. ${allAye} ${passes}`))).toEqual([calendar]);
   });
 
-  it("two roll calls that each read as the vote on the calendar decide nothing", () => {
+  it("two roll calls that each read as the calendar's vote: a member's vote is stated only where they agree", () => {
     const first = `${motionBy} to approve the consent calendar. ${castroNo} ${fiveToOne}`;
     const second = `${motionBy} to approve the consent calendar. ${allAye} ${passes}`;
     const reading = read(`${readOut} ${first} Thank you. We will now hear from the public. ${second}`);
-    expect(reading.decisions).toEqual([]);
-    expect(reading.unlinked).toEqual([0, 1]);
+    // Nothing is refused whole. The calendar is stated from the first; the second finds it decided.
+    expect(files(reading)).toEqual([calendar]);
+    expect(reading.unlinked).toEqual([1]);
+    const decision = reading.decisions[0];
+    // Five members answered aye both times. Castro answered no, then aye: blank, with both roll calls named.
+    expect(votersOf(decision, "aye")).toEqual(everyone.filter((id) => id !== "castro"));
+    expect(votersOf(decision, "no")).toEqual([]);
+    expect(votersOf(decision, null)).toEqual(["castro"]);
+    expect(decision.votes.find((vote) => vote.memberId === "castro")?.blankReason).toMatch(/^Two roll calls of this meeting, at \d+:\d\d:\d\d and at \d+:\d\d:\d\d, were each read as the vote on the consent calendar, and they do not give this member the same vote \(“no” in this one, “aye” in the other\)/);
+    expect(decision.tally).toMatchObject({ ayes: 5, noes: 0, blank: 1 });
     for (const rollCall of reading.rollCalls) expect(rollCall.problems.some((problem) => problem.includes("were each read as the vote on the consent calendar"))).toBe(true);
+  });
+
+  it("two roll calls that agree on every member state the calendar as it was voted", () => {
+    const vote = `${motionBy} to approve the consent calendar. ${allAye} ${passes}`;
+    const reading = read(`${readOut} ${vote} Thank you. We will now hear from the public. ${vote}`);
+    expect(files(reading)).toEqual([calendar]);
+    expect(votersOf(reading.decisions[0], "aye")).toEqual(everyone);
   });
 });

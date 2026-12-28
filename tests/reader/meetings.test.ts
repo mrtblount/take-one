@@ -319,12 +319,9 @@ describe.skipIf(!haveOpened)("four Oakland meetings opened after they were score
   it("oakland-9540: “dispensed with item 5.2” is said of 5.2, and the announcement stops before the next item is taken up", () => {
     const { reading, score } = load("oakland-9540");
     expect(reading.rollCalls).toHaveLength(15);
-    // An urgency vote taken while the consent calendar was being read out: "For the urgency vote for
-    // item 6.15, moved by …". The words before it speak of "the voting of the consent calendar", and it
-    // used to be taken for a motion on the calendar and refused. It is not a motion to adopt the
-    // calendar, so it is read like any other roll call, and its own words name the item it is on.
-    expect(reading.unlinked).toEqual([]);
-    expect(reading.decisions.filter((decision) => decision.rollCall === 13).map((decision) => [decision.motion, decision.items.map((item) => item.fileNumber)])).toEqual([["procedural", ["26-0644"]]]);
+    // An urgency vote taken while the consent calendar was being read out. It is tied to nothing; it is
+    // a step on the way, and no row of the clerk's stands for it.
+    expect(reading.unlinked).toEqual([13]);
     expect(counts(score)).toEqual({ rows: 39, found: 39, resultCorrect: 39, resultWrong: 0, resultNone: 0, votes: 312, correct: 312, wrong: 0, blank: 0, votesNotFound: 0 });
   });
 
@@ -445,15 +442,13 @@ describe.skipIf(!haveWithdrawal)("a meeting in which a vote on withdrawing one i
     expect(reading.rollCalls).toHaveLength(8);
     // "For item 521 to be withdrawn from the consent calendar, moved by Councilmember Jenkins, seconded
     // by Councilmember Gallo. On roll, … Wong? Nay. … The motion passes with 5 ayes, 2 no, and 1
-    // excused." It names the calendar and is not the motion that adopts it; the calendar had not been
-    // read out yet either. Read as the calendar's vote, it put Wang's nay on 44 items she voted for.
-    const withdrawal = reading.decisions.filter((decision) => decision.rollCall === 1);
-    expect(withdrawal.map((decision) => [decision.motion, decision.result, decision.items.map((item) => item.fileNumber)])).toEqual([["procedural", "passed", ["25-0863"]]]);
-    expect(withdrawal[0].votes.filter((vote) => vote.vote === "no").map((vote) => vote.memberId)).toEqual(["wang"]);
-    // Wang's no is on that one row and nowhere else in the meeting.
-    for (const decision of reading.decisions) {
-      if (decision.rollCall !== 1) expect(decision.votes.find((vote) => vote.memberId === "wang")?.vote).not.toBe("no");
-    }
+    // excused." Its own words take an item from the calendar, and the calendar had not been read out
+    // yet. Read as the calendar's vote, it put Wang's nay on 44 items she voted for. It decides nothing
+    // now: "521" has no dot, so its words name no item that is read.
+    expect(reading.decisions.filter((decision) => decision.rollCall === 1)).toEqual([]);
+    expect(reading.unlinked).toContain(1);
+    // Wang's no is stated nowhere in the meeting.
+    for (const decision of reading.decisions) expect(decision.votes.find((vote) => vote.memberId === "wang")?.vote).not.toBe("no");
     expect(score.wrong).toBe(0);
     // "To approve the urgencies for items S542, 543, 544, and 545" is an urgency finding, not the
     // adoption of the item that was read out before it.

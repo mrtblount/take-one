@@ -2,8 +2,10 @@
 
 import type { AgendaLine, Decision, DecisionsExport, Member, Reading, RollCall, Word } from "./types";
 import { indexAgenda, type AgendaIndex } from "./agenda";
-import { buildDecisions, partialNoteRefusals } from "./decide";
+import { consentHeading } from "./consent";
+import { buildDecisions, partialNoteRefusals, tallyOf } from "./decide";
 import { linkRollCall, newLinkState, rememberLink, traceAgenda, type AgendaTraces, type Link } from "./link";
+import { sameKind } from "./noted";
 import { analyse, type Analysis } from "./rollcalls";
 import { on } from "./switches";
 import { clock } from "./text";
@@ -45,10 +47,10 @@ export function workOn(words: Word[], roster: Member[], agenda: AgendaLine[]): M
     found.push(link);
     whys.push(why);
   }
-  // A consent calendar is voted on once. When two roll calls of a meeting were each read as the vote
-  // that adopts it, one of them is something else, and the words do not say which. Nothing is stated
-  // from either: a calendar left out can be put right, thirty decisions printed from the wrong roll
-  // call cannot.
+  // A consent calendar is voted on once. When two roll calls of a meeting are each read as its vote,
+  // one of them is something else, and the words do not say which. Nothing is refused whole: after
+  // the decisions are built (below), a member's vote on the calendar is stated only where every one of
+  // those roll calls gives that member the same vote.
   const twice = on("TAKE_ONE_FENCE_ONCE") && state.calendarVotes.length > 1 ? state.calendarVotes : [];
   for (const rollCall of analysis.rollCalls) {
     if (rollCall.kind !== "vote") {
@@ -56,12 +58,7 @@ export function workOn(words: Word[], roster: Member[], agenda: AgendaLine[]): M
       continue;
     }
     const why = whys[rollCall.index];
-    let linked = found[rollCall.index];
-    if (twice.includes(rollCall.index)) {
-      const others = twice.filter((other) => other !== rollCall.index).map((other) => clock(analysis.rollCalls[other].span.startMs));
-      why.push(`This roll call and the one at ${others.join(" and at ")} were each read as the vote on the consent calendar. A calendar is voted on once, so one of them is something else, and nothing is stated from either.`);
-      linked = null;
-    }
+    const linked = found[rollCall.index];
     // A motion that notes someone's vote in words code could not read is not decided by code: a member
     // voted differently on something, and stating everyone's vote as answered would misstate theirs.
     // A note that names its items and not its members is carried on those items alone (decide.ts), as
@@ -82,6 +79,41 @@ export function workOn(words: Word[], roster: Member[], agenda: AgendaLine[]): M
     const built = buildDecisions(analysis, index, rollCall, link);
     for (const decision of built.decisions) decisions.push(decision);
     for (const note of built.notes) extra[rollCall.index].push(note);
+  }
+  if (twice.length > 1) {
+    const section = new Set(consentHeading(index).section);
+    const at = (rollCall: number) => clock(analysis.rollCalls[rollCall].span.startMs);
+    for (const decision of decisions) {
+      if (!twice.includes(decision.rollCall) || !decision.items.some((item) => section.has(item.lineId))) continue;
+      const others = twice.filter((other) => other !== decision.rollCall);
+      let changed = false;
+      const votes = decision.votes.map((vote, m) => {
+        if (vote.vote === null) return vote;
+        const stated = vote.vote;
+        // The other roll call's answer for this member, as it was settled for the roll call as a whole.
+        const differing = others.find((other) => {
+          const theirs = analysis.settled[other][m].vote;
+          return theirs === null || !sameKind(theirs, stated);
+        });
+        if (differing === undefined) return vote;
+        changed = true;
+        const theirs = analysis.settled[differing][m].vote;
+        return {
+          ...vote,
+          vote: null,
+          settledBy: null,
+          blankReason: `Two roll calls of this meeting, at ${at(decision.rollCall)} and at ${at(differing)}, were each read as the vote on the consent calendar, and they do not give this member the same vote (“${stated}” in this one, ${theirs === null ? "none that could be stated" : `“${theirs}”`} in the other). A calendar is voted on once, so one of the two is something else. Listen at ${at(decision.rollCall)}.`,
+        };
+      });
+      if (!changed) continue;
+      decision.votes = votes;
+      decision.tally = tallyOf(votes);
+      decision.checks = { ...decision.checks, matchesAnnouncement: null };
+    }
+    for (const rollCall of twice) {
+      const others = twice.filter((other) => other !== rollCall).map(at);
+      extra[rollCall].push(`This roll call and the one at ${others.join(" and at ")} were each read as the vote on the consent calendar. A calendar is voted on once, so one of them is something else. A member's vote on the calendar is stated only where they give that member the same vote.`);
+    }
   }
   const rollCalls = analysis.rollCalls.map((rollCall) => (extra[rollCall.index].length > 0 ? { ...rollCall, problems: [...rollCall.problems, ...extra[rollCall.index]] } : rollCall));
   return { analysis, index, traces, links, reading: { rollCalls, decisions, unlinked } };

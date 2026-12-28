@@ -38,7 +38,19 @@ export type AgendaTraces = { refs: Ref[]; headings: Heading[] };
 
 export function traceAgenda(tok: Tokens, index: AgendaIndex): AgendaTraces {
   const refs = findRefs(tok, index, 0, tok.words.length);
-  const headings = findHeadings(tok, index, refs, findReadings(tok, index));
+  // Numbers said with their dot left out take no part in finding the headings: those are found as if
+  // such numbers had not been read at all. Each then stands as a heading of its own, marked, which
+  // only the reading-out of the consent calendar looks at.
+  const headings = findHeadings(
+    tok,
+    index,
+    refs.filter((ref) => !ref.undotted),
+    findReadings(tok, index),
+  );
+  for (const ref of refs) {
+    if (ref.undotted && ref.lineIds.length > 0) headings.push({ at: ref.at, to: ref.to, lineIds: ref.lineIds, how: "agenda-number", strength: 0, dispensed: false, opens: false, undotted: true });
+  }
+  headings.sort((a, b) => a.at - b.at);
   return { refs, headings };
 }
 
@@ -762,29 +774,34 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   const notes: string[] = [];
   const line = (lineId: string): AgendaLine | undefined => index.byId.get(lineId);
   const item = (lineId: string, how: LinkHow, evidence: Span): LinkedItem => ({ lineId, fileNumber: line(lineId)?.fileNumber ?? null, how, evidence });
-  const refsBetween = (from: number, to: number) => traces.refs.filter((ref) => ref.at >= from && ref.at < to);
+  // A number said with its dot left out is never what a motion or an announcement names: it could
+  // refuse a roll call, or change what one is tied to, and it may only ever add.
+  const refsBetween = (from: number, to: number) => traces.refs.filter((ref) => !ref.undotted && ref.at >= from && ref.at < to);
   // The consent calendar is a section of the agenda. A roll call announced as that section passing
   // ("Item 6 was approved as amended with 8 ayes") is the vote on its items, whatever else was said
   // while the motion was stated ("…An urgency finding was stated on the record.").
   const consent = consentHeading(index);
   const announcedAsCalendar = announcement !== null && announcement.result !== null && announcesTheCalendar(announcement.text, consent.number);
-  // The consent calendar is decided only by the roll call whose motion is to adopt it. A motion that
-  // names the calendar and does something else (withdraws an item from it, moves one off it, takes
-  // comment on it) is not its vote (consent.ts, adoptsTheCalendar).
+  // A roll call is on the consent calendar when its words name the calendar, or announce it as passed
+  // by its place on the agenda. Naming it is not always voting on it: "For item 5.21 to be withdrawn
+  // from the consent calendar, moved by …" is a vote about one item. So the motion is refused as the
+  // calendar's vote by what it says it does: its own words take something from the calendar, add to
+  // it, move, continue or reorder it, or are about the meeting itself (consent.ts,
+  // takesFromTheCalendar). A motion whose own verb adopts the calendar, or a calendar announced as
+  // passed, is the calendar's vote all the same (consent.ts, adoptsTheCalendar).
+  //
+  // Requiring those adopting words of every calendar vote was tried and taken out again: on meetings
+  // nobody had studied it refused a real calendar (eval/README.md, 2026-12-28).
   const adopts = consent.section.length > 0 ? adoptsTheCalendar(rollCall.leadText, announcement ? announcement.text : "", announcement !== null && announcement.result !== null, consent.number) : null;
-  // Round two's test, kept for measuring (switches.ts): any roll call whose words name the calendar.
   const namesTheCalendar = /\bconsent (calendar|agenda)\b/i.test(rollCall.leadText) || announcedAsCalendar;
-  let onConsent = consent.section.length === 0 ? namesTheCalendar : on("TAKE_ONE_FENCE_ADOPT") ? adopts !== null : namesTheCalendar;
-  // The narrower candidate: refuse by what the motion says it does. Its own words take something from
-  // the calendar, add to it, move, continue or reorder it, or are about the meeting. A motion whose
-  // own verb adopts the calendar, or a calendar announced as passed, is the calendar's vote all the same.
+  let onConsent = namesTheCalendar;
   if (onConsent && consent.section.length > 0 && on("TAKE_ONE_FENCE_TAKES_FROM") && adopts !== "moved" && adopts !== "announced" && (takesFromTheCalendar(rollCall.leadText) || aboutTheMeeting(rollCall.leadText))) onConsent = false;
   if (namesTheCalendar && !onConsent && !on("TAKE_ONE_FALL_THROUGH")) {
     why.push("This roll call names the consent calendar and is not the motion that adopts it. It is tied to nothing.");
     return null;
   }
   const meetingBusiness = !onConsent && on("TAKE_ONE_MEETING_BUSINESS") && aboutTheMeeting(rollCall.leadText);
-  const motion = onConsent && (announcedAsCalendar || (on("TAKE_ONE_FENCE_ADOPT") && adopts !== null)) ? "passage" : meetingBusiness ? "procedural" : motionKind(rollCall.leadText, announcement ? announcement.text : "");
+  const motion = onConsent && announcedAsCalendar ? "passage" : meetingBusiness ? "procedural" : motionKind(rollCall.leadText, announcement ? announcement.text : "");
 
   let items: LinkedItem[] = [];
   let motionText = rollCall.leadText;
@@ -977,7 +994,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // call whose names the transcript lost, or a vote by voice. What was taken up before it was decided
   // there, by answers the words do not show, and is not tied to this roll call.
   const closedAt = lastVoteClose(tok, floorStart, lead.from);
-  const window = traces.headings.filter((heading) => heading.at >= closedAt && heading.at < lead.from);
+  const window = traces.headings.filter((heading) => !heading.undotted && heading.at >= closedAt && heading.at < lead.from);
   if (closedAt > floorStart && floorFrom === floorStart) floorFrom = closedAt;
 
   // 3. The consent calendar: every item under that heading of the agenda, as the clerk read them out.
@@ -992,6 +1009,12 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       const heard = new Set(read.flatMap((heading) => heading.lineIds));
       if (read.length >= 3 && heard.size * 2 >= section.length) {
         for (const heading of read) if (!heading.dispensed) add(heading.lineIds, heading.how, spanOf(words, heading.at, heading.to));
+        // "Item 615 is …": an item whose number the speech model wrote without its dot while the
+        // clerk read the calendar out. It adds that item to a reading that stands without it.
+        for (const heading of traces.headings) {
+          if (!heading.undotted || heading.at < closedAt || heading.at >= lead.from) continue;
+          if (heading.lineIds.every((lineId) => section.includes(lineId))) add(heading.lineIds, heading.how, spanOf(words, heading.at, heading.to));
+        }
         const skipped = read.filter((heading) => heading.dispensed).flatMap((heading) => heading.lineIds);
         items = items.filter((existing) => !skipped.includes(existing.lineId));
         floorFrom = Math.max(floorStart, read[0].at);
