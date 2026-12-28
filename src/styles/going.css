@@ -33,8 +33,14 @@
   animation-duration: 440ms;
   animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
 }
-/* What is left is gone early, so that two pages are hardly ever seen through each other. */
-::view-transition-old(*),
+/* What is left is gone by half way, so that two pages are hardly ever seen through each other. Its animation
+   still lasts the whole move, and holds "gone" for the second half (see the keyframes). When it ended at half
+   way instead, the old page stood back in place at full strength until the move was over: a picture takes its
+   fill mode from its group, and `animation: none` on a group (below) leaves it with none. Asking for a fill
+   mode here instead would also work in Chrome, but Safari then keeps the finished animations for good. */
+::view-transition-old(*) {
+  animation-name: gone-early;
+}
 ::view-transition-new(root) {
   animation-duration: 220ms;
 }
@@ -138,7 +144,15 @@
   }
 }
 
+/* Each way of leaving is over at 50% and stays so to the end. */
+@keyframes gone-early {
+  50%,
+  to {
+    opacity: 0;
+  }
+}
 @keyframes leave-across {
+  50%,
   to {
     opacity: 0;
     transform: translateX(var(--leaves));
@@ -154,6 +168,7 @@
   }
 }
 @keyframes leave-along {
+  50%,
   to {
     opacity: 0;
     transform: translateY(var(--leaves));
@@ -178,6 +193,7 @@
   }
 }
 @keyframes step-back {
+  50%,
   to {
     opacity: 0;
     transform: translateY(7vh);
