@@ -18,7 +18,7 @@ function record(withVotes: string[], noVotes: string[] = []): OfficialSnapshot {
   items.forEach((item) => {
     if (withVotes.includes(item.EventItemMatterFile)) votesByEventItemId[String(item.EventItemId)] = cities[0].members.map((member) => ({ VotePersonName: member.name, VoteValueName: "Aye" }));
   });
-  return { items: items as OfficialSnapshot["items"], votesByEventItemId };
+  return { items, votesByEventItemId };
 }
 
 const score = (decisions: Decision[], official: OfficialSnapshot) => scoreMeeting({ meetingKey: "harbor-1", decisions }, official, cities);

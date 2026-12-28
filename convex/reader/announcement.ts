@@ -74,6 +74,9 @@ function itemNumber(raw: string): string | null {
   return null;
 }
 
+/** Words that may stand between "on" and the number of the item a count is for: "1 no on Bill 1117". */
+const AFTER_ON = new Set(["bill", "bills", "item", "items", "number", "file", "resolution", "ordinance"]);
+
 /** Words that take the meeting to its next business. A sentence with one of them is not the name of the item just voted on. */
 const MOVING_ON = new Set(["next", "moving", "move", "now", "item", "items", "screens", "okay", "thank", "thanks", "turning", "going"]);
 
@@ -187,6 +190,23 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
           if (["other", "others", "remaining", "rest", "remainder", "balance"].includes(tok.plain[i])) others = true;
         }
       }
+      // "8 ayes and 1 no on 1117": the item the counts are for may be named after them. "9 ayes on all
+      // other bills" names none, and stays the count of the rest.
+      if (ref === null && found.length > 0) {
+        let k = lastMark;
+        if (k < e && tok.plain[k] === "on") {
+          k++;
+          while (k < e && AFTER_ON.has(tok.plain[k])) k++;
+          const item = k < e ? itemNumber(tok.words[k].w) : null;
+          if (item) {
+            ref = item;
+            listed.push(item);
+            lastMark = k + 1;
+          }
+        }
+      }
+      // An aside that only repeats an item the counts were just given for: "1 no on 1117. 1117, yes."
+      const repeats = hasNumber && found.length === 0 && tok.words.slice(s, e).every((word) => !isNumeric(word.w) || byRef.some((entry) => entry.ref === itemNumber(word.w)));
       const outcome = resultIn(tok, s, e);
       // Once the count and the result have both been announced, a later sentence with no count in it
       // is about something else, whatever result word it holds: "Motion passes with a vote of 8 ayes.
@@ -194,7 +214,7 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
       if (found.length === 0 && result !== null && lastCount !== null) break;
       if (found.length === 0 && !outcome) {
         // One short aside ("Thank you.") may sit between the counts and the result.
-        if (e - s <= 3 && skipped === 0 && !hasNumber) {
+        if (e - s <= 3 && skipped === 0 && (!hasNumber || repeats)) {
           skipped++;
           s = e;
           continue;

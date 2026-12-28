@@ -5,7 +5,7 @@
 // answer. Voice votes ("All in favor say aye. Aye.") have no names, and debate has names without answers.
 
 import type { Answer, Call, Exception, Member, RollCall, Word } from "./types";
-import { answerOf, isAyeOrNo, soundsLike } from "./answers";
+import { answerOf, isAyeOrNo, soundsLike, spokenAnswerOf } from "./answers";
 import { countAt, postponementResult, readAnnouncement, resultIn, type ReadAnnouncement } from "./announcement";
 import { acceptable, answerRemark, blankCall, isAnswerSentence, parseCalls, tryCall, type ParsedCall } from "./calls";
 import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evidence, type Settled } from "./count";
@@ -36,8 +36,12 @@ function findPairs(tok: Tokens, names: NameIndex): Pair[] {
   const pairs: Pair[] = [];
   const count = tok.words.length;
   for (let i = 1; i < count; i++) {
-    if (answerOf(tok.words[i].w) === null) continue;
+    // "Mr. Mosley, I.": how a speech model may write "aye" when it puts the answer in the name's own
+    // sentence. Such a word is an answer only there, straight after a seated member's name.
+    const plainly = answerOf(tok.words[i].w) !== null;
+    if (!plainly && spokenAnswerOf(tok.words[i].w) === null) continue;
     if (startsSentence(tok, i)) {
+      if (!plainly) continue;
       // "Flynn? Aye." or "Ms. Gross? No on item 2026-1123..."
       if (!tok.end[i] && !(i + 1 < count && tok.plain[i + 1] === "on")) continue;
       const start = tok.sentStart[i - 1];
@@ -190,6 +194,11 @@ function extendForward(tok: Tokens, names: NameIndex, from: number, ceiling: num
         continue;
       }
       end = shape.next;
+      // "Miss Warwick, no on 1117, and aye on the others.": the answer runs to the end of its sentence.
+      if (shape.clauseFollows) {
+        end = Math.min(sentenceEnd(tok, end), ceiling);
+        continue;
+      }
       if (end < ceiling && isAnswerSentence(tok, end)) end++;
       continue;
     }
@@ -834,7 +843,11 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       if (afterTo > draft.end) {
         const answers = new Map<string, Answer>();
         for (const call of draft.calls) if (call.memberId !== null && call.answer !== null) answers.set(call.memberId, call.answer);
-        const late = readNotes(tok, names, draft.end, afterTo, { answers });
+        // Votes on named items that are already known with their member: said in the member's own
+        // answer, or noted by name in the motion. A count of them after the roll call tells nothing new.
+        const stated: { memberId: string; answer: Answer; refs: string[] }[] = noted.map((exception) => ({ memberId: exception.memberId, answer: exception.answer, refs: exception.refs }));
+        for (const call of draft.calls) if (call.memberId !== null) for (const exception of call.exceptions) stated.push({ memberId: call.memberId, answer: exception.answer, refs: exception.refs });
+        const late = readNotes(tok, names, draft.end, afterTo, { answers, stated });
         for (const exception of late.noted) noted.push(exception);
         for (const note of late.partial) {
           partial.push(note);
