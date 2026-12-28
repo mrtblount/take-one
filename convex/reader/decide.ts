@@ -66,6 +66,18 @@ export function resolveRef(index: AgendaIndex, units: Unit[], ref: string): { un
   return index.fullDigits.has(digits) || index.suffix.has(digits) ? "outside" : "unknown";
 }
 
+/**
+ * The lines a roll call on the consent calendar states nothing about (Link.setAside), as units, so
+ * that a spoken reference can be looked up among them the way it is among the items voted on.
+ */
+function asideUnits(index: AgendaIndex, setAside: string[]): Unit[] {
+  const span: Span = { from: 0, to: 0, startMs: 0, endMs: 0 };
+  return unitsOf(
+    index,
+    setAside.map((lineId) => ({ lineId, fileNumber: index.byId.get(lineId)?.fileNumber ?? null, how: "section" as const, evidence: span })),
+  );
+}
+
 /** Why every member is blank on an item a partial note names, as a sentence without the time to listen at. */
 function doubtInWords(note: PartialNote, words: Word[]): string {
   const said = textOf(words, note.evidence.from, note.evidence.to).replace(/[.,;:?!]+$/, "");
@@ -92,13 +104,16 @@ function doubtsInWords(notes: PartialNote[], words: Word[]): string {
  * this vote, so that it is known where the doubt lies. A note that names anything else is like any
  * other note that could not be read: somebody's vote differs, and it is not known on what.
  */
-export function partialNoteRefusals(index: AgendaIndex, words: Word[], rollCall: RollCall, items: LinkedItem[]): string[] {
+export function partialNoteRefusals(index: AgendaIndex, words: Word[], rollCall: RollCall, items: LinkedItem[], setAside: string[] = []): string[] {
   const reasons: string[] = [];
   const units = unitsOf(index, items);
+  const aside = asideUnits(index, setAside);
   for (const note of rollCall.partialNotes ?? []) {
     const said = textOf(words, note.evidence.from, note.evidence.to).replace(/[.,;:?!]+$/, "");
     for (const ref of note.refs) {
       const where = resolveRef(index, units, ref);
+      // An item of this same calendar about which nothing is stated: the note is about that item.
+      if (where === "outside" && typeof resolveRef(index, aside, ref) !== "string") continue;
       if (where === "outside") reasons.push(`The motion notes a vote on ${ref}, which is not among the items of this roll call, in words that do not settle whose it is: “${said}”.`);
       else if (where === "unknown") reasons.push(`The motion notes a vote on “${ref}”, which matches nothing on the agenda, in words that do not settle whose it is: “${said}”.`);
     }
@@ -150,15 +165,20 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
   const announcement = rollCall.announcement;
   const units = unitsOf(index, link.items);
   // The callers check this before they build. If one did not, it gets no decisions and not wrong ones.
-  const refused = partialNoteRefusals(index, words, rollCall, link.items);
+  const refused = partialNoteRefusals(index, words, rollCall, link.items, link.setAside ?? []);
   if (refused.length > 0) return { decisions: [], notes: [...notes, ...refused] };
+  const aside = asideUnits(index, link.setAside ?? []);
+  const setAside = (ref: string) => typeof resolveRef(index, aside, ref) !== "string";
   // The units a partial note names, each with every such note, in the order said. Somebody's vote on
   // each differs from their answer, and it is not known whose.
   const doubted = new Map<string, PartialNote[]>();
   for (const note of [...(rollCall.partialNotes ?? [])].sort((x, y) => x.evidence.from - y.evidence.from)) {
     for (const ref of note.refs) {
       const where = resolveRef(index, units, ref);
-      if (typeof where === "string") continue;
+      if (typeof where === "string") {
+        if (setAside(ref)) notes.push(`A vote of “${note.answer}” was noted on ${ref}, about which nothing is stated from this roll call: “${textOf(words, note.evidence.from, note.evidence.to).replace(/[.,;:?!]+$/, "")}”.`);
+        continue;
+      }
       const list = doubted.get(where.unit.key) ?? [];
       if (!list.includes(note)) list.push(note);
       doubted.set(where.unit.key, list);
@@ -180,6 +200,13 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
     const loose: string[] = [];
     for (const ref of exception.refs) {
       const where = resolveRef(index, units, ref);
+      if (where === "outside" && setAside(ref)) {
+        // The item is one of this calendar's, and nothing is stated about it here. The member's vote
+        // on it differs, and that is all the note says: their vote on the other items is their answer.
+        notes.push(`A vote of “${exception.answer}” was noted for ${name} on ${ref}, about which nothing is stated from this roll call.`);
+        placed++;
+        continue;
+      }
       if (typeof where === "string") {
         loose.push(ref);
         if (where === "outside") notes.push(`A vote of “${exception.answer}” was noted for ${name} on ${ref}, which is not among the items of this roll call.`);

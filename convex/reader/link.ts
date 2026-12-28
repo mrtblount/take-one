@@ -22,6 +22,13 @@ export type Link = {
   /** Where this item reached the floor: the start of the debate that ends at the roll call. */
   floorFrom: number;
   notes: string[];
+  /**
+   * Lines of the consent calendar this roll call is on about which it states nothing: named in the
+   * motion in words that were not read, taken out by the motion or said to be taken out before it, or
+   * not heard when the calendar was read out. Not lines an earlier roll call decided. A vote noted on
+   * one of them is about that line, and takes nothing from the others.
+   */
+  setAside?: string[];
 };
 
 /** Everything about the agenda's traces in one transcript, found once per meeting. */
@@ -873,7 +880,9 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // other item has come up since: everything said since that vote is this item's debate.
   const sameItem = state.previous !== null && state.previous.motion !== "passage" && state.previous.items.some((existing) => lines.has(existing.lineId));
   if (sameItem && window.every(ours)) floorFrom = floorStart;
-  return { motion, motionText, items, floorFrom, notes };
+  const stated = new Set(items.map((existing) => existing.lineId));
+  const setAside = section.filter((lineId) => !stated.has(lineId) && !state.decided.has(lineId));
+  return setAside.length > 0 ? { motion, motionText, items, floorFrom, notes, setAside } : { motion, motionText, items, floorFrom, notes };
 }
 
 /** Record a link so later roll calls know what has been decided and what was on the floor. */

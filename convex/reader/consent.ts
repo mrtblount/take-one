@@ -59,6 +59,22 @@ function numberAt(tok: Tokens, at: number, limit: number): { number: string; len
   return null;
 }
 
+/** Words a speaker puts between a number said wrong and the number meant: "6.5— I'm sorry, 6.12". */
+const PUTTING_RIGHT = new Set(["i'm", "im", "i", "am", "sorry", "pardon", "excuse", "me", "rather", "correction", "apologies", "or", "no", "not", "um", "uh"]);
+
+/**
+ * Where the number is that a speaker says after breaking one off, from `at` (the word after the one
+ * broken off): straight away ("6.25— 6.5"), or after a few words that put it right ("6.5— I'm sorry,
+ * 6.12"). Null when no number follows that way.
+ */
+function saidAgainAt(tok: Tokens, at: number, limit: number): number | null {
+  for (let k = at; k < Math.min(limit, at + 5); k++) {
+    if (numberAt(tok, k, limit) !== null) return k;
+    if (!PUTTING_RIGHT.has(tok.plain[k])) return null;
+  }
+  return null;
+}
+
 /**
  * Every agenda number said between `from` and `to`: those of `section` in `named`, those of other
  * parts of the agenda in `strangers`. A number the speaker broke off and said again ("6.25— 6.5") is
@@ -71,7 +87,7 @@ function namedIn(tok: Tokens, index: AgendaIndex, section: Set<string>, from: nu
     const found = numberAt(tok, i, to);
     if (!found) continue;
     const end = i + found.length;
-    const brokenOff = tok.dash[end - 1] && end < to && numberAt(tok, end, to) !== null;
+    const brokenOff = tok.dash[end - 1] && saidAgainAt(tok, end, to) !== null;
     if (!brokenOff) {
       const lineIds = (index.numbered.get(found.number) ?? []).filter((lineId) => section.has(lineId));
       if (lineIds.length > 0) named.push({ at: i, to: end, number: found.number, lineIds });
@@ -91,6 +107,8 @@ const IS_OR_BE = new Set(["is", "was", "are", "were", "be", "been", "being"]);
 const BEFORE_A_NUMBER = new Set(["the", "item", "items", "number", "of", "on", "as", "and"]);
 /** Words that say an item is adopted in a changed form. It stays in the calendar. */
 const AS_AMENDED = new Set(["amended", "amendment", "amendments"]);
+/** Words that lead from "amendment" to the number of the item amended: "the amendments made to item 6.12". */
+const TO_AN_ITEM = new Set(["made", "to", "for", "in"]);
 /** Words that carry a run of numbers from one to another: "items 6.28 through 6.30". */
 const THROUGH = new Set(["through", "thru", "to"]);
 
@@ -183,6 +201,13 @@ export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: stri
     if (takenOut(tok, first.at, last.to, floor, ceiling)) status = "out";
     else {
       for (let i = last.to; i < Math.min(ceiling, last.to + AFTER); i++) if (AS_AMENDED.has(tok.plain[i])) status = "amended";
+      // "the amendment to item 6.21", "the amendments made to item 6.5— I'm sorry, 6.12": said before
+      // the number, with nothing between them but the words that lead to a number, a number broken
+      // off and the words that put it right.
+      for (let i = first.at - 1; i >= floor && status === "unread"; i--) {
+        if (AS_AMENDED.has(tok.plain[i])) status = "amended";
+        else if (!BEFORE_A_NUMBER.has(tok.plain[i]) && !TO_AN_ITEM.has(tok.plain[i]) && !PUTTING_RIGHT.has(tok.plain[i]) && !(tok.dash[i] && numberAt(tok, i, to) !== null)) break;
+      }
       // "…as amended, as well as items 6.28 through 6.30", "…and item 6.7": what was said of the
       // number before, in the same sentence, goes for this one.
       let joined = false;

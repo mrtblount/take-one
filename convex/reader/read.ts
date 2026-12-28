@@ -44,7 +44,7 @@ export function workOn(words: Word[], roster: Member[], agenda: AgendaLine[]): M
     // long as each of them is an item of this vote. Otherwise it stops the roll call like any other
     // note that could not be read.
     const unread = (rollCall.unreadNotes ?? []).length > 0;
-    const refusals = found && !unread ? partialNoteRefusals(index, words, rollCall, found.items) : [];
+    const refusals = found && !unread ? partialNoteRefusals(index, words, rollCall, found.items, found.setAside ?? []) : [];
     const refused = unread || refusals.length > 0;
     const link = refused ? null : found;
     links.push(link);
