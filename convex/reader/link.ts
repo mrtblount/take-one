@@ -5,7 +5,6 @@
 // published"), a list of numbers read into the motion (a block vote), the consent calendar, and
 // last the item the meeting most recently took up. A roll call none of these reach is left unlinked.
 
-import { on } from "./switches";
 import type { AgendaLine, LinkHow, MotionKind, PutOff, RollCall, Span } from "./types";
 import { committeeSection, findHeadings, findReadings, findRefs, presentsOthers, undotted, type AgendaIndex, type Heading, type Ref } from "./agenda";
 import { countAt, resultIn } from "./announcement";
@@ -223,23 +222,34 @@ function inAgendaOrder(places: number[]): Set<number> {
  * (`outOfOrder`). The rest stand.
  *
  * A list is started over, too, where its series is named again ("26-685, a series of 26-1685, 1686"),
- * whatever was made of the number before. A number said again is listed once, in the place where it
- * goes down the agenda.
+ * whatever was made of the number before, and goes on where the series is said again before bare
+ * numbers ("26-0263, the rest series of 26, 0264"). A number said again is listed once, in the place
+ * where it goes down the agenda.
  *
- * It goes on, too, past one or two words that do not say no and have a number straight after them
- * with nothing said about it ("1729, and hallelujah 1730.", "1576, then 1497, 1531"), when nothing in
- * the rest of the meeting names that number's item: an item the meeting takes out of a block is named
- * where it is taken out, by the chair's recap, by the member who postpones it, by its own roll call.
- * That needs the meeting heard from its opening roll call (`refs`). Not past a word that takes the
- * number out (TAKES_OUT).
+ * It goes on, too, past words of the reader's own, up to a list's gap of them ("0402, getting stuck
+ * here, 0403", "1729, and hallelujah 1730."), and past a number broken off with such words after it
+ * ("0366, 18— oh, 25, 1861"). Four things are asked. None of the words says no (SAYS_NO) or takes a
+ * number out (TAKES_OUT). The number before them ended its clause: a comma or a full stop after it,
+ * or "and"; "0415 goes with 0395" carries on what is said of 0415. Nothing is said about the number
+ * after them: it ends its sentence, or the next number follows; "then 0395 is for next week" is about
+ * 0395. And the words hold the meeting from its opening roll call (`refs`), because the last check
+ * needs all of it: a number after such words whose item the meeting names somewhere else is left
+ * out and said so (`doubted`). An item the meeting takes out of a block is named where it is taken
+ * out, by the chair's recap, by the member who postpones it, by its own roll call, and the words
+ * before its number may be what does it here. The list goes on after it; what follows is judged by
+ * itself.
  *
- * The list still ends at words that say something about the numbers after them: "0415, but not 0395",
- * "and then we will take 0431 separately", "We will take 0395 next week." What they say is not for
- * this code to guess. It ends at any of these interruptions that has a word in it that says no
- * (SAYS_NO).
+ * The list ends at words that say no, at words that say something about a number, and at more words
+ * than a list's gap. What follows is not listed; that it is there is said (`cutShort`).
  *
- * The numbers are read as the speech model writes them: two run together ("14041407") as the two, when
- * each is on the agenda; a file number with its dashes wherever they were put ("26-14-74", "2614-74").
+ * The numbers are read as the speech model writes them: two or more run together ("14041407",
+ * "0326047304740493049404950496") as the numbers, when each is on the agenda; a file number with its
+ * dashes wherever they were put ("26-14-74", "2614-74"); a series said with its number in a list of
+ * another series ("25, 1861" for 25-1861).
+ *
+ * `refused` holds the lines the list has a reason against: out of the agenda's order, in doubt, or
+ * after a word that says no. linkRollCall ties numbers named one by one before the roll call beside
+ * the list, and not those.
  *
  * When the motion does not say where its list begins, nothing marks the list off from numbers said
  * before it, so only an unbroken run of numbers is taken: the last run of four or more.
@@ -288,7 +298,7 @@ function findBlockList(
     // A number broken off, with the number said again after it: "26-6— 26-1584".
     if (/^\d/.test(tok.words[i].w) && tok.dash[i] && i + 1 < to && whole(i + 1) !== null) return i + 1;
     // A number broken off with words after it stands with those words: "0366, 18— oh, 25, 1861".
-    const brokenOff = (k: number) => readsOn && tok.dash[k] && /^\d/.test(tok.words[k].w);
+    const brokenOff = (k: number) => tok.dash[k] && /^\d/.test(tok.words[k].w);
     let j = i;
     while (j < to && j - i <= LIST_GAP && (!/\d/.test(tok.words[j].w) || brokenOff(j))) j++;
     if (j === i || j >= to || j - i > LIST_GAP) return -1;
@@ -296,12 +306,12 @@ function findBlockList(
     for (let k = i; k < j; k++) if (SAYS_NO.has(tok.plain[k])) return -1;
     const small = (k: number) => k < to && isNumeric(tok.words[k].w) && /^\d{1,2}$/.test(cleanNumber(tok.words[k].w));
     // The series said again before bare numbers: "26-0263, the rest series of 26, 0264, 0265".
-    if (on("TAKE_ONE_SERIES_SAID_AGAIN") && small(j) && j + 1 < to && whole(j + 1) !== null && tok.plain.slice(i, j).includes("series")) {
+    if (small(j) && j + 1 < to && whole(j + 1) !== null && tok.plain.slice(i, j).includes("series")) {
       prefix = cleanNumber(tok.words[j].w);
       return j + 1;
     }
     // A series said with its number, after words: "18— oh, 25, 1861". The loop reads the two.
-    if (readsOn && seriesWithTheNumber && small(j) && j + 1 < to && whole(j + 1) !== null && index.fullDigits.has(cleanNumber(tok.words[j].w) + (whole(j + 1) ?? "")) && !tok.plain.slice(i, j).some((word) => TAKES_OUT.has(word))) return j;
+    if (small(j) && j + 1 < to && whole(j + 1) !== null && index.fullDigits.has(cleanNumber(tok.words[j].w) + (whole(j + 1) ?? "")) && !tok.plain.slice(i, j).some((word) => TAKES_OUT.has(word))) return j;
     const next = whole(j);
     if (next === null) return -1;
     // The list started over from a number already read: "26-1685, a series of 26-1685, 1686".
@@ -313,18 +323,14 @@ function findBlockList(
     let before = i - 1;
     while (before >= 0 && HESITATIONS.has(tok.plain[before])) before--;
     if (before >= 0 && tok.end[before] && tok.end[j - 1]) return j;
-    // One or two words, and a number straight after them with nothing said about it: the number ends
-    // its sentence, or another number follows ("and hallelujah 1730.", "then 1497, 1531"). It is one
-    // of the list when nothing else in the meeting names its item.
-    if (elsewhere !== null && (readsOn || j - i <= 2) && !tok.plain.slice(i, j).some((word) => TAKES_OUT.has(word))) {
+    // Words of the reader's own, and a number straight after them with nothing said about it: the
+    // number ends its sentence, or another number follows ("and hallelujah 1730.", "getting stuck
+    // here, 0403, 0404"). It is one of the list when nothing else in the meeting names its item.
+    if (elsewhere !== null && !tok.plain.slice(i, j).some((word) => TAKES_OUT.has(word))) {
       let after = j + 1;
       while (after < to && !tok.end[after - 1] && (tok.plain[after] === "and" || tok.plain[after] === "or")) after++;
       const nothingSaid = tok.end[j] || (after < to && !tok.end[after - 1] && /^\d/.test(tok.words[after].w));
       const lines = onAgenda(next);
-      if (!readsOn) {
-        if (nothingSaid && lines !== undefined && lines.length === 1 && !elsewhere.has(lines[0])) return j;
-        return -1;
-      }
       // The number before the words ended its clause: a comma or a full stop after it, or "and".
       let before = i - 1;
       while (before >= 0 && (tok.plain[before] === "and" || tok.plain[before] === "or" || HESITATIONS.has(tok.plain[before]))) before--;
@@ -344,8 +350,6 @@ function findBlockList(
   let run: Token[] = [];
   let prefix: string | null = null;
   let stoppedAt = -1;
-  const readsOn = on("TAKE_ONE_LIST_READS_ON");
-  const seriesWithTheNumber = on("TAKE_ONE_SERIES_WITH_THE_NUMBER");
   const doubted: string[] = [];
   const refused = new Set<string>();
   // The agenda lines a number names, as far as the list has told how its numbers are written.
@@ -394,7 +398,7 @@ function findBlockList(
       }
       // Or more than two: "0326047304740493049404950496". Cut into numbers of four digits, or of six,
       // and read when every one of them is on the agenda.
-      if (on("TAKE_ONE_MANY_RUN_TOGETHER") && run.length > 0 && /^\d+$/.test(number) && number.length >= 12) {
+      if (run.length > 0 && /^\d+$/.test(number) && number.length >= 12) {
         const cut = (size: number) => (number.length % size === 0 ? (number.match(new RegExp(`\\d{${size}}`, "g")) ?? []) : []);
         const parts = [cut(4), cut(6)].find((numbers) => numbers.length > 2 && numbers.every((one) => onAgenda(one) !== undefined));
         if (parts) {
@@ -454,7 +458,7 @@ function findBlockList(
         const next = n + 1 < numbers.length ? numbers[n + 1] : null;
         // A series said with its number, in a list of another series: "25, 1861" for 25-1861. Only when
         // the number is not on the agenda as the list's own series would make it.
-        const other = seriesWithTheNumber && next !== null && !next.piece && next.at - number.at === 1 && /^\d{3,4}$/.test(next.digits) && linesFor(next.digits) === undefined ? index.fullDigits.get(number.digits + next.digits) : undefined;
+        const other = next !== null && !next.piece && next.at - number.at === 1 && /^\d{3,4}$/.test(next.digits) && linesFor(next.digits) === undefined ? index.fullDigits.get(number.digits + next.digits) : undefined;
         if (other && other.length === 1) {
           wholeNumbers++;
           if (items.some((item) => item.lineId === other[0])) saidAgain++;
@@ -466,7 +470,7 @@ function findBlockList(
         }
         // The same, when the number is on the agenda by itself and its file number begins with what
         // was said before it: the series, and nothing to report as a piece that made no number.
-        const own = seriesWithTheNumber && next !== null && !next.piece && next.at - number.at === 1 ? linesFor(next.digits) : undefined;
+        const own = next !== null && !next.piece && next.at - number.at === 1 ? linesFor(next.digits) : undefined;
         if (own && own.length === 1 && next !== null && (index.byId.get(own[0])?.fileNumber ?? "").replace(/\D/g, "") === number.digits + next.digits) {
           lastAt = number.at;
           continue;
@@ -1112,12 +1116,11 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // A block motion says where its list begins ("...do pass in a block for the following items: Series
   // 26, 1403, ..."). Its numbers are read as that list, with the list's care for numbers written in
   // pieces, even when the list is short enough to stand inside the words that introduce the roll call.
-  // Only when the list holds at least as many items as were named one by one. (So a number the list
-  // leaves out, one that steps out of the agenda's order or one after words that say no, is still
-  // taken up as a number named before the roll call when the list is short and stands in those words.
-  // Making the list the whole reading closed that, and cost every block whose list is cut short by
-  // words the list reader does not read past: thirty decisions on meetings nobody had opened. It is
-  // out until it can be done without that; eval/README.md, 2026-12-28 06:00.)
+  // There its numbers are also numbers named one by one before the roll call. Until 2026-12-28 that
+  // reading was taken in place of the list whenever it had more items, with every number in it, so a
+  // number the list left out came back ("0412, 0413, 0414, 0415, but not 0395, 0396" stated all six).
+  // Making the list the whole reading closed that and cost every number named after words the list
+  // reader does not read past: thirty decisions on meetings nobody had opened.
   const blockFrom = Math.max(floorStart, lead.from - 260);
   let listCued = false;
   for (let i = blockFrom; i + 1 < lead.to; i++) if (tok.plain[i] === "following" && (tok.plain[i + 1] === "items" || tok.plain[i + 1] === "item")) listCued = true;
@@ -1129,13 +1132,13 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   let listAndNamed = false;
   if (listCued && !onConsent && leadRefs.length > 0) {
     const cued = findBlockList(tok, index, blockFrom, lead.to, state.opened ? traces.refs : null);
-    if (cued && cued.to >= lead.from - 60 && on("TAKE_ONE_LIST_AND_NAMED")) {
+    if (cued && cued.to >= lead.from - 60) {
       listAndNamed = true;
       const against = new Set([...cued.items.map((entry) => entry.lineId), ...cued.refused]);
       const kept = leadRefs.filter((ref) => ref.kind === "file" && ref.at >= cued.from && !saidWithWhatItIs(tok, ref.at) && !ref.lineIds.some((lineId) => against.has(lineId)));
       leadRefs.length = 0;
       leadRefs.push(...kept);
-    } else if (cued && cued.to >= lead.from - 60 && cued.items.length >= leadRefs.length) leadRefs.length = 0;
+    }
   }
   // An item named in these words and then taken back in them ("Our next one is 26-1667 ... I'd like to
   // withdraw this amendment ... roll call.") is not what the roll call is on.

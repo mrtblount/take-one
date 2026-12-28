@@ -4,7 +4,6 @@
 // The rule throughout: a vote is stated only when the words settle it. Where the count and the words
 // disagree, or more than one reading fits, the member is left blank with the reason.
 
-import { on } from "./switches";
 import type { Answer } from "./types";
 
 /** What the words alone show for one member in one roll call. */
@@ -114,7 +113,7 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
     else if (e.kind === "silent") silent.push(i);
     else if (e.unowned) silent.push(i);
     else if (e.expected) expected.push(i);
-    else if (e.gone !== true && (e.never !== true || (e.calledOtherwise === true && on("TAKE_ONE_NAMED_NOWHERE_MAY_OWN")))) leftOpen.push(i);
+    else if (e.gone !== true && (e.never !== true || e.calledOtherwise === true)) leftOpen.push(i);
     else away.push(i);
   });
   // A count that is short of the answers heard has a remainder: votes somebody cast whom the words do
