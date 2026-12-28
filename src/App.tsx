@@ -3,11 +3,15 @@ import {
   Outlet,
   redirect,
   ScrollRestoration,
+  type LoaderFunctionArgs,
 } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { CongressPole } from "./congress/CongressPole";
 import { CongressVotes } from "./congress/CongressVotes";
 import { MemberPage } from "./congress/MemberPage";
+import { shownFirstAt, WAIT, whenHere } from "./data/ahead";
+import { convex } from "./data/convex";
+import { useAskAhead } from "./data/hooks";
 import { Ask } from "./pages/Ask";
 import { How } from "./pages/How";
 import { Landing } from "./pages/Landing";
@@ -41,6 +45,7 @@ if (opened?.type === "navigate") {
 
 /** What every page shares: the street around the pole, the tab in the visitor's hand, and their pocket. */
 function Frame() {
+  useAskAhead();
   return (
     <TearProvider>
       <SignBar />
@@ -54,6 +59,20 @@ function Frame() {
     </TearProvider>
   );
 }
+
+/** Whether the first page is up. Until it is, there is no page to leave in front of the visitor meanwhile. */
+let begun = false;
+
+/**
+ * A move to a pole waits for what hangs on it, so that the pole arrives with its paper and the paper is
+ * seen to come. It does not wait long (WAIT in ahead.ts). This holds for back and forward as it does for a
+ * press, and it never holds up the page the site opens on.
+ */
+const whole = ({ request }: LoaderFunctionArgs) =>
+  whenHere(convex, shownFirstAt(new URL(request.url).pathname), {
+    limit: begun ? WAIT : 0,
+    signal: request.signal,
+  });
 
 // For checking the layout against data the fixture does not have. The built site leaves these out.
 const DEV_PAGES = import.meta.env.DEV
@@ -78,14 +97,18 @@ const router = createBrowserRouter([
     children: [
       { path: "/", element: <Landing /> },
       { path: "/state/:state", element: <Street /> },
-      { path: "/pole/:key", element: <PolePage /> },
+      { path: "/pole/:key", element: <PolePage />, loader: whole },
       { path: "/tab/:id", element: <TabPage /> },
       // The backend answers /t/<id> first when it can. This is for when it is not in front.
       { path: "/t/:id", loader: ({ params }) => redirect(`/tab/${params.id}`) },
       { path: "/votes/:city", element: <Votes /> },
       { path: "/congress", loader: () => redirect(EVERY_STATE) },
       { path: "/congress/:state/votes", element: <CongressVotes /> },
-      { path: "/congress/:state/:day?", element: <CongressPole /> },
+      {
+        path: "/congress/:state/:day?",
+        element: <CongressPole />,
+        loader: whole,
+      },
       { path: "/congress/:state/:key/:who", element: <MemberPage /> },
       { path: "/how", element: <How /> },
       { path: "/ask", element: <Ask /> },
@@ -98,6 +121,10 @@ const router = createBrowserRouter([
   },
   ...SHARE_PICTURE,
 ]);
+begun = router.state.initialized;
+router.subscribe(({ initialized }) => {
+  begun ||= initialized;
+});
 
 export default function App() {
   return <RouterProvider router={router} />;
