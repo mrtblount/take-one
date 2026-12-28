@@ -2112,7 +2112,7 @@ approve item 6.6"). The fourth needs words that say the meeting is moving to the
 to"). The fifth needs the digits to cut into one agenda number only, and that item's title after
 them.
 
-*Read from files* (`npx tsx eval/local.ts`), against main at `cce6d21`, on the 54 meetings main's
+*Read from files* (`npx tsx eval/local.ts`), against main at `9ea46b9`, on the 54 meetings main's
 list has:
 
 | | rows found | results right | votes right | wrong | stated, no vote in the record | stated as passed, not so |
