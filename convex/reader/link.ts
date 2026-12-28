@@ -5,7 +5,7 @@
 // published"), a list of numbers read into the motion (a block vote), the consent calendar, and
 // last the item the meeting most recently took up. A roll call none of these reach is left unlinked.
 
-import type { AgendaLine, LinkHow, MotionKind, PutOff, RollCall, Span } from "./types";
+import type { AgendaLine, LinkHow, MotionKind, PutOff, RollCall, Span, TurnedDown } from "./types";
 import { committeeSection, findHeadings, findReadings, findRefs, presentsOthers, undotted, type AgendaIndex, type Heading, type Ref } from "./agenda";
 import { countAt, resultIn } from "./announcement";
 import { isTitle, similarity, STRONG } from "./names";
@@ -26,6 +26,13 @@ export type Link = {
    * and is stated on these as a vote that continued them.
    */
   alsoPutsOff?: { word: PutOff; items: LinkedItem[] }[];
+  /** Set when the motion is to reject or deny, and every line in `items` is what it turns down. */
+  turnedDown?: TurnedDown;
+  /**
+   * Lines the same motion turns down while it adopts the lines in `items`: "a motion to reject the
+   * slate", on an item with one resolution that accepts the slate and one that rejects it.
+   */
+  alsoTurnsDown?: { word: TurnedDown; items: LinkedItem[] }[];
   motionText: string;
   items: LinkedItem[];
   /** Where this item reached the floor: the start of the debate that ends at the roll call. */
@@ -105,6 +112,124 @@ export function aboutTheMeeting(leadText: string): boolean {
 const STATES_AN_ACTION = /\b(to|for) (approve|adopt|pass|accept|receive|file|open|close|introduce|deny|reject|refer|continue|schedule|reschedule|amend|table|postpone|reconsider|suspend|extend|adjourn|recess|confirm|appoint|withdraw|remove|waive|authorize)\b|\b(approval|adoption|passage|introduction)\b/i;
 /** A roll call that says it is the vote on removing the item: "a roll call vote to remove this item", "a motion to withdraw this item". */
 const VOTE_TO_REMOVE = /\b(vote|motion|roll call) (vote )?to (remove|withdraw|pull) (this|that|the) (item|matter|one)\b/i;
+/** The same as the clerk states it, with who moved it between: "a motion by …, seconded by …, to remove, withdraw item 5.1". */
+const MOTION_TO_WITHDRAW = /\b(?:motion|moved|move|moves|seconded|second)\b[^.?!]*?\bto (?:(?:remove|withdraw|pull),? )+(?:this |that |the )?(?:item|matter)\b/i;
+
+/** Words that say a motion is being stated in a sentence. */
+const MOTION_SAID = new Set(["motion", "moved", "move", "moves", "moving", "second", "seconded"]);
+/** A motion's verb that turns something down, and the word for what became of the thing. */
+const TURNS_DOWN: Record<string, TurnedDown> = { reject: "rejected", deny: "denied" };
+/** After such a verb, words that stand for the item itself and not for something the item is about. */
+const THE_ITEM_ITSELF = new Set(["item", "items", "resolution", "resolutions", "ordinance", "ordinances", "legislation", "bill", "bills", "matter", "measure", "it", "this", "that", "them", "number"]);
+/** Words of what is turned down that say nothing by themselves. */
+const SMALL_WORDS = new Set(["the", "a", "an", "of", "on", "for", "to", "and", "in", "its", "their", "his", "her", "our", "all", "both"]);
+/** What a title says its item would do to a thing: "A Resolution Accepting The … Slate", "A Resolution Rejecting The … Slate". */
+const WOULD_ACCEPT = new Set(["accepting", "approving", "adopting", "confirming", "appointing", "granting", "upholding", "affirming", "sustaining", "authorizing", "ratifying", "supporting", "awarding"]);
+const WOULD_REJECT = new Set(["rejecting", "denying", "disapproving", "opposing", "overturning", "reversing"]);
+/** How far after such a word in a title the thing may be named: "Accepting The Police Commission Selection Panel’s Slate". */
+const GOVERNS = 12;
+
+/** A motion to turn something down, as the words between `from` and `to` last state it. */
+type TurnDown = { word: TurnedDown; about: string[]; at: number };
+
+/**
+ * The last motion to reject or deny that the words state: "moved by …, seconded by …, to reject the
+ * slate", "I'll make a motion to reject the slate". The verb has to stand in a sentence that states a
+ * motion; "I would hate to deny these people" states none. `about` is what it turns down: the words
+ * after the verb, to the end of their clause.
+ */
+function turnsDownIn(tok: Tokens, from: number, to: number): TurnDown | null {
+  let found: TurnDown | null = null;
+  for (let i = from; i + 1 < to; i++) {
+    if (tok.plain[i] !== "to") continue;
+    const word = TURNS_DOWN[tok.plain[i + 1]];
+    if (word === undefined) continue;
+    let stated = false;
+    for (let k = Math.max(tok.sentStart[i], from); k < i; k++) if (MOTION_SAID.has(tok.plain[k])) stated = true;
+    if (!stated) continue;
+    const about: string[] = [];
+    for (let k = i + 2; k < to && about.length < 8; k++) {
+      about.push(tok.plain[k]);
+      if (tok.end[k] || tok.comma[k]) break;
+    }
+    found = { word, about, at: i };
+  }
+  return found;
+}
+
+/** Whether a later sentence states another motion, one that is not to reject or deny: "…to reject the slate. Second. On the motion to adopt item two, moved by …". */
+function anotherMotionAfter(tok: Tokens, at: number, to: number): boolean {
+  for (let i = Math.min(sentenceEnd(tok, at), to); i + 1 < to; i++) {
+    if (tok.plain[i] !== "to" || TURNS_DOWN[tok.plain[i + 1]] !== undefined) continue;
+    if (!STATES_AN_ACTION.test(`to ${tok.plain[i + 1]}`)) continue;
+    for (let k = Math.max(tok.sentStart[i], at); k < i; k++) if (MOTION_SAID.has(tok.plain[k])) return true;
+  }
+  return false;
+}
+
+/**
+ * What a carried motion to turn something down does to one line of the agenda.
+ *
+ * "turned-down": the thing is the item itself ("to reject this item", "to deny the resolution"), or the
+ * line's own title says the item would accept, approve, confirm or grant the thing ("A Resolution
+ * Accepting The … Slate" and "to reject the slate"). "adopted": the title says the item rejects or
+ * denies that same thing ("A Resolution Rejecting The … Slate"), so the motion is that line's passage.
+ * "unsettled": the title says neither, and what the motion did to this line is not known.
+ */
+function becomesOf(title: string, about: string[], ownNumbers: Set<string>): "turned-down" | "adopted" | "unsettled" {
+  const things = about.filter((word) => !SMALL_WORDS.has(word));
+  const others = things.filter((word) => !THE_ITEM_ITSELF.has(word) && !ownNumbers.has(word));
+  if (others.length === 0) return "turned-down";
+  // A number that is not the item's own ("to reject item two") names something the words do not settle.
+  if (others.some((word) => /^\d/.test(word) || smallNumber(word) !== null)) return "unsettled";
+  const wanted = new Set(others.flatMap((word) => [word, word.replace(/s$/, ""), `${word}s`]));
+  let last: "accept" | "reject" | null = null;
+  let since = 0;
+  for (const raw of title.toLowerCase().split(/\s+/)) {
+    const word = raw.replace(/[’']s\b/, "").replace(/[^a-z0-9]/g, "");
+    if (WOULD_ACCEPT.has(word)) {
+      last = "accept";
+      since = 0;
+    } else if (WOULD_REJECT.has(word)) {
+      last = "reject";
+      since = 0;
+    } else {
+      since++;
+      if (last !== null && since <= GOVERNS && wanted.has(word)) return last === "accept" ? "turned-down" : "adopted";
+    }
+    // The next piece of legislation in the same title is another clause: "…; Or".
+    if (/[;.]$/.test(raw)) last = null;
+  }
+  return "unsettled";
+}
+
+/** The mark a piece of legislation carries in an agenda title when an item has several: "2) A Resolution …", "B) A Resolution …", "…Legislation: 1) A Resolution …". */
+function pieceMark(title: string): string | null {
+  const leading = /^\W*(\d{1,2}|[A-Za-z])\)\s/.exec(title);
+  if (leading) return leading[1].toUpperCase();
+  const inside = /:\s*(\d{1,2}|[A-Z])\)\s/.exec(title);
+  return inside ? inside[1].toUpperCase() : null;
+}
+
+/** Whether a title ends by saying the next piece is an alternative to it: "…To Serve On The Oakland Police Commission; Or". */
+function endsWithOr(title: string): boolean {
+  return /;\s*or\s*$/i.test(title.trim());
+}
+
+/**
+ * The option a motion says it adopts, as an agenda title would mark it: "to approve Item 5.1, Option
+ * Number 1" (1), "to adopt Option B" (B), "On the motion to adopt item two" (2). Null when the words
+ * name none, or name two different ones.
+ */
+function optionNamed(text: string): string | null {
+  const found = new Set<string>();
+  for (const match of text.matchAll(/\b[Oo]ption (?:[Nn]umber |[Nn]o\.? )?([A-Z]|\d{1,2})\b(?![a-z])/g)) found.add(match[1]);
+  for (const match of text.matchAll(/\b(?:[Oo]ption (?:[Nn]umber )?|(?:adopt|approve|adopting|approving) item )(one|two|three|four|five|six)\b/gi)) {
+    const value = smallNumber(match[1].toLowerCase());
+    if (value !== null) found.add(String(value));
+  }
+  return found.size === 1 ? [...found][0] : null;
+}
 
 /** "…to schedule this item to the 12/16 agenda on non-consent", "to continue this item to the January 5th meeting": the item is put off, not passed. */
 const PUTS_THE_ITEM_OFF = /\bto (schedule|reschedule|continue|postpone|refer) (this|that|the) (item|matter)\b/;
@@ -112,6 +237,9 @@ const PUTS_THE_ITEM_OFF = /\bto (schedule|reschedule|continue|postpone|refer) (t
 const PUTS_THE_ITEM_OFF_SAID_AGAIN = /\bto (schedule|reschedule|continue|postpone|refer) (?:this|that|the) \S+[—–-]+,? (this|that|the) (item|matter)\b/;
 /** "Roll call on the postponement of Council Bill 26-1540". */
 const ON_THE_POSTPONEMENT = /\b(roll call|vote|voting) on (the |a |this )?(postponement|motion to postpone)\b/;
+
+/** An announced result that says the item was postponed: "Council Resolution 0562 has been postponed to May 18th". */
+const ANNOUNCED_AS_POSTPONED = /\bha(?:s|ve) been postponed\b/i;
 
 /** Where lower-case words say a motion puts the item off, with the verb first among what is caught. */
 function putsTheItemOff(text: string): RegExpExecArray | null {
@@ -132,7 +260,9 @@ export function putOffBy(leadText: string, announcementText: string): PutOff | n
   if (moved) return word(moved[1]);
   if (ON_THE_POSTPONEMENT.test(lead)) return "postponed";
   const announced = putsTheItemOff(announcementText.toLowerCase());
-  return announced ? word(announced[1]) : null;
+  if (announced) return word(announced[1]);
+  // "11 ayes. Council Resolution 0562 has been postponed to May 18th": the result says what was voted on.
+  return on("TAKE_ONE_ANNOUNCED_AS_POSTPONED") && ANNOUNCED_AS_POSTPONED.test(announcementText) ? "postponed" : null;
 }
 
 export function motionKind(leadText: string, announcementText: string): MotionKind {
@@ -171,6 +301,7 @@ export function motionKind(leadText: string, announcementText: string): MotionKi
   // The same with a word broken off and said again, and the same said when the result is announced:
   // "5 ayes … to schedule this item to the 12/16 agenda".
   if (putsTheItemOff(lead) !== null || putsTheItemOff(announced) !== null) return "procedural";
+  if (on("TAKE_ONE_ANNOUNCED_AS_POSTPONED") && ANNOUNCED_AS_POSTPONED.test(announced)) return "procedural";
   if (isUrgencyFinding(leadText, announcementText)) return "procedural";
   // Opening a hearing is a step on the way; closing it together with adopting the item is the decision.
   if (/\bopen(ing)? (the|a|this) (public )?hearing\b/.test(lead) && !/\b(close|adopt|approve|pass)\b/.test(lead.slice(lead.search(/\bopen(ing)? (the|a|this) (public )?hearing\b/)))) {
@@ -1045,12 +1176,13 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   const urgencyByPlace = !urgencyInWords && !onConsent && !meetingBusiness && state.urgencyBefore !== null && lead.from - floorStart <= 12 && !STATES_AN_ACTION.test(rollCall.leadText);
   const urgency = urgencyInWords || urgencyByPlace;
   state.urgencyBefore = urgency ? { endedAt: lead.to } : null;
-  // A vote to remove or withdraw the item on the floor ("So we will do a roll call vote to remove this item").
   // A roll call taken again from the top whose own words state no motion ("Going to the vote."): its
   // motion is the one stated before the roll call it starts over.
   const restated = on("TAKE_ONE_STARTED_OVER") && rollCall.startedOver !== undefined && !onConsent && !STATES_AN_ACTION.test(rollCall.leadText) ? rollCall.startedOver.leadText : null;
   const motionWords = restated ?? rollCall.leadText;
-  const voteToRemove = !onConsent && VOTE_TO_REMOVE.test(motionWords);
+  // A vote to remove or withdraw the item on the floor ("So we will do a roll call vote to remove this
+  // item", "a motion by …, seconded by …, to remove, withdraw item 5.1").
+  const voteToRemove = !onConsent && (VOTE_TO_REMOVE.test(motionWords) || (on("TAKE_ONE_MOTION_TO_WITHDRAW") && MOTION_TO_WITHDRAW.test(motionWords)));
   const motion = onConsent && announcedAsCalendar ? "passage" : meetingBusiness || urgencyByPlace || voteToRemove ? "procedural" : motionKind(motionWords, announcement ? announcement.text : "");
   // A vote to continue, schedule, postpone or refer the item is a vote on the item, stated as what it
   // does: the item is continued, and nothing says it passed.
@@ -1598,6 +1730,95 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     }
   }
 
+  // What the motion does to each line, when it is not the passage of every one of them.
+  let kind: MotionKind = motion;
+  let turnedDown: TurnedDown | undefined;
+  const alsoTurnsDown: { word: TurnedDown; items: LinkedItem[] }[] = [];
+  if (motion === "passage" && !onConsent) {
+    const motionSpan = restated !== null && rollCall.startedOver !== undefined ? rollCall.startedOver.lead : lead;
+    const titleOf = (lineId: string) => line(lineId)?.title ?? "";
+    const filesOf = (some: LinkedItem[]) => some.map((one) => one.fileNumber ?? one.lineId).join(", ");
+    // The alternatives among this roll call's lines, as the agenda marks them: pieces that follow one
+    // another on the agenda, joined by "; Or" at the end of a title or by the letter the next one
+    // carries ("B) A Resolution …" has an A before it).
+    const position = new Map(index.lines.map((agendaLine, at) => [agendaLine.id, at]));
+    const inOrder = [...items].sort((a, b) => (position.get(a.lineId) ?? 0) - (position.get(b.lineId) ?? 0));
+    const blocks: LinkedItem[][] = [];
+    for (let k = 0; k + 1 < inOrder.length; k++) {
+      const here = inOrder[k];
+      const next = inOrder[k + 1];
+      if (position.get(next.lineId) !== (position.get(here.lineId) ?? -2) + 1) continue;
+      const mark = pieceMark(titleOf(next.lineId));
+      if (!endsWithOr(titleOf(here.lineId)) && !(mark !== null && /^[B-Z]$/.test(mark))) continue;
+      const open = blocks.find((block) => block[block.length - 1] === here);
+      if (open) open.push(next);
+      else blocks.push([here, next]);
+    }
+    // The option the motion names, and the line that carries its mark. An unmarked line straight
+    // before "B)" is the A.
+    const named = on("TAKE_ONE_OPTION_NAMED") && blocks.length > 0 ? optionNamed(`${motionWords} ${announcement ? announcement.text : ""}`) : null;
+    let chosen: LinkedItem | null = null;
+    if (named !== null) {
+      for (const block of blocks) {
+        const impliedA = named === "A" && pieceMark(titleOf(block[0].lineId)) === null && pieceMark(titleOf(block[1].lineId)) === "B" ? block[0] : undefined;
+        chosen = block.find((one) => pieceMark(titleOf(one.lineId)) === named) ?? impliedA ?? chosen;
+      }
+    }
+    // A motion to reject or deny. It is the motion voted on when no later sentence states another, or
+    // when the other names the option that this one adopts: "…a motion to reject the slate. Second. On
+    // the motion to adopt item two", where item two is the resolution rejecting the slate.
+    const said = on("TAKE_ONE_MOTION_TO_REJECT") ? turnsDownIn(tok, motionSpan.from, motionSpan.to) : null;
+    if (said !== null) {
+      const ownNumbers = new Set(items.flatMap((one) => [index.numberOf.get(one.lineId) ?? "", (line(one.lineId)?.agendaNumber ?? "").toLowerCase()]).filter((number) => number.length > 0));
+      const fate = (one: LinkedItem) => becomesOf(titleOf(one.lineId), said.about, ownNumbers);
+      if (!anotherMotionAfter(tok, said.at, motionSpan.to) || (chosen !== null && fate(chosen) === "adopted")) {
+        const turned = items.filter((one) => fate(one) === "turned-down");
+        const adopted = items.filter((one) => fate(one) === "adopted");
+        const unsettled = items.filter((one) => fate(one) === "unsettled");
+        const what = `to ${Object.keys(TURNS_DOWN).find((verb) => TURNS_DOWN[verb] === said.word) ?? "reject"} “${said.about.join(" ")}”`;
+        if (turned.length === 0 && adopted.length === 0) {
+          // What it turns down is not the item, and no title says what that does to the item. The
+          // vote is stated as taken, as a step, and nothing is stated about what became of the item.
+          kind = "procedural";
+          notes.push(`The motion is ${what}, and the agenda does not say what that does to ${filesOf(unsettled)}. The vote is stated, and nothing is stated about what became of the item.`);
+        } else {
+          if (unsettled.length > 0) notes.push(`The motion is ${what}, and the agenda does not say what that does to ${filesOf(unsettled)}; nothing is stated about it from this roll call.`);
+          if (adopted.length === 0) {
+            items = turned;
+            turnedDown = said.word;
+          } else {
+            items = adopted;
+            if (turned.length > 0) alsoTurnsDown.push({ word: said.word, items: turned });
+          }
+        }
+      }
+    }
+    // The option the motion names is the one it adopts. The item's other alternatives are not adopted
+    // by it, and no member voted on them: nothing is stated about them.
+    if (named !== null && kind === "passage" && turnedDown === undefined) {
+      const block = chosen === null ? null : (blocks.find((candidate) => candidate.includes(chosen)) ?? null);
+      const others = new Set((block ?? blocks.flat()).filter((one) => one !== chosen).map((one) => one.lineId));
+      const left = items.filter((one) => others.has(one.lineId));
+      if (left.length > 0) {
+        items = items.filter((one) => !others.has(one.lineId));
+        notes.push(
+          chosen !== null
+            ? `The motion adopts option ${named} of this item (${chosen.fileNumber ?? chosen.lineId}). Its other options (${filesOf(left)}) are not adopted by this roll call, and nothing is stated about them.`
+            : `The motion names option ${named}, and no piece of this item carries that mark on the agenda. Nothing is stated about its alternatives (${filesOf(left)}).`,
+        );
+      }
+    }
+    if (items.length === 0 && alsoTurnsDown.length > 0) {
+      items = alsoTurnsDown[0].items;
+      turnedDown = alsoTurnsDown[0].word;
+      alsoTurnsDown.length = 0;
+    }
+    if (items.length === 0) {
+      why.push("The motion names an option of this item that could not be found on the agenda, and the item has nothing but alternatives.");
+      return null;
+    }
+  }
+
   // Where the item reached the floor, when the roll call itself named it. An item is often named
   // again during its own debate (the motion is restated before the vote), so the debate starts where
   // the item was first taken up, as long as no other item has come up since.
@@ -1638,11 +1859,24 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   }
   const takenOutByTheMotion = new Set([...out.lineIds, ...(consentMotion ? consentMotion.takenOut : [])]);
   const setAside = section.filter((lineId) => !stated.has(lineId) && !state.decided.has(lineId) && !takenOutByTheMotion.has(lineId));
-  return { motion, ...(putOff ? { putOff } : {}), ...(alsoPutsOff.length > 0 ? { alsoPutsOff } : {}), motionText, items, floorFrom, notes, ...(setAside.length > 0 ? { setAside } : {}) };
+  return {
+    motion: kind,
+    ...(putOff ? { putOff } : {}),
+    ...(alsoPutsOff.length > 0 ? { alsoPutsOff } : {}),
+    ...(turnedDown ? { turnedDown } : {}),
+    ...(alsoTurnsDown.length > 0 ? { alsoTurnsDown } : {}),
+    motionText,
+    items,
+    floorFrom,
+    notes,
+    ...(setAside.length > 0 ? { setAside } : {}),
+  };
 }
 
 /** Record a link so later roll calls know what has been decided and what was on the floor. */
 export function rememberLink(state: State, link: Link | null): void {
   state.previous = link;
   if (link && link.motion === "passage") for (const existing of link.items) state.decided.add(existing.lineId);
+  // A line the motion turned down has been decided too.
+  for (const also of link?.alsoTurnsDown ?? []) for (const existing of also.items) state.decided.add(existing.lineId);
 }

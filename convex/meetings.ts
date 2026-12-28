@@ -188,6 +188,7 @@ export const compareWithClerk = internalMutation({
         kind: decision.kind,
         motion: decision.motion,
         ...(decision.putOff ? { putOff: decision.putOff } : {}),
+        ...(decision.turnedDown ? { turnedDown: decision.turnedDown } : {}),
         fileNumbers: decision.items.flatMap((item) => (item.fileNumber ? [item.fileNumber] : [])),
         lineIds: decision.items.map((item) => item.lineId),
         result: decision.result,

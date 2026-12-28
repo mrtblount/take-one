@@ -810,10 +810,35 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
   for (let d = 0; d < drafts.length; d++) {
     const read = drafts[d].ann;
     if (!read || read.announcement.result !== null) continue;
-    if (!/\bpostpone(ment)?\b/i.test(textOf(words, Math.min(drafts[d].leadFrom, drafts[d].start), drafts[d].start))) continue;
+    const leadFrom = Math.min(drafts[d].leadFrom, drafts[d].start);
+    const leadText = textOf(words, leadFrom, drafts[d].start);
+    // A vote to withdraw or remove the item: its result is said as "Item 5.1 was withdrawn with 5 ayes".
+    if (on("TAKE_ONE_MOTION_TO_WITHDRAW") && /\bto (?:(?:remove|withdraw|pull),? )+(?:this |that |the )?(?:item|matter)\b/i.test(leadText)) {
+      const said = /\b(?:was|is|has been|have been) (?:withdrawn|removed|pulled)\b/i.exec(read.announcement.text);
+      if (said) read.announcement = { ...read.announcement, result: "passed", resultWords: said[0] };
+      continue;
+    }
     const limit = d + 1 < drafts.length ? drafts[d + 1].start : words.length;
     const outcome = postponementResult(tok, read.announcement.span.to, limit);
     if (!outcome) continue;
+    if (!/\bpostpone(ment)?\b/i.test(leadText)) {
+      // The words before the roll call do not say postponement (they may have been misheard: "roll call
+      // on approval only of Council Resolution 0562"). The result does, in the sentence straight after
+      // the count, of the item those words name: "11 ayes. Council Resolution 0562 has been postponed".
+      // The same sentence about another item is an item postponed with no vote, and is left alone.
+      if (!on("TAKE_ONE_ANNOUNCED_AS_POSTPONED") || tok.sentStart[outcome.to - 1] > read.announcement.span.to) continue;
+      const numbersIn = (from: number, to: number) => {
+        const found: string[] = [];
+        for (let i = from; i < to; i++) {
+          const digits = words[i].w.replace(/\D/g, "");
+          if (digits.length >= 3) found.push(digits);
+        }
+        return found;
+      };
+      const before = numbersIn(leadFrom, drafts[d].start);
+      const same = numbersIn(read.announcement.span.to, outcome.to).some((number) => before.some((other) => number.endsWith(other) || other.endsWith(number)));
+      if (!same) continue;
+    }
     const span = spanOf(words, read.announcement.span.from, outcome.to);
     read.announcement = { ...read.announcement, result: outcome.result, resultWords: outcome.words, span, text: textOf(words, span.from, span.to) };
   }

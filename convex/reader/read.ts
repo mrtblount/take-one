@@ -137,14 +137,30 @@ export function readMeeting(words: Word[], roster: Member[], agenda: AgendaLine[
 }
 
 /**
- * What a decision did, in one word, for anything that shows it. A motion that put the item off and
- * carried says what it did to the item ("continued"), never "passed": the item did not pass. One that
- * lost says "not continued". Null when no result was read.
+ * What a decision did, in one word, for anything that shows it. A motion that put the item off or
+ * turned it down, and carried, says what became of the item ("continued", "rejected"), never
+ * "passed": the item did not pass. One that lost says "not continued", "not rejected". Null when no
+ * result was read.
  */
-export function outcomeWord(decision: Pick<Decision, "result" | "putOff">): string | null {
+export function outcomeWord(decision: Pick<Decision, "result" | "putOff" | "turnedDown">): string | null {
   if (decision.result === null) return null;
-  if (!decision.putOff) return decision.result;
-  return decision.result === "passed" ? decision.putOff : `not ${decision.putOff}`;
+  const became = decision.putOff ?? decision.turnedDown;
+  if (!became) return decision.result;
+  return decision.result === "passed" ? became : `not ${became}`;
+}
+
+/**
+ * Whether a decision says that its items passed. It does when it is the item's own motion or an
+ * amendment, no word says that something else became of the items, and the motion carried: by the
+ * result that was announced, or, when none was read, by more ayes than noes among the votes heard.
+ * This is what a flyer stamps as passed, and what the scorer holds against a clerk's record that says
+ * the item was continued, withdrawn or not adopted at that vote.
+ */
+export function saysPassed(decision: { motion: Decision["motion"]; putOff?: Decision["putOff"]; turnedDown?: Decision["turnedDown"]; result: Decision["result"]; votes: { vote: Decision["votes"][number]["vote"] }[] }): boolean {
+  if (decision.motion === "procedural" || decision.putOff !== undefined || decision.turnedDown !== undefined) return false;
+  if (decision.result !== null) return decision.result === "passed";
+  const count = (answer: string) => decision.votes.filter((vote) => vote.vote === answer).length;
+  return count("aye") > count("no");
 }
 
 /** The reading in the shape the scorer and the app's comparison with the clerk's record take. */
@@ -160,6 +176,7 @@ export function toExport(meetingKey: string, reading: Reading): DecisionsExport 
         kind: decision.kind,
         motion: decision.motion,
         ...(decision.putOff ? { putOff: decision.putOff } : {}),
+        ...(decision.turnedDown ? { turnedDown: decision.turnedDown } : {}),
         fileNumbers,
         lineIds: decision.items.map((item) => item.lineId),
         result: decision.result,

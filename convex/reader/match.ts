@@ -175,6 +175,24 @@ export function putsOff(action: string | null | undefined): boolean {
   return /^\W*(continued|scheduled|rescheduled|postponed|referred)\b/i.test(action ?? "");
 }
 
+/**
+ * Whether a clerk's action says that this vote turned the item down: "Not Adopted", "Denied",
+ * "Rejected". The members' ayes in such a row are ayes for the motion that turned it down, and the
+ * clerk's pass flag says that motion carried.
+ */
+export function turnsDown(action: string | null | undefined): boolean {
+  return /^\W*(not adopted|not approved|denied|rejected|defeated)\b/i.test(action ?? "");
+}
+
+/**
+ * Whether a clerk's action says the item was not adopted at this vote, whatever else was done with
+ * it: put off, turned down, withdrawn, or left with no action taken. A decision that says the item
+ * passed is false against such a row, though the motion carried and every vote may agree.
+ */
+export function notAdoptedThere(action: string | null | undefined): boolean {
+  return putsOff(action) || turnsDown(action) || /^\W*(no action taken|withdrawn|tabled|held)\b/i.test(action ?? "");
+}
+
 export type ClerkMatch = {
   /** For each row, in the order given: the position of its decision in `decisions`, or null when none was found. */
   rows: (number | null)[];
@@ -191,7 +209,8 @@ export type ClerkMatch = {
  * A decision on a motion that puts the item off to another day (`putOff`) is paired first, and only
  * with a row whose action is of that kind (`putsOff`): in order when there are as many of the one as
  * of the other, from the end when not. Such a decision is never paired with any other row, so a vote
- * to continue an item cannot stand for the item's passage.
+ * to continue an item cannot stand for the item's passage. A decision on a motion that turns the item
+ * down (`turnedDown`) is paired in the same way with a row whose action says so (`turnsDown`).
  *
  * The rows that are left, of either kind, are paired with the other decisions. When several rows
  * share a file number (a bill amended twice and then passed has a row for each vote), equal counts
@@ -236,9 +255,13 @@ export function matchClerkRows(rows: ClerkRow[], decisions: DecisionsExport["dec
     const putOffRows = inMinutesOrder.filter((index) => putsOff(rows[index].action));
     const putOffDecisions = inTimeOrder.filter((index) => decisions[index].putOff !== undefined);
     pair(putOffRows, putOffDecisions, putOffRows.length !== putOffDecisions.length);
+    // Votes that turned the item down, with the rows the clerk gave an action of that kind.
+    const turnedDownRows = inMinutesOrder.filter((index) => matched[index] === null && turnsDown(rows[index].action));
+    const turnedDownDecisions = inTimeOrder.filter((index) => decisions[index].putOff === undefined && decisions[index].turnedDown !== undefined);
+    pair(turnedDownRows, turnedDownDecisions, turnedDownRows.length !== turnedDownDecisions.length);
     // Every other decision, with the rows that are left.
     const rowsLeft = inMinutesOrder.filter((index) => matched[index] === null);
-    const others = inTimeOrder.filter((index) => decisions[index].putOff === undefined);
+    const others = inTimeOrder.filter((index) => decisions[index].putOff === undefined && decisions[index].turnedDown === undefined);
     let candidates = others;
     let fromEnd = false;
     if (candidates.length !== rowsLeft.length) {
