@@ -44,7 +44,7 @@ describe("a member who is called, does not answer, and is never called again", (
   it("is absent in that roll call when the count is complete without them, and the tab is told why", () => {
     const reading = read(`${opening} ${unanswered} ${withoutBaker("1.2")} ${withoutBaker("1.3")}`);
     expect(reading.decisions).toHaveLength(3);
-    expect(baker(reading.decisions[0])).toMatchObject({ vote: "absent", settledBy: null, blankReason: null });
+    expect(baker(reading.decisions[0])).toMatchObject({ vote: "absent", settledBy: "not-called-again", blankReason: null });
     expect(baker(reading.decisions[0])?.settledWhy).toBe("The clerk called this member and no answer came. The count the clerk announced is complete without them, and the clerk did not call them again in any later roll call of the meeting.");
     // In the roll calls after it they were absent already: the clerk did not call them.
     expect(baker(reading.decisions[1])).toMatchObject({ vote: "absent", settledBy: "not-called" });
@@ -57,7 +57,7 @@ describe("a member who is called, does not answer, and is never called again", (
   it("holds when both sides were counted aloud", () => {
     const both = on("2.1", "Adams? Aye. Baker? Clark? Aye. Davis? Nay. Evans? Aye.", "Motion passes with a vote of 3 ayes, 1 no.");
     const reading = read(`${opening} ${both} ${withoutBaker("1.2")}`);
-    expect(baker(reading.decisions[0])).toMatchObject({ vote: "absent", settledBy: null });
+    expect(baker(reading.decisions[0])).toMatchObject({ vote: "absent", settledBy: "not-called-again" });
   });
 
   it("is left blank when the clerk calls them in any later roll call", () => {

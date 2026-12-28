@@ -36,7 +36,7 @@ export type Counts = {
 
 export type Settled = {
   vote: Answer | null;
-  settledBy: "heard" | "count" | "exception" | "not-called" | null;
+  settledBy: "heard" | "count" | "exception" | "not-called" | "not-called-again" | null;
   /** Why the vote is blank, as a sentence without the time to listen at. Null when there is a vote. */
   blank: string | null;
   /**

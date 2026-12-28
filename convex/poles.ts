@@ -286,6 +286,7 @@ async function tabView(ctx: QueryCtx, row: Doc<"tabs">, member: Doc<"members">, 
     state: row.vote === null ? "blank" : "posted",
     blankReason: row.blankReason,
     settledBy: row.settledBy,
+    ...(row.settledWhy !== undefined ? { settledWhy: row.settledWhy } : {}),
     clipUrl: clip && row.vote !== null ? await ctx.storage.getUrl(clip.storageId) : null,
     clipMs: clip?.ms ?? 0,
     remark:

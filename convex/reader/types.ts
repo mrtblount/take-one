@@ -153,12 +153,15 @@ export type MemberVote = {
   answerEndMs: number | null;
   calledAs: string | null;
   heard: string | null;
-  settledBy: "heard" | "count" | "exception" | "not-called" | null;
   /**
-   * For a vote settled in none of those ways: how, in plain words, for the tab to say. Today that is one
-   * case: the member was called and did not answer, the announced count is complete without them, and
-   * the clerk did not call them again in any later roll call. They are absent, and `settledBy` is null.
+   * How the vote was settled. "heard": the member's answer after their name. "count": the answer was
+   * unclear and only this vote makes the announced count. "exception": the member, or the clerk for
+   * them, said they vote differently on this item. "not-called": the clerk did not call them, so they
+   * were away. "not-called-again": the clerk called them, no answer came, the announced count is
+   * complete without them, and the clerk did not call them in any later roll call: they are absent.
    */
+  settledBy: "heard" | "count" | "exception" | "not-called" | "not-called-again" | null;
+  /** For "not-called-again": the reason in the reader's own plain words. The app has its own sentence, with the member's name. */
   settledWhy?: string;
   /** For a vote that comes from an exception: where the transcript says so. */
   exceptionEvidence: Span | null;

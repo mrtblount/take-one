@@ -208,6 +208,7 @@ const SETTLED: Record<NonNullable<TabView["settledBy"]>, string> = {
   count: "Count: the answer was not clear, and only this vote makes the count the clerk announced.",
   exception: "Exception: the member, or the clerk for them, said they vote differently on this item.",
   "not-called": "Not called: the clerk did not call this member in the roll call, so they were away.",
+  "not-called-again": "Not called again: the clerk called this member and no answer came. The count the clerk announced is complete without them, and the clerk did not call them in any later roll call of the meeting, so they were away.",
 };
 
 // ---- The tools ----
@@ -537,7 +538,7 @@ export const COUNCIL: Tool[] = [
       }),
       vote: voteOrNull("The member's vote. Null: the tab is blank and no vote is claimed."),
       blank: textOrNull("Why the tab is blank, when it is."),
-      settledBy: { type: ["string", "null"], enum: ["heard", "count", "exception", "not-called", null], description: "How the vote was settled. `settled` says it in a sentence." },
+      settledBy: { type: ["string", "null"], enum: ["heard", "count", "exception", "not-called", "not-called-again", null], description: "How the vote was settled. `settled` says it in a sentence." },
       settled: textOrNull("How the vote was settled, in a sentence."),
       answer: orNull(
         shape(
