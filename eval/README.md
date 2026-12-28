@@ -2036,3 +2036,51 @@ its test failed on the base; they are added. The tests on made-up words for the 
 each must refuse, are in `tests/reader/pittsburgh-first-half.test.ts`, and the eight meetings are
 pinned in `tests/reader/meetings.test.ts`. One test of round three changed: the stray bill it said was
 left in is now left out.
+
+**2026-12-28, 07:45 Eastern. Where it stands after Pittsburgh's first half of 2026 and the change to
+what a flyer says.** Read from files by the reader on main (`cce6d21`): the 46 meetings that nobody
+has opened give 1,081 of 1,170 decisions found (Denver 542 of 559, Pittsburgh 298 of 334, Oakland
+241 of 277), 11,173 of 12,259 member votes right, 8 wrong (Denver 3, Pittsburgh 4, Oakland 1), 7 of
+1,075 bills stated with no vote in the clerk's record (Pittsburgh 1, Oakland 6), and 2 decisions
+stated as passed where the record says the item was not adopted at that vote (Pittsburgh 1, Oakland
+1). The 46 are the 38 of the note of 06:30 and the eight Pittsburgh meetings kept unseen at 06:50.
+The 38 alone now give 979 of 1,056 found, 10,264 of 11,233 right, 8 wrong and 6 of 974. The twelve
+that were the locked test, read again, give 389 of 393: one fewer than at 06:30, because an
+alternative that a motion did not choose is no longer stated (Oakland 9578). The 54 studied
+meetings give 1,623 of 1,643 found and 23 wrong votes, 21 of them in the four places where the
+record and the recording differ (`eval/scoring.md`).
+
+*How often the eight Pittsburgh twins' totals were looked at.* About thirty runs between 06:45 and
+07:25, every one in totals: once as fetched; eight configurations of the six switches of the note
+of 07:10; six of the first four Pittsburgh switches and eight of the second six (the note of
+07:20); the heads of the two pull requests beside main. Twice the wrong votes of unseen meetings
+were also counted by member and by kind, with no meeting and no item named. That count is how
+"recorded aye, read as present" was known at 06:50, and it now says that the four wrong Pittsburgh
+votes left on unseen meetings are one member in one meeting, the same kind.
+
+*What these totals are worth.* Since 04:15 a rule has been kept or dropped by what it did to the
+unseen totals. The meetings stay unopened, but their totals have been chosen on: the tenth
+Pittsburgh rule was kept for what it did to the eight twins and to nothing else. A set fetched now
+and measured once would be the cleaner figure, and would probably be lower.
+
+*On the live site.* After each of the two deploys of this morning (07:18 and 07:27) the meetings
+whose reading could change were read again there and scored as the site itself read them: 15
+Oakland and 2 Denver meetings after the first, 9 Pittsburgh meetings after the second. All 33 as
+they now stand: 1,045 of 1,054 decisions found, 9,806 of 10,145 member votes right, 5 wrong
+(Pittsburgh 12138, where record and recording differ), 6 of 1,046 bills stated with no vote in the
+record (six Oakland calendar items the record lists without votes), and none stated as passed that
+the record says was not. Before any of them was read again the site was asked how many tabs
+visitors had torn from each: none from the 33, seven from the four that were up first. Those four
+were scored as they stand, for the first time: 136 of 137 decisions found, 1,463 of 1,480 votes
+right, 2 wrong (Oakland 9622's two, a difference between record and recording). The reader of today
+would find the same decisions and leave 14 more of Denver 13100's votes blank, so the four are left
+as they are and their torn tabs with them. Oakland 9622 holds two decisions that say "passed" where
+the record says "No Action Taken" and "Not Adopted" (files 27-0174 and 27-0176): neither is on the
+pole, because the check against the clerk's record holds that flyer back.
+
+Known and not fixed. Two decisions on unseen meetings are still stated as passed and are not so, and
+seven bills are stated with no vote; nobody may look at them, so they wait for a form somebody can
+reason out. The four wrong Pittsburgh votes above. Oakland, still the weakest on unseen meetings.
+The fourth guard of the note of 06:45, left out because it costs six right decisions. And every
+figure here is against a clerk's record: a meeting in a city that publishes none has no such check.
+

@@ -68,14 +68,14 @@ const CHECKS = [
 ];
 
 const LIMITS = [
-  "It misses whole blocks of decisions too often. In the real test, five of twelve meetings each lost twenty to forty decisions, and in two more it listed bills as passed that were only read and referred. Since then it finds 93 in 100 decisions on meetings nobody has studied; Oakland is where it still loses most.",
-  "Twice since the test, a meeting it had never met came back with a block of wrong votes: 45 in one, 56 in another. Both causes are fixed. Nothing says there is not a third: where a clerk publishes a record the poles are checked against it; where there is none, such a block could stand until somebody says so.",
+  "It misses whole blocks of decisions too often. In the real test, five of twelve meetings each lost twenty to forty decisions, and in two more it listed bills as passed that were only read and referred. Since then it finds 92 in 100 decisions on 46 meetings nobody has studied; Oakland is where it still loses most.",
+  "Three times since the test, meetings it had never met came back with a fault the studied ones did not show: a block of 45 wrong votes, a block of 56, and 19 bills listed as decided that were only read. All three causes are fixed. Nothing says there is not a fourth: where a clerk publishes a record the poles are checked against it; where there is none, such a fault could stand until somebody says so.",
   "It works only on recordings, not live meetings.",
   "It needs a roll call. A voice vote has no individual voices to find.",
   "Three cities so far: Denver, Pittsburgh and Oakland. Thirty-seven meetings are up.",
   "A second speech model hearing a quote shows a doubt. It does not settle it. The printed words stay the first model's, the tab marks a word of substance the second heard differently, and Take One never says which is right. A smaller difference is kept and not marked, and a word both mishear the same way is not marked. The voice is the record.",
   "Outside Denver most tabs play only the roll call. A member's reasons are quoted only when code can tell whose turn it was.",
-  "A motion that adopts only some of the items put to it sounds the same as one that adopts them all. Where a clerk publishes a record, that flyer comes down.",
+  "A motion that adopts only some of the items put to it sounds the same as one that adopts them all, unless it names its choice by the agenda's own mark. Where a clerk publishes a record, that flyer comes down.",
   "It fetches recordings although the cities' video host asks robots to stay out. Someone still has to start each meeting: nothing watches a council's calendar yet.",
   "Nobody outside the project has checked the voices by ear yet.",
 ];
