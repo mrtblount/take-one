@@ -258,6 +258,12 @@ describe("calls the spelling does not settle, in a row, where the calling order 
     expect(votersOf(reading.decisions[0], null)).toEqual(["adams", "baker"]);
   });
 
+  it("refuses: the same unreadable name twice, which is one member called again", () => {
+    const reading = read(`${opening} ${streets} Mr. Ronco? Aye. Mr. Ronco? Aye. ${rest} ${passed}`);
+    expect(votersOf(reading.decisions[0], "aye")).toEqual(["clark", "davis", "evans"]);
+    expect(votersOf(reading.decisions[0], null)).toEqual(["adams", "baker"]);
+  });
+
   it("refuses: an answer before the first name that does not follow the request for the roll", () => {
     const reading = read(`${opening} ${streets} Thank you. Aye. Ronco? Aye. ${rest} ${passed}`);
     expect(answers(firstVote(reading))[0]).toBe("?Ronco=aye");

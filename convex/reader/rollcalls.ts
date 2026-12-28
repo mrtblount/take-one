@@ -390,8 +390,8 @@ function inOrderWithin(short: string[], long: string[]): boolean {
  * Two or more calls in a row that the spelling does not settle, between two members who are settled (or
  * the start or end of the roll call): "Mr. Chairman? Aye. Mr. Buckler? Aye. Ms. Gross? Aye." When the
  * calling order has exactly as many members due there as there are calls, each call is the member due
- * at its place. Every calling order that covers the gap has to agree, and a weak spelling match that
- * points elsewhere stops it.
+ * at its place. Every calling order that covers the gap has to agree; a weak spelling match that
+ * points elsewhere stops it, and so does the same spelling twice, which is one member called again.
  *
  * A call with a title and an answer ("Mr. Buckler? Aye.") is certainly a call. Anything less (a name
  * with no title, an answer with no name before it) is given a place only when the member due there
@@ -426,6 +426,9 @@ function resolveRuns(draft: Draft, references: string[][], identified: Set<strin
       else if (!inOrderWithin(between, due)) agreed = false;
     }
     if (due === null || !agreed || due.length !== run.length) continue;
+    // The same spelling twice is one member called again ("Mr. Ronco? Aye. Mr. Ronco? Aye."), not two.
+    const spellings = run.filter((call) => !call.orphan).map((call) => plain(call.calledAs));
+    if (new Set(spellings).size < spellings.length) continue;
     const members: string[] = due;
     const fits = run.every((call, k) => {
       if (call.falseStart || (call.leaning !== null && call.leaning !== members[k])) return false;
