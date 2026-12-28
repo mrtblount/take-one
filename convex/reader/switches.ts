@@ -25,6 +25,8 @@ export const SWITCHES = {
   TAKE_ONE_TAKES_US_TO: "takes-us-to",
   /** "The consent calendar is approved with 8 ayes", after a calendar nobody was heard to read out: a roll call whose result is announced as the calendar's is the calendar's vote, and is not refused for the reading. */
   TAKE_ONE_ANNOUNCED_AS_THE_CALENDAR: "announced-as-the-calendar",
+  /** "Consent calendar passes with a vote of 7 ayes, 1 no.", after a motion the clerk broke off before the words "consent calendar" could be taken as the roll call's own: a roll call whose result is announced as the consent calendar's is the calendar's vote. */
+  TAKE_ONE_CALENDAR_BY_ITS_RESULT: "calendar-by-its-result",
 } as const;
 
 export type Switch = keyof typeof SWITCHES;
