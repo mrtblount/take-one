@@ -104,6 +104,13 @@ const DEVELOPMENT = [
   // On disk since the rehearsal and in no list until 2026-12-28, when its two continued rows were studied:
   // one of them was stated as passed with the consent calendar, hours after the council continued it.
   "oakland-9548",
+  // Oakland, May and June 2025 and March 2026: six fetched on 2026-12-28, alternated by date before
+  // anything was read. Three were to be studied; a fourth (9357) was opened when its totals showed
+  // eighteen of twenty decisions not found. Two stay unseen.
+  "oakland-9336",
+  "oakland-9347",
+  "oakland-9494",
+  "oakland-9357",
 ];
 
 function json<T>(...parts: string[]): T {

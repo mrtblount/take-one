@@ -2255,3 +2255,19 @@ opening roll call, a member in the middle of the roll, words between "present" a
 with no room, a member before him who gave no answer). One test of the ten changed: where no roll call
 writes the office and four ayes were counted and heard from the others, the member whose call reads
 "present. Aye." was stated as "present" and is now blank.
+
+**2026-12-28, 08:20 Eastern. Six more Oakland meetings, of May and June 2025 and March and April
+2026: four opened to study, two kept unseen.** Oakland is the weakest city on unseen meetings (241
+of 277), and nothing more could be learned about why without meetings to read. Ten Oakland council
+meetings not yet used were listed from the clerk's calendar and sorted by date, and every second
+one was marked to stay unseen before any was fetched. Four of the ten have one or two recorded
+votes and were left out as not worth transcribing, the same rule for both halves. Read from files
+by the reader on main (`0b5088f`), the three to study give 86 of 86 decisions found, 682 of 688
+votes right, 2 wrong and 4 blank: little to learn. The three to stay unseen give 29 of 49 found, 228
+of 392 right, none wrong. Counted meeting by meeting, one of them (9357, 2025-06-17) has 2 of its 20
+decisions found: a whole calendar lost, the fault Oakland has shown before. It is opened here, for
+that reason and no other, and joins the three. The two that stay unseen (9361 and 9512) give 27 of
+29 found, 214 of 232 votes right, none wrong; one decision has no result read. They join the unseen
+set, which is 48 meetings from here on. Their totals were looked at twice: once together with 9357,
+once each.
+
