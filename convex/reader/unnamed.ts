@@ -13,7 +13,7 @@
 
 import { answerOf, soundsLike, spokenAnswerOf } from "./answers";
 import { countAt, readAnnouncement } from "./announcement";
-import type { NameIndex } from "./names";
+import { isTitle, type NameIndex } from "./names";
 import { sentenceEnd, type Tokens } from "./text";
 
 /** `cue`: the sentence that asks for the roll. `from`..`to`: the bare answers after it (`to` exclusive). */
@@ -37,6 +37,8 @@ export function asksForTheRoll(tok: Tokens, at: number, end: number): boolean {
  */
 function isBareAnswer(tok: Tokens, at: number, end: number): boolean {
   if (end - at < 1 || end - at > 2) return false;
+  // Two words: an office and the answer. "Brown, aye." has a name, and is for the reader of names.
+  if (end - at === 2 && !isTitle(tok.plain[at])) return false;
   const word = tok.words[end - 1].w;
   const answer = answerOf(word) ?? spokenAnswerOf(word) ?? soundsLike(word);
   return answer !== null && answer !== "present";

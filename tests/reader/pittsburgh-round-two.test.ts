@@ -120,6 +120,12 @@ describe("a roll call in which no name can be read", () => {
     expect(votes(reading)).toHaveLength(0);
   });
 
+  it("refuses: answers that come with names it cannot place are not bare answers", () => {
+    // Two names the roster does not have, each with its answer in the same sentence.
+    const reading = read(`${opening} ${parks} Quill, aye. Tully, aye. 4 ayes. ${passed}`);
+    expect(votes(reading)).toHaveLength(0);
+  });
+
   it("refuses: a vote by voice, where nobody asks for the roll", () => {
     const reading = read(`${opening} ${parksReport} ${parksBills} There is a motion to amend. All those in favor say aye. Aye. Any opposed? The bill has been amended.`);
     expect(votes(reading)).toHaveLength(0);

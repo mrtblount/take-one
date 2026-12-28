@@ -382,7 +382,7 @@ with no calls. It gives the decision and its result. It states a member's vote o
 announced needs every seated member ("9 ayes" of nine); with "8 ayes" of nine, or no count, every vote
 is blank, and nobody is printed absent for not being named. It is refused when no result is announced,
 when other talk stands between the answers and the result, when neither an answer nor a count is
-heard, and for attendance. Support: four roll calls in two meetings (12131 three, 12138 one), eight
+heard, when an answer comes with a name ("Quill, aye."), and for attendance. Support: four roll calls in two meetings (12131 three, 12138 one), eight
 rows, all Pittsburgh. In the other eighteen meetings nothing is read differently.
 
 *A bill number said without its leading zeros.* The clerk says "Bill 975" for file 2026-0975, and a
@@ -409,7 +409,8 @@ committee at every meeting of this council.
 model writes worst ("Mr. Chairman?" and "Mr. Buckler?" for Charland and Coghill; "Ronco?"), and the
 reader gave a place in the calling order only to one unreadable name at a time. Now two or more such
 calls in a row take the places of the members due there, when the calling order has exactly as many
-members due as there are calls and every roll call that covers the gap agrees. A call with a title
+members due as there are calls and every roll call that covers the gap agrees. The same unreadable
+name twice is one member called again, and is given no place. A call with a title
 and an answer is taken as a call; a name with no title, or an answer with no name, is given a place
 only when the member due there answered in the roll call before or after. Two smaller readings go
 with it: an honorific and an office word with an answer straight after ("Mr. Chairman? Aye.") is a
