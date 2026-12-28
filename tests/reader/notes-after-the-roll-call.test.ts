@@ -170,13 +170,33 @@ describe("a half-read note after the roll call", () => {
 });
 
 describe("words after the roll call that note a vote on nothing that can be read", () => {
-  it("stop the whole roll call", () => {
-    for (const after of ["Noting Councilmember Ellis's no as well.", "Sorry, Councilmember Ellis abstains.", "Can I be recorded as abstaining on the towing contract?", "Noting Councilmember Ellis's no on items 4.2 through 4.4 as well."]) {
+  it("stop the whole roll call when they name no member either", () => {
+    const after = "Can I be recorded as abstaining on the towing contract?";
+    const { reading } = consent(plainly, allAye, passes, after);
+    refused(reading);
+    expect(reading.rollCalls[0].unreadNotes?.length).toBeGreaterThan(0);
+    expect(reading.rollCalls[0].problems.some((problem) => problem.startsWith("After the roll call a vote is noted in words that could not be read"))).toBe(true);
+    // The roll call says why nothing narrower is safe.
+    expect(reading.rollCalls[0].problems.some((problem) => problem.includes("Any member's vote on any item of this roll call may be the one meant"))).toBe(true);
+  });
+
+  it("cost the member they name, and nobody else", () => {
+    for (const after of ["Noting Councilmember Ellis's no as well.", "Sorry, Councilmember Ellis abstains."]) {
       const { reading } = consent(plainly, allAye, passes, after);
-      refused(reading);
-      expect(reading.rollCalls[0].unreadNotes?.length, after).toBeGreaterThan(0);
-      expect(reading.rollCalls[0].problems.some((problem) => problem.startsWith("After the roll call a vote is noted in words that could not be read")), after).toBe(true);
+      expect(reading.unlinked, after).toEqual([]);
+      expect(reading.decisions, after).toHaveLength(1);
+      expect(votersOf(reading.decisions[0], null), after).toEqual(["ellis"]);
+      expect(votersOf(reading.decisions[0], "aye"), after).toEqual(others("ellis"));
     }
+    // The items that were read carry the noted vote; the member is blank on the others.
+    const { reading } = consent(plainly, allAye, passes, "Noting Councilmember Ellis's no on items 4.2 through 4.4 as well.");
+    expect(reading.unlinked).toEqual([]);
+    const launch = reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === "41-0202"));
+    expect(launch?.items).toHaveLength(1);
+    expect(votersOf(launch!, "no")).toEqual(["ellis"]);
+    const rest = reading.decisions.find((decision) => decision.items.length > 1);
+    expect(votersOf(rest!, null)).toEqual(["ellis"]);
+    expect(votersOf(rest!, "aye")).toEqual(others("ellis"));
   });
 
   it("do not, when they are the count", () => {
@@ -197,8 +217,12 @@ describe("words after the roll call that note a vote on nothing that can be read
     const said = consent(plainly, calls, "Motion passes with 5 ayes, Councilmember Castro abstaining.").reading;
     expect(said.unlinked).toEqual([]);
     expect(votersOf(said.decisions[0], "abstain")).toEqual(["castro"]);
-    // The same words when Castro answered aye are news, and no item says what they are about.
-    refused(consent(plainly, allAye, "Motion passes with 5 ayes, Councilmember Castro abstaining.").reading);
+    // The same words when Castro answered aye are news, and no item says what they are about: Castro
+    // is blank on the roll call, and nobody else is.
+    const news = consent(plainly, allAye, "Motion passes with 5 ayes, Councilmember Castro abstaining.").reading;
+    expect(news.unlinked).toEqual([]);
+    expect(votersOf(news.decisions[0], null)).toEqual(["castro"]);
+    expect(votersOf(news.decisions[0], "aye")).toEqual(others("castro"));
   });
 
   it("are not looked for past the end of the announcement", () => {

@@ -227,6 +227,10 @@ export function findRefs(tok: Tokens, index: AgendaIndex, from: number, to: numb
         const cued = (i > 0 && (tok.plain[i - 1] === "item" || tok.plain[i - 1] === "items")) || cuedAt(tok, i, previous);
         refs.push({ at: i, to: i + 1, kind: "agenda", lineIds: index.numbered.get(lettered[1]) ?? [], key: lettered[1], whole: true, cued });
       }
+      // The same with its dot left out: "items S542, 543 and 544".
+      const bare = lettered ? null : /^[A-Za-z](\d{2,4})[.,;:?!)]*$/.exec(tok.words[i].w);
+      const number = bare && i > 0 && (tok.plain[i - 1] === "item" || tok.plain[i - 1] === "items") ? undotted(index, bare[1]) : null;
+      if (number !== null) refs.push({ at: i, to: i + 1, kind: "agenda", lineIds: index.numbered.get(number) ?? [], key: number, whole: true, cued: true, undotted: true });
       i++;
       continue;
     }
@@ -277,9 +281,13 @@ export function findRefs(tok: Tokens, index: AgendaIndex, from: number, to: numb
         found = { at: i, to: i + 1, kind: "file", lineIds: lines, key: (index.byId.get(lines[0])?.fileNumber ?? "").replace(/\D/g, ""), whole: false, cued: true };
       }
     }
-    if (!found && /^\d{2,4}$/.test(single) && i > 0 && (tok.plain[i - 1] === "item" || (i > 1 && tok.plain[i - 1] === "number" && tok.plain[i - 2] === "item"))) {
-      // "Item 615" for item 6.15: the speech model left the dot out. Only where the digits can be cut
-      // into an agenda number in exactly one way, and are nothing else on the agenda.
+    // "Item 615" for item 6.15: the speech model left the dot out. Only where the digits can be cut
+    // into an agenda number in exactly one way, and are nothing else on the agenda. Said after "item",
+    // or going on a list of such numbers: "items S542, 543, 544, and 545".
+    const afterItem = i > 0 && (tok.plain[i - 1] === "item" || (i > 1 && tok.plain[i - 1] === "number" && tok.plain[i - 2] === "item"));
+    const last = refs.length > 0 ? refs[refs.length - 1] : null;
+    const goesOn = last !== null && last.undotted === true && (i - last.to <= 0 || (i - last.to === 1 && (tok.plain[i - 1] === "and" || tok.plain[i - 1] === "or")));
+    if (!found && ((/^\d{2,4}$/.test(single) && afterItem) || (/^\d{3,4}$/.test(single) && goesOn))) {
       const number = undotted(index, single);
       if (number !== null) found = { at: i, to: i + 1, kind: "agenda", lineIds: index.numbered.get(number) ?? [], key: number, whole: true, cued: true, undotted: true };
     }
@@ -303,7 +311,7 @@ function lastPlain(refs: Ref[]): Ref | null {
   return null;
 }
 
-function undotted(index: AgendaIndex, digits: string): string | null {
+export function undotted(index: AgendaIndex, digits: string): string | null {
   let only: string | null = null;
   for (let cut = 1; cut < digits.length; cut++) {
     const number = `${digits.slice(0, cut)}.${digits.slice(cut)}`;

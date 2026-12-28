@@ -7,7 +7,7 @@
 import type { Answer, Call, Exception, Member, RollCall, Word } from "./types";
 import { answerOf, isAyeOrNo, soundsLike } from "./answers";
 import { countAt, postponementResult, readAnnouncement, resultIn, type ReadAnnouncement } from "./announcement";
-import { acceptable, answerRemark, blankCall, isAnswerSentence, ownStatement, parseCalls, tryCall, type ParsedCall } from "./calls";
+import { acceptable, answerRemark, blankCall, isAnswerSentence, ownCarveAt, ownStatement, parseCalls, strayItems, tryCall, type ParsedCall } from "./calls";
 import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import { isTitle, nameIndex, type NameIndex } from "./names";
 import { readNotes, saidOtherwiseAfter, type NotesRead } from "./noted";
@@ -142,12 +142,38 @@ function aMemberIsVoting(tok: Tokens, names: NameIndex, group: Pair[], last: Pai
   return ownStatement(tok, names, (a, b) => readNotes(tok, names, a, b), shape.next, pair.nameAt, Math.min(tok.words.length, pair.nameAt + 12)) !== null;
 }
 
+/** How far apart two pairs may be when the roll call was left hanging on a member between them. */
+const LEFT_HANGING = 300;
+
+/**
+ * Whether a roll call was left hanging between two clear pairs that stand further apart than MAX_GAP,
+ * and goes on at the later one: straight after the earlier answer the clerk calls another member, one
+ * the roll call has not heard yet, and what follows is that member speaking ("Councilmember Wong. And
+ * can I just make a comment, actually? … Otherwise, aye. Chair Jenkins. Aye. Motion passes with a vote
+ * of 8 ayes."). The caller has checked that no count, result or motion is stated in between: a roll
+ * call that had ended would have been announced. The later member has not been heard either, and
+ * nothing may be lost by reading the two parts as one: read together, every member of every clear
+ * pair on both sides is still a call with what came back.
+ */
+function leftHanging(tok: Tokens, names: NameIndex, group: Pair[], last: Pair, pair: Pair): boolean {
+  if (pair.nameAt - last.answerAt > LEFT_HANGING) return false;
+  const at = sentenceEnd(tok, last.answerAt);
+  if (at >= pair.nameAt) return false;
+  const shape = tryCall(tok, names, at, pair.nameAt);
+  if (!shape || !shape.match || !shape.match.strong || shape.shape !== "bare") return false;
+  const called = shape.match.memberId;
+  if (called === pair.memberId || group.some((earlier) => earlier.memberId === called || earlier.memberId === pair.memberId)) return false;
+  const together = parseCalls(tok, names, group[0].nameAt, pair.answerAt + 1, (a, b) => readNotes(tok, names, a, b));
+  const heard = (memberId: string) => together.calls.some((call) => call.memberId === memberId && (call.answer !== null || call.unclear !== null));
+  return [...group, pair].every((one) => heard(one.memberId));
+}
+
 function clusterPairs(tok: Tokens, names: NameIndex, pairs: Pair[]): Pair[][] {
   const groups: Pair[][] = [];
   let current: Pair[] = [];
   for (const pair of pairs) {
     const last = current[current.length - 1];
-    if (last && (hasBoundary(tok, last.answerAt + 1, pair.nameAt) || (pair.nameAt - last.answerAt > MAX_GAP && !aMemberIsVoting(tok, names, current, last, pair)))) {
+    if (last && (hasBoundary(tok, last.answerAt + 1, pair.nameAt) || (pair.nameAt - last.answerAt > MAX_GAP && !aMemberIsVoting(tok, names, current, last, pair) && !leftHanging(tok, names, current, last, pair)))) {
       groups.push(current);
       current = [];
     }
@@ -165,6 +191,13 @@ function extendBack(tok: Tokens, names: NameIndex, first: number, floor: number)
     if (s < floor) break;
     const shape = tryCall(tok, names, s, start);
     if (shape && shape.next === start && (shape.shape === "bare" || shape.shape === "dash") && (shape.match !== null || shape.hasTitle)) {
+      start = s;
+      continue;
+    }
+    // "…council members: Brown, aye. Pfeiff, aye. Gallo, aye.": a name the spelling does not settle,
+    // with its answer in one sentence, when a member's call written the same way ends the sentence
+    // before it. The calling order says who it is.
+    if (shape && shape.shape === "answer" && shape.answerAt === start - 1 && firstCallInTail(tok, names, s, floor) !== s) {
       start = s;
       continue;
     }
@@ -257,7 +290,8 @@ function extendForward(tok: Tokens, names: NameIndex, from: number, ceiling: num
         continue;
       }
       if (shape.shape === "answer" && shape.answerAt !== null) {
-        end = shape.answerAt + 1;
+        const carve = ownCarveAt(tok, shape.answerAt + 1, ceiling);
+        end = carve ? carve.to : shape.answerAt + 1;
         continue;
       }
       end = shape.next;
@@ -899,6 +933,22 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       contested.set(one.memberId, `Two different votes were stated for this member in this roll call: “${first}” and then “${second}”.`);
       draft.notes.push(`After the roll call another vote is stated for ${roster.find((member) => member.id === one.memberId)?.lastName ?? one.memberId} than the one heard in it: “${first}” and then “${second}”.`);
     }
+    // "Councilmember Ramachandran is also excused" in the roll call, and then "…7 ayes, 1 excused,
+    // Houston": with her count the clerk names every member who is excused, and this one is not among
+    // them. Two things have been said of that member; neither is taken.
+    if (kind === "vote") {
+      for (const naming of draft.ann?.named ?? []) {
+        if (!naming.complete || (naming.answer !== "excused" && naming.answer !== "absent")) continue;
+        for (const call of draft.calls) {
+          if (call.memberId === null || !call.stated || call.answerTo === null || (call.answer !== "excused" && call.answer !== "absent")) continue;
+          if (naming.memberIds.includes(call.memberId) || contested.has(call.memberId)) continue;
+          const first = textOf(words, call.nameFrom, call.answerTo).replace(/[.,;:?!]+$/, "");
+          const counted = draft.ann ? draft.ann.announcement.text.replace(/[.,;:?!]+$/, "") : "";
+          contested.set(call.memberId, `Two things were said of this member in this roll call: “${first}”, and then a count that names every member who was ${naming.answer} without naming this one: “${counted}”.`);
+          draft.notes.push(`${roster.find((member) => member.id === call.memberId)?.lastName ?? call.memberId} was called ${call.answer}, and the count then names every ${naming.answer} member without naming them.`);
+        }
+      }
+    }
     const evidence: Evidence[] = roster.map((member, m) => {
       const index = callOf[m];
       // Never called in the whole meeting: not somebody the count can be short of.
@@ -1039,6 +1089,14 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     }
     if (kind === "vote") {
       for (const stray of draft.strays) {
+        // Somebody states a vote on particular items and it is not clear who. When the items were read,
+        // the doubt lies on those items: they are blank for everyone, like a note with no name.
+        const named = strayItems(tok, stray.from, stray.to);
+        if (named) {
+          partial.push({ answer: named.answer, refs: named.refs, named: [], evidence: spanOf(words, stray.from, stray.to), why: "no-name" });
+          problems.push(`A vote on ${named.refs.join(", ")} is stated at ${clock(words[stray.from].s)}, and it is not clear which member is speaking: “${textOf(words, stray.from, stray.to)}”.`);
+          continue;
+        }
         unread.push(spanOf(words, stray.from, stray.to));
         problems.push(`A vote on particular items is stated at ${clock(words[stray.from].s)}, and it is not clear which member is speaking: “${textOf(words, stray.from, stray.to)}”.`);
       }

@@ -16,6 +16,11 @@ export function floorStartOf(rollCalls: RollCall[], index: number): number {
   return previous.announcement ? Math.max(previous.span.to, previous.announcement.span.to) : previous.span.to;
 }
 
+/** Why a tied roll call is refused whole over a note that names neither a member nor an item that could be read. */
+export const NOTHING_NARROWER_UNREAD = "A vote is noted here and the words name neither whose it is nor an item that could be read. Any member's vote on any item of this roll call may be the one meant, so nothing narrower than the whole roll call is safe to leave out.";
+/** Why a tied roll call is refused whole over a note on a number that is not one of its items. */
+export const NOTHING_NARROWER_MISHEARD = "A vote is noted here on a number that is not one of this roll call's items, with no member it can be given to. The number may have been misheard, and the item it stands for may be any of them, so nothing narrower than the whole roll call is safe to leave out.";
+
 export type MeetingWork = {
   analysis: Analysis;
   index: AgendaIndex;
@@ -72,6 +77,10 @@ export function workOn(words: Word[], roster: Member[], agenda: AgendaLine[]): M
       unlinked.push(rollCall.index);
       extra[rollCall.index].push(refused ? "No decisions are made from this roll call, because its motion notes a vote that could not be read." : "This roll call could not be tied to an agenda line.");
       for (const reason of refusals) extra[rollCall.index].push(reason);
+      // A roll call that is tied to its lines is refused whole only when the doubt names neither a
+      // member nor an item of it. Then no narrower blank is safe, and the roll call says why.
+      if (linked !== null && unread) extra[rollCall.index].push(NOTHING_NARROWER_UNREAD);
+      if (linked !== null && !unread && refusals.length > 0) extra[rollCall.index].push(NOTHING_NARROWER_MISHEARD);
       for (const reason of why) extra[rollCall.index].push(reason);
       continue;
     }
@@ -127,6 +136,17 @@ export function readMeeting(words: Word[], roster: Member[], agenda: AgendaLine[
   return workOn(words, roster, agenda).reading;
 }
 
+/**
+ * What a decision did, in one word, for anything that shows it. A motion that put the item off and
+ * carried says what it did to the item ("continued"), never "passed": the item did not pass. One that
+ * lost says "not continued". Null when no result was read.
+ */
+export function outcomeWord(decision: Pick<Decision, "result" | "putOff">): string | null {
+  if (decision.result === null) return null;
+  if (!decision.putOff) return decision.result;
+  return decision.result === "passed" ? decision.putOff : `not ${decision.putOff}`;
+}
+
 /** The reading in the shape the scorer and the app's comparison with the clerk's record take. */
 export function toExport(meetingKey: string, reading: Reading): DecisionsExport {
   return {
@@ -139,6 +159,7 @@ export function toExport(meetingKey: string, reading: Reading): DecisionsExport 
         atMs: rollCall ? rollCall.span.startMs : 0,
         kind: decision.kind,
         motion: decision.motion,
+        ...(decision.putOff ? { putOff: decision.putOff } : {}),
         fileNumbers,
         lineIds: decision.items.map((item) => item.lineId),
         result: decision.result,

@@ -1,0 +1,402 @@
+{
+ "client": "oakland",
+ "eventId": 9391,
+ "date": "2025-09-15",
+ "body": "Special Concurrent Meeting of the Oakland Redevelopment Successor Agency/City Council",
+ "mediaId": "7007",
+ "sourceUrl": "https://oakland.legistar.com/MeetingDetail.aspx?LEGID=9391&GID=134&G=15529D0E-EFE8-4C09-817E-CE554309072E",
+ "lines": [
+  {
+   "id": "229769",
+   "order": 1,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PUBLIC PARTICIPATION The Public May Observe And/Or Participate In This Meeting Many Ways. OBSERVE: • To observe, the public may view the televised video conference by viewing KTOP channel 10 on Xfinity (Comcast) or ATT Channel 99 and locating City of Oakland KTOP - Channel 10 • To observe the meeting online from the City’s Agenda Meeting Calendar, at the noticed meeting time, please click on https://oakland.legistar.com/calendar.aspx and click on the “In Progress” link under “Video” for the corresponding meeting. • To observe the meeting by video conference, please click on this link: https://us02web.zoom.us/j/82769086410 at the noticed meeting time. • To listen to the meeting by phone, please call the numbers below at the noticed meeting time: Dial (for higher quality, dial a number based on your current location):US: +1 669 900 6833 or +1 253 215 8782 or +1 346 248 7799 or +1 929 436 2866 or +1 301 715 8592 or +1 312 626 6799 or 833 548 0282 (Toll Free) or 877 853 5247 (Toll Free) or 888 788 0099 (Toll Free) or 833 548 0276 (Toll Free) Meeting ID: 827 6908 6410 If asked for a participant ID or code, press #. PUBLIC COMMENT WILL BE TAKEN ON EACH ACTION ITEM. ALL MEMBERS OF THE PUBLIC WISHING TO SPEAK MUST FILL OUT A SPEAKER CARD FOR EACH ITEM. SPEAKERS' CARDS MUST BE RECEIVED BY THE CITY CLERK BEFORE THE ITEM IS READ INTO THE RECORD. COMMENTS ON ITEMS NOT ON THE AGENDA WILL BE TAKEN DURING OPEN FORUM AT THE END OF THE MEETING. ELECTRONIC SPEAKER CARDS/PUBLIC COMMENTS: • eComment. To send your comment directly to Council members go to https://oakland.legistar.com/calendar.aspx and click on the “eComment” link for the corresponding meeting. Please note that eComment submission closes twenty-four (24) hours before meeting start time. • To Comment In Person Members Of The Public Must Submit A Separate Speaker Card For Each Item On The Agenda To The City Clerk Before The Item Is Called. • To Submit An Electronic Speaker Card, Members Of The Public Must (1) Visit The City Of Oakland Meeting Calendar Website At: https://oakland.legistar.com/Calendar.aspx (2) Click the hyperlink labeled ‘eComment’ in the far right column of the meeting you wish to participate, (You Will Be Redirected To The Specific Meeting Webpage); And (3) Register To ‘Sign In To Speak’ For Each Agenda Item(s) You Wish To Speak to. PLEASE NOTE, ELECTRONIC SPEAKER CARDS MUST BE SUBMITTED 24 HOURS BEFORE THE SCHEDULED MEETING START TIME. *To Be Recognized To Speak Via ZOOM, Speaker Cards Must Be Submitted and Received Before The City Clerk Reads the Item Into the Record. • Once You Have Submitted Your Speaker Card - Your Zoom Profile Name Will Be Acknowledged To Speak When Public Comment Is Taken.When your name is called please raise your hand in zoom (By Pressing “*9”) and Unmute Your Self By Pressing *6. You Will Be Permitted To Speak During Your Turn. Instructions On How To “Raise Your Hand” Is Available At: Https://Support.Zoom.Us/Hc/En-Us/Articles/205566129 - Raise-Hand-In-Webinar. Agenda Management Unit at cityclerk@oaklandca.gov - Office of the City Clerk",
+   "matterType": null
+  },
+  {
+   "id": "229759",
+   "order": 2,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "DEFINITION OF TERMS: • Action Item: shall mean any resolution, ordinance, public hearing, motion or recommendation requiring official vote and approval of the City Council to be effective. • Informational Item: shall mean an agenda item consisting only of an informational report that does not require or permit Council action. • Consent Item shall mean, for the purposes of the City Council agenda: 1) approval of Council minutes, and 2) any action or informational item placed on a Council agenda for a Regular Meeting or Special Meeting (i) as a Consent Item by the Rules and Legislation Committee, (ii) pursuant to Rule 28, or (iii) that a Standing Committee has forwarded to the full Council with unanimous recommendation for approval by the members who are present: Consent Item shall not include: 1) any item having a high level of public interest or controversy as determined by the Standing Committee Chair, or the Rules and Legislation Committee, or pursuant to Rule 28; 2) any item that requires a public hearing or that otherwise is ineligible by law as a Consent Item. • Non-Consent Item shall mean, for the purposes of a City Council agenda for a Regular Meeting or Special Meeting, any action or informational item that: 1) a Standing Committee has forwarded to the full Council without unanimous recommendation for approval; 2) has a high level of public interest or controversy as determined by a Standing Committee Chair, the Rules and Legislation Committee, or pursuant to Rule 28; or 3) requires a public hearing or is otherwise ineligible by law as a Consent Item.",
+   "matterType": null
+  },
+  {
+   "id": "229770",
+   "order": 3,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PAGE BREAK",
+   "matterType": null
+  },
+  {
+   "id": "229809",
+   "order": 4,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Councilmember Janani Ramachandran Participate By Teleconference At: 1 Frank H. Ogawa Plaza, Suite 220, Oakland, CA 94612",
+   "matterType": null
+  },
+  {
+   "id": "229771",
+   "order": 5,
+   "agendaNumber": "1",
+   "fileNumber": null,
+   "title": "Call To Order",
+   "matterType": null
+  },
+  {
+   "id": "229760",
+   "order": 6,
+   "agendaNumber": "2",
+   "fileNumber": null,
+   "title": "ROLL CALL / CITY COUNCIL",
+   "matterType": null
+  },
+  {
+   "id": "229772",
+   "order": 7,
+   "agendaNumber": "3",
+   "fileNumber": null,
+   "title": "ACTIONS ON SPECIAL ORDERS OF THE DAY (\"Ceremonial Items\") Ceremonial Presentations, Including Proclamations, Individual Recognitions, etc.; and Reports Or Presentations From The Mayor, Other Public Officials, Or Special Guests",
+   "matterType": null
+  },
+  {
+   "id": "229773",
+   "order": 8,
+   "agendaNumber": "4",
+   "fileNumber": null,
+   "title": "MODIFICATIONS TO THE AGENDA AND PROCEDURAL ITEMS (Requests To: Reschedule Items From Consent To Non-Consent To The Next Council Agenda, Speak On Consent Calendar, Register Votes, Change Order Of Items, Reconsiderations, Pull Items Held In Committee):",
+   "matterType": null
+  },
+  {
+   "id": "229774",
+   "order": 9,
+   "agendaNumber": "5",
+   "fileNumber": null,
+   "title": "CONSENT CALENDAR (CC) ITEMS:",
+   "matterType": null
+  },
+  {
+   "id": "229805",
+   "order": 10,
+   "agendaNumber": "5.1",
+   "fileNumber": "26-0001",
+   "title": "Subject: Declaration Of A Local Emergency Due To AIDS Epidemic From: Office Of The Council President Recommendation: Adopt A Resolution Renewing And Continuing The City Council's Declaration Of A Local Emergency Due To The Existence Of A Critical Public Health Crisis With Regard To The Human Immunodeficiency Virus (\"HIV\")/Acquired Immunodeficiency Syndrome (\"AIDS\") Epidemic",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229806",
+   "order": 11,
+   "agendaNumber": "5.2",
+   "fileNumber": "26-0002",
+   "title": "Subject: Declaration Of Medical Cannabis Health Emergency From: Office Of The Council President Recommendation: Adopt A Resolution Renewing The City Council's Declaration Of A Local Public Health Emergency With Respect To Safe, Affordable Access To Medical Cannabis In The City Of Oakland",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229807",
+   "order": 12,
+   "agendaNumber": "5.3",
+   "fileNumber": "26-0003",
+   "title": "Subject: Declaration Of A Local Emergency On Homelessness From: Office Of The Council President Recommendation: Adopt A Resolution Renewing And Continuing The City Council's Declaration Of A Local Emergency Due To The Existence Of The City’s Homelessness Crisis",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229778",
+   "order": 13,
+   "agendaNumber": "5.4",
+   "fileNumber": "25-0851",
+   "title": "Subject: Revisions To The Animal Control Ordinance From: Office Of The City Administrator Recommendation: Adopt A Ordinance Amending Oakland Municipal Code 6.04 (Animal Control) To: (1) Reduce The Holding Period For Impounded Animals To 72 Hours; (2) Remove Requirement For Oakland Animal Services To Accept All Surrendered Animals; (3) Allow Finders Of Stray Animals To Temporarily Keep And Care For Found Animals In Lieu Of Delivering To Oakland Animal Services; (4) Require Outdoor Cats And Impounded And At-Large Dogs To Be Spayed Or Neutered; (5) Authorize Oakland Animal Services To Waive Fees Based On Financial Need; And (6) Make Other Minor Amendments Consistent With State Law",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "229777",
+   "order": 14,
+   "agendaNumber": "5.5",
+   "fileNumber": "25-0909",
+   "title": "Subject: Honoring ‘Co-Founders: The Musical’ From: Councilmembers Wang And Fife Recommendation: Adopt A Resolution Honoring The Creators Of ‘Co-Founders: The Musical’ For Their Contributions To Oakland’s Cultural And Educational Landscape, And For Advancing The City’s Values Of Innovation, Racial Justice, And Community Empowerment Through The Performing Arts",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229779",
+   "order": 15,
+   "agendaNumber": "5.6",
+   "fileNumber": "25-0884",
+   "title": "Subject: Shelter Crisis Ordinance From: Human Services Department Recommendation: Adopt An Emergency Ordinance (1) Declaring A Shelter Crisis In The City Of Oakland Pursuant To California Government Code Section 8698 And Making Findings That A Significant Number Of Persons Are Without The Ability To Obtain Shelter, And That The Situation Has Resulted In A Threat To The Health And Safety Of Those Persons; (2) For The Duration Of The Shelter Crisis, Authorizing The City Administrator To: (A) Suspend Provisions Of State Or Local Regulatory Statutes, Regulations, And Ordinances Prescribing Standards Or Procedures Relating To Housing, Health, Or Safety For Shelter Facilities; (B) Enter Into Below Market Leases Or Licenses With Homeless Service Providers On Land Owned Or Leased By The City For The Purpose Of Providing Emergency Shelter Or Transitional Housing; And (C) Renew Existing Professional Services And/Or Grant Agreements With Homeless Service Providers In Amounts Not To Exceed $250,000 Above Previous Year, If Providers Meet Performance Outcomes In Previous Year; And (3) Making California Environmental Quality Act Exemption Findings",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "229780",
+   "order": 16,
+   "agendaNumber": "5.7",
+   "fileNumber": "25-0854",
+   "title": "Subject: Contract For Public-System High-Risk Youth Team From: Department Of Violence Prevention Recommendation: Adopt A Resolution Authorizing The City Administrator To Enter Into A No-Cost Agreement With The County Of Alameda, The Oakland Unified School District, And The National Institute For Criminal Justice Reform Regarding A Public-System Referral And Service Coordination Team That Serves Youth At High Risk For Group Violence, Intimate Partner Violence, Or Commercial Sexual Exploitation In Oakland For Up To A Five-Year Term",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229781",
+   "order": 17,
+   "agendaNumber": "5.8",
+   "fileNumber": "25-0881",
+   "title": "Subject: Apricot Amended Use Policy And Annual Report From: Department Of Violence Prevention Recommendation: Adopt A Resolution Accepting The Department Of Violence Prevention’s 2025 Apricot Annual Report And Approving The Amended Apricot Use Policy As Approved By The Privacy Advisory Commission On June 5, 2025",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229782",
+   "order": 18,
+   "agendaNumber": "5.9",
+   "fileNumber": "25-0901",
+   "title": "Subject: Prohousing Designation Renewal Application From: Housing And Community Development Department Recommendation: Adopt A Resolution Authorizing The City Administrator To Apply For And Enter Into, Execute, And Deliver All Documents Required Or Deemed Necessary For Participation In The State Of California’s Prohousing Designation Program",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229783",
+   "order": 19,
+   "agendaNumber": "5.10",
+   "fileNumber": "25-0848",
+   "title": "Subject: Exclusive Negotiation Agreement With The Unity Council From: Economic And Workforce Development Department Recommendation: Adopt A Resolution Authorizing The City Administrator To Negotiate And Enter Into An Exclusive Negotiation Agreement With The Unity Council Or Its Affiliate, For A Term Of Twenty-Four Months, With One Six-Month Administrative Extension, For The Potential Lease Disposition And Development Of An Affordable Housing Project On The Properties Located At 3550, 3566, 3600 And 3614 Foothill Boulevard, Subject To The Completion Of A California Environmental Quality Act Determination",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229813",
+   "order": 20,
+   "agendaNumber": "5.11",
+   "fileNumber": "26-0007",
+   "title": "Subject: Accept Irrevocable Offer Of Dedication 499 Embarcadero From: Department Of Transportation Recommendation: Adopt A Resolution Accepting An Irrevocable Offer Of Dedication For Public Sidewalk Purposes From Two Quarts Down, LLC And 499 Embarcadero, LLC At 499 Embarcadero And 5th Avenue; And Making California Environmental Quality Act Findings",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229811",
+   "order": 21,
+   "agendaNumber": "5.12",
+   "fileNumber": "26-0006",
+   "title": "Subject: Honoring The Ceremonial Anniversary Of Tabernacle Church From: Councilmembers Unger And Brown Recommendation: Adopt A Resolution Honoring And Commemorating The Ceremonial Anniversary Of Memorial Tabernacle Church And Honoring It’s Founders, Leaders And Generations Of Services To Oakland District 1 And The City Of Oakland At Large",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229810",
+   "order": 22,
+   "agendaNumber": "5.13",
+   "fileNumber": "26-0005",
+   "title": "Subject: Turner Group Commemorative Street Renaming From: Councilmember Houston Recommendation: Adopt A Resolution To Commemoratively Rename Collins Drive As Turner Group Drive In Honor Of The Turner Group’s Outstanding Contributions To Community Development, Workforce Equity, And Economic Justice In Oakland",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229971",
+   "order": 23,
+   "agendaNumber": "5.14",
+   "fileNumber": "26-0018",
+   "title": "Subject: Michael Morgan Commemorative Street Renaming From: Councilmember Fife Recommendation: Adopt A Resolution To (1) Commemoratively Rename 21st Street Between Broadway And Telegraph Avenue As ‘Michael Morgan Way’ And (2) Authorize The Installation Of Plaques Honoring Michael Morgan, Pursuant To The Policy And Criteria Established By Resolution No. 77967 C.M.S.",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229972",
+   "order": 24,
+   "agendaNumber": "5.15",
+   "fileNumber": "26-0021",
+   "title": "Subject: Appointment To Public Safety Planning And Oversight Commission From: Office Of The Mayor Recommendation: Adopt A Resolution Confirming The Mayor’s Appointment Of Caheri Gutierrez As A Member Of The Oakland Public Safety Planning And Oversight Commission",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229977",
+   "order": 25,
+   "agendaNumber": "5.16",
+   "fileNumber": "26-0026",
+   "title": "Subject: Jacqueline Velasquez, Carla Mendoza Et El V. City Of Oakland And Does 1-100 From: Office Of The City Attorney Recommendation: Adopt A Resolution Authorizing And Directing The City Attorney To Compromise And Settle The Lawsuit Of Jacqueline Velasquez, Carla Mendoza And Jonathan Mendoza Calmo, A Minor, By His Guardian Ad Litem, Victorina Calmo V. City Of Oakland And DOES 1 Through 100, Alameda County Superior Court Case No. RG18896233, City Attorney File No. 32520, By Payment In The Amount Of Five Hundred Thousand Dollars And Zero Cents ($500,000.00) (Department Of Transportation – Dangerous Condition)",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229978",
+   "order": 26,
+   "agendaNumber": "5.17",
+   "fileNumber": "26-0027",
+   "title": "Subject: Appropriating State Worker Protection Grant To The Office Of The City Attorney From: Office Of The City Attorney Recommendation: Adopt A Resolution Accepting And Appropriating To The Office Of The Oakland City Attorney Year Two Grant Funds From The California Department Of Industrial Relations, To Be Administered By The California Labor Commissioner’s Office, In The Amount Of $630,269 For The Initial Grant Term Of August 1, 2025 Through October 31, 2026, And Any Extensions Of The Term Authorized By The Grantor, To Pay The Salary And Benefits Of An Existing Attorney And Hire An Additional Attorney Or Attorneys To Enforce State Labor Laws And Assist Workers In Combating Wage Theft, Preventing Unfair Competition And Protecting State Revenue",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229980",
+   "order": 27,
+   "agendaNumber": "5.18",
+   "fileNumber": "26-0030",
+   "title": "Subject: Fy 2025-26 OPD Crime Lab Coverdell Grant From: Oakland Police Department Recommendation: Adopt A Resolution Accepting And Appropriating Grant Funds In An Amount Not To Exceed Sixty Thousand Six Hundred And Three Dollars ($60,603) From The California Governor's Office Of Emergency Services (CalOES), For The 2024 Paul Coverdell Forensic Science Improvement Program, During The Grant Period Of April 1, 2025, Through March 31, 2026, To Support The Oakland Police Department (OPD) Crime Laboratory Operations",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229775",
+   "order": 28,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "CONSIDERATION OF ITEMS WITH STATUTORY PUBLIC HEARING REQUIREMENTS:",
+   "matterType": null
+  },
+  {
+   "id": "229784",
+   "order": 29,
+   "agendaNumber": "6.1",
+   "fileNumber": "25-0819",
+   "title": "Subject: 2024/25 Consolidated Annual Performance And Evaluation Report From: Housing And Community Development Department Recommendation: Conduct A Public Hearing And Upon Conclusion Receive The City Of Oakland’s Consolidated Annual Performance & Evaluation Report For Fiscal Year 2024/25 Community Development Block Grant, HOME Investment Partnerships, Housing Opportunities For Persons With AIDS, And Emergency Solutions Grants To Be Submitted To The United States Department Of Housing & Urban Development",
+   "matterType": "Informational Report"
+  },
+  {
+   "id": "229973",
+   "order": 30,
+   "agendaNumber": "6.2",
+   "fileNumber": "26-0022",
+   "title": "Subject: Amendments For Energy And Green Building Codes Related To Decarbonization, Energy Efficiency, And Public Health From: Planning And Building Department Recommendation: Conduct A Public Hearing And Upon Conclusion Adopt The Following Pieces Of Legislation: 1) An Emergency Ordinance: 1) Adding Oakland Municipal Code (“O.M.C.”) Chapter 15.06, “Oakland Amendments To The California Energy And Green Building Codes,” Related To Building Decarbonization, Energy Efficiency, And Public Health To Meet The City Of Oakland’s Resource Conservation And Climate Goals; (2) Repealing The City Of Oakland’s Local Amendments To The 2022 Edition Of The California Energy Code (Title 24, Part 6) And The 2022 California Green Building Code (Title 24, Part 11) At O.M.C. Chapter 15.04, Part 6 And Part 11 Administrative And Technical Amendments; And (3) Adopting Appropriate California Environmental Quality Act Exemption Findings; And",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "229974",
+   "order": 31,
+   "agendaNumber": null,
+   "fileNumber": "26-0023",
+   "title": "2) A Resolution Of Findings Supporting An Emergency Ordinance: 1) Adding Oakland Municipal Code (“O.M.C.”) Chapter 15.06, “Oakland Amendments To The California Energy And Green Building Codes,” Related To Building Decarbonization, Energy Efficiency, And Public Health To Meet The City Of Oakland’s Resource Conservation And Climate Goals; (2) Repealing The City Of Oakland’s Local Amendments To The 2022 Edition Of The California Energy Code (Title 24, Part 6) And The 2022 California Green Building Code (Title 24, Part 11) At O.M.C. Chapter 15.04, Part 6 And Part 11 Administrative And Technical Amendments; And (3) Adopting Appropriate California Environmental Quality Act Exemption Findings",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229975",
+   "order": 32,
+   "agendaNumber": "6.3",
+   "fileNumber": "26-0024",
+   "title": "Subject: Local Amendments To 2025 California Model Building Construction Codes From: Planning And Building Department Recommendation: Conduct A Public Hearing And Upon Conclusion Adopt The Following Pieces Of Legislation: 1) An Emergency Ordinance: (1) Repealing The Oakland Amendments To The 2022 Edition Of The California Model Building Construction Codes, (2) Adopting Local Amendments To The 2025 Edition Of The California Model Building Construction Codes, (3) Amending Oakland Municipal Code Chapter 15.04 To Comply With Changes To State Law, And (4) Adopting California Environmental Quality Act Exemption Findings; And",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "229976",
+   "order": 33,
+   "agendaNumber": null,
+   "fileNumber": "26-0025",
+   "title": "2) A Resolution Of Findings Supporting An Emergency Ordinance: (1) Repealing The Oakland Amendments To The 2022 Edition Of The California Model Building Construction Codes; (2) Adopting Local Amendments To The 2025 Edition Of The California Model Building Construction Codes; (3) Amending Oakland Municipal Code (“O.M.C.”) Chapter 15.04 To Comply With Changes To State Law; And (4) Adopting California Environmental Quality Act Exemption Findings",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229776",
+   "order": 34,
+   "agendaNumber": "7",
+   "fileNumber": null,
+   "title": "ACTION ON OTHER NON-CONSENT CALENDAR ITEMS:",
+   "matterType": null
+  },
+  {
+   "id": "229979",
+   "order": 35,
+   "agendaNumber": "8",
+   "fileNumber": "26-0029",
+   "title": "Subject: FY 2025-26 OPD Traffic Safety Grant From: Oakland Police Department Recommendation: Adopt A Resolution (1) Accepting And Appropriating Grant Funds In The Amount Of Four Hundred Seventy Thousand Dollars ($470,000) From The State Of California, Office Of Traffic Safety (OTS), For The Fiscal Year 2025-2026 Selective Traffic Enforcement Program (STEP), To Be Administered By The Oakland Police Department (OPD); (2) And Authorizing The Use Of General Purpose Services Fund To Contribute Up To Seventy-Six Thousand Three Hundred Twenty-Eight Dollars ($76,328) To Cover The Related Central Services Overhead Charges",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229785",
+   "order": 36,
+   "agendaNumber": "9",
+   "fileNumber": "25-0864",
+   "title": "Subject: Oakland GO Bonds, Series 2025 (Measures DD, U And Ref 2015A) From: Finance Department Recommendation: Adopt An Ordinance Providing For The Borrowing Of Funds And The Issuance And Sale Of General Obligation Bonds In An Amount Not To Exceed $300,000,000 Authorizing The Issuance And Sale Of Not To Exceed $55,000,000 Aggregate Principal Amount Of City Of Oakland General Obligation Refunding Bonds; And Approving Certain Related Matters",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "229786",
+   "order": 37,
+   "agendaNumber": "10",
+   "fileNumber": "25-0917",
+   "title": "Subject: Oakland GO Bonds, Series 2025 Measure U Sale And Projects From: Finance Department Recommendation: Adopt The Following Pieces Of Legislation: Adopt A Resolution Approving The Issuance And Sale Of One Or More Series Of City Of Oakland General Obligation Bonds (Measure U) In An Aggregate Principal Amount Not To Exceed $300,000,000 And City Of Oakland General Obligation Refunding Bonds In The Aggregate Principal Amount Not To Exceed $55,000,000; Approving The Terms Of Sale Of Said Bonds; Approving The Form Of And Authorizing The Execution And Delivery Of A Fiscal Agent Agreement, Continuing Disclosure Certificate And Bond Purchase Agreement; Approving The Form Of And Authorizing The Distribution Of A Preliminary Official Statement And Authorizing The Execution And Delivery Of An Official Statement; And Authorizing Necessary Actions Related Thereto; And",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229787",
+   "order": 38,
+   "agendaNumber": null,
+   "fileNumber": "25-0918",
+   "title": "2) A Resolution Identifying Projects Authorized For Funding With Proceeds Of City Of Oakland General Obligation Bonds (Measure U), Series 2025B-1 (Tax Exempt), Series 2025B-2 (Taxable) (Social Bonds) And Series 2025B-3 (Taxable) Issued Pursuant To The 2022 Affordable Housing And Infrastructure Bond Ordinance (Measure U), And Allocating Bond Proceeds For The Identified Projects; And",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229788",
+   "order": 39,
+   "agendaNumber": null,
+   "fileNumber": "25-0919",
+   "title": "3) A Resolution Declaring The City Council’s Official Intent To Reimburse Certain Expenditures From Proceeds Of Indebtedness",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229967",
+   "order": 40,
+   "agendaNumber": "11",
+   "fileNumber": "26-0014",
+   "title": "Subject: Approve The MOU Between The City Of Oakland And Miscellaneous Unions From: Human Resources Management Department Recommendation: Adopt The Following Pieces Of Legislation: 1) A Resolution Approving the Memorandum of Understanding Between The City of Oakland And The Confidential Management Employees Association (“CMEA”) Representing Employees In Representation Unit U31 Covering The Period of July 1, 2025, To June 30, 2026; And",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229968",
+   "order": 41,
+   "agendaNumber": null,
+   "fileNumber": "26-0015",
+   "title": "2) A Resolution Approving The Memorandum Of Understanding Between The City Of Oakland And The International Brotherhood Of Electrical Workers (“IBEW”), Local 1245, Representing Employees In Representation Units Ie1 And Tv1, Covering The Period July 1, 2025, Through June 30, 2026; And",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229969",
+   "order": 42,
+   "agendaNumber": null,
+   "fileNumber": "26-0016",
+   "title": "3) A Resolution Approving The Memorandum Of Understanding Between The City Of Oakland And The International Federation Of Professional And Technical Engineers (“IFPTE”), Local 21, Representing Employees In Representation Units TA1, TF1, TM1, TM2, TW1, U41, UH1, UM1, And UM2, Covering The Period July 1, 2025, Through June 30, 2026; And",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229970",
+   "order": 43,
+   "agendaNumber": null,
+   "fileNumber": "26-0017",
+   "title": "4) A Resolution Approving The Memorandum Of Understanding Between The City Of Oakland And The Service Employees International Union (“SEIU”), Local 1021 Representing Employees In Representation Units SB1, SC1, SD1, And SI1 Covering The Period July 1, 2025, Through June 30, 2026",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229981",
+   "order": 44,
+   "agendaNumber": "12",
+   "fileNumber": "26-0031",
+   "title": "Subject: State And Federal Lobbyist Contract Amendment From: Office Of The City Administrator Recommendation: Adopt A Resolution Amending Two Contracts To Townsend Public Affairs To Serve As The City Of Oakland State Lobbyist And Provide Grant Support By Extending The Term Through October 1, 2025 To September 30, 2027 And Adding Funds For A Total Amount Not To Exceed $420,000 And To Serve As The City Of Oakland Federal Lobbyist And Provide Grant Support By Extending The Term Through October 1, 2025 To September 30, 2027 And Adding Funds For An Amount Not To Exceed $252,000 And Authorizing The City Administrator, Without Further Council Action, To Exercise An Option To Renew Each Contract For A Third Year Under The Same Terms And Conditions For An Amount Not To Exceed $210,000 For The Third Year Of The State Lobbyist Contract And$126,000 For The Third Year Of The Federal Lobbyist Contract And Authorizing The City Administrator To Waive The City's Local Business/Small Local Business Program Participation Requirements",
+   "matterType": "City Resolution"
+  },
+  {
+   "id": "229761",
+   "order": 45,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "OPEN FORUM",
+   "matterType": null
+  },
+  {
+   "id": "229765",
+   "order": 46,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ADJOURNMENT",
+   "matterType": null
+  },
+  {
+   "id": "229766",
+   "order": 47,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "Americans With Disabilities Act If you need special assistance to participate in Oakland City Council and Committee meetings please contact the Office of the City Clerk. When possible, please notify the City Clerk 5 days prior to the meeting so we can make reasonable arrangements to ensure accessibility. Also, in compliance with Oakland's policy for people with environmental illness or multiple chemical sensitivities, please refrain from wearing strongly scented products to meetings. Office of the City Clerk - Agenda Management Unit Phone: (510) 238-6406 Fax: (510) 238-6699 Recorded Agenda: (510) 238-2386 Telecommunications Display Device: (510) 238-3254 。",
+   "matterType": null
+  },
+  {
+   "id": "229767",
+   "order": 48,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "THE HANGING OF BANNERS, POSTERS, SIGNS, OR ANY MATERIAL ON OR OVER THE GALLERY BANNISTERS IS STRICTLY PROHIBITED IN ORDER TO ENSURE THE SAFETY OF THOSE ATTENDING MEETINGS.",
+   "matterType": null
+  },
+  {
+   "id": "229768",
+   "order": 49,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "MATERIALS RELATED TO ITEMS ON THIS AGENDA SUBMITTED TO THE CITY COUNCIL AFTER DISTRIBUTION OF THE AGENDA PACKETS MAY BE VIEWED IN THE OFFICE OF THE CITY CLERK, 1 FRANK H. OGAWA PLAZA, 1ST AND 2ND FLOOR, OAKLAND, CA 94612 FROM 8:30 A.M. TO 5:00 P.M.",
+   "matterType": null
+  }
+ ]
+}

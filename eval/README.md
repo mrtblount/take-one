@@ -891,6 +891,16 @@ tabs are not in the table, because she is not in the clerk's roll of those meeti
 somebody the clerk does not list was never scored: before, the reader made 281 blank tabs for her
 on the seven Denver meetings from 13 October to 23 November 2026; now it makes none.
 
+**2026-12-28, 04:30 Eastern. Three more of the late-2025 Oakland meetings are opened; four stay
+unseen.** With Denver's, Pittsburgh's and the dated rosters' changes in, and Oakland's third round
+measured and about to merge, the seven late-2025 Oakland meetings that nobody has studied stand at
+175 of 254 decisions found, 1,380 of 2,032 votes right, 3 wrong. That is the weakest figure left,
+and nothing studied so far explains it. So three of the seven (9433 of 2 December, 9412 of 21
+October, 9391 of 15 September 2025) are opened and are development meetings from here. The other
+four (9450, 9421, 9404, 9368) stay unseen, interleaved with them by date, and are scored in total
+only. This time the meetings to study and the meetings kept back come from the same months, which
+the earlier sets did not.
+
 **2026-12-28, 04:35 Eastern. Oakland, third round: one member's "no" on one consent item, a vote
 tied to an item because its number was said nearby, and which roll call decides the calendar.**
 Oakland's four meetings of the locked test (9578, 9589, 9597, 9609) and oakland-9376 were opened
@@ -1304,3 +1314,236 @@ block and then voted in it, so a stray word before one of those still costs the 
 And the two fresh meetings with most of their block unread (12639: 29 of 49 decisions not found;
 12667: 36 of 58) need more than any of this: "the rest series of 26, 0264, …", seven numbers run
 together, three words of the reader's own between two numbers.
+
+**2026-12-28, 06:00 Eastern. Oakland, fourth round: a roll call that has been tied to its lines is
+not refused whole when its doubt has a name; three more meetings opened; and a vote that puts an
+item off.** Oakland 9433, 9412 and 9391 were opened for this round, with 9376's calendar still
+refused from the round before. With the reader as it stood (`64c39ad`) the four gave 53 of 143
+rows. Four consent calendars had been found and then thrown away whole, each over one clause.
+Main moved twice while this round was written (the two notes above); every figure below that is
+not marked otherwise was measured again after both were merged in.
+
+*What they showed, most rows first.*
+
+- 9376, 45 rows. The calendar's own roll call is written "council members: Brown, aye. Pfeiff, aye.
+  …", with the first names inside the motion's sentence. One member answers "Ramachandran, aye, but
+  no on 5.41", and afterwards the clerk says "Noting the no vote for Ramachandran for item S541".
+  None of the three was read, and the roll call was refused for a vote noted in words that could
+  not be read.
+- 9412, 26 rows. "…noting Council Member Houston's no on item 5.27 and the amendment read in for
+  item 5.7." The words "and the" were taken to carry the list of items on, so that nobody could say
+  which items his no covered, and the whole calendar was refused.
+- 9391, 17 rows. "On roll for the consent calendar moved by …, noting that item 6.2 is an emergency
+  ordinance— I'm sorry, item 6— yes." An item of another part of the agenda in the motion refused
+  it. Under that: the roll call breaks off at a member's remark ("Councilmember Wong. And can I just
+  make a comment, actually? … Otherwise, aye. Chair Jenkins. Aye."), and one member is called
+  excused and then "is now present".
+- 9433, one row and one wrong vote. "Gallo? Present. Through the chair, is that an aye to open the
+  public hearing? Aye." was read as present. Item 5.19 was read out as "as well as 519".
+- Three false statements that no figure showed, because the votes were the same. A motion "to
+  suspend a portion of Rule 29" that failed was stated as item 9 failing (9433). An urgency vote
+  was stated as the item's passage (9412, item 5.26). An item the consent motion says "will be
+  withdrawn and rescheduled" was stated as adopted with the calendar (9433, item S5.25). And in a
+  meeting studied since the first round, a motion "to continue this item to the January 5th council
+  meeting" was stated as item 6 passing 6 to 1 (9636).
+
+*The rule: the narrowest blank the words allow.* Every reason the reader had for refusing a roll
+call that was already tied to its lines was listed, eleven of them, and each now ends where its
+doubt lies. A doubt that names a member costs that member. A doubt that names an item costs that
+item for everyone. A doubt that names neither still costs the roll call, and the roll call says
+why in a sentence.
+
+| | the reason | fired at the start, in the 39 meetings then on disk | what it costs now |
+|---|---|---|---|
+| 1 | a named member's note whose list of items may go on ("Houston's no on items 6.5 through 6.8") | 1 (9412) | the noted vote stands on the items read; that member is blank on the others |
+| 2 | a note with no item that names a member, in the motion ("noting Council Member Fife's abstention") | 0 | that member is blank on the roll call |
+| 3 | the same said after the roll call | 1 (9376) | that member is blank on the roll call |
+| 4 | a note with no item and no member ("noting two abstentions") | 0 | the roll call, with its sentence |
+| 5 | a vote on items said inside the roll call by nobody known | 1 (9376) | those items are blank for everyone |
+| 6 | the same with no item ("aye on everything except the last two") | 0 | the roll call, with its sentence |
+| 7 | a full note and a half-read note that share words | 0 | the items of both are blank for everyone |
+| 8 | a half-read note on a number that is no item of the roll call | 0 | the roll call, with its sentence |
+| 9 | a consent motion that names an item of another part of the agenda | 1 (9391) | when the roll call's own words adopt the calendar, the calendar is decided and nothing is said of that item; when they do not, the roll call, with its reason |
+| 10 | a run of items said the wrong way round ("items 4.12 through 4.2") | 0 | the items between its two ends are the run |
+| 11 | a number in the consent motion that nothing placed | 0 | that item is set aside when it is the calendar's; an item of another part as in row 9 |
+
+None of the eleven fired in a Denver or Pittsburgh meeting of those 39 (159 of their 313 vote roll
+calls). Rows 4, 6 and 8 still refuse the roll call whole. `npx tsx eval/local.ts` now prints their
+count under its table every time, with the meeting and the time of each, so that a new one is seen
+the day it appears. One more case is kept whole on purpose: a named note with no item whose words
+are shared with a half-read note, because nothing says which reading of those words is right. For
+row 7 no sentence was found that reaches it, in the meetings or in 12,000 made-up motions; it is
+narrowed all the same.
+
+The count was **0** in the 37 meetings this round was measured on, and it is **1** in the 46
+studied now: the nine Denver meetings that came onto main during the round brought one, and the
+line under the table showed it the first time it was run. Denver 12639, at 0:20:23, row 4: in the
+debate on a proclamation a member says "sorry that I'm going to have to abstain", and those words
+note a vote with no name and no item. Main refuses that roll call in the same way; this round only
+adds the sentence. It is a case the sentence does not fit well. The roll call is on one item, one
+member then answers "abstain" in it, and the announced "11 ayes" agrees with the answers heard. A
+narrower reading is there to be had (a member's own words in the debate about how she will vote
+add nothing when the roll call is on one item and an answer of that kind is heard in it), and it
+is not made in this round, because it can state a decision where none is stated now and has not
+been measured on meetings nobody has opened.
+
+Row 9 uses the adopting words ("to approve the consent calendar", "On roll for the consent calendar,
+moved by …") in one direction only: to let a calendar through. This is the same evidence that
+failed in the third round when it was required of every calendar vote, and refused a real calendar
+in meetings nobody had read. Here it can refuse nothing that was not refused before.
+
+What the narrowing is worth by itself was measured on the two calendars it was built for, with the
+five rules that read their particular words turned off: 9412 and 9376 then give 77 of 78 rows, 540
+of 624 votes right, 76 blank and no wrong vote. Before the round they gave 6 of 78. The blanks are
+mostly the two named members on the rest of their calendars, and reading the words turns 69 of the
+76 into votes.
+
+*The other rules*, with the number of roll calls, over the 39 meetings then on disk, in which each
+one alone changes what is decided (measured by switching it off by itself on `575710c`):
+
+| rule | roll calls | where |
+|---|---|---|
+| "…no on item 5.27 and the amendment read in for item 5.7": after "and the", only a word that speaks of more items carries a list on | 1 | oakland-9412 |
+| A member's answer followed by her own vote on one item in the same sentence: "Ramachandran, aye, but no on 5.41." | 1 | oakland-9376 |
+| A note whose names come before its items: "the no vote for Ramachandran for item 5.41" | 1 | oakland-9376 |
+| An item of a note said with its letter ("S5.41"), or with its dot left out ("541") | 1 each | oakland-9376 |
+| A roll call written "Brown, aye. Pfeiff, aye.": a name the spelling does not settle is a call when it stands straight after a member's call written the same way, and the first call may end the motion's sentence | 0 decisions; two members' calls in oakland-9376, whose votes the count of 8 settled without it | |
+| A named member's vote noted on an item in the calendar's own roll call puts that item on the calendar, whatever somebody asked for earlier | 1 | oakland-9376 |
+| "Item 5.4, declaring a continued homeless emergency" does not say item 5.4 was continued: the word has to follow the number at once, or follow "is", "was" or "be" | 1 | oakland-9376 |
+| An item of the calendar named without its dot in the consent motion ("item 525, which will be withdrawn"), where it can only take that one item out | 1 | oakland-9433 |
+| A roll call tied to nothing whose own words name an item without its dot ("For item 521 to be withdrawn …") is tied to that item; so is an urgency finding whose words name its items that way | 2 | oakland-9376 |
+| A roll call left hanging on a member who was called, with nothing announced, goes on at the next name, when no count, result or motion stands between and no call is lost by reading the two parts as one | 2 | oakland-9391; oakland-9559, where two halves of one roll call become one and it is still tied to nothing |
+| "Council Member Fife is now present", after "is excused": two statements of one member that differ leave her to the count, or blank | 1 | oakland-9391 |
+| The clerk asks a member what the answer was, and the reply is the answer: "Present. … is that an aye to open the public hearing? Aye." | 1 | oakland-9433 |
+| A member called excused whom the clerk does not name with the final count of the excused is blank ("Ramachandran is also excused … 2 excused. I'm sorry, 1 excused, Houston") | 2 | oakland-9391, oakland-9376 |
+| "With the urgency stated", "Urgency passes": an urgency finding without the word "finding" | 3 | oakland-9412 |
+| "Urgency passes with a vote of six ayes going to item 5.27": the announcement ends at its count when the next words move the meeting on | 1 | oakland-9412 |
+| A roll call that follows an urgency finding with nothing between them but the next late item being named, and whose own words state no action, is the same motion on that item | 2 | oakland-9412 |
+| A motion to suspend a rule is about the meeting itself | 1 | oakland-9433 |
+| "A roll call vote to remove this item" is a step on the item taken up before it | 1 | oakland-9412 |
+| An item a consent motion names twice, once in words that were not read and once as amended, is adopted as amended | 1 | oakland-9412 |
+| A motion "to schedule this item to the next agenda", "to continue this item", is a step on the way and not the item's passage | 2 | oakland-9433, oakland-9636 |
+| A question states no vote ("How are we saying aye on something we didn't even see?") | 0 | the roll call it stands in, in oakland-9559, is tied to nothing either way |
+| A number in the announcement of a calendar vote qualifies the motion and is not what the motion is on | 0 | made-up words only; in oakland-9376 the note is read before it comes to this |
+
+Almost every one fires in one meeting of those studied, and that is said here plainly, as in the
+round before: each is a patch until an unseen meeting shows otherwise. Three must be on together
+or not at all: the three urgency rules. With the first alone, 9412 gets a wrong vote, because the
+second urgency vote then falls on the first one's item.
+
+*Chosen by totals of meetings nobody has opened.* All thirty rules were built behind switches read
+from the environment and pushed at `575710c`. The owner's session scored that commit, all switches
+on, against main, and then each switch off by itself:
+
+| unseen set | main | `575710c` |
+|---|---|---|
+| the four late-2025 Oakland meetings that stay unseen | 126 of 161 rows, 997 of 1,288 votes right, 1 wrong, 10 blank | 125 of 161, 993 right, 1 wrong, 6 blank |
+| first unseen nine (Oakland's lines) | 71 of 73, 532 right, 0 wrong | the same |
+| second unseen nine (Oakland's lines) | 30 of 43, 232 right, 0 wrong, 8 blank | 42 of 43, 320 right, 0 wrong, 16 blank |
+| nine fetched after the test (no Oakland) | 145 of 168 | the same |
+| seven unseen Denver meetings, April to July | 314 of 329, 3,957 right, 2 wrong | 315 of 329, 3,968 right, 2 wrong |
+
+Twelve rows gained on meetings nobody has studied, no new wrong vote, and the count of bills stated
+with no vote in the record unchanged. One row was lost, and switching the rules off one at a time
+found it: the rule that a motion "to continue this item" or "to schedule this item" is a step on
+the way. The statement it removed was false. But the clerk records the vote on such a motion as a
+row on the item, with the action "Continued", and the pairing sets procedural steps aside when the
+counts differ, so the row was no longer found. Every other rule stayed as it was. The switches are
+gone again; nothing reads the environment, and with them out the reader read all 39 meetings on
+disk byte for byte as `575710c` did.
+
+*A vote that puts an item off* was changed after that measurement, in two steps that are two
+commits, so that they can be measured apart.
+
+- A vote to continue, schedule, reschedule, postpone or refer an item is a vote on the item, stated
+  as what it did. The decision carries the word (`putOff`: "continued", "scheduled", …), taken from
+  the motion's own verb or from the words that announce the result ("to continue this item to …",
+  "…5 ayes to schedule this item to the 12/16 agenda", "roll call on the postponement of Council
+  Bill …"). It stays a step on the way, its `result` still says whether the motion carried, and
+  whatever shows the outcome says the word and never "passed" (`outcomeWord`). The pairing gives
+  such a decision the clerk's row whose action begins with one of the same five words, and no other
+  row (`eval/scoring.md`, step 3): it cannot be set aside with the procedural steps, and it cannot
+  stand for the item's passage. Eight decisions in the 46 studied meetings carry the word by this
+  step (six Denver postponements, 9636 item 6, 9433 item 9). Each is paired with the clerk's row
+  of that kind, "postponed to a date certain" or "Continued", as it was before; each reading
+  differs by that one line, and no figure moves. The app's comparison with the clerk's record uses
+  the same pairing and is handed the clerk's action for it.
+- An item a consent motion itself continues is stated as continued by that vote: "…to approve the
+  consent calendar, which also includes continuing item 6.5 to the next council meeting", "which
+  includes continuing item 6.5, 6.6, and 6.7, and the amendment to item 6.21". The clerk records
+  the calendar's votes on each such item as "Continued". The verb has to stand before the number,
+  and a number said straight after one such, with nothing between them but "and" or "or", is in its
+  list. Words that report the item afterwards ("was withdrawn", "which will be withdrawn and
+  rescheduled") take it out and state nothing, as before. Where the studied records can be checked,
+  the clerk recorded no vote on such an item: 9433's item S5.25, and 9560's item S6.40, which the
+  administration asked before the motion to have continued. Four rows, in 9538 and 9597, 32 votes,
+  all right.
+
+What these two do on the unseen sets is for the owner's session to measure on the head of this
+change; it is written under this note when it has been.
+
+*Read from files* (`npx tsx eval/local.ts`), the meetings that change:
+
+| | rows found | votes right | wrong | blank | stated, no vote in the record |
+|---|---|---|---|---|---|
+| oakland-9376 before | 4 of 50 | 30 of 400 | 0 | 2 | 0 of 4 |
+| oakland-9376 after | 50 of 50 | 395 of 400 | 0 | 5 | 0 of 50 |
+| oakland-9412 before | 2 of 28 | 13 of 224 | 0 | 3 | 0 of 2 |
+| oakland-9412 after | 28 of 28 | 222 of 224 | 0 | 2 | 0 of 28 |
+| oakland-9391 before | 15 of 32 | 118 of 256 | 1 | 1 | 0 of 15 |
+| oakland-9391 after | 32 of 32 | 254 of 256 | 0 | 2 | 1 of 33 |
+| oakland-9433 before | 32 of 33 | 252 of 264 | 1 | 3 | 2 of 34 |
+| oakland-9433 after | 32 of 33 | 253 of 264 | 0 | 3 | 1 of 33 |
+| oakland-9538 before | 35 of 36 | 280 of 288 | 0 | 0 | 0 of 35 |
+| oakland-9538 after | 36 of 36 | 288 of 288 | 0 | 0 | 0 of 36 |
+| oakland-9597 before | 37 of 40 | 294 of 320 | 0 | 2 | 0 of 37 |
+| oakland-9597 after | 40 of 40 | 318 of 320 | 0 | 2 | 0 of 40 |
+| all 46 on main | 1,341 of 1,516 | 13,610 of 15,850 | 13 | 453 | 6 of 1,324 |
+| all 46 after | 1,434 of 1,516 | 14,353 of 15,850 | 11 | 456 | 6 of 1,417 |
+
+"Before" is main as it stands (`62afb22`), with the three opened meetings added to its list. No
+other row of the table differs. Wrong votes rise in no meeting, and the two that went were the
+only ones in these four; the eleven left are in meetings this round does not touch. The count of
+bills stated with no vote in the record is six before and six after: 9433 loses the withdrawn item
+S5.25, and 9391 gains item 5.1 of its calendar, which the clerk's record lists with no action and
+no member's vote. All six are calendar items the record lists without votes.
+
+Merging main changed no figure of any Oakland meeting. One statement in them changed, by the rule
+about who can own a count's remainder: in 9376's vote on withdrawing item 5.21, a member the count
+had made "excused" is now stated "absent", as not called. The scorer takes the two for one kind.
+
+Of the 48 meetings on disk, 29 are read byte for byte as main reads them. Seven change what they
+decide: the four above, 9538 and 9597 by their continued items, and 9636, where item 6 is now
+"continued" and was "passed". In 9559 two halves of one roll call are one roll call. Five Denver
+meetings gain the word "postponed" on a decision, and Denver 12639 gains the sentence on its
+refused roll call. Five Oakland meetings gain one flag on an announcement that names a member with
+its count, and nothing else.
+
+*The scoring rules changed in two places*, both written out in `eval/scoring.md`. The pairing has
+the new step for a vote that puts an item off; a decision that carries no such word is paired
+exactly as before, so no result written earlier moves. And the clerk's value "NO VOTE", which
+stands once in the studied records (9412, the vote to remove item 5.5, for a member the recording
+has answering "Nay"), is left unscored on purpose: it may be a no or it may be no vote cast, and
+the record does not say which.
+
+*Not fixed.* In 9433, item 5.19, read out as "as well as 519, resolution regarding …" with no
+"item" before it (one row). In 9609, item 6.26: the consent motion says "noting the withdrawal, no
+new date of item 6.26", the clerk's row says "Rescheduled" and carries the calendar's votes, and
+nothing is stated, because for the other item a consent motion says is withdrawn the same clerk
+records no vote. In 9376, five blanks, four of them in the withdrawal vote, whose first calls are
+"Brown, aye. Fife, absolutely not." and "Houston, Ramachandran is excused". The roll call on "5.5"
+in 9559 is one roll call now and is still tied to nothing. In 9540 item 5.2, a proposed ballot
+measure, is stated as passing 5 to 3 when it was continued 5 to 3: "there is a motion by …,
+seconded by …, to continue this meet— this item to the next City Council meeting", the roll call
+begins, a member breaks in, "we will start the vote over", and the roll call that counts is led
+only by "Going to the vote." Its own words state no motion, and the reader does not yet take the
+motion from the roll call it starts over. Four
+rows the clerk marks "Not Adopted" with a motion that passed (a motion "to reject the slate" in
+9597 and 9412, an option chosen over another in 9578 and 9622) are stated as passed: the motion
+did pass, and what it did to the item is not said. The other Oakland rows not found are in 9560
+(item 6.25), 9559 (two hearings of the joint meeting) and 9622 (a matter that is not on the agenda
+as it was fetched). The tests on made-up words are in
+`tests/reader/never-refused-whole.test.ts`, `tests/reader/oakland-round-four.test.ts` and
+`tests/reader/put-off.test.ts`, with the pairing in `tests/reader/match.test.ts`; every one of the
+first two files' tests fails on the reader as it stood before the round. The meetings are pinned in
+`tests/reader/meetings.test.ts`.

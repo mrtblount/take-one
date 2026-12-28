@@ -9,7 +9,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readMeeting, rosterOn, toExport } from "../convex/reader/index";
+import { outcomeWord, readMeeting, rosterOn, toExport } from "../convex/reader/index";
 import type { AgendaLine, Decision, Member, Reading, RollCall, Word } from "../convex/reader/types";
 
 type City = { slug: string; name: string; members: Member[] };
@@ -48,7 +48,7 @@ function decisionLines(decision: Decision, agenda: Map<string, AgendaLine>, rost
   const announced = [decision.announcedAyes !== null ? `${decision.announcedAyes} ayes` : "", decision.announcedNoes !== null ? `${decision.announcedNoes} noes` : ""].filter(Boolean).join(", ");
   const check = decision.checks.matchesAnnouncement === null ? "no count to check" : decision.checks.matchesAnnouncement ? "matches the count" : "does NOT match the count";
   lines.push(`    ${decision.kind} · ${decision.motion} · ${files.length} item${files.length === 1 ? "" : "s"} by ${how}: ${files.slice(0, 8).join(", ")}${files.length > 8 ? `, … (${files.length})` : ""}`);
-  lines.push(`      ${decision.result ?? "no result read"}${decision.resultWords ? ` (“${decision.resultWords}”)` : ""} · tally ${tallyText} · announced ${announced || "nothing"} · ${check}`);
+  lines.push(`      ${outcomeWord(decision) ?? "no result read"}${decision.resultWords ? ` (“${decision.resultWords}”)` : ""} · tally ${tallyText} · announced ${announced || "nothing"} · ${check}`);
   const nameOf = (memberId: string) => roster.find((member) => member.id === memberId)?.lastName ?? memberId;
   const special = decision.votes.filter((vote) => vote.vote !== "aye" || vote.settledBy !== "heard");
   for (const vote of special) {
