@@ -1202,7 +1202,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       const several = new Set(lateNearby.map((lineId) => index.numberOf.get(lineId) ?? lineId)).size > 1;
       // Its own words say which items it is for, and none of them could be read: the one item taken
       // up before it is then not what they name.
-      const unreadNames = on("TAKE_ONE_URGENCIES") && named.length === 0 && urgencyNamesItems(rollCall.leadText, announcement ? announcement.text : "");
+      const unreadNames = on("TAKE_ONE_URGENCIES") && !onConsent && named.length === 0 && urgencyNamesItems(rollCall.leadText, announcement ? announcement.text : "");
       items = named.length > 0 ? named : several || unreadNames ? [] : kept;
       if (items.length === 0) why.push(unreadNames ? "An urgency finding is for an item added to the agenda late. This roll call's own words say which items it is for, in a form that could not be read." : "An urgency finding is for an item added to the agenda late. This roll call's own words name none, and no one such item was taken up before it.");
     }
