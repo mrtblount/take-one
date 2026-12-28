@@ -1810,3 +1810,13 @@ comma out after a list number would do the same; on the unseen meetings none has
 The tests on made-up words are in `tests/reader/lists-and-leads-under-damage.test.ts` and
 `tests/reader/denver-single-roll-calls.test.ts`. The note about a block's part no longer names a
 number that was heard and left out for a reason, or heard after the place where the list stopped.
+
+**2026-12-28, 06:50 Eastern. Sixteen Pittsburgh meetings of February to June 2026: eight to study,
+eight kept unseen.** Fetched and transcribed after the Denver and Oakland rounds, paired by date as
+Denver's were. Read from files by the reader on main, the eight to study give 119 of 127 decisions
+found, 1,035 of 1,143 votes right, 19 wrong, 17 blank, and 2 of 121 bills stated with no vote in
+the clerk's record. The eight unseen give 95 of 114 found, 844 of 1,026 right, 2 wrong, 9 blank,
+and 19 of 112 bills stated with no vote in the record: the fault of the two locked Pittsburgh
+meetings, bills listed under a vote that were only read and referred, is back in meetings from
+earlier in the year. Counted by member without reading them, the two wrong votes of the unseen
+eight are one member recorded "aye" and read as "present". The eight to study are opened here.
