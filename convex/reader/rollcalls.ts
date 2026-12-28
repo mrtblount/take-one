@@ -13,7 +13,6 @@ import { isTitle, nameIndex, type NameIndex } from "./names";
 import { readNotes, saidOtherwiseAfter, type NotesRead } from "./noted";
 import { clock, fingerprint, plain, sentenceEnd, spanOf, startsSentence, textOf, tokenize, type Tokens } from "./text";
 import { asksForTheRoll, findUnnamedRollCalls } from "./unnamed";
-import { on } from "./switches";
 
 /** How a speech model writes "aye" when it does not write "aye". */
 const WRITTEN_FOR_AYE = new Set(["i", "eye", "ay"]);
@@ -368,7 +367,7 @@ function findLead(tok: Tokens, firstAt: number, floor: number): number {
   // How much the cue sentence says after the cue itself: "roll call on Council Bill 26-1762" says what the vote is on.
   // "And I believe that was a motion by Council Member Brown and Council Member Gallo." says who made
   // the motion and nothing of what it is, however many words their names and offices take.
-  const bareCue = cue >= 0 && firstAt - cue < 25 && (firstAt - cueEnd <= 3 || (on("TAKE_ONE_ONLY_WHO_MOVED") && tok.plain[cueEnd - 1] === "by" && onlyNames(tok, cueEnd, firstAt)));
+  const bareCue = cue >= 0 && firstAt - cue < 25 && (firstAt - cueEnd <= 3 || (tok.plain[cueEnd - 1] === "by" && onlyNames(tok, cueEnd, firstAt)));
   if (cue < 0 || bareCue) {
     const reach = cue < 0 ? 40 : 60;
     while (start > floor) {

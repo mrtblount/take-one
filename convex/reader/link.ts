@@ -12,7 +12,6 @@ import { isTitle, similarity, STRONG } from "./names";
 import { adoptsTheCalendar, announcesTheCalendar, consentHeading, isUrgencyFinding, readConsentMotion, statedAsTakenOut, supplementalLines, takenOutBefore, takesFromTheCalendar, urgencyNamesItems, type ConsentMotion } from "./consent";
 import { cleanNumber, readItemList } from "./noted";
 import { isNumeric, plain, sentenceEnd, smallNumber, spanOf, startsSentence, textOf, type Tokens } from "./text";
-import { on } from "./switches";
 
 export type LinkedItem = { lineId: string; fileNumber: string | null; how: LinkHow; evidence: Span };
 
@@ -284,7 +283,7 @@ export function putOffBy(leadText: string, announcementText: string): PutOff | n
   const moved = putsTheItemOff(lead);
   if (moved) return word(moved[1]);
   if (ON_THE_POSTPONEMENT.test(lead)) return "postponed";
-  const numbered = on("TAKE_ONE_PUTS_NUMBERED_ITEMS_OFF") ? putsNumberedItemsOff(lead) : null;
+  const numbered = putsNumberedItemsOff(lead);
   if (numbered !== null) return word(numbered);
   const announced = putsTheItemOff(announcementText.toLowerCase());
   if (announced) return word(announced[1]);
@@ -329,7 +328,7 @@ export function motionKind(leadText: string, announcementText: string): MotionKi
   // "5 ayes … to schedule this item to the 12/16 agenda".
   if (putsTheItemOff(lead) !== null || putsTheItemOff(announced) !== null) return "procedural";
   // "…moved by …, seconded by …, to continue items 6.5 and 6.6 to the next meeting": the same of items named by number.
-  if (on("TAKE_ONE_PUTS_NUMBERED_ITEMS_OFF") && putsNumberedItemsOff(lead) !== null) return "procedural";
+  if (putsNumberedItemsOff(lead) !== null) return "procedural";
   if (ANNOUNCED_AS_POSTPONED.test(announced)) return "procedural";
   if (isUrgencyFinding(leadText, announcementText)) return "procedural";
   // Opening a hearing is a step on the way; closing it together with adopting the item is the decision.
@@ -1605,24 +1604,22 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
         // heading at all. The item is named as the calendar is read out, and is stated not to be on
         // it. As for an item somebody asked to pull before the motion, a named member's vote noted on
         // it in this roll call says it was voted on all the same.
-        if (on("TAKE_ONE_REMOVED_AFTER_ITS_TITLE")) {
-          const ours = traces.refs.filter((ref) => ref.at >= closedAt && ref.at < lead.from && ref.lineIds.length > 0 && ref.lineIds.every((lineId) => section.includes(lineId)));
-          // Only in a sentence of the reading itself: one in which an item is read with its title, or
-          // one of whose numbers already carries the word. A speaker who asks for an item to be pulled
-          // reads no title.
-          const reads = new Set(read.filter((heading) => heading.strength === 2 || heading.dispensed).map((heading) => tok.sentStart[heading.at]));
-          for (const heading of traces.headings) if (heading.undotted && heading.at >= closedAt && heading.at < lead.from) reads.add(tok.sentStart[heading.at]);
-          const gone: string[] = [];
-          ours.forEach((ref, k) => {
-            const ceiling = k + 1 < ours.length ? ours[k + 1].at : lead.from;
-            if (!reads.has(tok.sentStart[ref.at]) || !statedAsTakenOut(tok, ref.to, ceiling)) return;
-            for (const lineId of ref.lineIds) if (!votedOn.has(lineId) && !skipped.includes(lineId) && !gone.includes(lineId)) gone.push(lineId);
-          });
-          for (const lineId of gone) {
-            if (items.some((existing) => existing.lineId === lineId)) notes.push(`${index.numberOf.get(lineId) ?? "An item"} was said to be continued, withdrawn, removed or pulled as the consent calendar was read out; it is left out.`);
-          }
-          items = items.filter((existing) => !gone.includes(existing.lineId));
+        const ours = traces.refs.filter((ref) => ref.at >= closedAt && ref.at < lead.from && ref.lineIds.length > 0 && ref.lineIds.every((lineId) => section.includes(lineId)));
+        // Only in a sentence of the reading itself: one in which an item is read with its title, or
+        // one of whose numbers already carries the word. A speaker who asks for an item to be pulled
+        // reads no title.
+        const reads = new Set(read.filter((heading) => heading.strength === 2 || heading.dispensed).map((heading) => tok.sentStart[heading.at]));
+        for (const heading of traces.headings) if (heading.undotted && heading.at >= closedAt && heading.at < lead.from) reads.add(tok.sentStart[heading.at]);
+        const gone: string[] = [];
+        ours.forEach((ref, k) => {
+          const ceiling = k + 1 < ours.length ? ours[k + 1].at : lead.from;
+          if (!reads.has(tok.sentStart[ref.at]) || !statedAsTakenOut(tok, ref.to, ceiling)) return;
+          for (const lineId of ref.lineIds) if (!votedOn.has(lineId) && !skipped.includes(lineId) && !gone.includes(lineId)) gone.push(lineId);
+        });
+        for (const lineId of gone) {
+          if (items.some((existing) => existing.lineId === lineId)) notes.push(`${index.numberOf.get(lineId) ?? "An item"} was said to be continued, withdrawn, removed or pulled as the consent calendar was read out; it is left out.`);
         }
+        items = items.filter((existing) => !gone.includes(existing.lineId));
         floorFrom = Math.max(floorStart, read[0].at);
       } else {
         add(section, "section", said);
@@ -1666,7 +1663,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // up, by a number that nothing marks as an item's ("item 5.5"), so it was not read as named in them.
   // It is the item the meeting took up last all the same.
   const ownHeadings =
-    on("TAKE_ONE_TAKEN_UP_IN_ITS_OWN_WORDS") && items.length === 0 && !onConsent
+    items.length === 0 && !onConsent
       ? traces.headings.filter((heading) => !heading.undotted && heading.how === "agenda-number" && heading.strength >= 1 && heading.lineIds.length > 0 && heading.at >= Math.max(closedAt, lead.from) && heading.at < lead.to)
       : [];
   const heads = ownHeadings.length > 0 ? [...window, ...ownHeadings] : window;

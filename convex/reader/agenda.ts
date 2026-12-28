@@ -4,7 +4,6 @@
 import type { AgendaLine, LinkHow } from "./types";
 import { cleanNumber } from "./noted";
 import { isNumeric, plain, sentenceEnd, type Tokens } from "./text";
-import { on } from "./switches";
 
 export type AgendaIndex = {
   lines: AgendaLine[];
@@ -294,7 +293,7 @@ export function findRefs(tok: Tokens, index: AgendaIndex, from: number, to: numb
     }
     // "…as well as 519, resolution regarding the senior companion program foster grandparent program":
     // no "item" before it, and the title of item 5.19 after it. The title says which item the digits are.
-    if (!found && /^\d{3,4}$/.test(single) && on("TAKE_ONE_UNDOTTED_WITH_ITS_TITLE")) {
+    if (!found && /^\d{3,4}$/.test(single)) {
       const number = undotted(index, single);
       const lines = number === null ? [] : (index.numbered.get(number) ?? []);
       if (number !== null && lines.length > 0 && titleFollows(tok, index, lines, i + 1)) {
