@@ -17,7 +17,7 @@ describe("what a second speech model heard, marked on the printed words", () => 
   });
 
   it("marks the one word that was heard differently and says what was heard", () => {
-    const { runs, notes, closing } = marked(WORDS, { differences: [{ at: 8, words: 1, heard: "debarment" }], apart: false });
+    const { runs, notes, closing } = marked(WORDS, { differences: [{ at: 8, words: 1, heard: "debarment", marked: true }], apart: false });
     expect(runs).toHaveLength(WORDS);
     expect(runs[8]).toEqual({ at: 8, words: 1, note: STAR, after: [] });
     expect(runs.filter((run) => run.note)).toHaveLength(1);
@@ -27,7 +27,7 @@ describe("what a second speech model heard, marked on the printed words", () => 
 
   it("prints one note for two places where the same word was heard", () => {
     // The tab that prints "department" twice where the member says "debarment".
-    const { runs, notes, closing } = marked(WORDS, { differences: [{ at: 8, words: 1, heard: "debarment" }, { at: 16, words: 1, heard: "debarment" }], apart: false });
+    const { runs, notes, closing } = marked(WORDS, { differences: [{ at: 8, words: 1, heard: "debarment", marked: true }, { at: 16, words: 1, heard: "debarment", marked: true }], apart: false });
     expect(runs.filter((run) => run.note).map((run) => [run.at, run.note])).toEqual([[8, STAR], [16, STAR]]);
     expect(notes).toEqual([STAR]);
     expect(closing).toBe("Press a marked word to hear it again.");
@@ -35,7 +35,7 @@ describe("what a second speech model heard, marked on the printed words", () => 
 
   it("numbers the notes when there are several, and sets the words of one place together", () => {
     const { runs, notes } = marked(WORDS, {
-      differences: [{ at: 2, words: 2, heard: "15 million dollars" }, { at: 8, words: 1, heard: "" }, { at: 11, words: 0, heard: "really" }, { at: 16, words: 3, heard: "" }],
+      differences: [{ at: 2, words: 2, heard: "15 million dollars", marked: true }, { at: 8, words: 1, heard: "", marked: true }, { at: 11, words: 0, heard: "really", marked: true }, { at: 16, words: 3, heard: "", marked: true }],
       apart: false,
     });
     expect(notes).toEqual([
@@ -52,7 +52,7 @@ describe("what a second speech model heard, marked on the printed words", () => 
   });
 
   it("points to the clip when there is no printed word to press", () => {
-    expect(marked(WORDS, { differences: [{ at: 11, words: 0, heard: "really" }], apart: false }).closing).toBe("The clip is the record.");
+    expect(marked(WORDS, { differences: [{ at: 11, words: 0, heard: "really", marked: true }], apart: false }).closing).toBe("The clip is the record.");
   });
 
   it("marks no word when the whole passage was heard differently, and says so once", () => {
@@ -63,10 +63,26 @@ describe("what a second speech model heard, marked on the printed words", () => 
   });
 
   it("leaves out a place that does not fit the words", () => {
-    const second = { differences: [{ at: 19, words: 3, heard: "x" }, { at: -1, words: 1, heard: "x" }, { at: 4, words: 2, heard: "y" }, { at: 5, words: 1, heard: "z" }], apart: false };
+    const second = { differences: [{ at: 19, words: 3, heard: "x", marked: true }, { at: -1, words: 1, heard: "x", marked: true }, { at: 4, words: 2, heard: "y", marked: true }, { at: 5, words: 1, heard: "z", marked: true }], apart: false };
     const { runs, notes } = marked(WORDS, second);
     expect(notes).toEqual([{ mark: "*", says: "A second speech model heard “y” here." }]);
     expect(runs.filter((run) => run.note).map((run) => run.at)).toEqual([4]);
+  });
+
+  it("does not mark a smaller difference, which is kept in the record", () => {
+    // "a" for "an", a phrase said twice, a small word the second model did not write.
+    const smaller = [{ at: 2, words: 1, heard: "a", marked: false }, { at: 11, words: 0, heard: "what these", marked: false }, { at: 15, words: 1, heard: "", marked: false }];
+    expect(marked(WORDS, { differences: smaller, apart: false })).toEqual(marked(WORDS, { differences: [], apart: false }));
+    // Beside a word of substance, only that word is marked, and its note is the only one.
+    const { runs, notes, closing } = marked(WORDS, { differences: [smaller[0], { at: 8, words: 1, heard: "debarment", marked: true }, ...smaller.slice(1)], apart: false });
+    expect(runs.filter((run) => run.note || run.after.length > 0).map((run) => run.at)).toEqual([8]);
+    expect(notes).toEqual([STAR]);
+    expect(closing).toBe("Press the word to hear it again.");
+  });
+
+  it("marks a difference that says nothing about its mark, as one kept before marks were weighed", () => {
+    const before = { differences: [{ at: 8, words: 1, heard: "debarment" }], apart: false } as unknown as Parameters<typeof marked>[1];
+    expect(marked(WORDS, before).notes).toEqual([STAR]);
   });
 
   it("says a note in passing, for someone who is read the words aloud", () => {

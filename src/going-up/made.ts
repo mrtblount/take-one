@@ -22,10 +22,13 @@ export const doing = (step: string) => DOING[step] ?? "Working on it.";
 export const hasSheet = ({ step }: Step) => step in DOING;
 
 /**
- * How the log puts the second hearing: "8 quotes, 1 with a difference", or "5 of 8 quotes, 0 with a
- * difference" while some still wait. The step's name and its words are written in convex/tabs.ts.
+ * How the log puts the second hearing: "8 quotes, 1 with a different word", or "5 of 8 quotes, 0 with
+ * a different word" while some still wait. The number is of quotes with a word of substance heard
+ * differently, which is what a tab marks. The step's name and its words are written in convex/tabs.ts.
+ * A log written before marks were weighed says "with a difference", and counted every difference.
  */
-const HEARD_AGAIN = /^(?:(\d+) of )?(\d+) quotes?, (\d+) with a difference$/;
+const HEARD_AGAIN =
+  /^(?:(\d+) of )?(\d+) quotes?, (\d+) with a (difference|different word)$/;
 const heardAgain = ({ step, detail }: Step) =>
   step === "hearing again" ? HEARD_AGAIN.exec(detail ?? "") : null;
 
@@ -91,7 +94,7 @@ function did({ step, detail }: Step, written: number | null): string | null {
 function found(step: Step): string {
   const heard = heardAgain(step);
   if (!heard) return "";
-  return `, ${Number(heard[3]) === 0 ? "none" : heard[3]} with a difference`;
+  return `, ${Number(heard[3]) === 0 ? "none" : heard[3]} with a ${heard[4]}`;
 }
 
 /** What the person at the pole has in front of them for a step, when the run has said. */
@@ -113,7 +116,7 @@ export function atHand(made: Made, i: number): string | null {
 
 /**
  * The run in a line: "Heard in 8 seconds. Read in 2. Eight flyers written in 14. 93 clips cut in 6.
- * 5 quotes heard again in 3, 1 with a difference."
+ * 5 quotes heard again in 3, 1 with a different word."
  * The word "seconds" is said once and then left out, for as long as every time that follows is in seconds.
  */
 export function howItWasMade(made: Made): string {
