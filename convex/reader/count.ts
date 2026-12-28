@@ -307,6 +307,16 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
       for (const i of open) give(i, short[0].answer, "count");
     }
   }
+  // Both sides were counted aloud ("8 ayes, 0 nos") and the answers heard meet both counts exactly. A
+  // member who was called by name and from whom nothing came back then cast neither an aye nor a no:
+  // the clerk's own count of the noes rules out a no said off the microphone, which is why the same
+  // member stays blank when only the ayes are counted. Not when a count of members abstaining, excused
+  // or absent was announced as well (that count decides, above), and not when any answer was unclear.
+  if (A !== null && N !== null && a === A && n === N && unclear.length === 0 && counts.abstain === null && counts.excused === null && counts.absent === null) {
+    evidence.forEach((e, i) => {
+      if (e.kind === "silent" && out[i].vote === null) give(i, "absent", "count");
+    });
+  }
   return out;
 }
 
