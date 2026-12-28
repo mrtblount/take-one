@@ -539,3 +539,23 @@ every file in `data/agenda/`, and two of them (Pittsburgh 12116 and Oakland 9548
 twenty-one development meetings. It printed how many file numbers each has and how many begin with a
 zero. Their transcripts and records were not opened.
 ||||||| 5008e64
+
+**2026-12-28, about 02:35 Eastern. An unclear answer is no longer taken as the missing vote while
+another member's answer went unheard.** Found when the nine opened meetings were read again by the
+deployed app, which also has two more speech models hear every roll call. Denver 12987, 0:35:01:
+"Cashman? Lewis? Nay." and the clerk announces "10 ayes" with nine heard. Read from files the nay
+stands. In the deployed reading a second model heard that nay differently, so the answer was no
+longer taken as heard, and the old rule then made it the tenth aye: exactly one aye was missing and
+exactly one answer was unclear. It was a nay. The tenth aye belonged to the member whose answer no
+model caught. The rule assumed that a member who answered unclearly must have given the missing
+vote. With only one side counted aloud that does not follow: the unclear answer may have been on
+the other side, and the missing vote may be that of a member whose answer was not heard at all. Now
+an unclear answer is given the announced side only when every member whose answer is open is needed
+to make the count; otherwise each of them is left blank. The same holds where the count is short
+even with every open answer, which means a clear answer was misheard: the unclear one is stated
+only if every possibility is needed. This changes the method after the lock, so it is written down
+here. It was prompted by a development meeting. No recording or transcript of a locked meeting has
+been read, and the locked set has still not been run. Read from files (`npx tsx eval/local.ts`, 21
+meetings) it costs one right vote and nothing else: 6,216 to 6,215 of 6,486 right, 215 to 216
+blank, 7 wrong as before (Denver 13100: "Flynn? May." is no longer taken as one of two missing
+nays). It can only turn a stated vote into a blank.

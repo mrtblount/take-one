@@ -104,8 +104,9 @@ describe("votes", () => {
     const calls = findRollCalls(words, roster);
     expect(calls).toHaveLength(3);
     const second = calls[1];
-    // "Flynn? May." is not an answer word; the 7 nays announced need it to be one.
-    expect(second.calls[0]).toMatchObject({ memberId: "flynn", answer: "no", heard: "May", settledBy: "count" });
+    // "Flynn? May." is not an answer word. The 7 nays announced are two more than were heard clearly, so an
+    // answer heard as an aye was misheard too, and with the count against the hearing "May." is not stated.
+    expect(second.calls[0]).toMatchObject({ memberId: "flynn", answer: null, heard: "May", settledBy: null });
     // Cashman is asked to repeat: one call, one answer.
     expect(second.calls.filter((entry) => entry.memberId === "kashmann")).toHaveLength(1);
     // The "No." after it has no name; in the calling order of the roll call before, only Sawyer falls there.

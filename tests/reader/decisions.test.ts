@@ -157,15 +157,19 @@ describe("declining to say", () => {
     expect(first.tally).toMatchObject({ ayes: 7, noes: 6, blank: 0 });
     for (const decision of [second, third]) {
       expect(decision).toMatchObject({ motion: "amendment", result: "failed", resultWords: "has not been amended", announcedNoes: 7 });
-      // 7 nays were announced and 6 were heard. One of the seven members heard as "Aye" voted nay; the words do not say which.
-      expect(votersOf(decision, null)).toEqual(["alvidrez", "gonzales-gutierrez", "hinds", "lewis", "mejia", "torres", "watson"]);
-      expect(votersOf(decision, "no")).toEqual(["flynn", "gilmore", "kashmann", "romero-campbell", "sandoval", "sawyer"]);
+      // 7 nays were announced and 5 were heard clearly. Flynn's answer is written "May." and seven members were
+      // heard as "Aye": at least one of those was a nay, and the words do not say which. "May." may be one of the
+      // two missing nays, or not: with the count already against what was heard, it is not stated either.
+      // (In the third roll call Flynn's "Nay." is written as such, and stands.)
+      const flynn = decision === second ? ["flynn"] : [];
+      expect(votersOf(decision, null)).toEqual(["alvidrez", ...flynn, "gonzales-gutierrez", "hinds", "lewis", "mejia", "torres", "watson"]);
+      expect(votersOf(decision, "no")).toEqual([...(decision === second ? [] : ["flynn"]), "gilmore", "kashmann", "romero-campbell", "sandoval", "sawyer"]);
       expect(votersOf(decision, "aye")).toEqual([]);
       expect(decision.checks).toEqual({ everyoneAccountedFor: true, matchesAnnouncement: false });
     }
     const torres = second.votes.find((vote) => vote.memberId === "torres");
     expect(torres?.blankReason).toMatch(/^The transcript has “Aye”, but the clerk announced 7 noes and only 6 can be accounted for, so at least one answer was misheard\. Listen at \d:\d\d:\d\d\.$/);
-    expect(second.votes.find((vote) => vote.memberId === "flynn")).toMatchObject({ vote: "no", settledBy: "count", heard: "May" });
+    expect(second.votes.find((vote) => vote.memberId === "flynn")).toMatchObject({ vote: null, settledBy: null, heard: "May" });
   });
 
   it("blanks two members when one aye is missing and either could be it", () => {
