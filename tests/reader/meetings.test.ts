@@ -805,7 +805,7 @@ describe.skipIf(!haveShortCounts)("Denver meetings in which a count was short an
 
 // Two Denver meetings of April 2026 whose block list the reader had mostly not read, and one of June
 // in which the president is called by her title.
-const longLists = ["denver-12667", "denver-12639", "denver-12691"];
+const longLists = ["denver-12667", "denver-12639", "denver-12691", "denver-12718"];
 const haveLongLists = existsSync(citiesPath) && longLists.every((key) => pathsFor(key).every((path) => existsSync(path)));
 
 describe.skipIf(!haveLongLists)("Denver meetings of April to June 2026 read after the first eight were opened, against the clerk's records", () => {
@@ -841,6 +841,21 @@ describe.skipIf(!haveLongLists)("Denver meetings of April to June 2026 read afte
     const files = block?.items.map((item) => item.fileNumber) ?? [];
     for (const file of ["26-0382", "26-0385", "26-0403", "26-0430", "26-0388", "25-1861", "25-2086", "26-0336"]) expect(files).toContain(file);
     expect(reading.rollCalls[block?.rollCall ?? 0].problems.filter((problem) => problem.includes("list of items"))).toEqual([]);
+  });
+
+  it("denver-12718: four items the clerk has in the block were never read into the motion, and the roll call says so", () => {
+    // "..., 0672, 0674, 0675, Oh my gosh, that's it." The motion is on the resolutions and on the bills
+    // on final consideration; the list as spoken stops one resolution short and reads none of the
+    // bills. The clerk has all four in the block. Nobody was heard to read their numbers, so no
+    // decision is stated on them; the note names them.
+    const { reading, score } = load("denver-12718");
+    expect(counts(score)).toEqual({ rows: 61, found: 57, resultCorrect: 57, resultWrong: 0, resultNone: 0, votes: 793, correct: 722, wrong: 0, blank: 19, votesNotFound: 52 });
+    expect(notFound(score).sort()).toEqual(["26-0590", "26-0597", "26-0633", "26-0676"]);
+    const block = blockOf(reading);
+    expect(block?.items).toHaveLength(47);
+    expect(reading.rollCalls[block?.rollCall ?? 0].problems).toContain(
+      "The part of the agenda this block covers has 4 items the list did not name as it could be read: 26-0676, 26-0597, 26-0633, 26-0590. Nothing else in the meeting names them either. No decision is stated on them, because nobody was heard to read their numbers into the motion.",
+    );
   });
 
   it("denver-12691: the president, called by her title in every roll call, may own the aye that is missing", () => {

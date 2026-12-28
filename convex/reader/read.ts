@@ -1,6 +1,5 @@
 // Reading a whole meeting: every roll call, and for each vote the decisions it made.
 
-import { on } from "./switches";
 import type { AgendaLine, Answer, Decision, DecisionsExport, Member, Reading, RollCall, Word } from "./types";
 import { indexAgenda, type AgendaIndex } from "./agenda";
 import { consentHeading } from "./consent";
@@ -103,7 +102,7 @@ export function workOn(words: Word[], roster: Member[], agenda: AgendaLine[]): M
     // note that could not be read.
     // Not when all the note says is that somebody will abstain, and the roll call itself carries it
     // (abstentionHeard).
-    const carried = linked !== null && on("TAKE_ONE_ABSTENTION_HEARD") && abstentionHeard(words, rollCall, linked.items.length);
+    const carried = linked !== null && abstentionHeard(words, rollCall, linked.items.length);
     const unread = (rollCall.unreadNotes ?? []).length > 0 && !carried;
     const refusals = linked && !unread ? partialNoteRefusals(index, words, rollCall, linked.items, linked.setAside ?? []) : [];
     const refused = unread || refusals.length > 0;

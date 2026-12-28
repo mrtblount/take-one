@@ -5,7 +5,6 @@
 // published"), a list of numbers read into the motion (a block vote), the consent calendar, and
 // last the item the meeting most recently took up. A roll call none of these reach is left unlinked.
 
-import { on } from "./switches";
 import type { AgendaLine, LinkHow, MotionKind, PutOff, RollCall, Span } from "./types";
 import { committeeSection, findHeadings, findReadings, findRefs, presentsOthers, undotted, type AgendaIndex, type Heading, type Ref } from "./agenda";
 import { countAt, resultIn } from "./announcement";
@@ -536,7 +535,7 @@ function findBlockList(
     // of its turn. It is listed, and the agenda's order is asked of the rest.
     const namedRight = (item: { lineId: string; saidAs?: string }) => {
       const agendaLine = index.byId.get(item.lineId);
-      return on("TAKE_ONE_NAMED_WITH_ITS_KIND") && item.saidAs !== undefined && agendaLine !== undefined && new RegExp(`\\b${item.saidAs}\\b`, "i").test(`${agendaLine.matterType ?? ""} ${agendaLine.title}`);
+      return item.saidAs !== undefined && agendaLine !== undefined && new RegExp(`\\b${item.saidAs}\\b`, "i").test(`${agendaLine.matterType ?? ""} ${agendaLine.title}`);
     };
     const ordered = items.map((item, i) => (namedRight(item) ? -1 : i)).filter((i) => i >= 0);
     const keptOfOrdered = inAgendaOrder(ordered.map((i) => placeOf(items[i].lineId)));
@@ -614,6 +613,13 @@ function findBlockList(
  * not 0395"); the list holds fewer than three of a part's items, or less than three quarters of what
  * the part has left once the items named elsewhere are set aside. An item named by number anywhere
  * else in the meeting, whatever is said of it there, is never one of these.
+ *
+ * A part of which the list read nothing at all is noted too, when the motion names it in its own
+ * words: "I move that resolutions be adopted and bills on final consideration be placed upon final
+ * consideration and do pass in a block for the following items", then the resolutions, "0674, 0675,
+ * Oh my gosh, that's it", and none of the bills (Denver 12718). The words of the part's heading have
+ * to stand in the sentence that announces the list, and nothing else in the meeting may name any
+ * item of the part.
  */
 function unnamedInThePart(tok: Tokens, index: AgendaIndex, refs: Ref[], listed: string[], listFrom: number, listTo: number, motionTo: number): string[] {
   for (let i = listTo; i < motionTo; i++) if (SAYS_NO.has(tok.plain[i])) return [];
@@ -624,17 +630,35 @@ function unnamedInThePart(tok: Tokens, index: AgendaIndex, refs: Ref[], listed: 
   const named = new Set<string>();
   for (const ref of refs) if (ref.at < listFrom || ref.at >= motionTo) for (const lineId of ref.lineIds) named.add(lineId);
   const inList = new Set(listed);
+  // The motion's own words, up to where it announces its list: "I move that resolutions be adopted and
+  // bills on final consideration be placed upon final consideration and do pass in a block for the
+  // following items."
+  let cue = -1;
+  for (let i = Math.max(0, listFrom - 40); i + 1 <= listFrom; i++) if (tok.plain[i] === "following" && (tok.plain[i + 1] === "items" || tok.plain[i + 1] === "item")) cue = i;
+  const motionWords = new Set(cue < 0 ? [] : tok.plain.slice(tok.sentStart[cue], cue));
+  const small = new Set(["for", "of", "the", "and", "on", "to", "a", "an"]);
+  const motionNames = (heading: AgendaLine | null) => {
+    if (heading === null) return false;
+    const headingWords = heading.title.toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length > 0 && !small.has(word));
+    return headingWords.length >= 2 && headingWords.every((word) => motionWords.has(word));
+  };
   const rest: string[] = [];
   let part: AgendaLine[] = [];
+  let heading: AgendaLine | null = null;
   const closePart = () => {
     const held = part.filter((candidate) => inList.has(candidate.id));
     const left = part.filter((candidate) => !inList.has(candidate.id) && !named.has(candidate.id));
     if (held.length >= 3 && left.length > 0 && held.length >= 3 * left.length) for (const candidate of left) rest.push(candidate.id);
+    // A part the motion names in its own words, of which the list read nothing ("0674, 0675, Oh my
+    // gosh, that's it", and the bills on final consideration were not read; Denver 12718).
+    else if (held.length === 0 && left.length > 0 && left.length === part.length && motionNames(heading)) for (const candidate of left) rest.push(candidate.id);
     part = [];
   };
   for (const candidate of index.lines) {
-    if (opensPart(candidate)) closePart();
-    else if (candidate.fileNumber) part.push(candidate);
+    if (opensPart(candidate)) {
+      closePart();
+      heading = candidate;
+    } else if (candidate.fileNumber) part.push(candidate);
   }
   closePart();
   return rest;
@@ -1537,7 +1561,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   //    nothing else ties the roll call, no item has been named by number since the roll call before
   //    it, its own words do not say what it is on, and exactly one such line's office is said in a
   //    sentence that nominates or elects.
-  if (on("TAKE_ONE_NOMINATION") && items.length === 0 && !onConsent && !saysWhatItIsOn(tok, lead.from, lead.to) && !refsBetween(floorStart, lead.to).some(namedByNumber)) {
+  if (items.length === 0 && !onConsent && !saysWhatItIsOn(tok, lead.from, lead.to) && !refsBetween(floorStart, lead.to).some(namedByNumber)) {
     const offices = index.lines
       .filter((candidate) => candidate.fileNumber && /^(nomination|election) of /i.test(candidate.title))
       .map((candidate) => ({ id: candidate.id, office: candidate.title.replace(/^(nomination|election) of /i, "").toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length > 0) }))

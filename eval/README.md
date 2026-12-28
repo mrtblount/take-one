@@ -1647,3 +1647,67 @@ consideration. Two in 12817 and one in 12761 are elections, voted with no file n
 each in 12691 and 12639 are single roll calls. The tests on made-up words are in
 `tests/reader/lists-and-leads-under-damage.test.ts` and `tests/reader/every-owner.test.ts`; the
 three meetings are pinned in `tests/reader/meetings.test.ts`.
+
+**2026-12-28, 06:25 Eastern. Three single roll calls, and the decisions of the eight that stay
+unread.** After the two block lists, eleven decisions of the eight Denver meetings of April to
+August were not found. Three are read now, each by a rule built from the one meeting that has it:
+
+| rule | the words | the meeting |
+| --- | --- | --- |
+| a number of an announced list that steps out of the agenda's order is still listed when it is said with what it is and the agenda agrees | "0601, 0563, 0564. And the proclamation, 0643. 0643." The proclamation stands before the resolutions on the agenda; out of order had meant misheard | 12691: 17 to 18 of 18 |
+| a remark before a roll call that somebody will abstain, naming nobody and no item, does not stop it when the roll call is on one item, an abstention is heard in it and the clerk's count is met exactly by the answers heard | "sorry that I'm going to have to abstain because I'm incredibly supportive of this", then "Sawyer, abstain." and "11 ayes" with eleven heard. No decision had been made from the roll call | 12639: 48 to 49 of 49 |
+| a roll call that nothing else ties is on the agenda's nomination or election when its office is named on the floor by whoever nominates, and no item has been named by number since the roll call before | "I nominate Councilmember Gonzalez Gutierrez to serve as acting president pro tem. … It has been moved and seconded. Roll call." for the line "Nomination of Acting President Pro-Tem" | 12761: 28 to 29 of 29 |
+
+Each was measured behind a switch on every unseen set, on and off: nothing moves anywhere. They
+fire in no meeting that nobody has studied, so those meetings cannot speak for or against them.
+That is where the step called room-counted stood (05:40), and it was left out. These three are in,
+and the difference is what each rests on. Room-counted filled a vote from something the words do
+not say: that nobody left the room while another came in between two counts. Each of these states
+only what words in the meeting say: a number heard in the motion with its kind; an abstention heard
+in the roll call, with the count met exactly; an office named by whoever nominates, matched to the
+agenda's line. They are still one meeting's case each, and the note of 06:10 calls four other rules
+patches for the same reason.
+
+*What each refuses,* tested on made-up words in `tests/reader/denver-single-roll-calls.test.ts`: a
+number out of the agenda's order with no kind said, or with a kind the agenda does not agree with,
+is left out as before; a remark about abstaining with no abstention heard in the roll call, or with
+a count the answers do not meet, or before a roll call on more than one item, still stops it; a
+nomination whose office is not said, or with an item named by number in between, ties nothing, and
+of two offices where one's words begin the other's ("Council President", "Council President
+Pro-Tem") the longer is taken.
+
+*On the 46 meetings that are studied,* main at `4c12908` against the three: 1,496 to 1,499 of 1,516
+decisions found, 15,159 to 15,191 votes right, 9 wrong before and after, 458 blank to 465, and the
+same 6 bills stated with no vote in the record. The other 43 meetings read the same.
+
+*Eight decisions of the eight stay not found, and were looked at:*
+
+- **The two elections of Denver 12817** (Council President at 0:14:45, President Pro-Tem at
+  0:39:22). "When called upon, please respond with the last name of the member whom you are voting
+  for." Every answer is "Romero Campbell", or "Gonzalez Gutierrez", which is also the name of a
+  member being called; several names are lost among them; and "12 ayes, 12 votes for Romero
+  Campbell" cannot place twelve ayes among thirteen members by a count. The reader does not see a
+  roll call there. Reading one would take a parser of its own for a vote that happens once a year.
+  Left unread.
+- **Four of Denver 12718's block** (26-0676 and the bills 26-0597, 26-0633, 26-0590). The motion is
+  on the resolutions and on the bills on final consideration. The list as spoken ends "0672, 0674,
+  0675, Oh my gosh, that's it": one resolution short, and with none of the bills. The clerk has all
+  four in the block. Nobody was heard to read their numbers into the motion, so no decision is
+  stated on them, as on 26-1771 in Denver 13094. The roll call's note now names all four: until
+  now it named only the resolution, because a part of the agenda of which the list read nothing was
+  not looked at. It is, when the motion names that part in its own words.
+- **Two of Denver 12667's block** (26-0463, 26-0265), written "260436" and "0625", each with two
+  digits changed places. Those numbers are on no agenda. Not stated; the roll call's notes name the
+  numbers as written and the two items of the part that the list did not name.
+
+*Blanks in the nine* (the eight and 12714), 179 in all: 97 are a name not heard while the count was
+short and more than one member could own the rest (56 of them 12714's block, which room-counted
+would fill); 20 are a member named in no roll call of her meeting, 18 of them the president of
+12691, called "Madam President" throughout; 19 are one roll call of 12780 where ten ayes were heard
+and nine announced. The president's 18 could be read if "President Sandoval", said twice in that
+meeting, were taken to say who "Madam President" is. That was not built: a member who answers her
+own name with "Madam President, aye" would then have her vote given to the president.
+
+*The two wrong votes left in the nine* are not the reader's to fix from one transcript: in 12639 at
+2:05:03 the transcript has "Flynn? Aye." where the clerk has a no, and in 12780 at 2:24:33 thirteen
+ayes are heard and announced and the clerk's record has one of the thirteen absent.
