@@ -51,10 +51,19 @@ export type PartialNote = {
   answer: Answer;
   /** The items it names, as spoken: file numbers ("2026-1123", "1123") or agenda numbers ("6.5"). */
   refs: string[];
+  /**
+   * The members whose names could be read in it. Their votes are not taken from the note, because it
+   * speaks of others too. They are kept so that a member's own statement is not printed against it.
+   */
+  named: string[];
   /** Where the transcript says so. */
   evidence: Span;
-  /** "no-name": no member's name could be read. "one-name-for-several": the answer word speaks of several members and one name was read. */
-  why: "no-name" | "one-name-for-several";
+  /**
+   * "no-name": no member's name could be read. "one-name-for-several": the words speak of several
+   * members (a plural answer noun, or a plural title) and one name was read. "name-not-read": the list
+   * of names goes on to a word the reader does not know ("from Council Members Boone and Quill").
+   */
+  why: "no-name" | "one-name-for-several" | "name-not-read";
 };
 
 /** One name called in a roll call, and what came back. */

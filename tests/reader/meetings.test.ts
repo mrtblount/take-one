@@ -56,12 +56,23 @@ describe.skipIf(!haveRehearsal)("a meeting first read in the rehearsal, against 
     expect(reading.unlinked).toEqual([2]);
     // The eight blanks are the eight members on 27-0201 (item 6.33).
     expect(counts(score)).toEqual({ rows: 40, found: 40, resultCorrect: 40, resultWrong: 0, resultNone: 0, votes: 320, correct: 312, wrong: 0, blank: 8, votesNotFound: 0 });
-    expect(reading.rollCalls[5].partialNotes).toMatchObject([{ answer: "no", refs: ["6.33"], why: "one-name-for-several" }]);
+    // Item 6.33 is noted twice, and neither note settles whose the noes are. In the motion: "noting nos
+    // on item 6.33 from Council Member Ramachandran", more than one no and one name. After the roll call:
+    // "Noting Council Member 5's no on item 6.33 as well", where "5" is what the speech model made of a name.
+    expect(reading.rollCalls[5].partialNotes).toMatchObject([
+      { answer: "no", refs: ["6.33"], why: "one-name-for-several", named: ["ramachandran"] },
+      { answer: "no", refs: ["6.33"], why: "no-name", named: [] },
+    ]);
+    expect(reading.rollCalls[5].partialNotes?.[1].evidence.from).toBeGreaterThanOrEqual(reading.rollCalls[5].span.to);
     const on = (fileNumber: string) => reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === fileNumber));
-    // Item 6.33: "noting nos on item 6.33 from Council Member Ramachandran". More than one no, one name.
     const towing = on("27-0201");
     expect(towing).toMatchObject({ kind: "decision", result: "passed", resultWords: "passing", tally: { ayes: 0, noes: 0, abstain: 0, excused: 0, absent: 0, blank: 8 } });
-    expect(towing?.votes.every((vote) => vote.vote === null && (vote.blankReason ?? "").includes("“nos on item 6.33 from Council Member Ramachandran”"))).toBe(true);
+    for (const vote of towing?.votes ?? []) {
+      expect(vote.vote).toBeNull();
+      expect(vote.blankReason).toBe(
+        "More than one vote of “no” was noted on this item and one name could be read, so it is not known whose they are: “nos on item 6.33 from Council Member Ramachandran”. A vote of “no” was noted on this item with no name that could be read: “Council Member 5's no on item 6.33 as well”. Listen at 2:41:28.",
+      );
+    }
     // Item 6.34: the note that could be read, "no on item 6.34 from Council Members Fife and Wong".
     const axon = on("27-0235");
     expect(axon?.result).toBe("passed");

@@ -424,9 +424,10 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     const next = resultIn(tok, stop, Math.min(sentenceEnd(tok, stop), tok.words.length));
     return next !== null && next.words.includes(" ");
   };
+  // A number inside a vote noted after the roll call says how someone voted, here too.
   const announcedRefs =
     announcement && announcement.byRef.length === 0
-      ? refsBetween(announcement.span.from, announcement.span.to).filter((ref) => ref.lineIds.length > 0 && subjectOfResult(ref) && (ref.kind === "file" ? ref.whole || ref.cued || docWordBefore(tok, ref.at) : ref.cued))
+      ? refsBetween(announcement.span.from, announcement.span.to).filter((ref) => ref.lineIds.length > 0 && !inside(ref, notedSpans) && subjectOfResult(ref) && (ref.kind === "file" ? ref.whole || ref.cued || docWordBefore(tok, ref.at) : ref.cued))
       : [];
   if (leadRefs.length > 0 || announcedRefs.length > 0) {
     const leadLines = new Set(leadRefs.flatMap((ref) => ref.lineIds));

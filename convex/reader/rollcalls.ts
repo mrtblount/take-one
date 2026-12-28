@@ -10,7 +10,7 @@ import { countAt, readAnnouncement, resultIn, type ReadAnnouncement } from "./an
 import { acceptable, blankCall, isAnswerSentence, parseCalls, tryCall, type ParsedCall } from "./calls";
 import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import { nameIndex, type NameIndex } from "./names";
-import { readNotes } from "./noted";
+import { readNotes, type NotesRead } from "./noted";
 import { clock, fingerprint, plain, sentenceEnd, spanOf, startsSentence, textOf, tokenize, type Tokens } from "./text";
 
 /** A name followed at once by an answer, where the spelling alone identifies the member. */
@@ -20,6 +20,8 @@ type Pair = { nameAt: number; answerAt: number; memberId: string };
 const MAX_GAP = 45;
 /** A roll call needs at least this many clear name-and-answer pairs, for this many different members. */
 const MIN_PAIRS = 3;
+/** When nothing was announced, how far past the last answer a note on the roll call may still be said: as far as a bare result is looked for. */
+const UNANNOUNCED = 30;
 
 const STATED_WORDS = new Set(["excused", "absent", "present", "recused"]);
 
@@ -625,9 +627,33 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
 
     const firstName = draft.calls.length > 0 ? draft.calls[0].nameFrom : draft.start;
     const leadFrom = Math.min(draft.leadFrom, draft.start);
-    const { noted, partial, unread }: ReturnType<typeof readNotes> = kind === "vote" ? readNotes(tok, names, leadFrom, draft.start) : { noted: [], partial: [], unread: [] };
+    const { noted, partial, unread }: NotesRead = kind === "vote" ? readNotes(tok, names, leadFrom, draft.start) : { noted: [], partial: [], unread: [] };
     for (const span of unread) problems.push(`The motion notes a vote in words that could not be read: “${textOf(words, span.from, span.to)}”.`);
-    for (const note of partial) problems.push(`The motion notes a vote on ${note.refs.join(", ")} in words that do not settle whose it is: “${textOf(words, note.evidence.from, note.evidence.to)}”.`);
+    for (const note of partial) problems.push(`The motion notes a vote on ${note.refs.join(", ")} in words that do not settle whose it is: “${textOf(words, note.evidence.from, note.evidence.to).replace(/[.,;:?!]+$/, "")}”.`);
+    // A vote is sometimes noted after the roll call: "Noting Council Member Fife's no on item 6.33 as
+    // well." The words from the last answer to the end of the announcement are read by the same rules.
+    if (kind === "vote" && draft.end < words.length) {
+      const nextLead = d + 1 < drafts.length ? Math.min(drafts[d + 1].leadFrom, drafts[d + 1].start) : words.length;
+      // The announcement as read stops after the count when its sentence runs on ("…6 ayes, noting
+      // Council Member Fife's no on item 6.33"); the rest of that sentence is read for notes too.
+      let announcedTo = draft.ann ? Math.max(draft.end, draft.ann.announcement.span.to) : sentenceEnd(tok, Math.min(words.length - 1, draft.end + UNANNOUNCED - 1));
+      if (draft.ann && announcedTo < words.length && announcedTo > 0 && !tok.end[announcedTo - 1]) announcedTo = sentenceEnd(tok, announcedTo);
+      const afterTo = Math.min(nextLead, Math.max(draft.end, announcedTo));
+      if (afterTo > draft.end) {
+        const answers = new Map<string, Answer>();
+        for (const call of draft.calls) if (call.memberId !== null && call.answer !== null) answers.set(call.memberId, call.answer);
+        const late = readNotes(tok, names, draft.end, afterTo, { answers });
+        for (const exception of late.noted) noted.push(exception);
+        for (const note of late.partial) {
+          partial.push(note);
+          problems.push(`After the roll call a vote on ${note.refs.join(", ")} is noted in words that do not settle whose it is: “${textOf(words, note.evidence.from, note.evidence.to).replace(/[.,;:?!]+$/, "")}”.`);
+        }
+        for (const span of late.unread) {
+          unread.push(span);
+          problems.push(`After the roll call a vote is noted in words that could not be read: “${textOf(words, span.from, span.to)}”.`);
+        }
+      }
+    }
     if (kind === "vote") {
       for (const stray of draft.strays) {
         unread.push(spanOf(words, stray.from, stray.to));

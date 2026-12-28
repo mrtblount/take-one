@@ -13,7 +13,8 @@
 // change to it: the same files go in both times, so any difference in the table is the change.
 //
 // Only development meetings are read. The locked meetings (eval/README.md) are not listed here, and
-// their records are in a folder this script never opens.
+// their records are in a folder this script never opens. Nor are the nine meetings kept aside (the
+// `held` set in eval/run.ts): they are scored and never studied, so they are not for comparing changes.
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

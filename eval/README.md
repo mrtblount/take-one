@@ -246,3 +246,29 @@ the transcript has "Mr. Coghill? Aye." at 2:45:43 and the clerk has him out of t
 vote. Nothing in the words says which is right, and nobody has listened yet. The two rows still not
 found are Oakland 9622's scheduling motion, which is not on the public agenda, and the Pittsburgh
 bill whose roll call has no names.
+
+**2026-12-28, about 01:30 Eastern. A vote noted after the roll call, and a list of names that was
+not read whole.** Three more changes to how the reader takes a vote that a clerk notes for a
+member, all prompted by one development meeting (Oakland 9632). First: after that meeting's
+consent roll call the clerk says "Noting Council Member 5's no on item 6.33 as well" ("5" is what
+the speech model made of a name). The reader looked for notes only in the motion, before the first
+name is called, so it never saw this one. The words from the last answer to the end of the
+announcement are now read by the same rules. A complete note there is applied like one in the
+motion and adds to it; one that names its item and not its member leaves that item blank for
+everyone; words that note a vote on nothing the reader can make out stop the whole roll call; and a
+note that gives a member another vote than was already stated for them leaves that member blank on
+that item. Second: a list of names is no longer read as the names the reader happens to know. "A no
+on item 4.3 from Council Members Boone and Quill", where Quill is not on the roster or is how the
+speech model wrote a name, was read as Boone alone, and the other member's tab on that item then
+showed whatever they answered to the roll call. A plural title with one name, or a list that goes
+on to a word the reader does not know, now leaves the item blank for everyone. Third: a fault in
+the change of 00:30 noted above was found and closed. In "a no on item 4.3 from Council Member A
+and Council Member B's noes on item 4.4", B was read into the list before it and given a no on 4.3.
+Before that change such a roll call was refused whole, so the misreading could not be printed; for
+the hour after it, it could. No development meeting has those words. This changes the method after
+the lock, so it is written down here. It was prompted by a development meeting. No recording or
+transcript of a locked meeting has been read, and the locked set has still not been run. The nine
+meetings set aside were not opened. All twelve development meetings were read from files before and
+after, on top of the changes in the note above (`npx tsx eval/local.ts`): every figure is the same
+before and after, and eleven of the twelve read the same byte for byte. On Oakland 9632 item 6.33
+stays blank for everyone, now with both notes given as the reason.
