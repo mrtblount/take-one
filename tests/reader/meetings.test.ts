@@ -684,6 +684,37 @@ describe.skipIf(!haveContinuedTwo)("a meeting that continued two consent items b
   });
 });
 
+// One of six Oakland meetings of 2025 and 2026 fetched on 2026-12-28. It was to stay unseen, and was
+// opened because its totals alone showed eighteen of twenty decisions not found.
+const haveBrokenMotion = existsSync(citiesPath) && pathsFor("oakland-9357").every((path) => existsSync(path));
+
+describe.skipIf(!haveBrokenMotion)("a meeting whose consent calendar was lost to a motion the clerk broke off", () => {
+  it("oakland-9357: the calendar is known by its result, “Consent calendar passes with a vote of 7 ayes, 1 no”", () => {
+    const { reading, score } = load("oakland-9357");
+    // "So on the consent calendar moved by Councilmember— I forgot her. Too many pages. Councilmember
+    // Fife, seconded by Councilmember Brown, noting Councilmember Gallo's no on item 5.5, Councilmember
+    // Fife's no on item 5.7, And the amendment read for item 5.15." The words taken as the roll call's
+    // own begin at "Councilmember Fife, seconded by", so nothing in them named the calendar, and the
+    // roll call was tied to item 5.15 alone: 2 of 20 rows found.
+    expect(reading.rollCalls[2].leadText.startsWith("Councilmember Fife, seconded by Councilmember Brown")).toBe(true);
+    expect(reading.rollCalls[2].announcement?.text).toBe("Consent calendar passes with a vote of 7 ayes, 1 no, Gallo.");
+    const calendar = reading.decisions.filter((decision) => decision.rollCall === 2);
+    expect(calendar.flatMap((decision) => decision.items)).toHaveLength(18);
+    expect(calendar.every((decision) => decision.motion === "passage" && decision.result === "passed")).toBe(true);
+    // Gallo answers "No" to the calendar and the clerk records his no on every item of it. Fife's no
+    // is on item 5.7 alone. Houston's answer is not in the words; the count of seven ayes settles him.
+    for (const decision of calendar) {
+      const noes = decision.votes.filter((entry) => entry.vote === "no").map((entry) => entry.memberId);
+      expect(noes).toEqual(decision.items.some((item) => item.fileNumber === "25-0579") ? ["fife", "gallo"] : ["gallo"]);
+      expect(decision.votes.find((entry) => entry.memberId === "houston")).toMatchObject({ vote: "aye", settledBy: "count" });
+    }
+    expect(counts(score)).toEqual({ rows: 20, found: 19, resultCorrect: 19, resultWrong: 0, resultNone: 0, votes: 160, correct: 152, wrong: 0, blank: 0, votesNotFound: 8 });
+    // "Item 5.18— I'm sorry, 5.8, An ordinance amending …": the number the clerk put right was not
+    // read as the item's, and this is the row still missing.
+    expect(score.rowScores.filter((row) => row.decision === null).map((row) => row.row.fileNumber)).toEqual(["25-0712"]);
+  });
+});
+
 // Two of the nine meetings set aside in the rehearsal and opened on 2026-12-28. What they showed is set
 // out in eval/README.md under that date; the rules are tested on made-up words in
 // pittsburgh-round-two.test.ts.

@@ -12,6 +12,7 @@ import { isTitle, similarity, STRONG } from "./names";
 import { adoptsTheCalendar, announcesTheCalendar, consentHeading, isUrgencyFinding, readConsentMotion, statedAsTakenOut, supplementalLines, takenOutBefore, takesFromTheCalendar, urgencyNamesItems, type ConsentMotion } from "./consent";
 import { cleanNumber, readItemList } from "./noted";
 import { isNumeric, plain, sentenceEnd, smallNumber, spanOf, startsSentence, textOf, type Tokens } from "./text";
+import { on } from "./switches";
 
 export type LinkedItem = { lineId: string; fileNumber: string | null; how: LinkHow; evidence: Span };
 
@@ -1325,7 +1326,15 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // ("Item 6 was approved as amended with 8 ayes") is the vote on its items, whatever else was said
   // while the motion was stated ("…An urgency finding was stated on the record.").
   const consent = consentHeading(index);
-  const announcedAsCalendar = announcement !== null && announcement.result !== null && announcesTheCalendar(announcement.text, consent.number);
+  // What in the roll call's own words, or in its result, adopts the calendar (consent.ts).
+  const adopts = consent.section.length > 0 ? adoptsTheCalendar(rollCall.leadText, announcement ? announcement.text : "", announcement !== null && announcement.result !== null, consent.number) : null;
+  // "So on the consent calendar moved by Councilmember— I forgot her. Too many pages. Councilmember
+  // Fife, seconded by Councilmember Brown, noting … Consent calendar passes with a vote of 7 ayes, 1
+  // no." The clerk broke off her motion, and the words taken as the roll call's own begin after
+  // "consent calendar". The result says the calendar passed: that is the calendar's vote as much as
+  // one announced by its place on the agenda.
+  const announcedByName = adopts === "announced" && on("TAKE_ONE_CALENDAR_BY_ITS_RESULT");
+  const announcedAsCalendar = announcement !== null && announcement.result !== null && (announcesTheCalendar(announcement.text, consent.number) || announcedByName);
   // A roll call is on the consent calendar when its words name the calendar, or announce it as passed
   // by its place on the agenda. Naming it is not always voting on it: "For item 5.21 to be withdrawn
   // from the consent calendar, moved by …" is a vote about one item. So the motion is refused as the
@@ -1336,7 +1345,6 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   //
   // Requiring those adopting words of every calendar vote was tried and taken out again: on meetings
   // nobody had studied it refused a real calendar (eval/README.md, 2026-12-28).
-  const adopts = consent.section.length > 0 ? adoptsTheCalendar(rollCall.leadText, announcement ? announcement.text : "", announcement !== null && announcement.result !== null, consent.number) : null;
   const namesTheCalendar = /\bconsent (calendar|agenda)\b/i.test(rollCall.leadText) || announcedAsCalendar;
   let onConsent = namesTheCalendar;
   if (onConsent && consent.section.length > 0 && adopts !== "moved" && adopts !== "announced" && (takesFromTheCalendar(rollCall.leadText) || aboutTheMeeting(rollCall.leadText))) onConsent = false;
