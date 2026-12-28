@@ -30,15 +30,15 @@
   },
   {
    "city": "Oakland",
-   "meetings": 12,
-   "decisions": 417,
-   "found": 344,
-   "votes": 3336,
-   "right": 2708,
-   "wrong": 7,
-   "blank": 37,
-   "missed": 584,
-   "stated": 347,
+   "meetings": 13,
+   "decisions": 467,
+   "found": 393,
+   "votes": 3736,
+   "right": 2877,
+   "wrong": 52,
+   "blank": 215,
+   "missed": 592,
+   "stated": 396,
    "statedNotRecorded": 3
   }
  ],
@@ -739,6 +739,26 @@
    "statedNotRecordedFiles": [
     "27-0179"
    ]
+  },
+  {
+   "meetingKey": "oakland-9376",
+   "city": "Oakland",
+   "rows": 50,
+   "found": 49,
+   "resultRows": 50,
+   "resultCorrect": 49,
+   "resultWrong": 0,
+   "resultNone": 0,
+   "resultNotFound": 1,
+   "votes": 400,
+   "correct": 169,
+   "wrong": 45,
+   "blank": 178,
+   "votesNotFound": 8,
+   "extraDecisions": [],
+   "stated": 49,
+   "statedNotRecorded": 0,
+   "statedNotRecordedFiles": []
   }
  ]
 }

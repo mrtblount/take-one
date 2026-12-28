@@ -632,7 +632,6 @@ cut at the committee report, written in the first round, did not recognise the c
 development meetings it is 2 of 641. So Pittsburgh's 82 of 86 is true of the clerk's rows and hides
 sixty bills that a flyer would have called passed. The scorer is being changed to count these in
 every table.
-
 **2026-12-28, about 03:35 Eastern. Pittsburgh, third round: the locked four opened. Sixty bills the
 score did not see, a count for them, four rows, and what the blanks are.** Pittsburgh was the council
 that held in the locked run: 82 of 86 rows found, no wrong vote. Opened, its four meetings (12160,
@@ -743,3 +742,25 @@ On 12183 two members say "I'd like to register aye votes on the remaining bills"
 last roll call has no count ("President, nannies." is all that is left of the president's answer and
 the count): 8 of that meeting's 12 blanks are theirs, and the words name only one of the two. And the
 bill of 12124 would take four rules of its own.
+
+Added when this was merged with the note below: Oakland 9376 became a thirty-fourth development
+meeting at 03:45, after the figures above were taken. It is read the same before and after these
+changes, its 45 wrong votes included. With it the thirty-four stand at 934 of 1,098 rows found before
+and 953 after, 8,737 of 10,881 member votes right before and 8,887 after, 57 wrong before and after,
+482 blank before and 488 after, and 63 bills stated with no vote in the record before and 3 after.
+
+**2026-12-28, 03:45 Eastern. A fresh set showed 45 wrong votes in one meeting, and that meeting is
+opened.** Eight Oakland meetings of late 2025, whose members are today's, were fetched after the
+locked run to be scored and never studied. Read from files by the reader of the locked run, their
+total was 218 of 304 decisions found and 48 wrong votes, far more than anywhere else. Counted by
+member and by meeting without reading any of them: 45 of the 48 are in one meeting (9376, 15 July
+2025), and 44 of those are one member recorded "aye" where the reader says "no". That is too
+serious to leave unread, so 9376 is opened and is a development meeting from here; the other seven
+stay unstudied. The cause: at 0:11:18 the council votes on a motion "for item 5.21 to be withdrawn
+from the consent calendar", 5 ayes, 2 noes, 1 excused. The second round's rule ties a motion that
+speaks of the consent calendar to the agenda's whole consent section, so the reader took this roll
+call for the vote on the calendar and gave its two noes to 49 items. The rule that carried to the
+unseen sets is the same rule that does this. It is being changed so that a roll call decides the
+calendar only when its motion is to adopt it. The reader with this fault has been on the live site
+since 03:07; no meeting there was read by it but Denver's of 30 November, which has no consent
+calendar.
