@@ -8,7 +8,7 @@
 // The council, its members, its agenda and every sentence here are made up.
 
 import { describe, expect, it } from "vitest";
-import { readMeeting } from "../../convex/reader/index";
+import { outcomeWord, readMeeting } from "../../convex/reader/index";
 import type { AgendaLine, Reading } from "../../convex/reader/index";
 import { filesOf, votersOf } from "./helpers";
 import { allAye, everyone, roster, say } from "./made-up";
@@ -88,12 +88,13 @@ describe("a motion to approve the consent calendar", () => {
 describe("the item numbers a consent motion names", () => {
   const vote = (motion: string) => later(`${publicComment} ${motionBy} ${motion} ${allAye} ${passes}`);
 
-  it("take an item out when it is continued, removed or moved off the calendar", () => {
+  it("take an item out when it is removed, withdrawn or moved off the calendar, and state nothing about it", () => {
     const motions = [
-      "to approve the consent calendar, which also includes continuing item 4.3 to the next council meeting.",
-      "to approve the consent calendar, which also includes continuing item 4. 3 to the next council meeting.",
       "to approve the consent calendar, noting that item 4.5— 4.3 was removed from the consent calendar and moved to non-consent.",
       "to approve the consent calendar, with item 4.3 withdrawn.",
+      // Said of the item afterwards, these words report that it is out. They do not say this motion continues it.
+      "to approve the consent calendar, noting that item 4.3 was continued to the next council meeting.",
+      "to approve the consent calendar, as well as item 4.3, which will be withdrawn and rescheduled to the next agenda.",
     ];
     for (const motion of motions) {
       const reading = vote(motion);
@@ -101,6 +102,43 @@ describe("the item numbers a consent motion names", () => {
       expect(files(reading), motion).toEqual([without("41-0303")]);
       expect(reading.rollCalls[0].problems.some((problem) => problem.startsWith("The motion takes 4.3 out of the consent calendar")), motion).toBe(true);
     }
+  });
+
+  it("state an item the motion itself continues as continued by this vote, and never as passed", () => {
+    const motions = ["to approve the consent calendar, which also includes continuing item 4.3 to the next council meeting.", "to approve the consent calendar, which also includes continuing item 4. 3 to the next council meeting."];
+    for (const motion of motions) {
+      const reading = vote(motion);
+      expect(reading.unlinked, motion).toEqual([]);
+      expect(files(reading), motion).toEqual([without("41-0303"), ["41-0303"]]);
+      const [adopted, continued] = reading.decisions;
+      expect(adopted, motion).toMatchObject({ motion: "passage", result: "passed" });
+      expect(adopted.putOff, motion).toBeUndefined();
+      // The same roll call and the same answers, as a step on the way for that item.
+      expect(continued, motion).toMatchObject({ kind: "decision", motion: "procedural", putOff: "continued", result: "passed", rollCall: adopted.rollCall });
+      expect(outcomeWord(continued), motion).toBe("continued");
+      expect(votersOf(continued, "aye"), motion).toEqual(everyone);
+      expect(reading.rollCalls[0].problems.some((problem) => problem.startsWith("The motion puts 4.3 off to another day (“continuing”)")), motion).toBe(true);
+    }
+  });
+
+  it("read the list after the verb: “continuing item 4.3, 4.4, and 4.5, and the amendment to item 4.9”", () => {
+    const reading = vote("to approve the consent calendar, which includes continuing item 4.3, 4.4, and 4.5, and the amendment to item 4.9.");
+    expect(files(reading)).toEqual([without("41-0303", "41-0304", "41-0305"), ["41-0303", "41-0304", "41-0305"]]);
+    expect(reading.decisions[1]).toMatchObject({ kind: "together", motion: "procedural", putOff: "continued", result: "passed" });
+    // Item 4.9 is adopted as amended, with the calendar.
+    expect(files(reading)[0]).toContain("41-0309");
+    // A number of that list that is said to be amended is not read as continued: the words do not say which.
+    const amended = vote("to approve the consent calendar, which includes continuing item 4.3 and 4.4 as amended.");
+    expect(amended.decisions.filter((decision) => decision.putOff).flatMap((decision) => decision.items.map((item) => item.fileNumber))).toEqual(["41-0303"]);
+  });
+
+  it("give a member who is blank on the calendar no vote on the continuance either", () => {
+    // A vote is noted for Castro on something that was not read: nothing is stated for Castro from this roll call.
+    const reading = vote("to approve the consent calendar, which also includes continuing item 4.3 to the next council meeting, noting Councilmember Castro's abstention.");
+    const continued = reading.decisions.find((decision) => decision.putOff === "continued");
+    expect(continued?.items.map((item) => item.fileNumber)).toEqual(["41-0303"]);
+    expect(votersOf(continued!, null)).toEqual(["castro"]);
+    expect(votersOf(continued!, "aye")).toEqual(everyone.filter((id) => id !== "castro"));
   });
 
   it("leave an item in when it is adopted as amended", () => {
@@ -112,7 +150,8 @@ describe("the item numbers a consent motion names", () => {
 
   it("read both in one motion", () => {
     const reading = vote("to approve the consent calendar, which also includes continuing item 4.3 to the next council meeting of June 2nd, and with item 4.6 as amended.");
-    expect(files(reading)).toEqual([without("41-0303")]);
+    expect(files(reading)).toEqual([without("41-0303"), ["41-0303"]]);
+    expect(reading.decisions[1]).toMatchObject({ motion: "procedural", putOff: "continued" });
   });
 
   it("leave out the one item when the words about it were not read, and decide the rest", () => {
@@ -144,7 +183,8 @@ describe("the item numbers a consent motion names", () => {
     expect(files(amended)).toEqual([calendar]);
     // Taken out, the same run leaves the items outside it.
     const continued = vote("to approve the consent calendar, which also includes continuing items 4.12 through 4.2 to the next council meeting.");
-    expect(files(continued)).toEqual([without(...calendar.slice(1, 12))]);
+    expect(files(continued)).toEqual([without(...calendar.slice(1, 12)), calendar.slice(1, 12)]);
+    expect(continued.decisions[1]).toMatchObject({ kind: "together", motion: "procedural", putOff: "continued" });
   });
 });
 

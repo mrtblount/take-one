@@ -19,6 +19,12 @@ export type Link = {
   motion: MotionKind;
   /** Set when the motion's own words put the item off to another day ("to continue this item to …"). */
   putOff?: PutOff;
+  /**
+   * Lines a motion on the consent calendar itself puts off to another day ("which includes continuing
+   * item 6.5"), by the word for what it does. They are not among `items`: the roll call adopts those,
+   * and is stated on these as a vote that continued them.
+   */
+  alsoPutsOff?: { word: PutOff; items: LinkedItem[] }[];
   motionText: string;
   items: LinkedItem[];
   /** Where this item reached the floor: the start of the debate that ends at the roll call. */
@@ -1363,9 +1369,26 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // item 6.12", "continuing item 6.5"): a vote noted on one of those contradicts the motion, so a
   // number was misheard somewhere, and nothing shows where.
   const stated = new Set(items.map((existing) => existing.lineId));
+  // The lines the consent motion itself continues to another day: the roll call is the vote on that too.
+  const alsoPutsOff: { word: PutOff; items: LinkedItem[] }[] = [];
+  if (consentMotion && motion === "passage") {
+    for (const one of consentMotion.putOff) {
+      const fileNumber = line(one.lineId)?.fileNumber;
+      if (!fileNumber || stated.has(one.lineId) || state.decided.has(one.lineId)) continue;
+      let group = alsoPutsOff.find((other) => other.word === one.word);
+      if (!group) {
+        group = { word: one.word, items: [] };
+        alsoPutsOff.push(group);
+      }
+      group.items.push({ lineId: one.lineId, fileNumber, how: "agenda-number", evidence: one.evidence });
+      // What somebody said earlier about this item is overtaken by the motion's own words.
+      const number = index.numberOf.get(one.lineId);
+      for (let k = notes.length - 1; k >= 0; k--) if (number !== undefined && notes[k].startsWith(`${number} was said to be continued`)) notes.splice(k, 1);
+    }
+  }
   const takenOutByTheMotion = new Set([...out.lineIds, ...(consentMotion ? consentMotion.takenOut : [])]);
   const setAside = section.filter((lineId) => !stated.has(lineId) && !state.decided.has(lineId) && !takenOutByTheMotion.has(lineId));
-  return { motion, ...(putOff ? { putOff } : {}), motionText, items, floorFrom, notes, ...(setAside.length > 0 ? { setAside } : {}) };
+  return { motion, ...(putOff ? { putOff } : {}), ...(alsoPutsOff.length > 0 ? { alsoPutsOff } : {}), motionText, items, floorFrom, notes, ...(setAside.length > 0 ? { setAside } : {}) };
 }
 
 /** Record a link so later roll calls know what has been decided and what was on the floor. */

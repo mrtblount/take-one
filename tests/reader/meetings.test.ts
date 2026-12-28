@@ -344,13 +344,19 @@ describe.skipIf(!haveOpened)("four Oakland meetings opened after they were score
     expect(counts(score)).toEqual({ rows: 39, found: 39, resultCorrect: 39, resultWrong: 0, resultNone: 0, votes: 312, correct: 312, wrong: 0, blank: 0, votesNotFound: 0 });
   });
 
-  it("oakland-9538: an item the consent motion continues is left out, and the rest of the calendar is decided", () => {
+  it("oakland-9538: an item the consent motion continues is stated as continued by that vote, and the rest of the calendar is decided", () => {
     const { reading, score } = load("oakland-9538");
     expect(reading.rollCalls).toHaveLength(5);
     expect(reading.unlinked).toEqual([]);
-    expect(counts(score)).toEqual({ rows: 36, found: 35, resultCorrect: 35, resultWrong: 0, resultNone: 0, votes: 288, correct: 280, wrong: 0, blank: 0, votesNotFound: 8 });
-    // "…to approve the consent calendar, which also includes continuing item 6. 5 to the next council meeting".
-    expect(notFound(score)).toEqual(["26-0535"]);
+    expect(counts(score)).toEqual({ rows: 36, found: 36, resultCorrect: 36, resultWrong: 0, resultNone: 0, votes: 288, correct: 288, wrong: 0, blank: 0, votesNotFound: 0 });
+    // "…to approve the consent calendar, which also includes continuing item 6. 5 to the next council
+    // meeting of June 2nd". The clerk's row for it says "Continued", with the calendar's votes.
+    expect(notFound(score)).toEqual([]);
+    const continued = reading.decisions.filter((decision) => decision.putOff !== undefined);
+    expect(continued.map((decision) => [decision.rollCall, decision.motion, decision.putOff, decision.result, decision.items.map((item) => item.fileNumber)])).toEqual([[4, "procedural", "continued", "passed", ["26-0535"]]]);
+    // It is not among the items the calendar adopts.
+    const calendar = reading.decisions.find((decision) => decision.items.length > 10);
+    expect(calendar?.items.map((item) => item.fileNumber)).not.toContain("26-0535");
   });
 });
 
@@ -421,13 +427,17 @@ describe.skipIf(!haveLockedOakland)("Oakland's four meetings of the locked test,
     expect(reading.rollCalls).toHaveLength(10);
     // An urgency finding whose words name no item, after a report with no late item in it.
     expect(reading.unlinked).toEqual([8]);
-    expect(counts(score)).toEqual({ rows: 40, found: 37, resultCorrect: 37, resultWrong: 0, resultNone: 0, votes: 320, correct: 294, wrong: 0, blank: 2, votesNotFound: 24 });
+    expect(counts(score)).toEqual({ rows: 40, found: 40, resultCorrect: 40, resultWrong: 0, resultNone: 0, votes: 320, correct: 318, wrong: 0, blank: 2, votesNotFound: 0 });
     // "Continue items 6.5 and 6.6 to the next council meeting … Skipping to item 5.2": the roll call
     // that follows is on 5.2 alone. Tied to 6.5 and 6.6 as well, it made four wrong votes.
     expect(reading.decisions.filter((decision) => decision.rollCall === 1).map((decision) => decision.items.map((item) => item.fileNumber))).toEqual([["27-0129", "27-0130"]]);
-    // The consent motion "includes continuing item 6.5, 6.6, and 6.7". The clerk records the roll
-    // call's votes on those three rows as "Continued"; the reader states nothing about them.
-    expect(notFound(score).sort()).toEqual(["27-0037", "27-0041", "27-0049"]);
+    // The consent motion "includes continuing item 6.5, 6.6, and 6.7, and the amendment to item 6.21".
+    // The clerk records the roll call's votes on those three rows as "Continued", and so does the
+    // reader now: one decision on the three, a step on the way, with the calendar's votes.
+    expect(notFound(score)).toEqual([]);
+    const continued = reading.decisions.filter((decision) => decision.putOff !== undefined);
+    expect(continued.map((decision) => [decision.rollCall, decision.kind, decision.motion, decision.putOff, decision.result, decision.items.map((item) => item.fileNumber)])).toEqual([[9, "together", "procedural", "continued", "passed", ["27-0037", "27-0041", "27-0049"]]]);
+    expect(continued[0].tally).toMatchObject({ ayes: 6, noes: 0, blank: 0 });
     // "Council Member Fife? I would like to register a no vote on item 6.26 due to the waivers …
     // Otherwise, aye." The roll call runs from Brown to the chair, through her statement.
     const calls = reading.rollCalls[9].calls.map((call) => call.memberId);

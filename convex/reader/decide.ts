@@ -11,7 +11,7 @@
 // differs from their answer and it is not known whose. When no result was announced either, there is
 // nothing to state about the item and it gets no decision.
 
-import type { Answer, Decision, Exception, MemberVote, PartialNote, RollCall, Span, Word } from "./types";
+import type { Answer, Decision, Exception, MemberVote, PartialNote, PutOff, RollCall, Span, Word } from "./types";
 import { spokenSuffixLines, undotted, withoutLeadingZeros, type AgendaIndex } from "./agenda";
 import { settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import type { Link, LinkedItem } from "./link";
@@ -259,7 +259,7 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
 
   const excepted = units.filter((unit) => byUnit.has(unit.key) || doubted.has(unit.key));
   const rest = units.filter((unit) => !byUnit.has(unit.key) && !doubted.has(unit.key));
-  type Group = { items: LinkedItem[]; overrides: Exception[]; counts: Counts | null; isRest: boolean; doubt: PartialNote[] | null; contested: Map<string, [Exception, Exception]> };
+  type Group = { items: LinkedItem[]; overrides: Exception[]; counts: Counts | null; isRest: boolean; doubt: PartialNote[] | null; contested: Map<string, [Exception, Exception]>; putOff?: PutOff };
   const groups: Group[] = [];
   for (const unit of excepted) {
     const doubt = doubted.get(unit.key) ?? null;
@@ -285,6 +285,12 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
       if (first !== null && each.every((own) => own !== null && own.ayes === first.ayes && own.noes === first.noes)) counts = first;
     }
     groups.push({ items: rest.flatMap((unit) => unit.items), overrides: [], counts, isRest: true, doubt: null, contested: new Map<string, [Exception, Exception]>() });
+  }
+  // The items the motion itself puts off to another day ("which includes continuing item 6.5"). The
+  // roll call is the vote on that as well: every member's vote on it is their answer, with the count
+  // announced for the motion. It is a step on the way for those items, stated as what it does.
+  for (const also of link.alsoPutsOff ?? []) {
+    groups.push({ items: also.items, overrides: [], counts: anyCount(topCounts) ? topCounts : null, isRest: false, doubt: null, contested: new Map<string, [Exception, Exception]>(), putOff: also.word });
   }
 
   const floor: Span = spanOf(words, Math.min(link.floorFrom, rollCall.lead.from), rollCall.lead.from);
@@ -387,8 +393,8 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
     decisions.push({
       rollCall: rc,
       kind: group.items.length > 1 ? "together" : "decision",
-      motion: link.motion,
-      ...(link.putOff ? { putOff: link.putOff } : {}),
+      motion: group.putOff ? "procedural" : link.motion,
+      ...(group.putOff ? { putOff: group.putOff } : link.putOff ? { putOff: link.putOff } : {}),
       motionText: link.motionText,
       items: group.items.map((item) => ({ lineId: item.lineId, fileNumber: item.fileNumber, how: item.how, evidence: item.evidence })),
       votes,
