@@ -9,9 +9,10 @@ import { answerOf, isAyeOrNo, soundsLike } from "./answers";
 import { countAt, postponementResult, readAnnouncement, resultIn, type ReadAnnouncement } from "./announcement";
 import { acceptable, answerRemark, blankCall, firstPersonClauseAt, isAnswerSentence, ownCarveAt, ownStatement, parseCalls, strayItems, tryCall, type ParsedCall } from "./calls";
 import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evidence, type Settled } from "./count";
-import { isTitle, nameIndex, type NameIndex } from "./names";
+import { isTitle, matchName, nameIndex, type NameIndex } from "./names";
 import { readNotes, saidOtherwiseAfter, type NotesRead } from "./noted";
 import { clock, fingerprint, plain, sentenceEnd, spanOf, startsSentence, textOf, tokenize, type Tokens } from "./text";
+import { on } from "./switches";
 import { asksForTheRoll, findUnnamedRollCalls } from "./unnamed";
 
 /** How a speech model writes "aye" when it does not write "aye". */
@@ -1161,6 +1162,16 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
         }
       }
     }
+    // Members whose names are said between the last call that could be read and the count: a call
+    // the words garbled ("Excuse Council Member Wang— I'm sorry, Wong. Aye.") stands there.
+    const saidAfter = new Set<string>();
+    if (kind === "vote" && draft.ann && on("TAKE_ONE_NAMED_AFTER_THE_CALLS")) {
+      for (let i = draft.end; i < draft.ann.announcement.span.from; i++) {
+        if (!tok.cap[i]) continue;
+        const match = matchName(names, tok.plain[i]);
+        if (match && match.strong) saidAfter.add(match.memberId);
+      }
+    }
     const evidence: Evidence[] = roster.map((member, m) => {
       const index = callOf[m];
       // Never called in the whole meeting: not somebody the count can be short of.
@@ -1169,7 +1180,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       // anything: every seated member may have answered. The count then settles a vote only when it
       // needs them all ("9 ayes" of nine seated), and nobody is printed absent for not being named.
       if (index === null && draft.unnamed) return { kind: "not-called", expected: true, unowned };
-      if (index === null) return { kind: "not-called", expected: tookPart(m), unowned, gone: gone(m) };
+      if (index === null) return { kind: "not-called", expected: tookPart(m), unowned, gone: gone(m), saidAfter: saidAfter.has(member.id) };
       const call = draft.calls[index];
       if (call.answer !== null && contested.has(member.id)) return { kind: "unclear", word: (call.heard ?? "").replace(/[.,;:?!]+$/, ""), lean: null };
       if (call.answer !== null) return { kind: "heard", answer: call.answer, word: call.heard, source: "call" };

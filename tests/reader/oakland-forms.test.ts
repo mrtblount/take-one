@@ -235,14 +235,48 @@ describe("a calendar nobody was heard to read out", () => {
     expect(reading.decisions[0]).toMatchObject({ kind: "together", motion: "passage", result: "passed", announcedAyes: 6 });
   });
 
-  it("is still refused when the result does not name the calendar", () => {
-    const reading = read(`${unread} ${consentMotion} ${allAye} ${passes} ${next}`);
-    expect(reading.decisions).toEqual([]);
+  it("is voted on by the roll call whose own words adopt the calendar or put it to the vote", () => {
+    // "To approve the consent calendar", and a result that names nothing.
+    const moved = read(`${unread} ${consentMotion} ${allAye} ${passes} ${next}`);
+    expect(moved.decisions.map(filesOf)).toEqual([all]);
+    // "On the consent calendar, moved by …"
+    const put = read(`${unread} On the consent calendar, moved by Councilmember Abel, seconded by Councilmember Boone. ${allAye} ${passes} ${next}`);
+    expect(put.decisions.map(filesOf)).toEqual([all]);
+  });
+
+  it("is still refused when the words only name the calendar", () => {
+    // A vote on something else, said to be so that it can be heard with the calendar.
+    const reading = read(`${unread} We need a vote so that it can be heard with the entire consent calendar as is. So moved. Moved by Councilmember Abel, seconded by Councilmember Boone. ${allAye} ${passes} ${next}`);
+    expect(reading.decisions.filter((decision) => decision.items.length > 1)).toEqual([]);
     expect(noted(reading, "The consent calendar has 5 lines, and 0 of them had been named in the meeting before this roll call")).toBe(true);
   });
 
   it("leaves out what the meeting said was taken off", () => {
     const reading = read(`${unread} Item 4.18 has been pulled. ${consentMotion} ${allAye} The consent calendar is approved with 6 ayes. ${next}`);
     expect(reading.decisions.map(filesOf)).toEqual([all.filter((file) => file !== "41-0218")]);
+  });
+});
+
+describe("a member who was away, whose name is said after the last call that could be read", () => {
+  // Frost is away when the roll is taken at the start. In the vote the clerk's calls go wrong after
+  // Castro: one runs into the next, and the last of them cannot be read as calls at all.
+  const attendance = "On roll for this meeting, Councilmember Abel? Present. Councilmember Boone? Present. Councilmember Castro? Present. Councilmember Dunn? Present. Councilmember Ellis? Present. Councilmember Frost? Showing 5 members present.";
+  const garbled = "Councilmember Abel? Aye. Councilmember Boone? Aye. Councilmember Castro? Aye. Councilmember Dunn? Excuse Councilmember Frost— I'm sorry, Frost. Aye. Councilmember Ellis, he is out of his seat, he just left.";
+  const frostIn = (reading: Reading) => on(reading, "41-0260")?.votes.find((entry) => entry.memberId === "frost");
+
+  it("is left blank, and not printed absent, when the count's missing votes could not be given to anyone", () => {
+    // Four ayes counted, three read: Dunn or Ellis could be the fourth, and so could Frost.
+    const reading = read(`${attendance} ${trees} ${garbled} Motion passes with a vote of 4 ayes. ${next}`);
+    expect(frostIn(reading)).toMatchObject({ vote: null });
+    expect(frostIn(reading)?.blankReason).toContain("This member's name is said after the last call that could be read");
+  });
+
+  it("stays absent when the count comes out without her, or her name is not said", () => {
+    // Three ayes counted and three read: the count is complete without any of them.
+    const complete = read(`${attendance} ${trees} ${garbled} Motion passes with a vote of 3 ayes. ${next}`);
+    expect(frostIn(complete)).toMatchObject({ vote: "absent", settledBy: "not-called" });
+    // The same roll call with nothing said of her after the calls.
+    const unsaid = read(`${attendance} ${trees} Councilmember Abel? Aye. Councilmember Boone? Aye. Councilmember Castro? Aye. Councilmember Dunn? Councilmember Ellis, he is out of his seat, he just left. Motion passes with a vote of 4 ayes. ${next}`);
+    expect(frostIn(unsaid)).toMatchObject({ vote: "absent", settledBy: "not-called" });
   });
 });

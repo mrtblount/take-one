@@ -4,6 +4,7 @@
 // The rule throughout: a vote is stated only when the words settle it. Where the count and the words
 // disagree, or more than one reading fits, the member is left blank with the reason.
 
+import { on } from "./switches";
 import type { Answer } from "./types";
 
 /** What the words alone show for one member in one roll call. */
@@ -32,7 +33,7 @@ export type Evidence =
    * roll calls of the meeting, so this member may be the one called by a name the reader cannot
    * match ("Madam President").
    */
-  | { kind: "not-called"; expected: boolean; unowned?: boolean; never?: boolean; gone?: boolean; calledOtherwise?: boolean };
+  | { kind: "not-called"; expected: boolean; unowned?: boolean; never?: boolean; gone?: boolean; calledOtherwise?: boolean; saidAfter?: boolean };
 
 export type Counts = {
   ayes: number | null;
@@ -330,6 +331,21 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
       for (const i of opposite) blank(i, `, but the clerk announced ${said}, more than the answers heard can account for, so at least one answer was misheard.`);
       for (const i of away) blank(i, `, and the clerk's count of ${said} leaves a vote unaccounted for.`);
     }
+  }
+
+  // "Council Member Ramachandran? Excuse Council Member Wang— I'm sorry, Wong. Aye. … Motion passes
+  // with a vote of 6 ayes", with four ayes read and three members who could be the other two. A member
+  // who had been away, and whose call could not be read, is printed absent as not called. Her name is
+  // said after the last call that could be read, and the count's missing votes could not be given to
+  // anyone: one of them may be hers. Nothing is stated. Where the count comes out with the members
+  // who had been taking part, it is complete without her and she stays absent.
+  const short = (A !== null && heardAye.length < A) || (N !== null && heardNo.length < N);
+  const leftUnsettled = evidence.some((e, i) => out[i].vote === null && (e.kind === "silent" || e.kind === "unclear" || (e.kind === "not-called" && e.expected)));
+  if (short && leftUnsettled && on("TAKE_ONE_NAMED_AFTER_THE_CALLS")) {
+    evidence.forEach((e, i) => {
+      if (e.kind !== "not-called" || e.saidAfter !== true || out[i].vote !== "absent" || out[i].settledBy !== "not-called") return;
+      out[i] = { vote: null, settledBy: null, blank: "This member's name is said after the last call that could be read, and the clerk's count is more than the answers heard: they may have been called and have answered." };
+    });
   }
 
   // "7 ayes, 1 excused": a count of members not voting can account for someone still unsettled.

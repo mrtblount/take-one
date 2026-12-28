@@ -1412,7 +1412,12 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     // Not when the result itself is announced as the calendar's ("The consent calendar is approved with
     // 8 ayes"): that is the calendar's vote, whether or not its reading was heard.
     const announcedAsIt = adopts === "announced" && on("TAKE_ONE_ANNOUNCED_AS_THE_CALENDAR");
-    if (section.length > 0 && namedBefore.size * 2 < section.length && !announcedAsIt) {
+    // Nor when the roll call's own words adopt the calendar ("to approve the consent calendar") or put
+    // it to the vote ("On the consent calendar, moved by …", "On roll for the consent calendar"), and
+    // they are not an urgency finding. A calendar that nobody was heard to read out, because the clerk
+    // did not read it or the speech model wrote none of its numbers, is voted on all the same.
+    const adoptedInWords = (adopts === "moved" || adopts === "put") && !urgency && on("TAKE_ONE_ADOPTED_THOUGH_NOT_READ");
+    if (section.length > 0 && namedBefore.size * 2 < section.length && !announcedAsIt && !adoptedInWords) {
       why.push(`The consent calendar has ${section.length} lines, and ${namedBefore.size} of them had been named in the meeting before this roll call: the calendar had not been read out yet, so this is not taken to be the vote on it.`);
       return null;
     }

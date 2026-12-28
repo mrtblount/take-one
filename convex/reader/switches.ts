@@ -27,6 +27,10 @@ export const SWITCHES = {
   TAKE_ONE_ANNOUNCED_AS_THE_CALENDAR: "announced-as-the-calendar",
   /** "Consent calendar passes with a vote of 7 ayes, 1 no.", after a motion the clerk broke off before the words "consent calendar" could be taken as the roll call's own: a roll call whose result is announced as the consent calendar's is the calendar's vote. */
   TAKE_ONE_CALENDAR_BY_ITS_RESULT: "calendar-by-its-result",
+  /** "Council Member Ramachandran? Excuse Council Member Wang— I'm sorry, Wong. Aye. … Motion passes with a vote of 6 ayes", four ayes read: a member who was away before, whose name is said after the last call that could be read, is not printed absent when the count is short. */
+  TAKE_ONE_NAMED_AFTER_THE_CALLS: "named-after-the-calls",
+  /** "On the consent calendar, moved by …, seconded by …", after a calendar nobody was heard to read out: a roll call whose own words adopt the calendar or put it to the vote is the calendar's vote, and is not refused for the reading. */
+  TAKE_ONE_ADOPTED_THOUGH_NOT_READ: "adopted-though-not-read",
 } as const;
 
 export type Switch = keyof typeof SWITCHES;

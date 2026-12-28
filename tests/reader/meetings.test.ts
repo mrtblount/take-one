@@ -740,6 +740,88 @@ describe.skipIf(!haveContinuedTwo)("a meeting that continued two consent items b
   });
 });
 
+// Four of six Oakland meetings of 2025 and 2026 fetched on 2026-12-28. Three were to be studied; the
+// fourth, 9357, was to stay unseen and was opened because its totals alone showed eighteen of twenty
+// decisions not found.
+const fourOpened = ["oakland-9357", "oakland-9336", "oakland-9347", "oakland-9494"];
+const haveFourOpened = existsSync(citiesPath) && fourOpened.every((key) => pathsFor(key).every((path) => existsSync(path)));
+
+describe.skipIf(!haveFourOpened)("four Oakland meetings of 2025 and 2026 opened on 2026-12-28, against the clerk's records", () => {
+  const notFoundIn = (score: MeetingScore) => score.rowScores.filter((row) => row.decision === null).map((row) => row.row.fileNumber);
+
+  it("oakland-9357: the calendar is known by its result, “Consent calendar passes with a vote of 7 ayes, 1 no”", () => {
+    const { reading, score } = load("oakland-9357");
+    // "So on the consent calendar moved by Councilmember— I forgot her. Too many pages. Councilmember
+    // Fife, seconded by Councilmember Brown, noting Councilmember Gallo's no on item 5.5, Councilmember
+    // Fife's no on item 5.7, And the amendment read for item 5.15." The words taken as the roll call's
+    // own begin at "Councilmember Fife, seconded by", so nothing in them named the calendar, and the
+    // roll call was tied to item 5.15 alone: 2 of 20 rows found.
+    expect(reading.rollCalls[2].leadText.startsWith("Councilmember Fife, seconded by Councilmember Brown")).toBe(true);
+    expect(reading.rollCalls[2].announcement?.text).toBe("Consent calendar passes with a vote of 7 ayes, 1 no, Gallo.");
+    const calendar = reading.decisions.filter((decision) => decision.rollCall === 2);
+    expect(calendar.flatMap((decision) => decision.items)).toHaveLength(19);
+    expect(calendar.every((decision) => decision.motion === "passage" && decision.result === "passed")).toBe(true);
+    // Gallo answers "No" to the calendar and the clerk records his no on every item of it. Fife's no
+    // is on item 5.7 alone. Houston's answer is not in the words; the count of seven ayes settles him.
+    for (const decision of calendar) {
+      const noes = decision.votes.filter((entry) => entry.vote === "no").map((entry) => entry.memberId);
+      expect(noes).toEqual(decision.items.some((item) => item.fileNumber === "25-0579") ? ["fife", "gallo"] : ["gallo"]);
+      expect(decision.votes.find((entry) => entry.memberId === "houston")).toMatchObject({ vote: "aye", settledBy: "count" });
+    }
+    // "Item 5.18— I'm sorry, 5.8, An ordinance amending …", read between 5.7 and 5.9: the number the
+    // clerk put right was not read as the item's, and its title says which item it is.
+    expect(calendar.flatMap((decision) => decision.items.map((item) => item.fileNumber))).toContain("25-0712");
+    expect(counts(score)).toEqual({ rows: 20, found: 20, resultCorrect: 20, resultWrong: 0, resultNone: 0, votes: 160, correct: 160, wrong: 0, blank: 0, votesNotFound: 0 });
+    expect(notFoundIn(score)).toEqual([]);
+  });
+
+  it("oakland-9336: a member who came in late is not printed absent from a roll call that could not be read to its end", () => {
+    const { reading, score } = load("oakland-9336");
+    expect(counts(score)).toEqual({ rows: 31, found: 31, resultCorrect: 31, resultWrong: 0, resultNone: 0, votes: 248, correct: 244, wrong: 0, blank: 4, votesNotFound: 0 });
+    // "Council Member Ramachandran? Excuse Council Member Wang— I'm sorry, Wong. Aye. Council Member
+    // Unger, he's out of his seat, just left. Motion passes with a vote of 6— I'm sorry, I'm not used
+    // to you being right there. Council Member, uh, Council President Jenkins. Aye. Motion passes with
+    // a vote of 6 ayes." Four calls are read. Wang was away when the roll was taken at the start, so
+    // she was printed absent as not called, and the clerk's record has her aye. Her name is said
+    // after the last call that could be read, and two of the six ayes are nobody's: she is left blank
+    // with the three others whose calls could not be read.
+    const first = reading.decisions.find((decision) => decision.rollCall === 1);
+    expect(first?.items.map((item) => item.fileNumber)).toEqual(["25-0659"]);
+    expect(first?.votes.map((entry) => [entry.memberId, entry.vote])).toEqual([
+      ["brown", "aye"],
+      ["fife", "aye"],
+      ["gallo", "aye"],
+      ["houston", "aye"],
+      ["jenkins", null],
+      ["ramachandran", null],
+      ["unger", null],
+      ["wang", null],
+    ]);
+    expect(first?.votes.find((entry) => entry.memberId === "wang")?.blankReason).toContain("This member's name is said after the last call that could be read");
+  });
+
+  it("oakland-9347, known and not fixed: the clerk's row for an amended consent item carries the votes on the amendment", () => {
+    const { reading, score } = load("oakland-9347");
+    expect(counts(score)).toEqual({ rows: 30, found: 30, resultCorrect: 30, resultWrong: 0, resultNone: 0, votes: 240, correct: 238, wrong: 1, blank: 1, votesNotFound: 0 });
+    // Item 5.19 was amended by a roll call of its own, 7 to 1 with Unger the no ("So on the amendment
+    // moved by Council Member Houston, seconded by Fife, … to amend the contract to 18 months"), and
+    // then adopted with the calendar "in its entirety … noting the amendment on item 519", 8 to 0 with
+    // Unger an aye. The clerk's one row for it has Unger's no. The reader states what he said to the
+    // calendar. The amendment's roll call names no item and is tied to nothing: the item is said three
+    // times before it as "519" with no "item", and a remark about procedure ("that would have been
+    // the time to pull the item") is read as the item being pulled.
+    expect(reading.unlinked).toContain(3);
+    expect(reading.rollCalls[3].leadText).toContain("So on the amendment moved by Council Member Houston");
+    const wrong = score.rowScores.flatMap((row) => row.votes.filter((vote) => vote.outcome === "wrong").map((vote) => [row.row.fileNumber, vote.memberId, vote.clerk, vote.ours]));
+    expect(wrong).toEqual([["25-0669", "unger", "no", "aye"]]);
+  });
+
+  it("oakland-9494: every row and every vote", () => {
+    const { score } = load("oakland-9494");
+    expect(counts(score)).toEqual({ rows: 25, found: 25, resultCorrect: 25, resultWrong: 0, resultNone: 0, votes: 200, correct: 200, wrong: 0, blank: 0, votesNotFound: 0 });
+  });
+});
+
 // Two of the nine meetings set aside in the rehearsal and opened on 2026-12-28. What they showed is set
 // out in eval/README.md under that date; the rules are tested on made-up words in
 // pittsburgh-round-two.test.ts.

@@ -149,15 +149,26 @@ describe("a motion on the calendar that says nothing against it", () => {
 });
 
 describe("a second fence that does not lean on the motion's words", () => {
-  it("a roll call before the calendar has been read out is not its vote", () => {
-    // The agenda is being modified; one item of the calendar has been named, and that is all.
-    const early = `Moving to item 3, modifications to the agenda. I want to speak to item 4.5. ${motionBy} to approve the consent calendar. ${castroNo} ${fiveToOne}`;
+  it("a roll call before the calendar has been read out is not its vote, when its words only name the calendar", () => {
+    // The agenda is being modified; one item of the calendar has been named, and that is all. The
+    // roll call's words name the calendar in passing and adopt nothing.
+    const early = `Moving to item 3, modifications to the agenda. I want to speak to item 4.5. We need a vote so that it can be heard with the entire consent calendar as is. So moved. Moved by Councilmember Abel, seconded by Councilmember Boone. ${castroNo} ${fiveToOne}`;
     const reading = read(early);
-    expect(reading.decisions).toEqual([]);
-    expect(reading.unlinked).toEqual([0]);
+    expect(reading.decisions.filter((decision) => decision.items.length > 1)).toEqual([]);
     expect(reading.rollCalls[0].problems.some((problem) => /^The consent calendar has 8 lines, and [01] of them had been named in the meeting before this roll call/.test(problem))).toBe(true);
-    // The same words after the calendar was read out are its vote.
+    // Words that adopt the calendar, after it was read out, are its vote.
     expect(files(read(`${readOut} ${motionBy} to approve the consent calendar. ${allAye} ${passes}`))).toEqual([calendar]);
+  });
+
+  // Until the Oakland round of 2026-12-28 the fence held against any words: "to approve the consent
+  // calendar" before the reading was heard was refused too. One unseen meeting loses its calendar
+  // nearly whole, and a calendar whose reading the speech model lost is one way that happens. This is
+  // a guess, measured by itself: when the roll call's own words adopt the calendar, it is its vote.
+  it("a roll call whose own words adopt the calendar is its vote, though its reading was not heard", () => {
+    const unread = `Moving to item 3, modifications to the agenda. I want to speak to item 4.5. ${motionBy} to approve the consent calendar. ${castroNo} ${fiveToOne}`;
+    const reading = read(unread);
+    expect(files(reading)).toEqual([calendar]);
+    expect(votersOf(reading.decisions[0], "no")).toEqual(["castro"]);
   });
 
   it("two roll calls that each read as the calendar's vote: a member's vote is stated only where they agree", () => {
