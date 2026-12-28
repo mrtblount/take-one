@@ -1810,6 +1810,15 @@ comma out after a list number would do the same; on the unseen meetings none has
 The tests on made-up words are in `tests/reader/lists-and-leads-under-damage.test.ts` and
 `tests/reader/denver-single-roll-calls.test.ts`. The note about a block's part no longer names a
 number that was heard and left out for a reason, or heard after the place where the list stopped.
+**2026-12-28, 06:50 Eastern. Sixteen Pittsburgh meetings of February to June 2026: eight to study,
+eight kept unseen.** Fetched and transcribed after the Denver and Oakland rounds, paired by date as
+Denver's were. Read from files by the reader on main, the eight to study give 119 of 127 decisions
+found, 1,035 of 1,143 votes right, 19 wrong, 17 blank, and 2 of 121 bills stated with no vote in
+the clerk's record. The eight unseen give 95 of 114 found, 844 of 1,026 right, 2 wrong, 9 blank,
+and 19 of 112 bills stated with no vote in the record: the fault of the two locked Pittsburgh
+meetings, bills listed under a vote that were only read and referred, is back in meetings from
+earlier in the year. Counted by member without reading them, the two wrong votes of the unseen
+eight are one member recorded "aye" and read as "present". The eight to study are opened here.
 
 **2026-12-28, 07:10 Eastern. What a flyer says: nine decisions stated as passed that were not, a
 sixth number that counts them, and flyers stamped CONTINUED and REJECTED.** This round was not about
@@ -1926,3 +1935,104 @@ reader with every switch off; the other four assert that a rule does not fire), 
 `tests/reader/passed-not-so.test.ts` and `tests/reader/match.test.ts`, the pole's in
 `tests/backend/flyer.test.ts`, and seven meetings are pinned anew in
 `tests/reader/meetings.test.ts`.
+
+**2026-12-28, about 07:20 Eastern. Pittsburgh, first half of 2026: ten rules, each measured by itself
+on meetings nobody has opened; and fourteen votes where the record and the recording differ.** The
+eight meetings opened in the note above (12000, 11985, 11970, 11956, 11944, 11931, 11915, 11893) were
+studied. Read from files by the reader on main they gave 119 of 127 decisions found, 114 of 127
+results, 1,035 of 1,143 votes right, 19 wrong, 17 blank, and 2 of 121 bills stated with no vote in the
+record. Every change below was prompted by one of them. Each was first written behind a switch (an
+environment variable read in `convex/reader/switches.ts`, default on), pushed, and measured by the
+person running the night's work on the eight unseen twins and on the five older sets nobody has
+studied: all off, all on, and each switch off alone. Only then was it fixed in code. The switches are
+out again. The helper who wrote the rules saw none of those meetings and only the totals below.
+
+*The wrong votes.* 13 of the 19 are one member in one meeting (11944), and they are not the reader's:
+the clerk's record has him "Aye" on thirteen bills and four things in the recording say he was away.
+They are set out in `eval/scoring.md` with the three other places known where record and recording
+differ, and the reader is not changed for them. The other 6 were one roll call of 11970 and one
+misheard word: the clerk's call "Mr. Lavelle, President." was written "Mr. Lavelle, present.", the
+reader took "present" for his answer, his real "Aye." then had no name, the count was one short, and
+the missing aye went to a member who was called and not heard.
+
+*The first four rules (11970).* (1) "Mr. Lavelle, present. Aye." in a vote, where another roll call of
+the same meeting calls him "Mr. Lavelle, President": "present" is the office, and the answer is what
+follows it. (2) This clerk counts label first, "Ayes, 8. No, 0." and "Aye seven no zero": after ayes
+said that way, "no" and a number is the count of noes. (3) "Mr. Wilson and Mr. Lavelle, President.
+Aye." is two calls that the speech model joined. (4) Where nobody says a result and both sides were
+counted with no noes and at least three quarters of the seated members aye ("Ayes 8, noes 0. Thank
+you. And finally, Councilman…"), the motion carried; its result is given in the count's own words.
+Studied support: each changes 11970 and no other of the fifty-four studied meetings.
+
+Measured on the eight unseen twins: with all four off (main) 95 of 114 rows, 844 votes right, 2 wrong,
+93 results; with all four on 95 of 114, 846 right, no wrong vote, 95 results. Rule 1 is the whole of
+the two wrong votes: off alone, they are back. Rule 4 reads two results there and both agree with the
+clerk: off alone, 93. Rules 2 and 3 change nothing on any unseen set. The nine meetings fetched after
+the test and the first and second unseen nine are the same in every figure. Two of the four carried;
+the other two are, so far, one meeting's case.
+
+*The next six rules (11931, 12000, and the nineteen bills).* (5) A bill that is the subject of a
+result said before the roll is asked for ("Bill 290 has been amended. Any further discussion on the
+bills?") closes a vote by voice and does not name what the roll call is on; the bills read out do. In
+11931 it cost six rows. A motion ("be ordered published", "do pass") is not such a result. (6) "9 ayes
+on Bills 258, 259, 261, and 262. 8 ayes, 1 abstention on Bill 260.": a count followed by a list of
+bills is each bill's count, and where the clerk counts bill by bill with no count for the rest, the
+bills counted are added to the vote when they are one committee's group on the agenda. In 11931 the
+recording is poor where the clerk reads that committee's bills ("Bill 260 1", "Bill 2C2"), two numbers
+are lost, and the count names all five. (7) The member just called answers in the first person: "Mr.
+LaVelle, President. I have to abstain on Bill 260. Aye on all other bills." (8) A bill sent back
+between its reading and the roll call ("I am motioning to recommit Bill 2026-0414 … Bill 0414 will be
+on tomorrow's standing committee agenda") is not voted on in it, unless the words that follow say the
+motion failed. This is the bill stated with no vote in 12000: it is in the committee's own group and
+the clerk records it recommitted. (9) A bill from another part of the agenda inside a committee's
+batch is a number or a title misread, and is left out; round three had left one such stray in, and
+that is the bill stated with no vote in 11931, a paper whose title was matched where the recording is
+poor. (10) Papers presented are not voted on together: on an agenda that groups each committee's bills
+with its report, a list read before a roll call with no committee's bill in it is papers, and only the
+bill read last is stated; and a list of papers that ends in one committee's bill, heard without its
+title, is cut to that committee.
+
+Studied support: rules 5, 6 and 7 change 11931 only (6 rows, 4 rows, 9 blanks); rule 8 changes 12000
+only (one bill no longer stated); rules 9 and 10 change no studied meeting at all, once rule 6 is in.
+Rule 10 was built with no example to look at. The unseen twins stated 19 bills with no vote, the only
+two such bills anyone could read were of other kinds, and the rule was reasoned from the two ways the
+mechanism of round three could still let papers through: a roll call taken during the presentation of
+papers, and a committee whose last bill was heard without its title. It is confirmed only by totals on
+meetings its author has not seen.
+
+Measured on the eight unseen twins, with the first four on: with the six off, 95 of 114 rows, 846
+votes right, no wrong vote, 19 of 112 bills stated with no vote; with all ten on, 102 of 114 rows, 909
+right, no wrong vote, 1 of 101. Rule 10 off alone: 102 of 114, 909, none wrong, 18 of 118: it takes
+seventeen of the nineteen away. Rule 5 off alone: 95 of 114, 846, none wrong, 1 of 94: it gives seven
+rows there, besides the six in 11931. Any of the other four off alone: as with all ten on. The other
+unseen sets are unchanged in every figure with every combination. So of the ten, four carried to
+meetings nobody studied (1, 4, 5 and 10) and six are each one studied meeting's case (2 and 3 in
+11970; 6 and 7 in 11931; 8 in 12000; 9 in none now). One bill is still stated with no vote on the
+unseen twins.
+
+All fifty-four studied meetings read from files before and after (`npx tsx eval/local.ts`), on top of
+the change of the note of 07:10: 1,615 of 1,643 rows found before and 1,623 after; 1,606 results
+before and 1,619 after; 16,202 of 16,993 votes right before and 16,296 after; 28 wrong before and 23
+after; 482 blank before and 465 after; 8 bills stated with no vote before and 6 after; none stated as
+passed that the record says was not, before or after. Three meetings change (Pittsburgh 11970, 11931
+and 12000) and fifty-one are read the same, roll call for roll call. Wrong votes rise in none, and
+bills stated with no vote rise in none. The eight: 119 of 127 rows before and 127 after; 114 results
+and 127; 1,035 of 1,143 votes right and 1,129; 19 wrong and 14; 17 blank and none; 2 bills stated with
+no vote and none. The fourteen wrong votes that remain are the thirteen of 11944 and one in 11970,
+where one roll call decides two bills, the member is called and does not answer, the clerk says "Aye
+seven no zero", and her record has him out of the room on one of the two bills and aye on the other.
+With both counts now read, the reader states him absent on both.
+
+Known, and not fixed here, each with a made-up test under that name
+(`tests/reader/pittsburgh-first-half.test.ts`). The words that introduce a roll call reach back some
+sixty words, and a bill named in them is taken as what the roll call is on: so "Bill 1180 is held."
+said in the sentence just before the chair asks for the roll makes the held bill the one bill stated.
+And a stray bill read last among a committee's bills is left out of the batch and then stops the roll
+call from being tied to anything. Neither is in a studied meeting. Both would newly state or take away
+votes, so they wait for a switch and a measurement.
+
+Also in this change: `eval/damage.ts` did not list the eight meetings opened in the note above, and
+its test failed on the base; they are added. The tests on made-up words for the ten rules, with what
+each must refuse, are in `tests/reader/pittsburgh-first-half.test.ts`, and the eight meetings are
+pinned in `tests/reader/meetings.test.ts`. One test of round three changed: the stray bill it said was
+left in is now left out.

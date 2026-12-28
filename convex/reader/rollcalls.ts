@@ -7,7 +7,7 @@
 import type { Answer, Call, Exception, Member, RollCall, Word } from "./types";
 import { answerOf, isAyeOrNo, soundsLike } from "./answers";
 import { countAt, postponementResult, readAnnouncement, resultIn, type ReadAnnouncement } from "./announcement";
-import { acceptable, answerRemark, blankCall, isAnswerSentence, ownCarveAt, ownStatement, parseCalls, strayItems, tryCall, type ParsedCall } from "./calls";
+import { acceptable, answerRemark, blankCall, firstPersonClauseAt, isAnswerSentence, ownCarveAt, ownStatement, parseCalls, strayItems, tryCall, type ParsedCall } from "./calls";
 import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import { isTitle, nameIndex, type NameIndex } from "./names";
 import { readNotes, saidOtherwiseAfter, type NotesRead } from "./noted";
@@ -275,16 +275,24 @@ function firstAnswerAfterTheRoll(tok: Tokens, start: number, floor: number): num
 /** Walk forward from the last clear pair over calls that follow it. Returns the position just past the last one. */
 function extendForward(tok: Tokens, names: NameIndex, from: number, ceiling: number): number {
   let end = from;
+  // The call before this place was joined to the next by "and", so the next begins inside its sentence.
+  let joined = false;
   while (end < ceiling) {
     // "No on 1123 and 1124. Aye on all other bills."
     if (answerOf(tok.words[end].w) !== null && startsSentence(tok, end) && !tok.end[end] && end + 1 < ceiling && tok.plain[end + 1] === "on") {
       end = Math.min(sentenceEnd(tok, end), ceiling);
       continue;
     }
-    if (!startsSentence(tok, end)) break;
+    if (!startsSentence(tok, end) && !joined) break;
+    joined = false;
     const shape = tryCall(tok, names, end, ceiling);
     if (shape && acceptable(tok, shape, ceiling)) {
       if (shape.shape === "address") return shape.next;
+      if (shape.joined) {
+        end = shape.next;
+        joined = true;
+        continue;
+      }
       if (shape.shape === "stated" && shape.answerAt !== null) {
         end = Math.min(sentenceEnd(tok, shape.answerAt), ceiling);
         continue;
@@ -301,6 +309,12 @@ function extendForward(tok: Tokens, names: NameIndex, from: number, ceiling: num
         continue;
       }
       if (end < ceiling && isAnswerSentence(tok, end)) end++;
+      else if (end < ceiling) {
+        // "Mr. Lavelle, President. I have to abstain on Bill 260. Aye on all other bills.": the last
+        // member called answers in the first person about a named bill; what follows is read above.
+        const own = firstPersonClauseAt(tok, end, ceiling);
+        if (own) end = own.to;
+      }
       continue;
     }
     if (isAnswerSentence(tok, end)) {
@@ -673,6 +687,53 @@ function absentWhenNotCalledAgain(words: Word[], roster: Member[], rollCalls: Ro
   }
 }
 
+/**
+ * "Mr. Lavelle, present. Aye." in a vote. The clerk calls this member with his office after the name
+ * ("Mr. Lavelle, President."), and here the speech model wrote the office as "present", which reads as
+ * an answer. It is taken as the office, and the answer is the one that follows, when two things hold
+ * in the meeting's own words: the roll call is a vote (more ayes and noes in it than "present"), and
+ * the same member is called "…, President" in another roll call of this meeting. With no answer after
+ * it the call is left unanswered, for the count to settle or not.
+ */
+function officeHeardAsPresent(tok: Tokens, drafts: Draft[], roster: Member[]): void {
+  // Who is called with "President" after the name, and in which roll calls.
+  const calledPresident = new Map<string, Set<Draft>>();
+  for (const draft of drafts) {
+    for (const call of draft.calls) {
+      if (call.memberId === null || !call.sure || call.nameTo >= tok.words.length || tok.plain[call.nameTo] !== "president") continue;
+      const list = calledPresident.get(call.memberId) ?? new Set<Draft>();
+      list.add(draft);
+      calledPresident.set(call.memberId, list);
+    }
+  }
+  for (const draft of drafts) {
+    const votes = draft.calls.filter((call) => call.answer !== null && call.answer !== "present").length;
+    const present = draft.calls.filter((call) => call.answer === "present").length;
+    if (votes <= present) continue;
+    for (let c = 0; c < draft.calls.length; c++) {
+      const call = draft.calls[c];
+      if (call.memberId === null || !call.sure || call.answer !== "present" || call.answerFrom !== call.nameTo || tok.plain[call.nameTo] !== "present") continue;
+      const elsewhere = calledPresident.get(call.memberId);
+      if (!elsewhere || ![...elsewhere].some((other) => other !== draft)) continue;
+      const after = call.answerTo ?? call.nameTo + 1;
+      call.answer = null;
+      call.heard = null;
+      call.answerFrom = null;
+      call.answerTo = null;
+      const next = c + 1 < draft.calls.length ? draft.calls[c + 1] : null;
+      const name = roster.find((member) => member.id === call.memberId)?.lastName ?? call.memberId;
+      if (next && next.orphan && next.memberId === null && next.answer !== null && next.answerFrom === after) {
+        call.answer = next.answer;
+        call.heard = next.heard;
+        call.answerFrom = next.answerFrom;
+        call.answerTo = next.answerTo;
+        draft.calls.splice(c + 1, 1);
+      }
+      draft.notes.push(`“present” after ${name}'s name at ${clock(tok.words[call.nameFrom].s)} is taken as the office in the clerk's call (“…, President”, as it is said in another roll call of this meeting), not as an answer.`);
+    }
+  }
+}
+
 /** The whole reading of a meeting's roll calls, with what is needed to turn them into decisions. */
 export type Analysis = {
   tok: Tokens;
@@ -839,6 +900,8 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     const span = spanOf(words, read.announcement.span.from, outcome.to);
     read.announcement = { ...read.announcement, result: outcome.result, resultWords: outcome.words, span, text: textOf(words, span.from, span.to) };
   }
+
+  officeHeardAsPresent(tok, drafts, roster);
 
   // 3. Names the spelling did not settle: use the calling order, nearest roll call first. Two passes,
   //    so a name settled late in the meeting can help an earlier roll call.

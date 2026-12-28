@@ -919,6 +919,91 @@ describe.skipIf(!haveLongLists)("Denver meetings of April to June 2026 read afte
   });
 });
 
+// Eight Pittsburgh meetings of February to June 2026, opened on 2026-12-28 with eight twins kept unseen.
+// What they showed is set out in eval/README.md under "Pittsburgh, first half of 2026"; the rules are
+// tested on made-up words in pittsburgh-first-half.test.ts.
+const pittsburghFirstHalf = ["pittsburgh-12000", "pittsburgh-11985", "pittsburgh-11970", "pittsburgh-11956", "pittsburgh-11944", "pittsburgh-11931", "pittsburgh-11915", "pittsburgh-11893"];
+const havePittsburghFirstHalf = existsSync(citiesPath) && pittsburghFirstHalf.every((key) => pathsFor(key).every((path) => existsSync(path)));
+
+describe.skipIf(!havePittsburghFirstHalf)("eight Pittsburgh meetings of February to June 2026, against the clerk's records", () => {
+  const sizes = (reading: Reading) => reading.decisions.map((decision) => decision.items.length);
+  const on = (reading: Reading, fileNumber: string) => reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === fileNumber));
+  const wrongVotes = (score: MeetingScore) => score.rowScores.flatMap((row) => row.votes.filter((vote) => vote.outcome === "wrong").map((vote) => [row.row.fileNumber, vote.memberId, vote.clerk, vote.ours]));
+
+  it("pittsburgh-11970: “President” written as “present”, “Ayes, 8. No, 0.”, two calls joined, and a result nobody said", () => {
+    const { reading, score } = load("pittsburgh-11970");
+    expect(counts(score)).toEqual({ rows: 17, found: 17, resultCorrect: 17, resultWrong: 0, resultNone: 0, votes: 153, correct: 152, wrong: 1, blank: 0, votesNotFound: 0 });
+    expect(score).toMatchObject({ stated: 17, statedNotRecorded: 0 });
+    expect(sizes(reading)).toEqual([2, 3, 5, 1, 2, 4]);
+    // "Mr. Wilson. Mr. Lavelle, present. Aye. Ayes, 8. No, 0. The bill … is passed." Lavelle was once
+    // read as "present" and the missing aye given to Wilson: six wrong votes and no result.
+    const second = on(reading, "2026-0288");
+    expect(second?.votes.find((vote) => vote.memberId === "lavelle")).toMatchObject({ vote: "aye", settledBy: "heard" });
+    expect(second?.votes.find((vote) => vote.memberId === "wilson")).toMatchObject({ vote: "absent", settledBy: "count" });
+    expect(second).toMatchObject({ announcedAyes: 8, announcedNoes: 0, result: "passed", resultWords: "is passed" });
+    // "Mr. Calkill. … Mr. Wilson and Mr. Lavelle, President. Aye. Aye seven no zero."
+    const first = on(reading, "2026-0420");
+    expect(first).toMatchObject({ announcedAyes: 7, announcedNoes: 0 });
+    expect(first?.votes.filter((vote) => vote.vote === "absent").map((vote) => vote.memberId)).toEqual(["coghill", "wilson"]);
+    // "Ayes 8, noes 0. Thank you. And finally, Councilman…": no result is said, and the count is one.
+    expect(on(reading, "2026-0408")).toMatchObject({ result: "passed", resultWords: "8 ayes, 0 noes" });
+    // The one that differs: the record has Coghill out of the room on 2026-0420 and aye on 2026-0450,
+    // and one roll call decided both (eval/scoring.md).
+    expect(wrongVotes(score)).toEqual([["2026-0450", "coghill", "aye", "absent"]]);
+  });
+
+  it("pittsburgh-11944: thirteen votes where the record and the recording differ, and the reader follows the recording", () => {
+    const { reading, score } = load("pittsburgh-11944");
+    expect(counts(score)).toEqual({ rows: 13, found: 13, resultCorrect: 13, resultWrong: 0, resultNone: 0, votes: 117, correct: 104, wrong: 13, blank: 0, votesNotFound: 0 });
+    expect(sizes(reading)).toEqual([5, 5, 3]);
+    // Eight names called and "8 ayes, 0 nos" in each of three roll calls; Charland is in none of them,
+    // and the meeting ends "motion to excuse the absent member". The record has him aye on every bill.
+    expect(wrongVotes(score).every(([, memberId, clerk, ours]) => memberId === "charland" && clerk === "aye" && ours === "absent")).toBe(true);
+    expect(reading.decisions.every((decision) => decision.announcedAyes === 8 && decision.announcedNoes === 0)).toBe(true);
+  });
+
+  it("pittsburgh-11931: a bill amended by voice just before the roll call, and the bills the clerk counts by name", () => {
+    const { reading, score } = load("pittsburgh-11931");
+    expect(counts(score)).toEqual({ rows: 17, found: 17, resultCorrect: 17, resultWrong: 0, resultNone: 0, votes: 153, correct: 153, wrong: 0, blank: 0, votesNotFound: 0 });
+    expect(score).toMatchObject({ stated: 17, statedNotRecorded: 0 });
+    expect(sizes(reading)).toEqual([2, 1, 4, 2, 1, 7]);
+    // "…Bill 260 1 … And Bill 2C2 … I have to abstain on Bill 260. Aye on all other bills. 9 ayes on
+    // Bills 258, 259, 261, and 262. 8 ayes, 1 abstention on Bill 260."
+    expect(on(reading, "2026-0260")?.votes.find((vote) => vote.memberId === "lavelle")).toMatchObject({ vote: "abstain", settledBy: "exception" });
+    expect(on(reading, "2026-0260")?.votes.filter((vote) => vote.vote === "aye")).toHaveLength(8);
+    expect(on(reading, "2026-0259")?.items.map((item) => item.fileNumber)).toEqual(["2026-0258", "2026-0259", "2026-0261", "2026-0262"]);
+    expect(on(reading, "2026-0259")).toMatchObject({ announcedAyes: 9 });
+    // 2026-0300, a paper whose title was matched where the recording is poor, is no longer stated.
+    expect(on(reading, "2026-0300")).toBeUndefined();
+    // "Bill 290 has been amended. Any further discussion on the bills?": once the roll call was on 290 alone.
+    expect(reading.decisions[5].items.map((item) => item.fileNumber)).toEqual(["2026-0254", "2026-0255", "2026-0256", "2026-0257", "2026-0274", "2026-0275", "2026-0290"]);
+  });
+
+  it("pittsburgh-12000: a bill recommitted by voice before the roll call is not stated", () => {
+    const { reading, score } = load("pittsburgh-12000");
+    expect(counts(score)).toEqual({ rows: 14, found: 14, resultCorrect: 14, resultWrong: 0, resultNone: 0, votes: 126, correct: 126, wrong: 0, blank: 0, votesNotFound: 0 });
+    expect(score).toMatchObject({ stated: 14, statedNotRecorded: 0 });
+    // "I am motioning to recommit Bill 2026-0414 … Bill 0414 will be on tomorrow's standing committee agenda."
+    expect(on(reading, "2026-0414")).toBeUndefined();
+    expect(on(reading, "2026-0532")?.items.map((item) => item.fileNumber)).toEqual(["2026-0532", "2026-0533", "2026-0534", "2026-0535"]);
+  });
+
+  it("pittsburgh-11985, 11956, 11915 and 11893: every row found and every vote right, before and after", () => {
+    const expected: Record<string, { rows: number; votes: number; sizes: number[] }> = {
+      "pittsburgh-11985": { rows: 16, votes: 144, sizes: [4, 1, 5, 1, 1, 4] },
+      "pittsburgh-11956": { rows: 23, votes: 207, sizes: [5, 10, 2, 1, 1, 4] },
+      "pittsburgh-11915": { rows: 15, votes: 135, sizes: [1, 3, 3, 1, 7] },
+      "pittsburgh-11893": { rows: 12, votes: 108, sizes: [4, 2, 2, 2, 2] },
+    };
+    for (const [key, want] of Object.entries(expected)) {
+      const { reading, score } = load(key);
+      expect(counts(score)).toEqual({ rows: want.rows, found: want.rows, resultCorrect: want.rows, resultWrong: 0, resultNone: 0, votes: want.votes, correct: want.votes, wrong: 0, blank: 0, votesNotFound: 0 });
+      expect(score.statedNotRecorded).toBe(0);
+      expect(sizes(reading)).toEqual(want.sizes);
+    }
+  });
+});
+
 describe.skipIf(!haveData)("whole development meetings against the clerks' records", () => {
   it("denver-13100: every row found, no wrong vote, 19 blanks", () => {
     const { reading, score } = load("denver-13100");

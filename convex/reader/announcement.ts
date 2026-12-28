@@ -165,6 +165,8 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
     let s = start;
     let skipped = 0;
     let lastCount: { label: CountLabel; value: number; at: number; to: number } | null = null;
+    // Whether a count of ayes has been said label first ("Ayes, 8").
+    let labelFirstAyes = false;
     while (s < windowEnd) {
       const e = Math.min(sentenceEnd(tok, s), windowEnd);
       const found: { label: CountLabel; value: number; at: number; to: number }[] = [];
@@ -177,7 +179,14 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
       let hasNumber = false;
       let lastMark = s;
       for (let i = s; i < e; i++) {
-        const count = countAt(tok, i, e);
+        let count = countAt(tok, i, e);
+        // "Ayes, 8. No, 0." and "Aye seven no zero.": the clerk says the label first. "No" is too
+        // common a word to be read so by itself; after a count of ayes said that way it is the noes.
+        if (!count && labelFirstAyes && (tok.plain[i] === "no" || tok.plain[i] === "nos") && !tok.end[i] && i + 1 < e) {
+          const told = /^\d{1,3}[.,;:?!]?$/.test(tok.words[i + 1].w) || /^[A-Za-z]+[.,;:?!]?$/.test(tok.words[i + 1].w) ? smallNumber(tok.plain[i + 1]) : null;
+          if (told !== null && told <= 99) count = { label: "noes", value: told, length: 2 };
+        }
+        if (count && count.label === "ayes" && LABEL_FIRST.has(tok.plain[i])) labelFirstAyes = true;
         if (count) {
           found.push({ label: count.label, value: count.value, at: i, to: i + count.length });
           lastMark = i + count.length;
@@ -202,12 +211,25 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
         if (k < e && tok.plain[k] === "on") {
           k++;
           while (k < e && AFTER_ON.has(tok.plain[k])) k++;
-          // One item, and the words go no further with it: "on items 6.1 through 6.9" is not read here.
+          // One item, and the words go no further with it, or a list: "on 1117, I believe", "on Bills
+          // 258, 259, 261, and 262." A list is numbers each followed by a comma or the end of the
+          // sentence, with "and" allowed between them. "On items 6.1 through 6.9" is a run, and is not
+          // read here.
           const item = k < e && (tok.end[k] || tok.comma[k]) ? itemNumber(tok.words[k].w) : null;
           if (item) {
             ref = item;
             listed.push(item);
             lastMark = k + 1;
+            if (!tok.end[k]) {
+              for (let j = k + 1; j < e; j++) {
+                if (tok.plain[j] === "and") continue;
+                const more = tok.end[j] || tok.comma[j] ? itemNumber(tok.words[j].w) : null;
+                if (!more) break;
+                if (!listed.includes(more)) listed.push(more);
+                lastMark = j + 1;
+                if (tok.end[j]) break;
+              }
+            }
             ofTheWhole = found.length - 1;
             while (ofTheWhole > 0 && tok.plain.slice(found[ofTheWhole - 1].to, found[ofTheWhole].at).every((word) => word === "and")) ofTheWhole--;
           }

@@ -162,7 +162,24 @@ fifth number, and one in a city with no published record is in none.
 ## What a difference can mean
 
 A wrong vote means the decision and the clerk's record disagree. Usually that is Take One's error.
-Sometimes the record and the recording differ: at Oakland's meeting of 2026-12-01 the clerk reads
-out abstentions on item 6.14 from Jenkins and Ramachandran, and the published record has Houston
-and Ramachandran. The score counts both members as wrong. The reader is not adjusted to agree with
-the record; differences like this are listed where the score is reported.
+Sometimes the record and the recording differ. The score counts every such vote as wrong. The reader
+is not adjusted to agree with the record; the places known so far are listed here, and where the
+score is reported.
+
+- **Oakland, 2026-12-01 (9622), item 6.14: 2 votes.** The clerk reads out abstentions from Jenkins
+  and Ramachandran, and the published record has Houston and Ramachandran.
+- **Pittsburgh, 2026-11-09 (12138): 5 votes.** The transcript has "Mr. Coghill? Aye." at 2:45:43, in
+  a roll call of eight names and "8 ayes", and the record has him out of the room for every vote of
+  the meeting.
+- **Pittsburgh, 2026-04-14 (11944): 13 votes, one member.** The record has Charland "Aye" on all
+  thirteen bills. Four things in the recording say he was away. He does not answer the opening roll
+  call, which ends "6 members present". In each of the three roll calls on bills the clerk calls
+  eight names, not his, and announces "8 ayes, 0 nos". The first member she calls in the first of
+  them, where Charland's name would have come first, asks "Did you say me?". And the meeting ends
+  with a "motion to excuse the absent member". Nothing in the recording has him say aye. The reader
+  states him absent, from the clerk's own count of both sides.
+- **Pittsburgh, 2026-05-12 (11970), bill 2026-0450: 1 vote.** Bills 2026-0420 and 2026-0450 are read
+  together and passed by one roll call, at 1:22:42. In it the clerk calls "Mr. Calkill." and no
+  answer follows, and she announces "Aye seven no zero". The record has Coghill "Out of Room" on
+  2026-0420 and "Aye" on 2026-0450: two entries for one roll call. The reader states him absent on
+  both, and is scored wrong on the second.

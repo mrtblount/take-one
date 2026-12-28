@@ -89,13 +89,14 @@ describe("the bills a committee presents are the group the agenda lists with its
     expect(files(reading)).toEqual([["2031-0847", "2031-1190", "2031-1191"]]);
   });
 
-  it("leaves one stray bill inside the committee's own reading as it is", () => {
-    // A bill of another part of the agenda named once among the committee's bills: the words do not
-    // say it was a slip, so it is neither dropped nor does it cut the list.
+  it("leaves out one stray bill inside the committee's own reading", () => {
+    // A bill of another part of the agenda named once among the committee's bills: a number or a title
+    // misread, since the agenda lists every bill a committee presents under that committee. Until the
+    // round of February to June 2026 it was left in, and one such bill was stated with no vote behind it.
     const stray = parksBills.replace("Bill 1180, resolution accepting a grant for library roof repairs.", "Bill 1302, ordinance supplementing the parking code for the Wharf District. Bill 1180, resolution accepting a grant for library roof repairs.");
     const unheard = parksReport.replace("presents Bill 1201,", "presents the 1201,");
     const reading = read(`${opening} ${papers} ${unheard} ${stray} ${ready} ${allAye} 5 ayes. ${passed}`);
-    expect(files(reading)).toEqual([["2031-0975", "2031-1302", "2031-1180", "2031-1181"]]);
+    expect(files(reading)).toEqual([PARKS]);
   });
 
   it("refuses: an agenda with no committee report says nothing about where a list begins", () => {
