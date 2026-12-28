@@ -394,6 +394,39 @@ function mergeRepeats(draft: Draft, roster: Member[]): void {
   draft.calls = draft.calls.filter((call) => !drop.has(call));
 }
 
+/** Why a member is absent who was called and gave no answer: what the tab says. */
+export const NOT_CALLED_AGAIN = "The clerk called this member and no answer came. The count the clerk announced is complete without them, and the clerk did not call them again in any later roll call of the meeting.";
+
+/**
+ * A member who is called in a vote, from whom nothing comes back, and without whom the announced count
+ * is complete, may have left, or may have voted on the side that was not counted aloud without the
+ * transcript catching it. What the clerk does next tells the two apart. A clerk calls every member who
+ * is in the room; a member she never calls again, in one or more later roll calls, is a member she took
+ * as gone at that unanswered call. That member is absent in it.
+ *
+ * Refused, and left blank as before: a member called in any later roll call (they stepped out, or
+ * their answer was lost); a meeting with no later roll call; a count that is not complete without the
+ * member, or was heard two ways, or was not announced; and a later roll call whose own count needs a
+ * vote nobody was heard to give, since there a name may have been lost and "not called" is not the
+ * clerk's doing.
+ */
+function absentWhenNotCalledAgain(words: Word[], roster: Member[], rollCalls: RollCall[], evidenceAll: Evidence[][], settledAll: Settled[][], callOfAll: (number | null)[][]): void {
+  for (let d = 0; d + 1 < rollCalls.length; d++) {
+    if (rollCalls[d].kind !== "vote") continue;
+    roster.forEach((member, m) => {
+      const settled = settledAll[d][m];
+      const index = callOfAll[d][m];
+      if (index === null || evidenceAll[d][m].kind !== "silent" || settled.vote !== null || settled.fullWithout !== true) return;
+      for (let k = d + 1; k < rollCalls.length; k++) {
+        if (callOfAll[k][m] !== null || settledAll[k][m].vote !== "absent") return;
+      }
+      settledAll[d][m] = { vote: "absent", settledBy: null, blank: null, why: NOT_CALLED_AGAIN };
+      const call = rollCalls[d].calls[index];
+      rollCalls[d].problems.push(`${member.lastName} was called at ${clock(words[Math.min(call.name.from, words.length - 1)].s)} and did not answer. The count is complete without them and the clerk did not call them again, so they are taken as absent.`);
+    });
+  }
+}
+
 /** The whole reading of a meeting's roll calls, with what is needed to turn them into decisions. */
 export type Analysis = {
   tok: Tokens;
@@ -719,6 +752,8 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     settledAll.push(settled);
     callOfAll.push(callOf);
   }
+
+  absentWhenNotCalledAgain(words, roster, rollCalls, evidenceAll, settledAll, callOfAll);
 
   const analysis: Analysis = { tok, names, roster, rollCalls, evidence: evidenceAll, settled: settledAll, callOf: callOfAll };
   analysisCache.set(words, { signature, analysis });

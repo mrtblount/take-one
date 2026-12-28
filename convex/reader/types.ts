@@ -154,6 +154,12 @@ export type MemberVote = {
   calledAs: string | null;
   heard: string | null;
   settledBy: "heard" | "count" | "exception" | "not-called" | null;
+  /**
+   * For a vote settled in none of those ways: how, in plain words, for the tab to say. Today that is one
+   * case: the member was called and did not answer, the announced count is complete without them, and
+   * the clerk did not call them again in any later roll call. They are absent, and `settledBy` is null.
+   */
+  settledWhy?: string;
   /** For a vote that comes from an exception: where the transcript says so. */
   exceptionEvidence: Span | null;
 };

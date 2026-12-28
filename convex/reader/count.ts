@@ -39,6 +39,13 @@ export type Settled = {
   settledBy: "heard" | "count" | "exception" | "not-called" | null;
   /** Why the vote is blank, as a sentence without the time to listen at. Null when there is a vote. */
   blank: string | null;
+  /**
+   * The member was called, nothing came back, and the count the clerk announced is met by the answers
+   * heard alone: it is complete without this member. The count does not say whether they were there.
+   */
+  fullWithout?: boolean;
+  /** For a vote that is neither heard nor made by the count: how it was settled, in plain words. */
+  why?: string;
 };
 
 const NO_COUNTS: Counts = { ayes: null, noes: null, abstain: null, excused: null, absent: null, present: null };
@@ -111,6 +118,10 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
   const notCalledAbsent = (list: number[]) => {
     for (const i of list) give(i, "absent", "not-called");
   };
+  // Called, not heard, and every announced vote was heard from somebody else.
+  const fullWithout = () => {
+    for (const i of silent) if (evidence[i].kind === "silent" && out[i].vote === null) out[i] = { ...out[i], fullWithout: true };
+  };
 
   const a = heardAye.length;
   const n = heardNo.length;
@@ -153,6 +164,7 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
     if (need === 0) {
       for (const i of unclear) blank(i, `, and the count the clerk announced (${said}) is complete without it.`);
       completeWithout();
+      fullWithout();
       notCalledAbsent(away);
     } else if (need <= unclear.length) {
       // The unclear answers account for every missing vote. They are settled when all of them are needed
@@ -221,6 +233,7 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
       // A member from whom nothing was heard. Only one side was announced, so they may be absent, or may
       // have voted on the other side without it being caught: the words do not say.
       completeWithout();
+      fullWithout();
       notCalledAbsent(away);
     } else if (short < u) {
       // Fewer votes are missing than there are unclear answers: some of them are the missing votes, and
