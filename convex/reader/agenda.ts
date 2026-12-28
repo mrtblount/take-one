@@ -118,6 +118,23 @@ export function presentsOthers(line: AgendaLine): boolean {
   return (type === "report" || type === "committee report") && /\bcommittee\b/.test(title);
 }
 
+/**
+ * The bills a committee's report presents, as the agenda itself lists them: the lines that stand with
+ * the report between two headings ("COUNCILWOMAN … PRESENTS COMMITTEE ON FINANCE AND LAW", the report,
+ * its bills, the next heading). Returns those lines, the report among them, when `lineId` is one of
+ * them; null when the line stands in no such group.
+ */
+export function committeeSection(index: AgendaIndex, lineId: string): Set<string> | null {
+  const at = index.lines.findIndex((line) => line.id === lineId);
+  if (at < 0 || !index.lines[at].fileNumber) return null;
+  let first = at;
+  while (first > 0 && index.lines[first - 1].fileNumber) first--;
+  let last = at;
+  while (last + 1 < index.lines.length && index.lines[last + 1].fileNumber) last++;
+  const group = index.lines.slice(first, last + 1);
+  return group.some((line) => presentsOthers(line)) ? new Set(group.map((line) => line.id)) : null;
+}
+
 /** The lines listed under a heading such as "6 CONSENT CALENDAR": every item numbered 6.x. */
 export function sectionLines(index: AgendaIndex, header: AgendaLine): string[] {
   const number = agendaNumber(header.agendaNumber);
@@ -414,6 +431,32 @@ function afterRecommendation(tok: Tokens, start: number, at: number): number {
   return RECOMMENDED.has(tok.plain[start + 2]) && tok.plain[start + 3] === "recommendation" ? start + 4 : start;
 }
 
+/** Words with which a reader takes back what was just read: "the director— I'm sorry, Bill 1187". */
+const TAKES_BACK_WORDS = new Set(["sorry", "excuse", "pardon", "correction", "rather", "apologies"]);
+/** Small words that go with them, or that only join a new start to the one broken off: "the— or Bill 1199". */
+const RESTART_SMALL_WORDS = new Set(["im", "i", "am", "me", "my", "or", "uh", "um"]);
+
+/**
+ * Where a sentence starts again after the reader breaks off: "Ordinances amending the— or Bill 1199,
+ * ordinances amending…", "Bill 1183, resolution authorizing the mayor and the director— I'm sorry,
+ * Bill 1187, resolution…". The break is a dash; "or", or words of apology, may follow it. Returns where
+ * the new start begins and whether it was said as a correction; null when the sentence does not break
+ * off before `at`.
+ */
+function restartBefore(tok: Tokens, start: number, at: number): { from: number; corrected: boolean } | null {
+  for (let i = at - 1; i >= start; i--) {
+    if (!tok.dash[i]) continue;
+    let from = i + 1;
+    let corrected = false;
+    while (from < at && (TAKES_BACK_WORDS.has(tok.plain[from]) || RESTART_SMALL_WORDS.has(tok.plain[from]))) {
+      if (TAKES_BACK_WORDS.has(tok.plain[from])) corrected = true;
+      from++;
+    }
+    return { from, corrected };
+  }
+  return null;
+}
+
 /** Find every place where an agenda item is taken up, in transcript order. */
 export function findHeadings(tok: Tokens, index: AgendaIndex, refs: Ref[], readings: TitleReading[]): Heading[] {
   const headings: Heading[] = [];
@@ -428,6 +471,16 @@ export function findHeadings(tok: Tokens, index: AgendaIndex, refs: Ref[], readi
       if (MOVING_WORDS.has(word) && ref.at - i <= 6) moving = true;
       if (NOT_NOW_WORDS.has(word) && ref.at - i <= 8) notNow = true;
       if (!HEADING_FILLERS.has(word) && !DOC_WORDS.has(word) && !isNumeric(tok.words[i].w)) opens = false;
+    }
+    // The reader broke off and started again: "…the— or Bill 1199, …", "…the director— I'm sorry, Bill
+    // 1187, …". The number opens the new start when nothing but "Bill" and the like stands before it
+    // there, and the word that says what it is ("Bill") is said again.
+    const restart = opens ? null : restartBefore(tok, start, ref.at);
+    let restarted = false;
+    if (restart !== null && restart.from < ref.at && DOC_WORDS.has(tok.plain[ref.at - 1])) {
+      restarted = true;
+      for (let i = restart.from; i < ref.at; i++) if (!HEADING_FILLERS.has(tok.plain[i]) && !DOC_WORDS.has(tok.plain[i])) restarted = false;
+      if (restarted) opens = true;
     }
     // "Please put the next item on our screens. Council Bill 261762." / "...on our screens, Council Bill 261540."
     let nextItem = false;
@@ -462,6 +515,12 @@ export function findHeadings(tok: Tokens, index: AgendaIndex, refs: Ref[], readi
     const until = Math.min(sentenceEnd(tok, ref.at), ref.to + 10);
     for (let i = ref.to; i < until; i++) if (DISPENSED_WORDS.has(tok.plain[i]) && !saidOfTheNext(tok, i, until)) dispensed = true;
     for (let i = Math.max(start, ref.at - 4); i < ref.at; i++) if (DISPENSED_WORDS.has(tok.plain[i]) && saidOfTheNext(tok, i, ref.to)) dispensed = true;
+    // A new start said as a correction takes back the number read before it in the same sentence:
+    // "Bill 1183, … — I'm sorry, Bill 1187, …" is Bill 1187, and 1183 was a slip.
+    if (restarted && restart !== null && restart.corrected) {
+      const before = headings.length > 0 ? headings[headings.length - 1] : null;
+      if (before !== null && before.at >= start && before.at < restart.from && !before.lineIds.some((lineId) => ref.lineIds.includes(lineId))) headings.pop();
+    }
     headings.push({ at: ref.at, to: ref.to, lineIds: ref.lineIds, how: ref.kind === "agenda" ? "agenda-number" : "file-number", strength, dispensed, opens });
   }
   for (const reading of readings) {

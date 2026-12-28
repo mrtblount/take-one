@@ -44,6 +44,11 @@ export type Settled = {
    * heard alone: it is complete without this member. The count does not say whether they were there.
    */
   fullWithout?: boolean;
+  /**
+   * The same, when the clerk counted both the ayes and the noes aloud and the answers heard meet both:
+   * the member cast neither.
+   */
+  neitherSide?: boolean;
   /** For a vote that is neither heard nor made by the count: how it was settled, in plain words. */
   why?: string;
 };
@@ -121,6 +126,8 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
   // Called, not heard, and every announced vote was heard from somebody else.
   const fullWithout = () => {
     for (const i of silent) if (evidence[i].kind === "silent" && out[i].vote === null) out[i] = { ...out[i], fullWithout: true };
+    // So is the count complete without a member whose name was not heard at all and who had been answering.
+    for (const i of expected) if (out[i].vote === null) out[i] = { ...out[i], fullWithout: true };
   };
 
   const a = heardAye.length;
@@ -306,6 +313,17 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
     if (short.length === 1 && short[0].missing === open.length) {
       for (const i of open) give(i, short[0].answer, "count");
     }
+  }
+  // Both sides were counted aloud ("8 ayes, 0 nos") and the answers heard meet both counts exactly. A
+  // member who was called by name and from whom nothing came back then cast neither an aye nor a no:
+  // the clerk's own count of the noes rules out a no said off the microphone, which is why the same
+  // member stays blank when only the ayes are counted. Not when a count of members abstaining, excused
+  // or absent was announced as well (that count decides, above), and not when any answer was unclear.
+  // Marked here; rollcalls.ts states the absence, after the rule for a member never called again.
+  if (A !== null && N !== null && a === A && n === N && unclear.length === 0 && counts.abstain === null && counts.excused === null && counts.absent === null) {
+    evidence.forEach((e, i) => {
+      if (e.kind === "silent" && out[i].vote === null) out[i] = { ...out[i], neitherSide: true };
+    });
   }
   return out;
 }
