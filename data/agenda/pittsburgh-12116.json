@@ -1,0 +1,506 @@
+{
+ "client": "pittsburgh",
+ "eventId": 12116,
+ "date": "2026-10-20",
+ "body": "City Council",
+ "mediaId": "7908",
+ "sourceUrl": "https://pittsburgh.legistar.com/MeetingDetail.aspx?LEGID=12116&GID=115&G=B84377D7-CD7F-434A-A5AB-A7BCD775D91D",
+ "lines": [
+  {
+   "id": "382968",
+   "order": 1,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ROLL CALL",
+   "matterType": null
+  },
+  {
+   "id": "382969",
+   "order": 2,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PLEDGE OF ALLEGIANCE",
+   "matterType": null
+  },
+  {
+   "id": "382970",
+   "order": 3,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "MOTION TO AMEND THE AGENDA",
+   "matterType": null
+  },
+  {
+   "id": "382971",
+   "order": 4,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PROCLAMATIONS",
+   "matterType": null
+  },
+  {
+   "id": "383030",
+   "order": 5,
+   "agendaNumber": null,
+   "fileNumber": "2026-1019",
+   "title": "NOW, THEREFORE, BE IT RESOLVED, that the Council of the City of Pittsburgh, does hereby honor and celebrate the remarkable life and enduring legacy of DR. NANCY DUCKREY WASHINGTON. We extend our deepest condolences to her daughters, Linda and Lara, her family and all who loved her and urge all citizens to remember her warmth, visionary leadership and profound contributions to the spirit and culture of our city.",
+   "matterType": "Proclamation"
+  },
+  {
+   "id": "383031",
+   "order": 6,
+   "agendaNumber": null,
+   "fileNumber": "2026-1021",
+   "title": "NOW, THEREFORE, BE IT RESOLVED, the City Council of Pittsburgh, does hereby congratulate St. James A.M.E. Church and Rev. William C. Roberts, II on the historic milestone of their 160th Anniversary.",
+   "matterType": "Proclamation"
+  },
+  {
+   "id": "383037",
+   "order": 7,
+   "agendaNumber": null,
+   "fileNumber": "2026-1022",
+   "title": "NOW, THEREFORE, BE IT RESOLVED, that the Council of the City of Pittsburgh does hereby commend TeeJay Johnson for a job well done in the communications, arts and entertainment arena & hereby declares October 20, 2026, to be “TeeJay Johnson Day” in the City of Pittsburgh.",
+   "matterType": "Proclamation"
+  },
+  {
+   "id": "383035",
+   "order": 8,
+   "agendaNumber": null,
+   "fileNumber": "2026-1024",
+   "title": "NOW, THEREFORE BE IT RESOLVED, that the Council of the City of Pittsburgh does hereby commend Brookline Pride; AND, BE IT FURTHER RESOLVED, that the Council of the City of Pittsburgh does hereby declare Saturday, September 12th, 2026 to be “Brookline Pride Day” in the City of Pittsburgh.",
+   "matterType": "Proclamation"
+  },
+  {
+   "id": "383023",
+   "order": 9,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "WILLS OF COUNCIL",
+   "matterType": null
+  },
+  {
+   "id": "383024",
+   "order": 10,
+   "agendaNumber": null,
+   "fileNumber": "2026-1018",
+   "title": "WHEREAS, In 1991, the City of Pittsburgh, the Urban Redevelopment Authority, Allegheny County, and the Public Parking Authority of Pittsburgh entered into a Co-Op Agreement laying out the terms and conditions for the development and future operations of the Municipal Courts Building, which included rent-free use of the building by the County; and,",
+   "matterType": "Will of Council"
+  },
+  {
+   "id": "382972",
+   "order": 11,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PUBLIC COMMENTS",
+   "matterType": null
+  },
+  {
+   "id": "382973",
+   "order": 12,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "PRESENTATION OF PAPERS",
+   "matterType": null
+  },
+  {
+   "id": "383021",
+   "order": 13,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILPERSON ROBERT CHARLAND PRESENTS:",
+   "matterType": null
+  },
+  {
+   "id": "383022",
+   "order": 14,
+   "agendaNumber": null,
+   "fileNumber": "2026-1017",
+   "title": "Resolution transferring the amount of three thousand dollars ($3,000.00) within the 2026 Operating Budget from City Council Salaries & Wages, Regular to the Office of the City Clerk for the purpose of professional services.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "383034",
+   "order": 15,
+   "agendaNumber": null,
+   "fileNumber": "2026-1023",
+   "title": "Ordinance amending and supplementing the Pittsburgh Code of Ordinances, Title Four, Public Places and Property, Article Seven, City Realty, with a new Chapter, Chapter 457: City of Pittsburgh Side Yard Sale Program.",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "382974",
+   "order": 16,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILMAN KHARI MOSLEY PRESENTS:",
+   "matterType": null
+  },
+  {
+   "id": "382975",
+   "order": 17,
+   "agendaNumber": null,
+   "fileNumber": "2026-1000",
+   "title": "Resolution adopting Plan Revision to the City of Pittsburgh’s Official Sewage Facilities Plan for 139 N Craig St, Pittsburgh, PA 15213, at no cost to the City.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "382976",
+   "order": 18,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILWOMAN KIM SALINETRO PRESENTS:",
+   "matterType": null
+  },
+  {
+   "id": "382977",
+   "order": 19,
+   "agendaNumber": null,
+   "fileNumber": "2026-1001",
+   "title": "Resolution authorizing the Mayor, the Director of the Office of Management and Budget, and the Department of Mobility and Infrastructure to enter into an Agreement or Agreements with the Pennsylvania Department of Transportation’s Multimodal Transportation Fund for the purpose of receiving grant funds in an amount not to exceed SEVEN HUNDRED THIRTY NINE THOUSAND SEVEN ($739,007.00) dollars for the North Shore Overhead Lane Use Control Upgrade and Expansion Project at no cost to the City.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "382978",
+   "order": 20,
+   "agendaNumber": null,
+   "fileNumber": "2026-1002",
+   "title": "Resolution amending Resolution No. 244 of 2026, entitled “Resolution authorizing the Mayor, the Director of the Office of Management and Budget, and the Director of the Department of Public Works to apply for grant funding from the Pennsylvania Department of Conservation and Natural Resources’ Community Conservation Partnerships Program to provide funding for the Renovation of Fort Pitt Park. The grant proposal includes an ask not to exceed FIVE HUNDRED THOUSAND ($500,000.00) dollars with a match not to exceed FIVE HUNDRED THOUSAND ($500,000.00) dollars from the City of Pittsburgh’s Capital Budget for a total project cost not to exceed ONE MILLION ($1,000,000.00) dollars for this stated purpose.” to accept the grant and authorize necessary expenditures.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "382979",
+   "order": 21,
+   "agendaNumber": null,
+   "fileNumber": "2026-1003",
+   "title": "Resolution amending resolution No. 251 of 2026, entitled “Resolution authorizing the Mayor, the Director of the Office of Management and Budget, and the Director of the Department of City Planning to apply for grant funding from the Pennsylvania Department of Conservation and Natural Resources’ Community Conservation Partnership Program to provide funding for the Allegheny Riverfront Trail Connectivity Planning Project. The grant proposal includes an ask not to exceed FIFTY THOUSAND ($50,000.00) dollars with a match not to exceed FIFTY THOUSAND ($50,000.00) dollars from the City of Pittsburgh’s Capital Budget for a total project cost not to exceed ONE HUNDRED THOUSAND ($100,000.00) dollars for this stated purpose.” to accept the grant and authorize necessary expenditures.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "382980",
+   "order": 22,
+   "agendaNumber": null,
+   "fileNumber": "2026-1004",
+   "title": "Resolution authorizing the Directors of the Departments of Finance and Mobility and Infrastructure to take actions necessary for recordation of rights-of-way and temporary construction easements over certain City-owned parcels in order to advance a project for the rehabilitation of the Swindell Bridge in the City of Pittsburgh, at no cost to the City.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "382981",
+   "order": 23,
+   "agendaNumber": null,
+   "fileNumber": "2026-1005",
+   "title": "Resolution submitting the recommendation of the Commission on Naming Public Properties to rename Wabash Park to “Randy C. Martini Park” and Wabash Field located in Wabash Park, to “Randy C. Martini Field.” (Public Hearing held 11/30/26)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "382982",
+   "order": 24,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILWOMAN ERIKA STRASSBURGER PRESENTS:",
+   "matterType": null
+  },
+  {
+   "id": "382983",
+   "order": 25,
+   "agendaNumber": null,
+   "fileNumber": "2026-1006",
+   "title": "Resolution realigning a total of One Million Nine Hundred Fifty-Three Thousand Eight Hundred Seven Dollars ($1,953,807.00) between various accounts within the 2026 Operating Budget. This transfer is necessary for the 2026 close in order to meet expenditures for the remainder of the fiscal year.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "382984",
+   "order": 26,
+   "agendaNumber": null,
+   "fileNumber": "2026-1007",
+   "title": "Resolution authorizing the Mayor and the City Solicitor to enter into a Professional Services Agreement with Del Sole Cavanaugh Stroyd LLC for legal services in connection with a litigation matter filed at the Court of Common Pleas of Allegheny County, filed at G.D. 26-7380, and other legal services, for a not to exceed amount of Thirty Thousand Dollars ($30,000), payable over one (1) year. (Executive Session held 10/20/26)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "382985",
+   "order": 27,
+   "agendaNumber": null,
+   "fileNumber": "2026-1008",
+   "title": "Resolution authorizing the issuance of a warrant in favor of Clark Hill PLC for expert witness services for litigation filed in the Common Pleas Court of Allegheny County, at No. GD 22-005855, for an amount not to exceed Eleven Thousand Ninety-Nine Dollars and Twenty-Four Cents ($11,099.24) over one year. (Executive Session held 10/20/26)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "382986",
+   "order": 28,
+   "agendaNumber": null,
+   "fileNumber": "2026-1009",
+   "title": "Resolution authorizing the Mayor and the City Solicitor to enter into a Professional Services Agreement with West Group Law PLLC for legal consultation on pre-litigation and regulatory infrastructure matters and related services, for a not to exceed amount of Twenty-Five Thousand Dollars ($25,000), payable over one (1) year. (Executive Session held 10/20/26)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "382987",
+   "order": 29,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILWOMAN BARBARA WARWICK PRESENTS:",
+   "matterType": null
+  },
+  {
+   "id": "382988",
+   "order": 30,
+   "agendaNumber": null,
+   "fileNumber": "2026-1010",
+   "title": "Resolution authorizing the Mayor and the Director of Parks and Recreation to enter into an Agreement or Agreements with various organizations as part of the Food Justice Fund grants program, at a total cost not to exceed TWO HUNDRED FIFTY THOUSAND DOLLARS ($250,000).",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "382989",
+   "order": 31,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILMAN BOBBY WILSON PRESENTS:",
+   "matterType": null
+  },
+  {
+   "id": "382990",
+   "order": 32,
+   "agendaNumber": null,
+   "fileNumber": "2026-1011",
+   "title": "Ordinance amending the Pittsburgh Code, Title Nine, Zoning Code, Article I, Introduction and Establishment, Section 902.03, Zoning Map, to rezone 1070 Banksville Avenue, parcel 0016-E-00025 from NDI (Neighborhood Industrial District) and P (Parks) to entirely NDI (Neighborhood Industrial District) in the Banksville neighborhood. (Public Hearing held 11/30/26)",
+   "matterType": "Ordinance"
+  },
+  {
+   "id": "382991",
+   "order": 33,
+   "agendaNumber": null,
+   "fileNumber": "2026-1012",
+   "title": "Resolution authorizing the Mayor and the Director of the Department of City Planning to enter into an agreement with MidAtlantic Solid Waste Consultants (MSW) to complete work as part of SoilMill PGH’s, Our Common Ground, initiative in an amount not to exceed One Hundred Twenty-Four Thousand Dollars ($124,000).",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "382992",
+   "order": 34,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILMAN R. DANIEL LAVELLE PRESENTS:",
+   "matterType": null
+  },
+  {
+   "id": "382993",
+   "order": 35,
+   "agendaNumber": null,
+   "fileNumber": "2026-1013",
+   "title": "Resolution informing City Council of the appointment of Moira Egler as Assistant Director of Planning and Development Review of the Department of Mobility and Infrastructure.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "382994",
+   "order": 36,
+   "agendaNumber": null,
+   "fileNumber": "2026-1014",
+   "title": "Resolution informing City Council of the appointment of Katharine Wettick as Assistant Director of Policy and Permitting of the Department of Mobility and Infrastructure.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "382995",
+   "order": 37,
+   "agendaNumber": null,
+   "fileNumber": "2026-1015",
+   "title": "Communication from Rea Price, Acting Director of the Office of Management and Budget, submitting to City Council the attached status update from the Grants Office for the week ended October 16, 2026.",
+   "matterType": "Communication"
+  },
+  {
+   "id": "382996",
+   "order": 38,
+   "agendaNumber": null,
+   "fileNumber": "2026-1016",
+   "title": "Communication from Rea Price, Acting Director of the Office of Management and Budget, submitting an acting pay request on behalf of the Office of Management and Budget for Kathleen Cottom.",
+   "matterType": "Communication"
+  },
+  {
+   "id": "382997",
+   "order": 39,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "UNFINISHED BUSINESS",
+   "matterType": null
+  },
+  {
+   "id": "382998",
+   "order": 40,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "REPORTS OF COMMITTEE - FINAL ACTION",
+   "matterType": null
+  },
+  {
+   "id": "382999",
+   "order": 41,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILWOMAN ERIKA STRASSBURGER PRESENTS COMMITTEE ON FINANCE AND LAW",
+   "matterType": null
+  },
+  {
+   "id": "383000",
+   "order": 42,
+   "agendaNumber": null,
+   "fileNumber": "2026-0996",
+   "title": "Report of the Committee on Finance and Law for October 14, 2026 with an Affirmative Recommendation.",
+   "matterType": "Report"
+  },
+  {
+   "id": "383001",
+   "order": 43,
+   "agendaNumber": null,
+   "fileNumber": "2026-0954",
+   "title": "Resolution authorizing the issuance of a warrant in favor of Barbara Klein and her legal counsel, Berger and Green, P.C, in an amount not to exceed Twenty-Five Thousand Dollars and Zero cents ($25,000.00) in full and final settlement of litigation filed in the Allegheny County Court of Common Pleas at G.D. 23-5186, payable over one year. (Executive Session held 10/6/26)",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "383002",
+   "order": 44,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILMAN ANTHONY COGHILL PRESENTS COMMITTEE ON PUBLIC SAFETY AND WELLNESS",
+   "matterType": null
+  },
+  {
+   "id": "383003",
+   "order": 45,
+   "agendaNumber": null,
+   "fileNumber": "2026-0997",
+   "title": "Report of the Committee on Public Safety and Wellness for October 14, 2026 with an Affirmative Recommendation.",
+   "matterType": "Report"
+  },
+  {
+   "id": "383004",
+   "order": 46,
+   "agendaNumber": null,
+   "fileNumber": "2026-0945",
+   "title": "Resolution authorizing the Mayor and the Director of the Department of Public Safety to enter on behalf of the City of Pittsburgh into a professional services agreement or agreements with the Center for Emergency Medicine of Western Pennsylvania for the provision of medical direction services at a cost not to exceed FIFTY DOLLARS AND ZERO CENTS ($50.00) over five years.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "383005",
+   "order": 47,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILWOMAN KIM SALINETRO PRESENTS COMMITTEE ON PUBLIC WORKS AND INFRASTRUCTURE",
+   "matterType": null
+  },
+  {
+   "id": "383006",
+   "order": 48,
+   "agendaNumber": null,
+   "fileNumber": "2026-0998",
+   "title": "Report of the Committee on Public Works and Infrastructure for October 14, 2026 with an Affirmative Recommendation.",
+   "matterType": "Report"
+  },
+  {
+   "id": "383007",
+   "order": 49,
+   "agendaNumber": null,
+   "fileNumber": "2026-0951",
+   "title": "Resolution amending Resolution 284 of 2026, which authorized the Mayor and the Director of the Department of Public Works to enter into a Professional Service Agreement, or Agreements, or Amended Agreements, with Studio Zewde for costs associated with the Homewood Park - Construction Project, for the Construction Administration schedule extension; by increasing the total spend by Twenty-Five Thousand, Six Hundred Seventy-Eight Dollars and Seventy-five Cents ($25,678.75) for a new not to exceed amount of Two Million, One Hundred and Sixty-Two Thousand, Seven Hundred Sixty-One Dollars and Five Cents ($2,162,761.05).",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "383008",
+   "order": 50,
+   "agendaNumber": null,
+   "fileNumber": "2026-0952",
+   "title": "Resolution amending Resolution 152 of 2024, which provided for an Agreement or Agreements with SAI Consulting Engineers for costs associated with the Construction Management and Construction Inspection phases for the Charles Anderson Bridge Project; providing for the payment of the costs thereof, not to exceed Three Million Two Hundred Four Thousand Two Hundred Six Dollars and Ninety-Six Cents ($3,204,206.96), an increase of Three Hundred Fifty Thousand Twenty Dollars and Eighty-Five Cents ($350,020.85), federally reimbursable at 100%.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "383009",
+   "order": 51,
+   "agendaNumber": null,
+   "fileNumber": "2026-0953",
+   "title": "Resolution providing for an amended Reimbursement Agreement or Agreements with the Pennsylvania Department of Transportation for costs associated with the Construction phase of the City Steps Project, and providing for the payment of costs thereof, not to exceed Eight Million Two Hundred Seventeen Thousand Dollars ($8,217,000.00) a decrease of One Million Six Hundred Fifty-Three Thousand Dollars ($1,653,000.00) from the previously executed agreement, reimbursable at 100%; and the municipal share of Commonwealth Incurred Costs at a cost to the City of Pittsburgh not to exceed Twenty Thousand Dollars ($20,000.00), a decrease of Twenty-Six Thousand Dollars ($26,000.00) from the previously executed agreement.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "383010",
+   "order": 52,
+   "agendaNumber": null,
+   "fileNumber": "2026-0980",
+   "title": "Resolution providing for the issuance of a warrant in favor of PPW Industrial, in the amount of Eight Thousand Nine Hundred Forty-Six Dollars and Ninety Cents ($8,946.90), to purchase equipment for use in remediation of graffiti across the city.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "383011",
+   "order": 53,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "COUNCILMAN KHARI MOSLEY PRESENTS COMMITTEE ON INTERGOVERNMENTAL AND EDUCATIONAL AFFAIRS",
+   "matterType": null
+  },
+  {
+   "id": "383012",
+   "order": 54,
+   "agendaNumber": null,
+   "fileNumber": "2026-0999",
+   "title": "Report of the Committee on Intergovernmental and Educational Affairs for October 14, 2026 with an Affirmative Recommendation.",
+   "matterType": "Report"
+  },
+  {
+   "id": "383013",
+   "order": 55,
+   "agendaNumber": null,
+   "fileNumber": "2026-0946",
+   "title": "Resolution authorizing the Mayor, the Director of the Office of Management and Budget, and the Director of the Department of Public Safety to enter into an Agreement or Agreements with the Department of Homeland Security for the purpose of receiving grant funds from the Assistance to Firefighters Grant in the amount not to exceed SEVEN HUNDRED FIFTEEN THOUSAND NINE HUNDRED NINE DOLLARS AND NINE CENTS ($715,909.09) for Fire apparatus /vehicle training and backfill salaries. The grant requires a match from the City of Pittsburgh in an amount not to exceed SEVENTY ONE THOUSAND FIVE HUNDRED NINETY DOLLARS AND NINETY ONE CENTS ($71,590.91) for this stated purpose for a total project cost not to exceed SEVEN HUNDRED EIGHTY SEVEN THOUSAND FIVE HUNDRED ($787,500.00) dollars.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "383014",
+   "order": 56,
+   "agendaNumber": null,
+   "fileNumber": "2026-0947",
+   "title": "Resolution authorizing the Mayor, the Director of the Office of Management and Budget, and the Director of the Department of Public Safety to enter into an Agreement or Agreements with the Department of Homeland Security for the purpose of receiving grant funds from the for the purpose of receiving grant funds from the Assistance to Firefighters grant in the amount not to exceed ONE HUNDRED FIFTY THREE THOUSAND FIVE HUNDRED NINETY DOLLARS AND NINETY CENTS ($153,590.90) to purchase Immediate Dangerous to Life or Health Monitors. The grant requires a match from the City of Pittsburgh in the amount not to exceed FIFTEEN THOUSAND THREE HUNDRED FIFTY NINE DOLLARS AND TEN CENTS ($15,359.10) for this stated purpose for a total project cost not to exceed ONE HUNDRED SIXTY EIGHT THOUSAND NINE HUNDRED FIFTY ($168,950.00) dollars.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "383015",
+   "order": 57,
+   "agendaNumber": null,
+   "fileNumber": "2026-0948",
+   "title": "Resolution adopting Plan Revision to the City of Pittsburgh’s Official Sewage Facilities Plan for property on the 3100 block of Smallman Street, at no cost to the City.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "383016",
+   "order": 58,
+   "agendaNumber": null,
+   "fileNumber": "2026-0949",
+   "title": "Resolution adopting Plan Revision to the City of Pittsburgh’s Official Sewage Facilities Plan for 733 N. Highland Avenue, Pittsburgh, PA 15206, at no cost to the City.",
+   "matterType": "Resolution"
+  },
+  {
+   "id": "383017",
+   "order": 59,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "MOTIONS AND RESOLUTIONS",
+   "matterType": null
+  },
+  {
+   "id": "383018",
+   "order": 60,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "EXCUSE ABSENT MEMBERS",
+   "matterType": null
+  },
+  {
+   "id": "383019",
+   "order": 61,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "APPROVAL OF MINUTES",
+   "matterType": null
+  },
+  {
+   "id": "383020",
+   "order": 62,
+   "agendaNumber": null,
+   "fileNumber": null,
+   "title": "ADJOURNMENT",
+   "matterType": null
+  }
+ ]
+}
