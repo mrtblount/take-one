@@ -359,6 +359,55 @@ filled, because for none do the words say the vote:
   been misheard (Denver 13041, 13025, 12987, 13014).
 - 6: two called members were not heard and one vote is missing (Denver 13100 and 13112).
 
+**2026-12-28, about 02:00 Eastern. Oakland's four opened meetings: the consent calendar is a
+section of the agenda.** The four Oakland meetings among the nine (9560, 9559, 9540, 9538) stood at
+38 of 185 decisions found, with 8 wrong votes. They were studied, and the causes are these, most
+rows first. (1) 143 rows: the consent calendar. The reader took a motion "to approve the consent
+calendar" to be on the items it had heard named since the roll call before it. In these meetings
+the clerk reads the calendar out, urgency findings are voted, the public speaks for an hour, and
+then the calendar is voted on, so what was heard since the last roll call was whatever members of
+the public mentioned: 5 items of 57, 4 of 31. And a motion that named an item ("which also includes
+continuing item 6.5 to the next council meeting, and with item 6.6 as amended") was refused whole.
+(2) 5 wrong votes and 2 rows: an urgency finding "as stated", voted for several late items at once,
+was tied to six items that had only been named before it, four of them on the agenda from the
+start, and the roll calls on those items themselves were tied to nothing. (3) 3 wrong votes and 2
+rows: "Going to item 5.3, as we've already dispensed with item 5.2" was read as 5.3 being dispensed
+with, so the next vote was put under 5.2; and "Motion passes with a vote of 8 ayes. Going to your
+next item, which is item 5.4, …approved by the commission" was read as one announcement, so the
+vote was put under 5.4. (4) A member who is called in no roll call of the meeting was left blank on
+every row, in a meeting where the clerk announces "6 ayes and 2 excused" each time: 7 blanks on the
+rows found then, and it would have been 58 once the calendar was found.
+
+The method was changed for every meeting from here on, by rules that rest on the agenda's own
+structure and on formulas the clerk repeats, and each is tested on made-up words with cases it must
+still refuse (`tests/reader/consent-calendar.test.ts`). A motion on the consent calendar is on the
+agenda's consent section, less the items voted on by themselves, the items the motion excepts and
+the items said to be continued, withdrawn, removed or pulled; the items the clerk read out are used
+instead only when that reading, since the last roll call, covers at least half of the section. A
+number named in a consent motion is read by its formula: continued or removed, the item is left
+out; "as amended", it stays; anything else, that one item is left out and the rest is decided. A
+roll call announced as "Item 6 was approved", where 6 is the consent heading's number, is the vote
+on the calendar. An item added late is named with its letter ("item S5.6"). An urgency finding is
+tied only to items the agenda marks as added late, and to the ones its own words name or the one
+item taken up before it, never to a list that was read out. "Dispensed with item 5.2" is said of
+5.2. An announcement is over once its count and its result have been said. Speakers called up "for
+item 5.7" while 5.7 is debated do not stop the next roll call from being on 5.7. A member called in
+no roll call is excused when the clerk's count of excused members is short by exactly that member.
+
+Every one of these rules changes what is read in these four meetings only: the seventeen other
+development meetings read the same before and after, byte for byte. So they are fitted to four
+meetings, as the changes before them were fitted to eight, and whether they carry is for the next
+set that nobody has studied to say. All 21 development meetings were read from files before and
+after, on top of the Denver changes in the note above (`npx tsx eval/local.ts`): 489 of 655
+decisions found before and 631 after; 4,933 of 6,486 member votes right before and 6,084 after; 15
+wrong before and 7 after; 192 blank before and 185 after. The four Oakland meetings go from 38 of
+185 decisions to 180, from 8 wrong votes to none, from 11 blanks to 4. Wrong votes rise in no
+meeting. Not found still: three items of Oakland 9559
+whose roll calls are tied to nothing (two hearings of a joint meeting and a roll call that broke
+off), the item a consent motion continued (Oakland 9538), and a consent item a member of the public
+asked the council to pull (Oakland 9560; the reader cannot tell who is speaking and leaves it out).
+No recording or transcript of a locked meeting has been read, and the locked set has still not been
+run. Nothing of the new set that is being fetched to be scored and never studied has been seen.
 
 **2026-12-28, about 02:00 Eastern. Pittsburgh, second round: a roll call with no names, a bill number
 said without its zeros, and the first two names of the roll.** Two of the nine meetings opened at
@@ -427,9 +476,9 @@ with it. Support: one roll call in one meeting (12124, fourteen member votes): a
 meeting has it.
 
 All twenty-one development meetings were read from files before and after (`npx tsx eval/local.ts`),
-on top of the changes for Denver in the note above: 489 of 655 rows found before and 507 after; 4,933
-of 6,486 member votes right before and 5,044 after; 15 wrong before and 15 after, the same fifteen,
-and wrong votes rise in no meeting; 192 blank before and 243 after. Of that difference, 72 votes were in rows not found and are now in rows found with
+on top of the changes for Denver and Oakland in the two notes above: 631 of 655 rows found before and
+649 after; 6,084 of 6,486 member votes right before and 6,195 after; 7 wrong before and 7 after, the
+same seven, and wrong votes rise in no meeting; 185 blank before and 236 after. Of that difference, 72 votes were in rows not found and are now in rows found with
 every vote blank, 7 are on the one bill of 12124 described below, and 28 that were blank are now
 stated. The three meetings studied: 12131 from 14 to 21 of 21 rows and from 71 to 99 of 189 votes
 right, with 90 blank; 12124 from 9 to 19 of 19 rows and from 81 to 164 of 171 votes right, with 7

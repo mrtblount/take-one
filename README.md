@@ -67,7 +67,8 @@ and `get_tab` (one vote, with the member's words, the audio clip and a share lin
 subject), `congress_roll_call`, `congress_member_votes` and `congress_members`.
 
 - An agent is told only what is stored. A blank vote stays blank with its reason, and where the
-  recording and the clerk's record differ it gets both. Every answer carries the links to check it.
+  recording and the clerk's record differ it gets both. Where a second speech model heard a quoted
+  word differently, it gets both hearings. Every answer carries the links to check it.
 - The Congress record is every roll call of the House and the Senate in 2026, copied each hour
   from the chambers' own published files. No model is involved, and there are no voices for it:
   the House votes by card. On the site it hangs on the Washington pole, at the end of every
@@ -97,6 +98,9 @@ subject), `congress_roll_call`, `congress_member_votes` and `congress_members`.
 6. **Write the flyer.** A model writes a headline in plain words. It is not asked how anyone voted.
 7. **Check everything**, then cut each tab's audio out of the recording and post. The cutting is
    done inside Convex by copying whole MP3 frames out of the stored recording.
+8. **Hear each quote again.** Once the flyers are up, a second speech model listens to the seconds
+   of every quote, and code compares the two hearings word by word. Where they differ the tab keeps
+   the printed word, marks it, and says what the second model heard.
 
 All of it happens inside Convex. A 57-minute meeting went from uploaded audio to a posted pole in
 about 40 seconds (measured twice: 40.7 and 39.6). A four-hour meeting that had already been
@@ -107,6 +111,7 @@ transcribed took about a minute.
 | Check | What it means |
 |---|---|
 | The words are there | Every quote is found word for word in the transcript, inside a turn that code gave to that member. |
+| Two models hear each quote | A second speech model hears the same seconds as every quote, and code compares the two hearings word by word. A word heard two ways stays as printed, with a mark and what the second model heard. Neither is picked, and no flyer comes down for it. |
 | The name is on the roster | Every tab belongs to a seated member, and every seat has a tab. |
 | The count adds up | The votes heard agree with the number the clerk announces out loud. |
 | The speech models agree | Three models hear every roll call. An answer they hear two ways is not taken as heard. A second hearing can take a vote away; it never adds one. |
@@ -117,6 +122,10 @@ The checks are plain functions in [`convex/checks.ts`](convex/checks.ts). A flye
 machine ([`convex/flyers.ts`](convex/flyers.ts)) and the checks are its guards, so a flyer that
 fails one cannot reach the pole by any path. When a check fails for one member, that tab is printed
 blank with the time to listen at. Take One does not guess.
+
+The second hearing of a quote is the one check that is not a guard. It is made once a flyer is up
+([`convex/quotes.ts`](convex/quotes.ts) lists exactly what it takes as the same words), and all it
+can do is add a mark.
 
 ## How well it works
 
@@ -185,9 +194,11 @@ work, HTTP, and the site itself.
   Where the clerk publishes a record the flyer is taken down; where there is no record it would stay
   up.
 - Three cities so far: Denver, Pittsburgh and Oakland. Four meetings are up.
-- The printed words of a quote are one speech model's hearing. They are checked to be in the
-  transcript, not yet against a second model, and a word can be wrong: one tab prints "department"
-  where the member says "debarment". The clip is the record.
+- A second speech model hearing a quote shows a doubt. It does not settle it. The printed words
+  stay the first model's, and a word can still be wrong: one tab prints "department" where the
+  member says "debarment". Where the second model wrote another word, the tab marks the word and
+  says what it heard, and Take One never says which is right. A word both models mishear the same
+  way is not marked, and a name they spell two ways is. The clip is the record.
 - Outside Denver most tabs play only the roll-call moment. A member's reasons are quoted only when
   code can tell whose turn it was, and that is harder where the chair does not name each speaker.
 - It fetches recordings against the wishes of the cities' video host, whose `robots.txt` asks

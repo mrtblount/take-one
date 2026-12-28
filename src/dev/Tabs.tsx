@@ -12,6 +12,17 @@ const heard = (tab: TabView, answer: Partial<NonNullable<TabView["answer"]>>) =>
   tab.answer && { ...tab.answer, ...answer };
 const TWO_WAYS = "One speech model wrote “Aye” for this answer. Another wrote “Nay”.";
 
+type Second = NonNullable<NonNullable<TabView["remark"]>["heardAgain"]>;
+/** The tab's words with what a second speech model made of them. `at` picks a word by how far through the words it is. */
+const heardAgain =
+  (make: (at: (share: number) => number) => Second) =>
+  (tab: TabView): Partial<TabView> => {
+    const count = tab.remark?.words.length ?? 0;
+    const at = (share: number) =>
+      Math.min(count - 1, Math.floor(count * share));
+    return { remark: tab.remark && { ...tab.remark, heardAgain: make(at) } };
+  };
+
 const VARIANTS: [string, (tab: TabView) => Partial<TabView>][] = [
   [
     "Read out by the clerk",
@@ -102,6 +113,43 @@ const VARIANTS: [string, (tab: TabView) => Partial<TabView>][] = [
     }),
   ],
   ["Clip will not load", () => ({ clipUrl: "/missing.mp3" })],
+  [
+    "A second speech model heard the same words",
+    heardAgain(() => ({ differences: [], apart: false })),
+  ],
+  [
+    "A second speech model heard one word differently",
+    heardAgain((at) => ({
+      differences: [{ at: at(0.25), words: 1, heard: "debarment" }],
+      apart: false,
+    })),
+  ],
+  [
+    "A second speech model heard the same word differently in two places",
+    heardAgain((at) => ({
+      differences: [
+        { at: at(0.25), words: 1, heard: "debarment" },
+        { at: at(0.7), words: 1, heard: "debarment" },
+      ],
+      apart: false,
+    })),
+  ],
+  [
+    "A second speech model heard four places differently",
+    heardAgain((at) => ({
+      differences: [
+        { at: at(0.1), words: 2, heard: "15 million dollars" },
+        { at: at(0.35), words: 1, heard: "" },
+        { at: at(0.6), words: 0, heard: "really" },
+        { at: at(0.85), words: 1, heard: "counsel" },
+      ],
+      apart: false,
+    })),
+  ],
+  [
+    "A second speech model heard the passage differently",
+    heardAgain(() => ({ differences: [], apart: true })),
+  ],
 ];
 
 export function Component() {

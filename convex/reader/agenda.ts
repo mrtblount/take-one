@@ -197,6 +197,13 @@ export function findRefs(tok: Tokens, index: AgendaIndex, from: number, to: numb
   let i = from;
   while (i < to) {
     if (!isNumeric(tok.words[i].w)) {
+      // A supplemental item said with its letter: "item S5.6", "S.6.30". The agenda prints it so.
+      const lettered = /^[A-Za-z]\.?(\d{1,3}\.\d{1,3})[.,;:?!)]*$/.exec(tok.words[i].w);
+      if (lettered && index.numbers.has(lettered[1])) {
+        const previous = refs.length > 0 ? refs[refs.length - 1] : null;
+        const cued = (i > 0 && (tok.plain[i - 1] === "item" || tok.plain[i - 1] === "items")) || cuedAt(tok, i, previous);
+        refs.push({ at: i, to: i + 1, kind: "agenda", lineIds: index.numbered.get(lettered[1]) ?? [], key: lettered[1], whole: true, cued });
+      }
       i++;
       continue;
     }
@@ -342,6 +349,16 @@ const MOVING_WORDS = new Set(["going", "moving", "back", "onto", "reading", "cal
 const NOT_NOW_WORDS = new Set(["will", "would", "should", "could", "well", "ill", "like", "want", "wanted", "pull", "hear", "take", "after", "before", "if", "when", "vote", "voting", "no", "abstain", "abstention"]);
 const DISPENSED_WORDS = new Set(["dispensed", "withdrawn", "removed", "pulled", "continued", "postponed", "tabled"]);
 
+/** Whether the word at `at` ("dispensed") is said of a number that follows it: "dispensed with item 5.2". */
+function saidOfTheNext(tok: Tokens, at: number, limit: number): boolean {
+  if (at + 1 >= limit || (tok.plain[at + 1] !== "with" && tok.plain[at + 1] !== "of")) return false;
+  for (let i = at + 2; i < Math.min(limit, at + 5); i++) {
+    if (isNumeric(tok.words[i].w) || /^[A-Za-z]\.?\d{1,3}\.\d{1,3}[.,;:?!)]*$/.test(tok.words[i].w)) return true;
+    if (!["item", "items", "number", "the"].includes(tok.plain[i])) return false;
+  }
+  return false;
+}
+
 /** Whether the words straight after a reference repeat the line's title: "Bill 1121, resolution authorizing the City..." */
 function titleFollows(tok: Tokens, index: AgendaIndex, lineIds: string[], after: number): boolean {
   if (lineIds.length === 0) return false;
@@ -439,9 +456,12 @@ export function findHeadings(tok: Tokens, index: AgendaIndex, refs: Ref[], readi
     else if (moving || nextItem || named) strength = 1;
     else if (opens || itemWord) strength = 0;
     if (strength === null) continue;
+    // "Item 6.6 has already been dispensed with." The word is said of the number before it, unless it
+    // goes on to another: "Going to item 5.3, as we've already dispensed with item 5.2" says it of 5.2.
     let dispensed = false;
     const until = Math.min(sentenceEnd(tok, ref.at), ref.to + 10);
-    for (let i = ref.to; i < until; i++) if (DISPENSED_WORDS.has(tok.plain[i])) dispensed = true;
+    for (let i = ref.to; i < until; i++) if (DISPENSED_WORDS.has(tok.plain[i]) && !saidOfTheNext(tok, i, until)) dispensed = true;
+    for (let i = Math.max(start, ref.at - 4); i < ref.at; i++) if (DISPENSED_WORDS.has(tok.plain[i]) && saidOfTheNext(tok, i, ref.to)) dispensed = true;
     headings.push({ at: ref.at, to: ref.to, lineIds: ref.lineIds, how: ref.kind === "agenda" ? "agenda-number" : "file-number", strength, dispensed, opens });
   }
   for (const reading of readings) {
