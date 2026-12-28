@@ -8,6 +8,7 @@
 // Pittsburgh, 9 December: still going up. One flyer is posted and the meeting is not finished.
 // Congress: House roll call 383 and Senate vote 340 of 2026 with every member's vote, the status file
 // of the bill the House voted on, and five people from the public list of sitting members.
+import actionCacheTest from "@convex-dev/action-cache/test";
 import aggregateTest from "@convex-dev/aggregate/test";
 import rateLimiterTest from "@convex-dev/rate-limiter/test";
 import { register as registerMachines } from "@convex-dev/state-machines/test";
@@ -145,6 +146,7 @@ export async function seeded() {
   registerMachines(t);
   aggregateTest.register(t, "tornTabs");
   rateLimiterTest.register(t);
+  actionCacheTest.register(t);
   for (const slug of ["denver", "pittsburgh"]) await t.mutation(internal.meetings.saveCity, cities.find((city) => city.slug === slug)!);
   const roll = rollCall();
   const tabOf = async (flyerId: Id<"flyers">, slug: string) =>

@@ -265,6 +265,7 @@ work, HTTP, and the site itself.
 | `@convex-dev/state-machines` | The life of a flyer. The checks are its guards. The diagram on the "how it works" page is drawn from the same rules. |
 | `@convex-dev/aggregate` | Tabs torn per tab, flyer and pole, live, without reading rows. |
 | `@convex-dev/rate-limiter` | Tearing, flagging and asking need no sign-in, so each is limited per visitor. |
+| `@convex-dev/action-cache` | What Firecrawl read of an item's document, kept so that a meeting read again does not ask for it twice. |
 | `@convex-dev/presence` | Who is standing at a pole right now. |
 | `@convex-dev/static-hosting` | The site. |
 | AI Gateway | Every model call, with no provider keys. |
@@ -274,7 +275,7 @@ work, HTTP, and the site itself.
 | Partner | Job | Where |
 |---|---|---|
 | AssemblyAI | Hears the recording: every word with its timing, from its Universal model through the Convex AI Gateway. Its own API, with speaker labels and the members' names as key terms, has had its key since 2026-12-28 and has heard three whole meetings, to test whether its labels can say who is speaking. Not well enough to print a name yet: see "What it cannot do yet". | [`convex/assemblyai.ts`](convex/assemblyai.ts) |
-| Firecrawl | Reads the document a clerk attaches to an item (a staff presentation, a bill request), so a flyer can say what the item does. | [`convex/firecrawl.ts`](convex/firecrawl.ts) |
+| Firecrawl | Wired in to read the document a clerk attaches to an item (a staff report, a presentation), so a flyer can say what the item does: the clerk's API names the attachments, Firecrawl turns one into text, and the text is kept so a meeting read again does not ask twice. **It has not read one on the live site yet.** It needs a key the deployment does not have: Firecrawl answers a call without one from a laptop, and refuses it (429) from Convex's addresses. See "What it cannot do yet". | [`convex/firecrawl.ts`](convex/firecrawl.ts) |
 | Sentry | One trace per meeting across every step. A reader's "this is wrong" is filed as feedback beside it. The nightly job checks in. On for both deployments since 2026-12-28: every meeting read since then is a trace there. | [`convex/sentry.ts`](convex/sentry.ts), [`convex/corrections.ts`](convex/corrections.ts) |
 
 ## What it cannot do yet
@@ -310,6 +311,13 @@ work, HTTP, and the site itself.
   number is always marked, and so is a "not" that only one model heard. The rule and its short
   word lists are at the top of `convex/quotes.ts`, and `get_tab` gives every difference, marked or
   not.
+- No flyer has yet been written with its item's document. The line under a headline comes from the
+  agenda's own words and from what was said in the room. Firecrawl is wired in to read the staff
+  report a clerk attaches, and until 2026-12-28 the code's own comment said that worked without a
+  key. It does from a laptop. From Convex's addresses Firecrawl answers 429, the reader returned
+  nothing without saying so, and nobody had checked whether a single flyer had its document: none
+  had. Every run now counts how many flyers got theirs and says why the rest did not. It needs a
+  key.
 - Outside Denver most tabs play only the roll-call moment. A member's reasons are quoted only when
   code can tell whose turn it was, and that is harder where the chair does not name each speaker.
   AssemblyAI's speaker labels were tried on three whole meetings for this. Given the roster, the

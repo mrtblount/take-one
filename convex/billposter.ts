@@ -686,6 +686,14 @@ export const status = internalQuery({
     if (!meeting?.workflowId) return null;
     const run = await getStatus(ctx, components.workflow, meeting.workflowId);
     const steps = await listSteps(ctx, components.workflow, meeting.workflowId, { paginationOpts: { numItems: 60, cursor: null } });
-    return { meeting: meeting.status, run, steps: steps.page.map((step) => ({ name: step.name, kind: step.kind, done: step.runResult?.kind ?? "running", error: step.runResult?.kind === "failed" ? step.runResult.error : undefined })) };
+    // How many of the flyers that were written (not the ones for items passed together) carry what Firecrawl
+    // read of their item's document. A run that reads none says so here, and not only in a log.
+    const flyers = await ctx.db
+      .query("flyers")
+      .withIndex("by_meeting", (q) => q.eq("meetingId", meeting._id))
+      .take(300);
+    const written = flyers.filter((flyer) => flyer.kind === "decision");
+    const documents = { flyers: written.length, read: written.filter((flyer) => flyer.background).length };
+    return { meeting: meeting.status, run, steps: steps.page.map((step) => ({ name: step.name, kind: step.kind, done: step.runResult?.kind ?? "running", error: step.runResult?.kind === "failed" ? step.runResult.error : undefined })), documents };
   },
 });
