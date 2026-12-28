@@ -68,6 +68,7 @@ const CHECKS = [
 ];
 
 const LIMITS = [
+  "It misses whole blocks of decisions too often. In the real test, five of twelve meetings each lost twenty to forty decisions.",
   "It works only on recordings, not live meetings.",
   "It needs a roll call. A voice vote has no individual voices to find.",
   "Three cities so far: Denver, Pittsburgh and Oakland.",

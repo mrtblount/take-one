@@ -576,3 +576,24 @@ failure in them has been read. They are `held` and `cross` in `eval/run.ts`.
 So the twelve locked meetings go through the same deployed pipeline now, each once, and are scored
 once with `npx tsx eval/run.ts locked --publish`. The result is published whichever way it falls.
 This note is committed before the run starts.
+
+**2026-12-28, 02:57 Eastern. The locked set was run, once: 236 of 393 decisions found.** The twelve
+went through the deployed pipeline between 02:43 and 02:56, each once, every run ending cleanly,
+and were scored at 02:57 with `npx tsx eval/run.ts locked --publish`
+([results/locked.json](results/locked.json)). Decisions found: Denver 100 of 171, Pittsburgh 82 of
+86, Oakland 54 of 136, all 236 of 393 (60.1%). Member votes right: 2,358 of 3,995 (59.0%). Wrong:
+5, all in Oakland (one in 9589, four in 9597). Blank: 83. In decisions not found: 1,549. Five
+meetings hold 147 of the 157 decisions not found: Denver 13049 (26) and 13060 (40), Oakland 9578
+(20), 9589 (29) and 9597 (32). In the other seven the reader found 195 of 205. Read from files
+afterwards, the same reader gives the same 236 of 393 (2,353 votes right, 5 wrong, 88 blank), so
+the loss is the reader's and not the pipeline's.
+
+This is well below the eighteen unseen meetings read just before (369 of 398). The mark was met
+honestly and it still predicted badly: sets of nine meetings differ from each other by more than
+the mark allowed for, because one roll call that is not tied to its items costs twenty to forty
+decisions at once. The first set-aside nine had said as much (145 of 330), and the lesson taken
+from them was too narrow.
+
+From this note on the locked twelve are opened and are development meetings. They cannot be a blind
+test again, and no later figure on them is one. Their transcripts go into `data/transcripts/`. What
+is fixed from them will be measured on meetings not heard before, and reported beside this result.
