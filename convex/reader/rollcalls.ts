@@ -391,7 +391,47 @@ function findLead(tok: Tokens, firstAt: number, floor: number): number {
       start = from;
     }
   }
+  // "So on the consent calendar moved by Councilmember— I forgot her. Too many pages. Councilmember
+  // Fife, seconded by Councilmember Brown, noting …": the clerk breaks the motion off at the mover's
+  // name and takes it up again with the name. The sentence taken so far opens with that name; the
+  // motion begins where it was broken off.
+  if (cue >= 0 && !bareCue && on("TAKE_ONE_MOTION_TAKEN_UP_AGAIN")) {
+    const brokenOff = motionBrokenOffBefore(tok, start, floor);
+    if (brokenOff >= 0) start = brokenOff;
+  }
   return start;
+}
+
+/** How far back, in words and in sentences, a motion broken off at the mover's name may begin. */
+const TAKEN_UP_AGAIN_WITHIN = 40;
+
+/**
+ * Where a motion begins that the clerk broke off at the mover's name ("…moved by Councilmember— I
+ * forgot her.") and took up again in the sentence that starts at `start` with a member's office and
+ * name ("Councilmember Fife, seconded by …"). -1 when the sentence at `start` does not open that way,
+ * or nothing within three sentences before it says "moved by" or "motion by" and breaks off within
+ * three words.
+ */
+function motionBrokenOffBefore(tok: Tokens, start: number, floor: number): number {
+  // The sentence opens with an office and a name, and the first thing it says of the motion is who seconded it.
+  if (!isTitle(tok.plain[start])) return -1;
+  let named = start;
+  while (named < tok.words.length && isTitle(tok.plain[named]) && !tok.end[named]) named++;
+  if (named >= tok.words.length || !tok.cap[named]) return -1;
+  let seconded = false;
+  for (let i = named + 1; i < Math.min(tok.words.length - 1, named + 4); i++) if ((tok.plain[i] === "seconded" || tok.plain[i] === "second") && tok.plain[i + 1] === "by") seconded = true;
+  if (!seconded) return -1;
+  let from = start;
+  for (let sentences = 0; sentences < 3 && from > floor; sentences++) {
+    from = Math.max(tok.sentStart[from - 1], floor);
+    if (start - from > TAKEN_UP_AGAIN_WITHIN) return -1;
+    const to = sentenceEnd(tok, from);
+    for (let i = from; i + 1 < to; i++) {
+      if ((tok.plain[i] !== "moved" && tok.plain[i] !== "motion") || tok.plain[i + 1] !== "by") continue;
+      for (let k = i + 2; k < Math.min(to, i + 5); k++) if (tok.dash[k]) return from;
+    }
+  }
+  return -1;
 }
 
 type Draft = {
