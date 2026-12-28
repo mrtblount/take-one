@@ -183,7 +183,7 @@ describe.skipIf(!haveDenverOpened)("Denver's meetings opened after they did not 
     // twenty block items. The ten blanks left are where one member's answer was not heard and only one
     // side was counted aloud.
     const block = reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === "26-1414"));
-    expect(block?.votes.find((vote) => vote.memberId === "gilmore")).toMatchObject({ vote: "absent", settledBy: null });
+    expect(block?.votes.find((vote) => vote.memberId === "gilmore")).toMatchObject({ vote: "absent", settledBy: "not-called-again" });
     expect(block?.votes.find((vote) => vote.memberId === "gilmore")?.settledWhy).toContain("did not call them again");
     const blanks = score.rowScores.flatMap((row) => row.votes.filter((vote) => vote.outcome === "blank").map((vote) => vote.memberId));
     expect(blanks.filter((memberId) => memberId === "gilmore")).toHaveLength(0);

@@ -177,7 +177,7 @@ describe("declining to say", () => {
     // tab is given the reason. (A long wait after his name is still no reason at all.)
     expect(votersOf(proclamation, null)).toEqual([]);
     const hinds = proclamation.votes.find((vote) => vote.memberId === "hinds");
-    expect(hinds).toMatchObject({ vote: "absent", settledBy: null, blankReason: null });
+    expect(hinds).toMatchObject({ vote: "absent", settledBy: "not-called-again", blankReason: null });
     expect(hinds?.settledWhy).toContain("no answer came");
     expect(hinds?.settledWhy).toContain("did not call them again");
     expect(hearing.kind).toBe("together");

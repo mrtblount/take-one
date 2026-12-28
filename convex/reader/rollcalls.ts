@@ -420,7 +420,7 @@ function absentWhenNotCalledAgain(words: Word[], roster: Member[], rollCalls: Ro
       for (let k = d + 1; k < rollCalls.length; k++) {
         if (callOfAll[k][m] !== null || settledAll[k][m].vote !== "absent") return;
       }
-      settledAll[d][m] = { vote: "absent", settledBy: null, blank: null, why: NOT_CALLED_AGAIN };
+      settledAll[d][m] = { vote: "absent", settledBy: "not-called-again", blank: null, why: NOT_CALLED_AGAIN };
       const call = rollCalls[d].calls[index];
       rollCalls[d].problems.push(`${member.lastName} was called at ${clock(words[Math.min(call.name.from, words.length - 1)].s)} and did not answer. The count is complete without them and the clerk did not call them again, so they are taken as absent.`);
     });

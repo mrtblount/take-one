@@ -846,6 +846,26 @@ describe("get_tab", () => {
     for (const { structuredContent } of [counted, excepted, away]) expect(mismatches(structuredContent, schemaOf("get_tab"))).toEqual([]);
   });
 
+  it("says why a member is absent whom the clerk called once and not again", async () => {
+    const { t, bridge, tabOf } = await seeded();
+    const [charland, gross] = [await tabOf(bridge, "charland"), await tabOf(bridge, "gross")];
+    const WHY = "The clerk called this member and no answer came. The count the clerk announced is complete without them, and the clerk did not call them again in any later roll call of the meeting.";
+    // As the reader stores it: the name was called, no word of an answer, and the reader's reason.
+    await t.run((ctx) => ctx.db.patch(charland._id, { vote: "absent", settledBy: "not-called-again", settledWhy: WHY, answer: { ...charland.answer!, heard: "" } }));
+    const { call } = caller(t);
+    const away = await call("get_tab", { tab: charland._id });
+    expect(away.structuredContent).toMatchObject({
+      vote: "absent",
+      settledBy: "not-called-again",
+      settled: "Not called again: the clerk called this member and no answer came. The count the clerk announced is complete without them, and the clerk did not call them in any later roll call of the meeting, so they were away.",
+      answer: { heard: "", calledAs: "Charland" },
+    });
+    expect(mismatches(away.structuredContent, schemaOf("get_tab"))).toEqual([]);
+    // A tab stored before there was such a value has no reason on it, and says what it always said.
+    const heard = await call("get_tab", { tab: gross._id });
+    expect(heard.structuredContent).toMatchObject({ settledBy: "heard", settled: "Heard: the member's answer, right after the clerk called their name." });
+  });
+
   it("gives no single file or title for items that were passed together", async () => {
     const { structuredContent } = await caller(street.t).call("get_tab", { decision: street.consent, member: "sawyer" });
     expect(structuredContent).toMatchObject({ vote: "aye", quote: null, decision: { headline: "3 items passed in one vote", fileNumber: null, clerkTitle: null } });

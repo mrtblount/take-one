@@ -101,6 +101,13 @@ export function announcedOn(
     : null;
 }
 
+/**
+ * A member the clerk called once, heard nothing from, and did not call again. The count was complete
+ * without them, so the reader has them absent in that roll call, and this is the reason it gives.
+ */
+export const notCalledAgain = (lastName: string) =>
+  `The clerk called ${lastName} and no answer came. The count the clerk announced is complete without them, and the clerk did not call them again that night.`;
+
 /** How a vote was settled when the answer itself was not clear. */
 export const settledByCount = (
   vote: Vote,
@@ -109,3 +116,18 @@ export const settledByCount = (
   announced
     ? `The clerk announced ${announced}, and only ${ONE[vote]} makes that count.`
     : `Only ${ONE[vote]} makes the count the clerk announced.`;
+
+/**
+ * What a slip says about how a vote was settled, or nothing when it was simply heard. `announced` is
+ * the count the clerk read out; only a vote settled by the count is worded with it.
+ */
+export function settledWords(
+  tab: Pick<TabView, "settledBy" | "vote" | "note" | "lastName">,
+  announced?: string | null,
+): string | null {
+  if (tab.settledBy === "count" && tab.vote)
+    return `${tab.note ?? "That answer was not clear."} ${settledByCount(tab.vote, announced)}`;
+  if (tab.settledBy === "not-called-again" && tab.vote)
+    return notCalledAgain(tab.lastName);
+  return tab.note;
+}
