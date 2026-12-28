@@ -358,3 +358,31 @@ filled, because for none do the words say the vote:
   were heard on the other side. The missing vote may be that member's, or one of the others may have
   been misheard (Denver 13041, 13025, 12987, 13014).
 - 6: two called members were not heard and one vote is missing (Denver 13100 and 13112).
+
+**2026-12-28, about 02:05 Eastern. A member who is called, does not answer, and is never called again
+is absent.** Until now such a member was left blank in the roll call where the answer did not come:
+the count showed they had not voted on the side that was counted aloud, and nothing said whether they
+had voted on the other side or had left. What the clerk does next says it. A clerk calls every member
+who is in the room, and the reader already took a member as away in the later roll calls where the
+clerk skips them. The rule, for every council: a member is absent in a vote when they were called, no
+answer was heard, the announced count is complete without them (met by the answers heard from the
+others), the clerk calls them in no later roll call, and there is at least one later roll call. The
+tab is given the reason in those words.
+
+It refuses, and leaves the tab blank as before: a member the clerk calls again in any later roll call;
+a meeting with no later roll call; a count that is not complete without the member, was heard two
+ways, or was not announced; an unclear word where the answer should be; and a later roll call whose
+own count needs a vote nobody was heard to give, because there a name may have been lost, and "not
+called" is then the transcript's doing, not the clerk's. How long the clerk waited after the name is
+still no evidence of anything: that idea, considered at 01:15, stays refused.
+
+This changes the method after the lock, so it is written down here. It was prompted by development
+meetings (Denver 12987 and 13100). Support, over all twenty-one development meetings read from files
+before and after (`npx tsx eval/local.ts`): it changes two roll calls in two meetings, 21 votes, all
+as the clerk has them (Denver 12987, one member on the twenty bills of the block vote; Denver 13100,
+one member on one proclamation). The three other silent calls of this shape in the twenty-one are
+refused and read as before: two members who are called again later (Denver 13014, Oakland 9559; the
+clerk has the first absent and the second as an aye) and one in the last roll call of a meeting
+(Denver 13025). Member votes right go from 4,933 to 4,954 of 6,486, blanks from 192 to 171, and wrong
+votes are 15 before and after, the same in every meeting. No recording or transcript of a locked
+meeting has been read, and the locked set has not been run.
