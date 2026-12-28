@@ -91,27 +91,12 @@ describe("a member who is called, does not answer, and is never called again", (
     expect(baker(read(`${opening} ${twice} ${withoutBaker("1.2")}`).decisions[0])).toMatchObject({ vote: null });
   });
 
-  it("is not absent when a later count needs a vote nobody was heard to give: a name may have been lost there", () => {
+  it("is left blank when a later count needs a vote nobody was heard to give: a name may have been lost there", () => {
     // Five ayes announced, four heard, and nobody called is missing an answer: somebody voted whose
     // name the transcript does not have. "Not called" is then not something the clerk did.
-    const text = `${opening} ${unanswered} ${withoutBaker("1.2", "5 ayes. 5 ayes.")}`;
-    // Five members were counted present, five votes are counted here, and five members have been heard
-    // by name: the fifth aye is the one member of them not heard in this roll call (rollcalls.ts,
-    // theRoomCounted).
-    const reading = read(text);
-    expect(baker(reading.decisions[1])).toMatchObject({ vote: "aye", settledBy: "count" });
+    const reading = read(`${opening} ${unanswered} ${withoutBaker("1.2", "5 ayes. 5 ayes.")}`);
+    expect(baker(reading.decisions[1])).toMatchObject({ vote: null });
     expect(baker(reading.decisions[0])).toMatchObject({ vote: null, settledBy: null });
-    // With that step switched off, as it was before 2026-12-28: blank in both.
-    const before = process.env.TAKE_ONE_ROOM_COUNTED;
-    process.env.TAKE_ONE_ROOM_COUNTED = "off";
-    try {
-      const without = read(text);
-      expect(baker(without.decisions[1])).toMatchObject({ vote: null });
-      expect(baker(without.decisions[0])).toMatchObject({ vote: null, settledBy: null });
-    } finally {
-      if (before === undefined) delete process.env.TAKE_ONE_ROOM_COUNTED;
-      else process.env.TAKE_ONE_ROOM_COUNTED = before;
-    }
   });
 
   it("is left blank when an unclear word stood where the answer should be", () => {
