@@ -1144,12 +1144,14 @@ made-up words with the cases it refuses.
 
 *Not fixed.* A digit heard wrong that makes another item's number is what the words then say: 17 of
 the 42 items still misplaced, in Pittsburgh's batches and Oakland's item numbers, and 5 of the 6
-wrong votes (Oakland 9578, "4.1" written "5.1"). The agenda's order catches it only inside a list
-the motion announces. Oakland's item numbers written in two parts ("5. 2") and its results not
+wrong votes (Oakland 9578, 9559 and 9636: "4.1" written "5.1"). The agenda's order catches it only
+inside a list the motion announces. Oakland's item numbers written in two parts ("5. 2") and its results not
 written account for most of the rest; they were not worked on here. Change 6 refuses when the item
-after the word is named anywhere else in the meeting, whatever is said of it there, so a late filing
-voted earlier and then read in the block after a stray word still costs the rest of the list (137
-rows in 8 accidents). A list the motion does not announce is still read only as an unbroken run. A
+after the word is named anywhere else in the meeting, whatever is said of it there. Denver's items
+called out for comments or questions are named before the block and then voted in it, so a stray
+word before one of those still costs the rest of the list: all 137 rows still lost to this kind, in
+8 accidents. Refusing only for items the meeting decided or postponed elsewhere would give those
+back; it was not done, because it trusts the reader to have seen every way an item is taken out. A list the motion does not announce is still read only as an unbroken run. A
 short announced list of which fewer than three numbers can be read is not a list to the list
 reader, and its numbers are then still read one by one, a word that says no among them or not.
 Change 7 costs a row or two when damage leaves a Pittsburgh batch of three with two readable
