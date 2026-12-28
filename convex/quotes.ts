@@ -17,8 +17,8 @@
 //   5. A contraction and its long form: "I'm" is "I am", "don't" is "do not", "it's" is "it is" or
 //      "it has". "We'll" is not "well".
 //   6. What one model writes down and another leaves out, though both heard it: a filler ("um",
-//      "uh"), a word said twice in a row ("we, we"), a word begun and broken off ("wh-",
-//      "C-council"), a model's own note ("[laughs]").
+//      "uh"), a word said twice in a row ("we, we", and "I, I'll"), a word begun and broken off
+//      ("wh-", "C-council"), a model's own note ("[laughs]").
 //   7. Anything the second model heard before the first printed word or after the last. Its piece
 //      of the recording starts a little early and ends a little late.
 // Everything else is a difference. That includes two words that sound alike ("department" and
@@ -79,6 +79,8 @@ type Token = {
   number?: true;
   /** True when a comma or a full stop follows it. */
   stop?: boolean;
+  /** For a contraction, the word it is built on: "i" for "I'll". */
+  stem?: string;
 };
 
 /** Sounds a speaker makes while thinking. One model writes them down, another leaves them out. */
@@ -130,7 +132,7 @@ const bare = (text: string) => text.replace(/^[^\p{L}\p{N}$]+/u, "").replace(/[^
  * A contraction as it is compared: its own key, and the long forms it may stand for, without spaces.
  * "don't" is also "donot"; "it's" is also "itis" and "ithas". Null for a word that is not one.
  */
-function contraction(word: string): { key: string; forms: string[] } | null {
+function contraction(word: string): { key: string; forms: string[]; stem: string } | null {
   const parts = /^(.+?)(n['’]t|['’](?:m|re|ve|ll|d|s))$/i.exec(bare(word));
   if (!parts) return null;
   const stem = plain(parts[1]);
@@ -139,7 +141,7 @@ function contraction(word: string): { key: string; forms: string[] } | null {
   if (stem === "") return null;
   // "'s" is "is" or "has", and in "let's" it is "us". As a possessive it has no long form, and an
   // apostrophe there is punctuation: "council's" and "councils" are compared alike.
-  if (ending === "s") return { key: whole, forms: [whole, ...(stem === "let" ? ["letus"] : [`${stem}is`, `${stem}has`])] };
+  if (ending === "s") return { key: whole, stem, forms: [whole, ...(stem === "let" ? ["letus"] : [`${stem}is`, `${stem}has`])] };
   // The others keep their apostrophe in the key when the letters alone spell another word.
   const key = OTHER_WORDS.has(whole) ? `${stem}'${ending}` : whole;
   // "can't" is "cannot", "won't" is "will not". "ain't" has no long form.
@@ -152,7 +154,7 @@ function contraction(word: string): { key: string; forms: string[] } | null {
     ll: [`${stem}will`],
     d: [`${stem}would`, `${stem}had`, `${stem}did`],
   };
-  return { key, forms: [key, ...long[ending]] };
+  return { key, stem, forms: [key, ...long[ending]] };
 }
 
 // ---- Numbers ----
@@ -194,6 +196,8 @@ type Piece = {
   digits?: { whole: number; places: number; dollar: boolean; percent: boolean; ordinal: boolean };
   /** True when a comma or a full stop follows, which a number does not carry on across. */
   stop: boolean;
+  /** For a contraction, the word it is built on. */
+  stem?: string;
 };
 
 /** A number being put together from the pieces that make it up. */
@@ -334,7 +338,7 @@ function piecesOf(written: string, at: number): Piece[] {
     const word = NUMBER_WORDS[key];
     if (word) return piece(key, { word });
     const short = contraction(part);
-    if (short) return piece(short.key, { forms: short.forms });
+    if (short) return piece(short.key, { forms: short.forms, stem: short.stem });
     const spelling = SPELLINGS[key] ?? key;
     piece(spelling, { forms: [...new Set([spelling, ...(SHORT[key] ?? [])])] });
   });
@@ -387,7 +391,7 @@ function tokensOf(written: string[]): Token[] {
 
     if (!piece.word && !piece.digits) {
       close();
-      tokens.push({ key: piece.key, forms: piece.forms, from: piece.at, to: piece.at + 1, stop: piece.stop });
+      tokens.push({ key: piece.key, forms: piece.forms, from: piece.at, to: piece.at + 1, stop: piece.stop, stem: piece.stem });
       continue;
     }
     if (open && piece.word && take(open, piece.word)) {
@@ -414,8 +418,15 @@ function tokensOf(written: string[]): Token[] {
   }
   close();
 
-  // A word said twice in a row is one word: "we, we", "hoping Hoping".
-  return tokens.filter((token, i) => i === 0 || token.number || tokens[i - 1].number || tokens[i - 1].key !== token.key);
+  // A word said twice in a row is one word: "we, we", "hoping Hoping". So is a word begun again as a
+  // contraction: "I, I'll", "we, we're".
+  return tokens.filter((token, i) => {
+    const before = tokens[i - 1] as Token | undefined;
+    const next = tokens[i + 1] as Token | undefined;
+    if (token.number) return true;
+    if (before && !before.number && before.key === token.key) return false;
+    return !(next && next.stem === token.key);
+  });
 }
 
 // ---- Comparing ----
@@ -568,7 +579,10 @@ export function compareHearings(printed: string[], heard: string): Compared {
     }
     const heardThere = [...place.theirs, ...ours.flatMap((token, ourToken) => (token.from < to && token.to > from ? paired[ourToken] : []))];
     const before = found[found.length - 1] as Found | undefined;
-    if (before && from < before.to) {
+    // Two places that overlap are one place on the page, and so is a word heard right beside a place:
+    // "$250 million" against "$250 zebra" is one place, not a number and then an added word.
+    const beside = before !== undefined && from === before.to && (to === from || before.to === before.from);
+    if (before && (from < before.to || beside)) {
       before.to = Math.max(before.to, to);
       before.heard.push(...heardThere);
     } else {

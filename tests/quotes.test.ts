@@ -76,6 +76,9 @@ describe("two hearings of the same words", () => {
     expect(compare("Um, after a lot of consideration, um, I have decided", "After a lot of, uh, consideration, I have decided.")).toEqual(SAME);
     expect(compare("and hoping Hoping that we, we maybe need to revisit", "And hoping that we maybe need to revisit.")).toEqual(SAME);
     expect(compare("Council members, I think this is right", "C-council members, I- I think th-this is wh- right.")).toEqual(SAME);
+    // A word begun again as a contraction, as one tab prints it.
+    expect(compare("Um, I, uh, I'll be a yes to move this forward to next week.", "I'll be a yes to move this forward to next week.")).toEqual(SAME);
+    expect(compare("and we're not done, it's late", "And we, we're not done. It, it's late.")).toEqual(SAME);
     expect(compare("Sorry about that. What happened?", "Oh, sorry about that. [laughs] What happened? (applause)")).toEqual(SAME);
   });
 
@@ -100,6 +103,36 @@ describe("two hearings of the same words", () => {
       // "Council Bill 26 -1762", "Eight ayes. Eight ayes.", and a whole roll call either side.
       expect(compareHearings(sentence, heard)).toEqual(SAME);
       expect(compareHearings(closing, heard)).toEqual(SAME);
+    }
+  });
+});
+
+describe("every passage of a whole real meeting", () => {
+  // The Denver meeting of 2026-12-21 as the first model wrote it: 7,848 words with their dashes,
+  // numbers, fillers and stumbles. Each passage is twenty-five words, the length of a quote.
+  const { words } = JSON.parse(readFileSync("data/transcripts/denver-13112.words.json", "utf8")) as { words: { w: string }[] };
+  const passages = Array.from({ length: Math.floor(words.length / 25) }, (_, i) => words.slice(i * 25, i * 25 + 25).map((word) => word.w));
+
+  it("has no difference from itself, however it is punctuated", () => {
+    expect(passages.length).toBeGreaterThan(300);
+    for (const passage of passages) {
+      expect(compareHearings(passage, passage.join(" "))).toEqual(SAME);
+      // Without the punctuation after each word. What is inside a number or a time stays ("$1,350,000.00", "5:30").
+      const bare = passage.join(" ").toLowerCase().replace(/[.,;:!?—"“”]+(?=\s|$)/g, "");
+      expect(compareHearings(passage, `and so ${bare} thank you`)).toEqual(SAME);
+    }
+  });
+
+  it("has exactly one difference, at the word, when one word is heard as another", () => {
+    for (const passage of passages) {
+      const heard = [...passage.slice(0, 12), "zebra", ...passage.slice(13)].join(" ");
+      const { differences, apart } = compareHearings(passage, heard);
+      expect(apart).toBe(false);
+      expect(differences).toHaveLength(1);
+      expect(differences[0].heard).toContain("zebra");
+      // The word itself, or the gap beside it when the printed word is one that is not compared (an "um").
+      expect(differences[0].at).toBeLessThanOrEqual(13);
+      expect(differences[0].at + differences[0].words).toBeGreaterThanOrEqual(12);
     }
   });
 });
@@ -148,6 +181,8 @@ describe("a word the second model heard differently", () => {
     // The whole written number is the place, with everything the second model wrote for it.
     expect(compare("get that $50 million to start", "get that 15 million dollars to start").differences).toEqual([{ at: 2, words: 2, heard: "15 million dollars" }]);
     expect(compare("$1.5 million over 3 years", "15 million dollars over three years").differences).toEqual([{ at: 0, words: 2, heard: "15 million dollars" }]);
+    // A changed number and a word added beside it are one place.
+    expect(compare("bankrupt the city by $250 million. That was not council", "bankrupt the city by $250 zebra That was not council").differences).toEqual([{ at: 4, words: 2, heard: "$250 zebra" }]);
     expect(compare("it rose 1.5 points in a year", "It rose 15 points in a year.").differences).toEqual([{ at: 2, words: 1, heard: "15" }]);
     expect(compare("the items 20, 5 and 7 all failed", "The items 205 and 7 all failed.").differences).toEqual([{ at: 2, words: 2, heard: "205" }]);
     expect(compare("there were twenty five people in the room", "There were 205 people in the room.").differences).toEqual([{ at: 2, words: 2, heard: "205" }]);
