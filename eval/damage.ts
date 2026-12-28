@@ -160,6 +160,18 @@ export type Tally = {
   losses: { what: string; rowsLost: number; blanked: number }[];
 };
 
+/**
+ * One accident by its seed: trial `trial` of kind `kindName` on this meeting, the same one the study
+ * makes. What was damaged, and what that changed. Null when the kind finds no place in the meeting.
+ */
+export function accident(meeting: Loaded, kindName: string, trial: number): { what: string[]; change: Change } | null {
+  const kind = KINDS.find((one) => one.name === kindName);
+  if (!kind) throw new Error(`No such kind of accident: ${kindName}`);
+  const damaged = damageOnce(kind, meeting.words, marksOf(meeting.words, meeting.roster, meeting.agenda), seeded(seedOf(`${meeting.key}|${kindName}|${trial}`)));
+  if (!damaged) return null;
+  return { what: damaged.what, change: changeBetween(readAndScore(meeting, meeting.words), readAndScore(meeting, damaged.words)) };
+}
+
 export function study(meeting: Loaded, kinds: string[], trials: number, rate: number | null, marks?: Marks, before?: Read): Tally[] {
   const clean = before ?? readAndScore(meeting, meeting.words);
   const where = marks ?? marksOf(meeting.words, meeting.roster, meeting.agenda);
