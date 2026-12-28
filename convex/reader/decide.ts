@@ -11,7 +11,7 @@
 // differs from their answer and it is not known whose. When no result was announced either, there is
 // nothing to state about the item and it gets no decision.
 
-import type { Answer, Decision, Exception, MemberVote, PartialNote, PutOff, RollCall, Span, Word } from "./types";
+import type { Answer, Decision, Exception, MemberVote, PartialNote, PutOff, RollCall, Span, TurnedDown, Word } from "./types";
 import { spokenSuffixLines, undotted, withoutLeadingZeros, type AgendaIndex } from "./agenda";
 import { settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import type { Link, LinkedItem } from "./link";
@@ -274,7 +274,7 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
 
   const excepted = units.filter((unit) => byUnit.has(unit.key) || doubted.has(unit.key));
   const rest = units.filter((unit) => !byUnit.has(unit.key) && !doubted.has(unit.key));
-  type Group = { items: LinkedItem[]; overrides: Exception[]; counts: Counts | null; isRest: boolean; doubt: PartialNote[] | null; contested: Map<string, [Exception, Exception]>; putOff?: PutOff };
+  type Group = { items: LinkedItem[]; overrides: Exception[]; counts: Counts | null; isRest: boolean; doubt: PartialNote[] | null; contested: Map<string, [Exception, Exception]>; putOff?: PutOff; turnedDown?: TurnedDown };
   const groups: Group[] = [];
   for (const unit of excepted) {
     const doubt = doubted.get(unit.key) ?? null;
@@ -306,6 +306,11 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
   // announced for the motion. It is a step on the way for those items, stated as what it does.
   for (const also of link.alsoPutsOff ?? []) {
     groups.push({ items: also.items, overrides: [], counts: anyCount(topCounts) ? topCounts : null, isRest: false, doubt: null, contested: new Map<string, [Exception, Exception]>(), putOff: also.word });
+  }
+  // The items the same motion turns down ("a motion to reject the slate", on the resolution that
+  // would accept it): every member's vote on that is their answer too, as a vote to turn it down.
+  for (const also of link.alsoTurnsDown ?? []) {
+    groups.push({ items: also.items, overrides: [], counts: anyCount(topCounts) ? topCounts : null, isRest: false, doubt: null, contested: new Map<string, [Exception, Exception]>(), turnedDown: also.word });
   }
 
   const floor: Span = spanOf(words, Math.min(link.floorFrom, rollCall.lead.from), rollCall.lead.from);
@@ -405,18 +410,27 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
       if (matches && counts.abstain !== null && counts.abstain !== tally.abstain) matches = false;
       if (matches && counts.excused !== null && counts.absent === null && counts.excused !== tally.excused + tally.absent) matches = false;
     }
+    // What became of these items when the motion is not their passage. A group the motion puts off
+    // or turns down carries its own word; the others carry the link's.
+    const putOff = group.putOff ?? (group.turnedDown ? undefined : link.putOff);
+    const turnedDown = group.turnedDown ?? (group.putOff ? undefined : link.turnedDown);
+    // "The slate is rejected", announced of a motion to reject, says that the motion carried.
+    const saidOfTheItem = turnedDown !== undefined && announcement !== null && announcement.result === "failed" && /\b(rejected|denied)\b/i.test(announcement.resultWords ?? "");
     decisions.push({
       rollCall: rc,
       kind: group.items.length > 1 ? "together" : "decision",
       motion: group.putOff ? "procedural" : link.motion,
-      ...(group.putOff ? { putOff: group.putOff } : link.putOff ? { putOff: link.putOff } : {}),
+      ...(putOff ? { putOff } : {}),
+      ...(turnedDown ? { turnedDown } : {}),
       motionText: link.motionText,
       items: group.items.map((item) => ({ lineId: item.lineId, fileNumber: item.fileNumber, how: item.how, evidence: item.evidence })),
       votes,
       tally,
       announcedAyes: counts ? counts.ayes : null,
       announcedNoes: counts ? counts.noes : null,
-      ...resultOf(announcement, counts, roster.length),
+      // What became of the item, when a motion to reject it failed; otherwise what was announced, or
+      // the count when nobody says a result and no vote was against.
+      ...(saidOfTheItem ? { result: "passed" as const, resultWords: announcement ? announcement.resultWords : null } : resultOf(announcement, counts, roster.length)),
       checks: {
         everyoneAccountedFor: votes.every((vote) => vote.vote !== null || vote.blankReason !== null),
         matchesAnnouncement: matches,

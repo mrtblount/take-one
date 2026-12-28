@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router";
+import { motionBehind, onTheVoteTo, voteWasTo } from "../../convex/checks";
 import type { TabPage as TabPageView, TabView } from "../../convex/views";
 import { useAnnounced, useFile, useTab, useTornCounts } from "../data/hooks";
 import { FlagButton } from "../flag/FlagButton";
@@ -81,9 +82,12 @@ function LooseTab({ page }: { page: TabPageView }) {
   const { tab, flyer, meeting } = page;
   const torn = useTornCounts(meeting.key)?.tabs[tab.id] ?? 0;
   const file = useFile(page);
+  // On a vote to continue or to reject the item, the member's aye is an aye for that motion.
+  const behind = motionBehind(flyer.outcome.word);
+  const on = behind === null ? "on" : onTheVoteTo(behind);
   return (
     <article className="loose-tab" data-paper={flyer.paper}>
-      <title>{`${tab.memberName} on ${flyer.headline} | Take One`}</title>
+      <title>{`${tab.memberName} ${on} ${flyer.headline} | Take One`}</title>
       <div
         className="loose-paper sheet"
         style={{ clipPath: tornSheet(seedOf(tab.id), "top", 20, 44) }}
@@ -92,7 +96,7 @@ function LooseTab({ page }: { page: TabPageView }) {
           {tab.memberName}
         </WoodType>
         <p className="loose-on">
-          on{" "}
+          {on}{" "}
           <Link
             to={`/pole/${meeting.key}#${flyer.id}`}
             className="font-bold underline"
@@ -231,6 +235,7 @@ function CameFrom({
   page: TabPageView;
 }) {
   const caveat = missing(notMadeOut(flyer.outcome, city));
+  const behind = motionBehind(flyer.outcome.word);
   return (
     <Notice name={`${tab.id} from`} paper={flyer.paper} torn="bottom">
       <p>It came off this flyer</p>
@@ -238,6 +243,7 @@ function CameFrom({
         {flyer.headline}
       </WoodType>
       {flyer.gist && <p>{flyer.gist}</p>}
+      {behind !== null && <p>{voteWasTo(behind)}.</p>}
       <Result outcome={flyer.outcome}>
         {caveat && <p className="caveats">{caveat}</p>}
       </Result>

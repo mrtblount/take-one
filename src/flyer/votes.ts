@@ -1,3 +1,4 @@
+import { motionBehind } from "../../convex/checks";
 import type { FlyerView, TabPage, TabView, Vote } from "../../convex/views";
 import { count } from "../lib/format";
 
@@ -74,6 +75,22 @@ export const hasVoice = (page: TabPage): page is VoicedPage =>
   isVoiced(page.tab);
 
 type Outcome = TabPage["flyer"]["outcome"];
+
+/** What one roll call did to several items at once, to match the stamp. */
+export function decidedTogether({ passed, word }: Outcome): string {
+  // A vote to continue or to reject them: "These were continued together", and when it lost,
+  // "A vote to continue these together lost".
+  const behind = motionBehind(word);
+  if (behind !== null)
+    return passed
+      ? `These were ${word.toLowerCase()} together, on one roll call.`
+      : `A vote to ${behind} these together lost, on one roll call.`;
+  if (!passed) return "These failed together, on one roll call.";
+  // A bill "ordered published" has passed the first of its two votes.
+  if (word === "ORDERED PUBLISHED")
+    return "These cleared a first vote together, on one roll call.";
+  return "These passed together, on one roll call.";
+}
 
 /** Seats whose answer could not be made out. The counts beside the stamp leave them out. */
 export const notMadeOut = (

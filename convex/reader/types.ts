@@ -116,6 +116,11 @@ export type RollCall = {
   /** What was said just before the first name: what the call is on. */
   lead: Span;
   leadText: string;
+  /**
+   * Set when this roll call is taken again from the top ("we will start the vote over") after one that
+   * was broken off: the words that led into the roll call it starts over, where its motion was stated.
+   */
+  startedOver?: { lead: Span; leadText: string };
   calls: Call[];
   /** Roster members whose names were not called. */
   notCalled: string[];
@@ -149,6 +154,14 @@ export type MotionKind = "passage" | "amendment" | "procedural";
  * passed.
  */
 export type PutOff = "continued" | "scheduled" | "rescheduled" | "postponed" | "referred";
+
+/**
+ * What a motion does to an item when it turns the item down: the motion is to reject or deny, and
+ * the item is what it rejects, or would accept what it rejects ("to reject the slate", on a resolution
+ * accepting the slate). When the motion carries, the item is rejected or denied. It has not passed,
+ * and it has not failed on a vote to adopt it either: the members' ayes are ayes for turning it down.
+ */
+export type TurnedDown = "rejected" | "denied";
 
 /** How an agenda line was tied to a roll call. */
 export type LinkHow = "file-number" | "agenda-number" | "block-list" | "read-aloud" | "section" | "title";
@@ -193,6 +206,12 @@ export type Decision = {
    * there. Whatever shows the outcome must say this word instead (`outcomeWord`).
    */
   putOff?: PutOff;
+  /**
+   * Set when the motion turns these items down: what became of them when it carried. As with
+   * `putOff`, `result` says whether the motion carried, so a rejection that carried reads "passed"
+   * there, and whatever shows the outcome must say this word instead (`outcomeWord`).
+   */
+  turnedDown?: TurnedDown;
   /** The chair's or clerk's words for what is being voted on. */
   motionText: string;
   items: { lineId: string; fileNumber: string | null; how: LinkHow; evidence: Span }[];
@@ -253,6 +272,8 @@ export type DecisionsExport = {
     motion: MotionKind;
     /** Set when the motion puts the items off to another day. It decides which rows of the clerk's record the decision may be paired with (eval/scoring.md). */
     putOff?: PutOff;
+    /** Set when the motion turns the items down. It decides which rows the decision may be paired with, as `putOff` does. */
+    turnedDown?: TurnedDown;
     fileNumbers: string[];
     lineIds: string[];
     result: "passed" | "failed" | null;

@@ -1,7 +1,7 @@
 // Pairing the clerk's rows with decisions, and turning the clerk's raw record into roster ids and answers.
 
 import { describe, expect, it } from "vitest";
-import { clerkAnswer, matchClerkRows, memberForClerkName, normaliseClerkRecord, putsOff, sameVote } from "../../convex/reader/index";
+import { clerkAnswer, matchClerkRows, memberForClerkName, normaliseClerkRecord, putsOff, sameVote, turnsDown } from "../../convex/reader/index";
 import type { ClerkRow, DecisionsExport, Member } from "../../convex/reader/index";
 
 const roster: Member[] = [
@@ -179,5 +179,35 @@ describe("a vote that puts an item off", () => {
     // As before: a decision that does not say it puts the item off is paired by the old rule.
     expect(matchClerkRows([acted("c", "26-28", 40, "Continued")], [decision(900, "passage", ["26-28"])]).rows).toEqual([0]);
     expect(matchClerkRows([acted("c", "26-28", 40, "postponed to a date certain")], [decision(900, "procedural", ["26-28"])]).rows).toEqual([0]);
+  });
+});
+
+describe("a vote that turns an item down", () => {
+  const acted = (rowId: string, fileNumber: string, sequence: number, action: string): ClerkRow => ({ ...row(rowId, fileNumber, sequence), action });
+  const turnedDown = (atMs: number, fileNumbers: string[], word: "rejected" | "denied" = "rejected"): DecisionsExport["decisions"][number] => ({ ...decision(atMs, "passage", fileNumbers), turnedDown: word });
+
+  it("knows a clerk's action of that kind by its first words", () => {
+    for (const action of ["Not Adopted", "Denied", "Rejected", "* Not Adopted"]) expect(turnsDown(action), action).toBe(true);
+    // An adoption, a continuance, a withdrawal, and "adopted" with the flag "Fail", which is a motion to adopt that lost.
+    for (const action of ["Adopted", "Continued", "Withdrawn with No New Date", "No Action Taken", "adopted", "", null, undefined]) expect(turnsDown(action), String(action)).toBe(false);
+  });
+
+  it("is paired with the row the clerk gave an action of that kind", () => {
+    // "To reject the slate" carried: the clerk's row says "Not Adopted", with the flag "Pass".
+    expect(matchClerkRows([acted("n", "26-69", 42, "Not Adopted")], [turnedDown(900, ["26-69"])])).toEqual({ rows: [0], unmatchedDecisions: [] });
+  });
+
+  it("never stands for the item's passage, and leaves that row to the decision that adopts it", () => {
+    // The reader says the item was rejected and the clerk says it was adopted: the row is not found.
+    expect(matchClerkRows([acted("a", "26-69", 42, "Adopted")], [turnedDown(900, ["26-69"])])).toEqual({ rows: [null], unmatchedDecisions: [0] });
+    // One roll call, two pieces: the one it adopts and the one it turns down, each with its own row.
+    const rows = [acted("n", "27-129", 6, "Not Adopted"), acted("a", "27-130", 7, "Adopted")];
+    expect(matchClerkRows(rows, [decision(900, "passage", ["27-130"]), turnedDown(900, ["27-129"])]).rows).toEqual([1, 0]);
+  });
+
+  it("leaves a row of that kind to the other decisions when no decision turns the item down", () => {
+    // As before: a decision that says nothing of the kind is paired by the old rule, and the scorer's
+    // sixth number is what holds a "passed" against the row.
+    expect(matchClerkRows([acted("n", "26-69", 42, "Not Adopted")], [decision(900, "passage", ["26-69"])]).rows).toEqual([0]);
   });
 });

@@ -393,7 +393,30 @@ type Draft = {
   notes: string[];
   /** No name could be read: the roll was asked for, bare answers followed, and a result was announced. */
   unnamed?: boolean;
+  /** Where the words begin and end that led into the roll call this one starts over. */
+  startedOver?: { from: number; to: number };
 };
+
+/** Words that say a roll call is being taken again from the top: "let's start the vote over", "we will take that vote again". */
+const STARTS_OVER =
+  /(?<=^| )(?:start(?:ing|ed)? (?:(?:the|this|that) )?(?:vote|voting|roll call|roll) over|start(?:ing)? over|restart(?:ing|ed)? (?:(?:the|this|that) )?(?:vote|voting|roll call|roll)|(?:take|do|redo|call) (?:(?:the|this|that) )?(?:vote|roll call|roll) (?:again|over))(?= |$)/g;
+
+/** The word at which the last such phrase between `from` and `to` begins, or -1 when there is none. */
+function lastPhrase(tok: Tokens, from: number, to: number, phrase: RegExp): number {
+  let text = "";
+  const starts: number[] = [];
+  for (let i = from; i < to; i++) {
+    starts.push(text.length);
+    text += `${tok.plain[i]} `;
+  }
+  let last = -1;
+  for (const match of text.matchAll(phrase)) {
+    let k = 0;
+    while (k + 1 < starts.length && starts[k + 1] <= match.index) k++;
+    last = from + k;
+  }
+  return last;
+}
 
 /** The members a roll call names, in the order called, as far as they are identified. */
 function orderOf(draft: Draft): string[] {
@@ -786,7 +809,8 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
 
   const tok = tokenize(words);
   const names = nameIndex(roster);
-  const groups = clusterPairs(tok, names, findPairs(tok, names));
+  const pairs = findPairs(tok, names);
+  const groups = clusterPairs(tok, names, pairs);
 
   // 1. Where each roll call runs, and its calls as the words alone give them.
   const drafts: Draft[] = [];
@@ -820,14 +844,59 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     const lower = previous ? (previous.ann ? Math.max(previous.end, previous.ann.announcement.span.to) : previous.end) : 0;
     drafts[d].leadFrom = findLead(tok, drafts[d].firstAt, Math.min(lower, drafts[d].firstAt));
   }
+  // A roll call that is taken again from the top: "…to continue this item to the next meeting. Council
+  // Member Brown? Aye. Council Member Fife? Aye. … Let's start the vote over. … Going to the vote.
+  // Councilmember Brown? Aye." The motion was stated before the roll call that was broken off, and
+  // the one that counts may be led by words that state none. Those earlier words are kept with it.
+  for (let d = 0; d < drafts.length; d++) {
+    const draft = drafts[d];
+    if (draft.unnamed) continue;
+    const previous = d > 0 ? drafts[d - 1] : null;
+    const lower = previous ? (previous.ann ? Math.max(previous.end, previous.ann.announcement.span.to) : previous.end) : 0;
+    if (lower >= draft.firstAt) continue;
+    const over = lastPhrase(tok, lower, draft.firstAt, STARTS_OVER);
+    if (over < 0) continue;
+    // The roll call that was broken off: a member called and answering before those words, who is
+    // called again in this one.
+    const called = new Set(draft.calls.flatMap((call) => (call.memberId === null ? [] : [call.memberId])));
+    const brokenOff = pairs.filter((pair) => pair.nameAt >= lower && pair.answerAt < over && called.has(pair.memberId));
+    if (brokenOff.length === 0) continue;
+    const from = findLead(tok, brokenOff[0].nameAt, lower);
+    if (from < brokenOff[0].nameAt) draft.startedOver = { from, to: brokenOff[0].nameAt };
+  }
   // A roll call "on the postponement" of an item: its result is said as "has been postponed".
   for (let d = 0; d < drafts.length; d++) {
     const read = drafts[d].ann;
     if (!read || read.announcement.result !== null) continue;
-    if (!/\bpostpone(ment)?\b/i.test(textOf(words, Math.min(drafts[d].leadFrom, drafts[d].start), drafts[d].start))) continue;
+    const leadFrom = Math.min(drafts[d].leadFrom, drafts[d].start);
+    const leadText = textOf(words, leadFrom, drafts[d].start);
+    // A vote to withdraw or remove the item: its result is said as "Item 5.1 was withdrawn with 5 ayes".
+    if (/\bto (?:(?:remove|withdraw|pull),? )+(?:this |that |the )?(?:item|matter)\b/i.test(leadText)) {
+      const said = /\b(?:was|is|has been|have been) (?:withdrawn|removed|pulled)\b/i.exec(read.announcement.text);
+      if (said) read.announcement = { ...read.announcement, result: "passed", resultWords: said[0] };
+      continue;
+    }
     const limit = d + 1 < drafts.length ? drafts[d + 1].start : words.length;
     const outcome = postponementResult(tok, read.announcement.span.to, limit);
     if (!outcome) continue;
+    if (!/\bpostpone(ment)?\b/i.test(leadText)) {
+      // The words before the roll call do not say postponement (they may have been misheard: "roll call
+      // on approval only of Council Resolution 0562"). The result does, in the sentence straight after
+      // the count, of the item those words name: "11 ayes. Council Resolution 0562 has been postponed".
+      // The same sentence about another item is an item postponed with no vote, and is left alone.
+      if (tok.sentStart[outcome.to - 1] > read.announcement.span.to) continue;
+      const numbersIn = (from: number, to: number) => {
+        const found: string[] = [];
+        for (let i = from; i < to; i++) {
+          const digits = words[i].w.replace(/\D/g, "");
+          if (digits.length >= 3) found.push(digits);
+        }
+        return found;
+      };
+      const before = numbersIn(leadFrom, drafts[d].start);
+      const same = numbersIn(read.announcement.span.to, outcome.to).some((number) => before.some((other) => number.endsWith(other) || other.endsWith(number)));
+      if (!same) continue;
+    }
     const span = spanOf(words, read.announcement.span.from, outcome.to);
     read.announcement = { ...read.announcement, result: outcome.result, resultWords: outcome.words, span, text: textOf(words, span.from, span.to) };
   }
@@ -1183,6 +1252,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     };
     if (partial.length > 0) rollCall.partialNotes = partial;
     if (unread.length > 0) rollCall.unreadNotes = unread;
+    if (draft.startedOver) rollCall.startedOver = { lead: spanOf(words, draft.startedOver.from, draft.startedOver.to), leadText: textOf(words, draft.startedOver.from, draft.startedOver.to) };
     rollCalls.push(rollCall);
     evidenceAll.push(evidence);
     settledAll.push(settled);
