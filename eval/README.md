@@ -891,3 +891,13 @@ are roll calls where a vote the clerk counted is still nobody's (0:43:49 and 0:5
 tabs are not in the table, because she is not in the clerk's roll of those meetings and a tab for
 somebody the clerk does not list was never scored: before, the reader made 281 blank tabs for her
 on the seven Denver meetings from 13 October to 23 November 2026; now it makes none.
+
+**2026-12-28, 04:30 Eastern. Three more of the late-2025 Oakland meetings are opened; four stay
+unseen.** With Denver's, Pittsburgh's and the dated rosters' changes in, and Oakland's third round
+measured and about to merge, the seven late-2025 Oakland meetings that nobody has studied stand at
+175 of 254 decisions found, 1,380 of 2,032 votes right, 3 wrong. That is the weakest figure left,
+and nothing studied so far explains it. So three of the seven (9433 of 2 December, 9412 of 21
+October, 9391 of 15 September 2025) are opened and are development meetings from here. The other
+four (9450, 9421, 9404, 9368) stay unseen, interleaved with them by date, and are scored in total
+only. This time the meetings to study and the meetings kept back come from the same months, which
+the earlier sets did not.
