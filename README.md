@@ -14,6 +14,9 @@ morning a resident who cares about one thing wants three answers: what was decid
 council member vote, and what reason did they give. Take One answers with the recording itself.
 
 - Live: https://tacit-marlin-861.convex.site
+- Measured against the clerks' own vote records: the one real test, run blind, found 236 of 393
+  decisions. Revised since, it finds 1,081 of 1,170 on 46 meetings nobody has studied, with 8
+  wrong votes in 11,181 stated. [How well it works](#how-well-it-works)
 - Build log: [hackathon.md](hackathon.md)
 - How it is scored, written before any code: [eval/README.md](eval/README.md)
 - The backend, file by file: [convex/README.md](convex/README.md)
