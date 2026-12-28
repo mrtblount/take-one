@@ -407,28 +407,36 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
       nine differed and only two had a different word: the other seven were the first model
       tidying speech. Nine marks in 31 quotes would teach a reader to ignore the mark. So every
       difference is still kept, and each says whether a tab marks it: only one with a word of
-      substance on either side. Kept and not marked: words that only repeat or restart what is
-      printed next to them (a word or phrase said twice, a false start that ends in the same word,
-      a word begun before the whole word, with "you know" or "I mean" between or not); a
-      difference of small words only (a, an, the, and, or, but, so, that, to, in, of, on, at, by,
-      for, as); and a quote's first word when it is only "And", "So" or "But". A
-      number always counts, and so does any word that turns a sentence round (no, not, never,
-      none, nor, neither, nothing, nobody, nowhere, cannot, without, and every contraction of
-      "not"): "can" for "can't" is marked. The nine are in
+      substance on either side. Kept and not marked:
+      - words only one model wrote that repeat or restart what is printed next to them: a word or
+        phrase said twice, a false start of two to four words that ends in the same word with at
+        least half of its words said again, a word begun before the whole word, with "you know"
+        or "I mean" between or not;
+      - a difference of small words only: a, an, the, and, or, but, so, that, to, in, of, on, at,
+        by, for, as;
+      - a quote's first word when it is only "And", "So" or "But".
+
+      A number is never a small word, and neither is a word that turns a sentence round (no, not,
+      never, none, nor, neither, nothing, nobody, nowhere, cannot, without, and every contraction
+      of "not"): "can" for "can't" is marked, and a restart is marked when it has a number or a
+      "not" that the words after it do not. Where a place has a word of substance, the mark is on
+      that word and a small word beside it is kept as a difference of its own. The nine are in
       `tests/fixtures/second-hearings-live.json` and come out as Lewis's two "department" marked,
       Hinds's "us" marked and his restart not, and the other six unmarked. Far apart counts marked
-      differences only, and a word of substance has to come back as one. A hearing kept before
-      this takes its marks from `tabs:compareAgain`. `get_tab` gives every difference with
-      `marked`, and the record's version goes to 1.3.0. To undo: revert the pull request; the
-      extra field on a kept difference is optional and can stay.
+      differences only, and a word of substance has to come back as one. What the second model
+      wrote at a place is kept without its fillers and stumbles ("debarment" for "deb-debarment"),
+      and everything it wrote is kept as it was. A hearing kept before this takes its marks from
+      `tabs:compareAgain`. `get_tab` gives every difference with `marked`, and the record's version
+      goes to 1.3.0. To undo: revert the pull request; the extra field on a kept difference is
+      optional and can stay.
     - **More than a third of the words, or more than four places,** and no word is marked: the tab
       says once that the passage was heard differently.
     - **"A second speech model"**, not "a second listener", on the tab. A listener could be read as
       a person, and nobody has checked the voices by ear yet.
     - **The marked word is a button** that plays the voice from a second and a half before it. The
       note is always printed, not shown on hover.
-    - **The record for agents** gives the same in `get_tab` (`quoteHeardAgain`), and its version is
-      now 1.2.0.
+    - **The record for agents** gives the same in `get_tab` (`quoteHeardAgain`), and its version
+      went to 1.2.0.
 24. **The card of a torn tab always fits in the window** (CVX-33). A long remark used to push the
     card's name or its buttons off the screen. Now it has the room between the sign and the pocket.
     When that is not enough, the member's words move under a torn edge, with any notes about them,

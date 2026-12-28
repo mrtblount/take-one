@@ -569,7 +569,7 @@ export const COUNCIL: Tool[] = [
         shape(
           {
             same: yesNo("True when the second model wrote the same words, with no difference of any size."),
-            apart: yesNo("True when more than a third of the words differ in a way that matters, or more than four places do. No single word is then pointed at, and `differences` is empty."),
+            apart: yesNo("True when more than a third of the words differ in a way the site marks, or more than four places do. No single word is then pointed at, and `differences` is empty."),
             differences: list(
               shape({
                 at: whole("Which word of the quote it starts at, counting the first word as 0."),
