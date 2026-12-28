@@ -15,39 +15,61 @@ four-hour video and a PDF of minutes.
 
 ## What a visitor sees
 
-Every page answers the same address, and any part of it can be changed: where (the town), who
-votes (the council), when (the meeting), what (one decision), and whose vote (one member). A state
-legislature or Congress would use the same line.
+Every page answers the same address, and any part of it can be changed: where (the state), who votes
+(a town's council, or Congress), when (the meeting, or the day in Washington), what (one decision),
+and whose vote (one member). A state legislature would use the same line.
 
 1. **The sign.** A black street sign across the top of every page gives that address in plain
-   words: town, who votes, meeting, and how many decisions are on the pole. Each part opens a
-   list. On a tab's page it runs down to the decision and the member.
-2. **The street** (`/`). One telephone pole per city. The nearest carries the flyers from that
-   city's latest meeting, and the other cities' poles stand further along. The meeting's decisions
-   are listed beside the pole with their results. On a first visit a few handwritten notes name
-   the parts (one flyer is one decision, one tab is one member's vote) and leave at the first
-   tear. One tab is asking to be torn. Tear it: the tab comes off, the member's voice plays with
-   the words lighting up as they are spoken, and the tab drops into the visitor's pocket. No
-   sign-up, nothing to upload, and nothing is generated while they wait.
-3. **A city's pole** (`/pole/<meeting>`), showing one of its meetings. The latest is on top and
-   the earlier ones are days on the same pole. Each decision is a flyer: a headline in plain
-   words, a stamped result with the count (ORDERED PUBLISHED 8 TO 5), and a fringe of tabs, one per
-   member, printed with the name and AYE, NAY or ABSENT. Items passed together on a consent agenda
-   share one flyer. A flyer reached by a link is pointed out ("this one").
-4. **Every vote** (`/votes/<city>`). One sheet per council: every decision down the side, grouped
+   words: State, Who votes, Meeting (or Day), and how many decisions are on the pole. Each part opens
+   a list. Who votes lists the poles on this state's street, so from Pittsburgh's pole Congress opens
+   Pennsylvania's members without asking. On a tab's page the sign runs down to the decision and the
+   member.
+2. **The first page** (`/`). What Take One is in a few lines, and one real flyer from the council
+   meeting that is newest on the site. On a first visit a few handwritten notes name the parts and
+   leave at the first tear. One tab is asking to be torn. Tear it: the tab comes off, the member's
+   voice plays with the words lighting up as they are spoken, and the tab drops into the visitor's
+   pocket. No sign-up, nothing to upload, and nothing is generated while they wait. Beside the flyer:
+   "Where do you live?", and links straight to each council's pole. Below it: a search, and every
+   state, D.C. and the territories on one sheet.
+3. **A state's street** (`/state/<state>`). Every pole in that state, seen from far enough back to
+   take them all in: its towns from A to Z, a place kept for the state legislature ("Not up yet"),
+   and Washington at the far end. A state with no town up yet still has Washington.
+4. **A council's pole** (`/pole/<meeting>`), showing one of its meetings. A name plate says who votes
+   there ("Denver, City Council"). The latest meeting is on top and the earlier ones are days on the
+   same pole. From seven meetings on, the days fold under their years and months. No pole has that
+   many yet. The meeting's decisions are listed beside the pole with their results. Each decision is
+   a flyer: a headline in plain words, a stamped result with the count (ORDERED PUBLISHED 8 TO 5), and
+   a fringe of tabs, one per member, printed with the name and AYE, NAY or ABSENT. Items passed
+   together on a consent agenda share one flyer. A flyer reached by a link is pointed out ("this
+   one"). At the foot of the pole there is a search. The other poles in sight are the ones on the
+   same street, and a signpost points to the whole street and to other states.
+5. **Washington's pole** (`/congress/<state>`, and `/congress/<state>/<day>`). One day in Congress.
+   Each flyer is one roll call, and each tab is one of that state's own senators or representatives,
+   printed YEA, NAY, NOT VOTING or PRESENT. Votes on procedure wait behind a button. A torn tab has no
+   voice and says so. It gives the member, the vote, the chamber's own file, and the office's phone
+   number where the record has one. No model writes any of it.
+6. **Pointing at a thing.** A pointer resting on something along the street, or the keyboard reaching
+   it, brings up a scrap of paper that says what it is: a small flyer on a far pole gives its
+   decision and how it came out, a date gives what that meeting decided, and a pole's name gives who
+   votes there.
+7. **Moving.** The pole's name travels to the pole in front of the visitor and the street goes by.
+   Going on comes from the right, Back returns the way they came, and a newer or older meeting slides
+   the paper. None of it moves for anyone who asks for reduced motion.
+8. **Every vote** (`/votes/<city>`). One sheet per council: every decision down the side, grouped
    by meeting, every member across the top, and how each voted. A blank answer stays blank and
    says why. A name narrows the sheet to one member. On a phone each decision lists the names by
-   vote.
-5. **A tab** (`/tab/<id>`). The shareable page for one torn tab: the member, the vote, the words,
+   vote. A state's members of Congress have a sheet of their own (`/congress/<state>/votes`).
+9. **A tab** (`/tab/<id>`). The shareable page for one torn tab: the member, the vote, the words,
    the clip, a link to that moment in the official recording, the clerk's record, all of that
    member's votes, and what was checked.
-6. **The pocket.** The tabs this visitor has torn, kept in the browser.
-7. **How it works** (`/how`). The checks, the measured result against the clerks' records, what it
-   cannot do yet, and the life of a flyer drawn from the rules that run it.
-8. **Ask for your town** (`/ask`). A short form. Requests are counted publicly.
-9. **For an agent** (`POST /mcp`). The same record through the Model Context Protocol: open,
-   read-only, no sign-in. Nine tools, five for the councils and four for Congress. An agent is
-   told only what a page would show.
+10. **The pocket.** The tabs this visitor has torn, kept in the browser. They can be put back one at a
+    time or all at once, and a flyer with tabs missing says "You tore 3 of these. Put them back."
+11. **How it works** (`/how`). The checks, the measured result against the clerks' records, what it
+    cannot do yet, and the life of a flyer drawn from the rules that run it.
+12. **Ask for your town** (`/ask`). A short form. Requests are counted publicly.
+13. **For an agent** (`POST /mcp`). The same record through the Model Context Protocol: open,
+    read-only, no sign-in. Nine tools, five for the councils and four for Congress. An agent is
+    told only what a page would show.
 
 ## How a meeting goes up
 
@@ -203,9 +225,9 @@ In: three cities' poles carrying four meetings (Denver 2026-12-14 and 2026-12-21
 tearing, clips, word-timed captions, pocket, share pages, `/how` with the measured result, asking
 for a town, live counts, search across every flyer, the durable pipeline, the flyer state machine.
 
-Also in the database, with nothing on the site yet: every roll call of the House and the Senate
-in 2026, copied from the chambers' own files each hour (`convex/uscongress.ts`). Votes only. The
-House votes by card, so there are no spoken answers to cut.
+Also in: every roll call of the House and the Senate in 2026, copied from the chambers' own files each
+hour (`convex/uscongress.ts`), on the Washington pole at the end of every state's street. Votes only.
+The House votes by card, so there are no spoken answers to cut.
 
 Later: live meetings as they happen; a corrections desk with organisations, roles and an audit log;
 a member's year of votes; cities that do not use Legistar or Granicus.
@@ -278,6 +300,8 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
     city, which is how he had read it and what "ask for your town" already implied. The interface
     work was done by Opus 5.6 at full effort, as Tony asked for all design work. To undo: revert
     the pull request for CVX-14 and run `npm run deploy`.
+    **Replaced in part by item 22:** each council still has one pole, but a pole is now any one body
+    that votes, and only the poles of one state stand on a street together.
 18. **The Congress record.** On 2026-12-25 and 12-26 Tony asked whether all of Congress could be
     pulled in and kept current. Claude checked the sources (both chambers publish every roll call
     as a file a program may read) and asked him what to build before the week closed. He did not
@@ -288,6 +312,7 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
     volunteers' public list fills in what those do not carry. How Congress and states should
     appear on the street is his to decide and is not built. To undo: revert the pull request for CVX-18, run
     `npm run deploy`, and the five Congress tables can be cleared.
+    **"Not built" is replaced by items 21 and 22:** Congress is on the street since 2026-12-27.
 19. **A sign, notes, and one sheet of every vote.** On 2026-12-27 Tony said he loved the poles and
     wanted their look kept, but could not tell what he was looking at or how to get around, and
     that a judge looking fast would not either. He wanted that settled before anything else,
@@ -300,7 +325,9 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
     tabs fit under the sign, and the search box moved from the left column to under the flyer. It
     went to the dev site first. Tony looked and said "we'll go with it", and it went live the same
     day. To undo: revert the pull request for CVX-21 and run `npm run deploy`.
-||||||| ecb2cea
+    **Replaced in part by item 22:** the sign now begins with the state and not the town, and the home
+    page is a first page with one flyer on it. The meeting's decisions are listed on the pole's own
+    page. The notes, the plain words and the sheet of every vote stay.
 20. **An open MCP server, written by hand.** Tony's idea of 2026-12-25: "We'll make an MCP out of
     it." Convex's own MCP component was the first choice and did not fit: it is for apps where
     people sign in and approve an agent to see their private data, and this record is public with
@@ -309,3 +336,37 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
     hash, so that is a light cover and not anonymity. A `.mcp.json` at the root offers the server
     to anyone who opens the repository with a coding agent. To undo: revert the pull request for
     CVX-19 and run `npm run deploy`.
+21. **Congress on the street.** Tony asked how someone would get around state and federal votes.
+    Claude built the most likely answer on the dev site so that he could judge it by looking: one
+    pole for Washington, with a tab for each of a state's own senators and representatives. He looked
+    on 2026-12-27 and asked for it to be merged. A pole shows one day, the way a council's shows one
+    meeting. Decisions hang first and votes on procedure wait behind a button. Headlines are the
+    chamber's own short line, since no model writes here, so some still read like legal text. D.C. and
+    the territories open on the last day their member had a vote. Its separate page for picking a
+    state (`/congress`) was replaced by item 22. To undo: revert the pull request for CVX-22 and run
+    `npm run deploy`, after undoing item 22, which is built on it.
+22. **A state is a street, with a first page before it.** On 2026-12-27 Tony read a map of the site's
+    navigation and said what did not work: towns from unrelated states stood side by side, nothing
+    showed that you had moved to another pole, the small things on a far pole said nothing when
+    pointed at, dates would not scale, and the site opened inside the app with no landing page. He
+    looked at this on the dev site and asked for it to be merged. It went live the same day. To undo:
+    revert the pull request for CVX-25 and run `npm run deploy`. The smaller decisions in it:
+    - **The order on a street** is towns A to Z, then the state legislature's place, then Washington.
+      Every state's street ends in Washington.
+    - **The empty legislature pole** is listed under Who votes as "Not up yet" but is never one of the
+      poles in sight from a pole, so the nearest pole always has something on it. D.C. and the
+      territories have no legislature place.
+    - **The state remembered for a visitor** is the last street they visited.
+    - **"City Council" is a fixed word** for a town's pole. The street's query does not carry each
+      body's own name yet.
+    - **`/congress` goes to "Where do you live?"** on the first page. The separate picker is gone.
+    - **Dates fold from seven meetings on** (`MANY` in `src/time/years.ts`).
+    - **Movement uses the browser's view transitions**, through React Router's `viewTransition`. In a
+      browser that has none, pages simply change.
+    - **The bare wood of a far pole is no longer a link.** The things on it are.
+    - **On a phone** some lines are hidden and the sign shortens ("On pole 8").
+    - **Every flyer is 6 to 12 px taller**, to keep room for the "You tore" line without the page
+      jumping.
+    - **The first page's example** is a flyer that still has a voice for this visitor to tear, for as
+      long as there is one on that pole.
+    - **"Take another" points at any voice still left on the flyer.**
