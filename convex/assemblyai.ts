@@ -33,8 +33,8 @@ export const callbackSecret = (key: string) => createHash("sha256").update(`take
 
 /** With the key: one job for the whole recording. AssemblyAI calls back at /assemblyai/done when it has finished. */
 export const transcribeRecording = internalAction({
-  args: { meetingKey: v.string(), storageId: v.id("_storage"), names: v.array(v.string()) },
-  handler: async (ctx, { meetingKey, storageId, names }): Promise<string> => {
+  args: { meetingKey: v.string(), storageId: v.id("_storage"), names: v.array(v.string()), speakers: v.optional(v.array(v.string())) },
+  handler: async (ctx, { meetingKey, storageId, names, speakers }): Promise<string> => {
     if (!env.ASSEMBLYAI_API_KEY) throw new Error("ASSEMBLYAI_API_KEY is not set. Without it, use transcribeChunk.");
     const audio = await ctx.storage.getUrl(storageId);
     if (!audio) throw new Error("The uploaded recording is missing from storage.");
@@ -45,6 +45,15 @@ export const transcribeRecording = internalAction({
       speaker_labels: true,
       // The clerk says each member's name dozens of times; telling the model the names keeps them spelled right.
       keyterms_prompt: names.slice(0, 100),
+      // With the members' full names: ask how many voices to expect, and ask AssemblyAI to say which label is
+      // which member. Left alone, a roll call's one-word answers take the clerk's label, and a long meeting can
+      // come back with two labels in all (seen on 2026-12-28). A name it gives is a proposal, not a fact.
+      ...(speakers && speakers.length > 0
+        ? {
+            speaker_options: { min_speakers_expected: Math.max(2, Math.ceil(speakers.length / 2)), max_speakers_expected: speakers.length + 12 },
+            speech_understanding: { request: { speaker_identification: { speaker_type: "name" as const, known_values: speakers } } },
+          }
+        : {}),
       webhook_url: `${env.CONVEX_SITE_URL}/assemblyai/done?meeting=${encodeURIComponent(meetingKey)}`,
       webhook_auth_header_name: "x-take-one",
       webhook_auth_header_value: callbackSecret(env.ASSEMBLYAI_API_KEY),
@@ -61,7 +70,14 @@ export const collect = internalAction({
     const client = new AssemblyAI({ apiKey: env.ASSEMBLYAI_API_KEY });
     const job = await client.transcripts.get(transcriptId);
     if (job.status !== "completed") throw new Error(`The job is ${job.status}${job.error ? `: ${job.error}` : ""}.`);
-    const words = (job.words ?? []).map((word) => ({ w: word.text, s: word.start, e: word.end, sp: word.speaker ?? undefined }));
+    // Each word takes the speaker of the utterance it falls in: that is where a name is put when names were asked for.
+    const utterances = job.utterances ?? [];
+    let at = 0;
+    const words = (job.words ?? []).map((word) => {
+      while (at < utterances.length && utterances[at].end < word.start) at++;
+      const inside = at < utterances.length && utterances[at].start <= word.start ? utterances[at].speaker : null;
+      return { w: word.text, s: word.start, e: word.end, sp: inside ?? word.speaker ?? undefined };
+    });
     const last = words.length > 0 ? Math.floor(words[words.length - 1].s / CHUNK_MS) : -1;
     for (let index = 0; index <= last; index++) {
       const chunk = words.filter((word) => Math.floor(word.s / CHUNK_MS) === index);
