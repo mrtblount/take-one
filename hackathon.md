@@ -2,7 +2,7 @@
 
 - **Project:** Take One
 - **Event:** Build Break
-- **What it does:** Turns a city council meeting's recording into flyers on a telephone pole: one flyer per decision, one tear-off tab per member, and tearing a tab plays that member's own roll-call answer and words from the recording. An open MCP server lets an AI agent read the same record, and every 2026 roll call of Congress.
+- **What it does:** Turns a city council meeting's recording into flyers on a telephone pole: one flyer per decision, one tear-off tab per member, and tearing a tab plays that member's own roll-call answer and words from the recording. Each state's street ends at a pole for its members of Congress, with every 2026 roll call, and an open MCP server lets an AI agent read the same record.
 - **Live app:** https://tacit-marlin-861.convex.site
 - **Repo:** https://github.com/mrtblount/take-one
 - **Frontend:** Convex static hosting
@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** anthropic/claude-sonnet-5.6 (Convex AI Gateway, writes headlines and picks quotes); assemblyai/universal-3-6-pro, elevenlabs/scribe-v2 and openai/whisper-large-v3-turbo (speech to text, Convex AI Gateway); assemblyai-stt-3-7 (AssemblyAI's own API, off until a key is set)
 - **Started:** 2026-12-24T19:21:34Z
-- **Last updated:** 2026-12-27T08:51:21Z
+- **Last updated:** 2026-12-27T23:13:40Z
 
 ## Partner evidence
 
@@ -130,3 +130,11 @@ a page would not show: a blank vote stays blank, and a flyer that was taken down
 The official MCP client lists the tools and calls each one against the live address
 (`scripts/try-mcp.ts`), and Claude Code connects to it. Not yet tried from inside claude.ai or
 ChatGPT.
+
+### 2026-12-27 - 1dbe57e
+The owner read a map of the site and said towns from unrelated states side by side made no sense:
+"a street should almost be like a state." Now `/` is a landing page with a flyer to tear, and each
+state is a street: its councils' poles, then Washington, where the state's senators and
+representatives hang a flyer per roll call with their printed votes (`src/street/`,
+`src/congress/`). Pointing at a thing says what it is, moving between poles is animated, and torn
+tabs go back (`src/tip/`, `src/styles/going.css`). Front end only: the queries did not change.
