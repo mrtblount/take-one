@@ -834,7 +834,12 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
       if (afterTo > draft.end) {
         const answers = new Map<string, Answer>();
         for (const call of draft.calls) if (call.memberId !== null && call.answer !== null) answers.set(call.memberId, call.answer);
-        const late = readNotes(tok, names, draft.end, afterTo, { answers });
+        // What is already noted in full: by the clerk in the motion, and by members in their own answers.
+        const known = [
+          ...noted.map((exception) => ({ memberId: exception.memberId, answer: exception.answer, refs: exception.refs })),
+          ...draft.calls.flatMap((call) => (call.memberId === null ? [] : call.exceptions.map((exception) => ({ memberId: call.memberId as string, answer: exception.answer, refs: exception.refs })))),
+        ];
+        const late = readNotes(tok, names, draft.end, afterTo, { answers, known });
         for (const exception of late.noted) noted.push(exception);
         for (const note of late.partial) {
           partial.push(note);

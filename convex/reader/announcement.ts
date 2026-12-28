@@ -74,6 +74,20 @@ function itemNumber(raw: string): string | null {
   return null;
 }
 
+/**
+ * Whether the count that ends at `after` is said of one item: "…approved with 8 ayes and noting the 1
+ * no vote on item 6.9". That is a vote noted on that item (noted.ts), not the count of the roll call:
+ * every member answered the roll call once, and the eight ayes are all of them.
+ */
+function saidOfAnItem(tok: Tokens, after: number, limit: number): boolean {
+  let k = after;
+  if (k < limit && (tok.plain[k] === "vote" || tok.plain[k] === "votes") && !tok.end[k]) k++;
+  if (k >= limit || tok.end[k] || (tok.plain[k] !== "on" && tok.plain[k] !== "for")) return false;
+  k++;
+  while (k < limit && !tok.end[k] && ["item", "items", "number", "agenda"].includes(tok.plain[k])) k++;
+  return k < limit && itemNumber(tok.words[k].w) !== null;
+}
+
 /** Words that take the meeting to its next business. A sentence with one of them is not the name of the item just voted on. */
 const MOVING_ON = new Set(["next", "moving", "move", "now", "item", "items", "screens", "okay", "thank", "thanks", "turning", "going"]);
 
@@ -173,6 +187,11 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
       let lastMark = s;
       for (let i = s; i < e; i++) {
         const count = countAt(tok, i, e);
+        if (count && saidOfAnItem(tok, i + count.length, e)) {
+          // Passed over as a count; the note it belongs to is read with the notes.
+          i += count.length - 1;
+          continue;
+        }
         if (count) {
           found.push({ label: count.label, value: count.value, at: i });
           lastMark = i + count.length;

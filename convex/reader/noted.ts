@@ -8,7 +8,7 @@ import { countAt } from "./announcement";
 import { answerOf, notedAnswer } from "./answers";
 import { NOT_A_NAME } from "./calls";
 import { isTitle, matchName, type NameIndex } from "./names";
-import { isNumeric, spanOf, type Tokens } from "./text";
+import { isNumeric, smallNumber, spanOf, type Tokens } from "./text";
 
 /** A number as spoken, without the punctuation around it: "6.5", "2026-1123". */
 export function cleanNumber(raw: string): string {
@@ -489,6 +489,33 @@ function restates(tok: Tokens, names: NameIndex, from: number, a: number, to: nu
   });
 }
 
+/** A vote already noted in full for a member on some items, by the clerk or by the member. */
+export type KnownNote = { memberId: string; answer: Answer; refs: string[] };
+
+/**
+ * The members whose vote a note with no name says again: "…noting the 1 no vote on item 6.9", after
+ * the motion was stated "with the no vote for 6.9 from Council Member Fife". Every item it names has
+ * to carry a full note of the same vote already, for the same members, and it has to speak of exactly
+ * as many votes as are known: the number it gives ("the 1 no vote"), or one when it speaks of a single
+ * vote. Then it tells nothing new and puts nothing in doubt. Null when it may be telling something new.
+ */
+function saidAgain(tok: Tokens, from: number, half: Half, known: KnownNote[]): string[] | null {
+  if (half.why !== "no-name" || half.refs.length === 0) return null;
+  const a = half.at;
+  const given = a > from ? smallNumber(tok.plain[a - 1]) : null;
+  const several = PLURALS.has(tok.plain[a]) || (a + 1 < tok.words.length && tok.plain[a + 1] === "votes");
+  if (given === null && several) return null;
+  const count = given ?? 1;
+  let members: string[] | null = null;
+  for (const ref of half.refs) {
+    const here = [...new Set(known.filter((note) => sameKind(note.answer, half.answer) && note.refs.includes(ref)).map((note) => note.memberId))].sort();
+    if (here.length !== count) return null;
+    if (members !== null && members.join("|") !== here.join("|")) return null;
+    members = here;
+  }
+  return members;
+}
+
 /** What the words between two points say about votes on particular items, in three piles. */
 export type NotesRead = { noted: Exception[]; partial: PartialNote[]; unread: Span[] };
 
@@ -513,15 +540,24 @@ export type NotesRead = { noted: Exception[]; partial: PartialNote[]; unread: Sp
  * answered in the roll call (`after.answers`, by member), add nothing ("…with Council Member Kaplan
  * abstaining").
  */
-export function readNotes(tok: Tokens, names: NameIndex, from: number, to: number, after?: { answers: Map<string, Answer> }): NotesRead {
-  const { noted, halves, broken } = scan(tok, names, from, to);
+export function readNotes(tok: Tokens, names: NameIndex, from: number, to: number, after?: { answers: Map<string, Answer>; known?: KnownNote[] }): NotesRead {
+  const scanned = scan(tok, names, from, to);
+  const { noted, broken } = scanned;
+  // After the roll call, a note with no name that says again a vote already noted in full is that
+  // vote, for the member it was noted for. It is not a second, unknown member's.
+  const halves: Half[] = [];
+  for (const half of scanned.halves) {
+    const again = after && after.known ? saidAgain(tok, from, half, after.known) : null;
+    if (again === null) halves.push(half);
+    else for (const memberId of again) noted.push({ memberId, answer: half.answer, refs: half.refs, evidence: half.evidence, saidBy: "clerk" });
+  }
   const unread: Span[] = [];
   const around = (a: number) => spanOf(tok.words, Math.max(from, a - 4), Math.min(to, a + 6));
   for (const a of broken) unread.push(around(a));
   for (let a = from; a < to; a++) {
     if (!notesAVote(tok, from, a, to) || broken.includes(a)) continue;
     if (noted.some((exception) => a >= exception.evidence.from && a < exception.evidence.to)) continue;
-    if (halves.some((half) => half.at === a)) continue;
+    if (scanned.halves.some((half) => half.at === a)) continue;
     if (after) {
       const counted = (a > from && countAt(tok, a - 1, to)?.length === 2) || countAt(tok, a, to) !== null;
       if (counted || restates(tok, names, from, a, to, after.answers)) continue;
