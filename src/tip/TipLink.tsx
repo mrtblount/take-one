@@ -66,10 +66,13 @@ export function TipLink({
   );
   useEffect(() => rest.stop, [rest]);
   // A finger has no way to rest on a thing without pressing it. And what the page puts under a pointer that
-  // is lying still was not pointed at.
-  const pointed = (event: PointerEvent<HTMLElement>, moved: boolean) => {
+  // is lying still was not pointed at: `moved` says which it was.
+  const pointed = (
+    event: PointerEvent<HTMLElement>,
+    moved: (seen: globalThis.PointerEvent) => boolean,
+  ) => {
     const link = event.currentTarget;
-    if (event.pointerType !== "touch" && moved)
+    if (event.pointerType !== "touch" && moved(event.nativeEvent))
       rest.pointed({ x: event.clientX, y: event.clientY }, () => isUnder(link));
   };
   return (
@@ -79,12 +82,8 @@ export function TipLink({
         {...link}
         ref={thing}
         aria-describedby={up ? id : undefined}
-        onPointerEnter={(event) =>
-          pointed(event, pointer.came(event.nativeEvent))
-        }
-        onPointerMove={(event) =>
-          pointed(event, pointer.moved(event.nativeEvent))
-        }
+        onPointerEnter={(event) => pointed(event, pointer.came)}
+        onPointerMove={(event) => pointed(event, pointer.moved)}
         onPointerLeave={rest.left}
         onFocus={({ target }) => {
           if (target.matches(":focus-visible")) rest.focused();
