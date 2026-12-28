@@ -84,8 +84,47 @@ export function motionKind(leadText: string, announcementText: string): MotionKi
 /** Sounds a speaker makes while finding their place. They say nothing, so a list of numbers runs on through them. */
 const HESITATIONS = new Set(["uh", "um", "er", "ah", "erm", "hmm"]);
 
-/** A run of file numbers read into a motion: "...in a block for the following items: all of Series 26, 1830, 1785, ..." */
-function findBlockList(tok: Tokens, index: AgendaIndex, from: number, to: number): { items: { lineId: string; at: number }[]; from: number; to: number; unknown: string[] } | null {
+/**
+ * How many words that are not numbers may stand between two numbers of a list the motion has said it
+ * is beginning. People reading thirty numbers aloud start again ("26-1685, a series of 26-1685,
+ * 1686"), break a number off ("26-1621, 26-6— 26-1584") and talk to themselves ("1741. See back of
+ * page. 1728"). None of that ends the list. A dozen words with no number in them does: by then the
+ * motion is over ("It has been moved and seconded. Madam Secretary, roll call.").
+ */
+const LIST_GAP = 12;
+
+/** The longest run of `places` that only goes up, as the positions kept. A list read from the agenda goes down the agenda. */
+function inAgendaOrder(places: number[]): Set<number> {
+  const best: number[] = places.map(() => 1);
+  const back: number[] = places.map(() => -1);
+  let last = -1;
+  for (let i = 0; i < places.length; i++) {
+    for (let j = 0; j < i; j++) {
+      if (places[j] < places[i] && best[j] + 1 > best[i]) {
+        best[i] = best[j] + 1;
+        back[i] = j;
+      }
+    }
+    if (last < 0 || best[i] > best[last]) last = i;
+  }
+  const kept = new Set<number>();
+  for (let i = last; i >= 0; i = back[i]) kept.add(i);
+  return kept;
+}
+
+/**
+ * The file numbers read into a motion: "...in a block for the following items: all of Series 26, 1830,
+ * 1785, ...".
+ *
+ * When the motion says where its list begins ("for the following items"), the list is every number
+ * from there on that names a line of the agenda, whatever words stand between them (LIST_GAP), and
+ * the agenda is what checks it: a motion reads its items in the agenda's order, so a number that
+ * steps out of that order was misheard, and is left out and said so (`outOfOrder`). The rest stand.
+ *
+ * When the motion does not say where its list begins, nothing marks the list off from numbers said
+ * before it, so only an unbroken run of numbers is taken: the last run of four or more.
+ */
+function findBlockList(tok: Tokens, index: AgendaIndex, from: number, to: number): { items: { lineId: string; at: number }[]; from: number; to: number; unknown: string[]; outOfOrder: string[] } | null {
   // `piece`: one or two digits standing alone inside the list. A speech model sometimes writes a file
   // number as two of them ("14, 14," for 1414), and sometimes leaves a stray one behind ("1380, 13, and 1370").
   type Token = { at: number; digits: string; piece: boolean };
@@ -94,6 +133,8 @@ function findBlockList(tok: Tokens, index: AgendaIndex, from: number, to: number
   // When it does, the list is what follows those words, and nothing before them.
   let cue = -1;
   for (let i = from; i + 1 < to; i++) if (tok.plain[i] === "following" && (tok.plain[i + 1] === "items" || tok.plain[i + 1] === "item")) cue = i + 2;
+  // Words since the last number, in a list the motion announced.
+  let since = 0;
   const runs: Run[] = [];
   let run: Token[] = [];
   let prefix: string | null = null;
@@ -116,17 +157,21 @@ function findBlockList(tok: Tokens, index: AgendaIndex, from: number, to: number
           else if (tok.plain[i - 1] === "series" && /^\d{1,2}$/.test(two)) prefix = two;
         }
         run.push({ at: i, digits: number.replace(/\D/g, ""), piece: false });
+        since = 0;
         continue;
       }
       // A piece of a number, once the list has begun. It does not end the list.
       if (run.length > 0 && /^\d{1,2}$/.test(number)) {
         run.push({ at: i, digits: number, piece: true });
+        since = 0;
         continue;
       }
     }
     if (run.length > 0 && (tok.plain[i] === "and" || tok.plain[i] === "or")) continue;
     // A hesitation in the middle of the list does not end it: "...1606, 1575, uh, 1583, 1334...".
     if (run.length > 0 && HESITATIONS.has(tok.plain[i])) continue;
+    // In a list the motion announced, other words do not end it either, until there are too many of them.
+    if (cue >= 0 && run.length > 0 && ++since <= LIST_GAP) continue;
     close();
   }
   close();
@@ -188,8 +233,18 @@ function findBlockList(tok: Tokens, index: AgendaIndex, from: number, to: number
     }
   };
   readRun(runs[chosenAt].numbers);
+  // The agenda checks a list read past other words: what it names goes down the agenda.
+  const outOfOrder: string[] = [];
+  if (cue >= 0) {
+    const kept = inAgendaOrder(items.map((item) => placeOf(item.lineId)));
+    for (let i = items.length - 1; i >= 0; i--) {
+      if (kept.has(i)) continue;
+      outOfOrder.unshift(index.byId.get(items[i].lineId)?.fileNumber ?? items[i].lineId);
+      items.splice(i, 1);
+    }
+  }
   if (items.length < 3 || items.length < wholeNumbers * 0.6) return null;
-  return { items, from: runs[chosenAt].numbers[0].at, to: lastAt + 1, unknown };
+  return { items, from: runs[chosenAt].numbers[0].at, to: lastAt + 1, unknown, outOfOrder };
 }
 
 /** Items the motion leaves out: "approve the consent calendar except item 6.12". Returns the lines and where they are named. */
@@ -617,6 +672,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     if (block && block.to >= lead.from - 60 && !partialSpans.some((span) => block.from < span.to && block.to > span.from)) {
       for (const entry of block.items) add([entry.lineId], "block-list", spanOf(words, entry.at, entry.at + 1));
       for (const number of block.unknown) notes.push(number.length <= 2 ? `“${number}” was read in the list of items and could not be made out as a file number; the item it stood for, if any, is not listed.` : `${number} was read in the list of items but is not on the agenda.`);
+      for (const file of block.outOfOrder) notes.push(`${file} was read in the list of items out of the agenda's order, which the rest of the list follows; it is not listed.`);
       const start = tok.sentStart[block.from];
       motionText = textOf(words, start, Math.min(sentenceEnd(tok, block.to - 1), lead.to));
       floorFrom = Math.max(floorStart, start);
