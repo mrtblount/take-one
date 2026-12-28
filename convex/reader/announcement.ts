@@ -89,6 +89,28 @@ function namesTheItem(tok: Tokens, from: number, to: number, hasNumber: boolean)
   return true;
 }
 
+/**
+ * What became of a vote on a postponement, which the chair states as what became of the item: "8 ayes.
+ * 8 ayes. Council Bill 261435 has been postponed to November 9th." The motion carried. Looked for only
+ * when the roll call's own words say it is on a postponement: the same sentence is said of an item
+ * postponed with no vote at all.
+ */
+export function postponementResult(tok: Tokens, from: number, limit: number): { result: "passed" | "failed"; words: string; to: number } | null {
+  const end = Math.min(limit, from + 30, tok.words.length);
+  for (let i = from; i < end; i++) {
+    if (tok.plain[i] !== "postponed") continue;
+    let k = i - 1;
+    let negated = false;
+    while (k >= from && i - k <= 3 && ["has", "have", "been", "not", "is", "was"].includes(tok.plain[k])) {
+      if (tok.plain[k] === "not") negated = true;
+      k--;
+    }
+    if (k === i - 1) continue;
+    return { result: negated ? "failed" : "passed", words: textOf(tok.words, k + 1, i + 1).replace(/[.,;:?!]+$/, ""), to: Math.min(sentenceEnd(tok, i), limit) };
+  }
+  return null;
+}
+
 export type ReadAnnouncement = {
   announcement: Announcement;
   /** Members the clerk names after a count: "7 ayes, 1 no. Gallo." */
