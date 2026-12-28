@@ -185,6 +185,10 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
         }
       }
       const outcome = resultIn(tok, s, e);
+      // Once the count and the result have both been announced, a later sentence with no count in it
+      // is about something else, whatever result word it holds: "Motion passes with a vote of 8 ayes.
+      // Going to your next item, which is item 5.4, adopt a resolution … approved by the commission."
+      if (found.length === 0 && result !== null && lastCount !== null) break;
       if (found.length === 0 && !outcome) {
         // One short aside ("Thank you.") may sit between the counts and the result.
         if (e - s <= 3 && skipped === 0 && !hasNumber) {

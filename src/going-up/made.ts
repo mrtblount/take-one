@@ -15,6 +15,20 @@ const DOING: Record<string, string> = {
 /** What is going on at the pole during a step, in plain words. */
 export const doing = (step: string) => DOING[step] ?? "Working on it.";
 
+/**
+ * A step of putting the pole up, which gets a sheet of its own while it runs. What is done once the
+ * pole is up (a second speech model hearing each quote again) is in the same log, and gets none.
+ */
+export const hasSheet = ({ step }: Step) => step in DOING;
+
+/**
+ * How the log puts the second hearing: "8 quotes, 1 with a difference", or "5 of 8 quotes, 0 with a
+ * difference" while some still wait. The step's name and its words are written in convex/tabs.ts.
+ */
+const HEARD_AGAIN = /^(?:(\d+) of )?(\d+) quotes?, (\d+) with a difference$/;
+const heardAgain = ({ step, detail }: Step) =>
+  step === "hearing again" ? HEARD_AGAIN.exec(detail ?? "") : null;
+
 const NUMBERS = [
   "No",
   "One",
@@ -64,7 +78,20 @@ function did({ step, detail }: Step, written: number | null): string | null {
     return `${NUMBERS[written] ?? written} ${written === 1 ? "flyer" : "flyers"} written`;
   }
   if (step === "cutting") return `${count(Number(detail) || 0, "clip")} cut`;
+  const heard = heardAgain({ step, detail, ms: null });
+  if (heard) {
+    const [, some, all] = heard;
+    const quotes = count(Number(all), "quote");
+    return `${some ? `${some} of ${quotes}` : quotes} heard again`;
+  }
   return null;
+}
+
+/** What a step found, said after the time it took: how many of the quotes heard again differ. */
+function found(step: Step): string {
+  const heard = heardAgain(step);
+  if (!heard) return "";
+  return `, ${Number(heard[3]) === 0 ? "none" : heard[3]} with a difference`;
 }
 
 /** What the person at the pole has in front of them for a step, when the run has said. */
@@ -85,7 +112,8 @@ export function atHand(made: Made, i: number): string | null {
 }
 
 /**
- * The run in a line: "Heard in 8 seconds. Read in 2. Eight flyers written in 14. 93 clips cut in 6."
+ * The run in a line: "Heard in 8 seconds. Read in 2. Eight flyers written in 14. 93 clips cut in 6.
+ * 5 quotes heard again in 3, 1 with a difference."
  * The word "seconds" is said once and then left out, for as long as every time that follows is in seconds.
  */
 export function howItWasMade(made: Made): string {
@@ -98,7 +126,7 @@ export function howItWasMade(made: Made): string {
       const time = took(step.ms);
       const short = saidSeconds ? time.replace(/^(\d+) seconds?$/, "$1") : time;
       saidSeconds = /^\d+ seconds?$/.test(time);
-      return [`${what} in ${short}.`];
+      return [`${what} in ${short}${found(step)}.`];
     })
     .join(" ");
 }

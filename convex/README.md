@@ -14,6 +14,7 @@ goes out as a pole: flyers, tabs, and a clip for each tab.
 | Check | `checks.ts`, `flyers.ts` | Code checks everything the model returned. A flyer's life is a state machine and the checks are its guards. |
 | Cut | `cutter.ts`, `mp3.ts`, `pieces.ts` | Each tab's clip is cut out of the stored recording inside Convex, by copying whole MP3 frames. No audio library and no machine outside Convex. |
 | Post | `billposter.ts` | The durable workflow that runs all of the above for one meeting. Each flyer is stapled up as its last clip arrives. |
+| Hear the quotes again | `assemblyai.ts`, `quotes.ts`, `tabs.ts` | Once a meeting is posted, one other speech model hears the seconds of each quote: the start of the tab's own clip, up to where the words end. Code compares the two hearings word by word and keeps on the tab where they differ. A difference has to come back when the quote is heard once more. The printed words never change, and no flyer comes down. |
 
 ## Where a model is used, and where it is not
 
@@ -29,6 +30,12 @@ headline that contains a number nobody said, or a word about how the vote went. 
 
 When a check fails, the tab is printed blank with the time to listen at.
 
+The words on a tab are the first speech model's. A second one hears each quote, and `quotes.ts`
+compares the two hearings word by word. Where they differ the tab shows both and picks neither.
+The top of `quotes.ts` lists exactly what it takes as the same words: letter case and punctuation,
+where the spaces fall, a number in digits or in words, "I'm" and "I am", a filler one model leaves
+out. Everything else is a difference, two words that sound alike included.
+
 Where a clerk publishes a record, `meetings.ts` compares every tab with it after the meeting has
 been read, and shows any difference on the tab. If the record says something else was decided (the
 motion passed but an item is recorded as "Not Adopted"), the rules in `flyers.ts` take the flyer
@@ -40,7 +47,7 @@ down, and the pole lists it with what the record says.
 |---|---|
 | `poles.ts` | The street, one pole, one tab, the life of a flyer as the rules describe it, and the meetings still waiting for a recording. Each returns exactly a shape in `views.ts`. |
 | `counts.ts` | Tearing a tab, and live counts of tabs torn. |
-| `tabs.ts` | Saying a tab or a flyer is wrong; which stretches of the recording make each tab's clip. |
+| `tabs.ts` | Saying a tab or a flyer is wrong; which stretches of the recording make each tab's clip; what a second speech model made of each quote. |
 | `corrections.ts` | Files a reader's "this is wrong" with Sentry as feedback. |
 | `towns.ts` | Ask for your town. |
 | `presence.ts` | Who is standing at a pole right now. |
@@ -94,3 +101,27 @@ npx tsx scripts/bring-clerk-record.ts denver-13100                      # afterw
 
 `scripts/cut-clips.mjs` cuts clips on a laptop with ffmpeg instead. It is only needed for a
 recording that was not uploaded with frames that stand alone; the run waits for it.
+
+## Hearing the quotes again
+
+A meeting's run sets this going by itself when the meeting is posted. For quotes that were up
+before it existed, or that a listener could not be reached for, run it by hand. It hears only the
+quotes that have no second hearing yet, three at a time with a second between, so it is safe to
+run again. It goes through the meetings one after another and schedules itself for the next, so
+the command returns after the first meeting.
+
+```sh
+npx convex run assemblyai:listenAgainToQuotes '{"limit": 3}'   # try it on three quotes first
+npx convex run tabs:secondHearings '{}'                         # where it stands, and every difference found
+npx convex run assemblyai:listenAgainToQuotes '{}'              # every meeting that is up
+```
+
+Add `--prod` for the live deployment. Two more, for afterwards:
+
+```sh
+npx convex run tabs:compareAgain '{"meetingKey":"denver-13100"}'          # the rules in quotes.ts changed: compare again, no listening
+npx convex run tabs:forgetSecondHearings '{"meetingKey":"denver-13100"}'  # have a meeting's quotes heard afresh
+```
+
+`listenAgainToQuotes` also takes `meetingKeys` (which meetings, in order), `pauseMs` (the wait
+between one few quotes and the next) and `listener` (the other of the two other speech models).
