@@ -84,14 +84,11 @@ export function motionKind(leadText: string, announcementText: string): MotionKi
 /** Sounds a speaker makes while finding their place. They say nothing, so a list of numbers runs on through them. */
 const HESITATIONS = new Set(["uh", "um", "er", "ah", "erm", "hmm"]);
 
-/**
- * How many words that are not numbers may stand between two numbers of a list the motion has said it
- * is beginning. People reading thirty numbers aloud start again ("26-1685, a series of 26-1685,
- * 1686"), break a number off ("26-1621, 26-6— 26-1584") and talk to themselves ("1741. See back of
- * page. 1728"). None of that ends the list. A dozen words with no number in them does: by then the
- * motion is over ("It has been moved and seconded. Madam Secretary, roll call.").
- */
+/** How many words may stand between two numbers of a list where the reader of the motion starts again or says something aside. */
 const LIST_GAP = 12;
+
+/** Words that say no. A list is never read on past one of them: what follows may be what the motion leaves out. */
+const SAYS_NO = new Set(["not", "no", "nor", "neither", "but", "except", "excepting", "excluding", "without", "minus", "separately", "apart"]);
 
 /** The longest run of `places` that only goes up, as the positions kept. A list read from the agenda goes down the agenda. */
 function inAgendaOrder(places: number[]): Set<number> {
@@ -116,15 +113,28 @@ function inAgendaOrder(places: number[]): Set<number> {
  * The file numbers read into a motion: "...in a block for the following items: all of Series 26, 1830,
  * 1785, ...".
  *
- * When the motion says where its list begins ("for the following items"), the list is every number
- * from there on that names a line of the agenda, whatever words stand between them (LIST_GAP), and
- * the agenda is what checks it: a motion reads its items in the agenda's order, so a number that
- * steps out of that order was misheard, and is left out and said so (`outOfOrder`). The rest stand.
+ * When the motion says where its list begins ("for the following items"), the list does not end at
+ * the first word that is not a number. Somebody reading thirty numbers aloud breaks one off and says
+ * it again ("26-1621, 26-6— 26-1584"), starts the list over ("26-1685, a series of 26-1685, 1686"),
+ * and says something aside in a sentence of its own ("1741. See back of page. 1728"). The list goes
+ * on past each of these, and the agenda checks what it then holds: a motion reads its items in the
+ * agenda's order, so a number that steps out of that order was misheard, and is left out and said so
+ * (`outOfOrder`). The rest stand.
+ *
+ * The list still ends at words that carry on the sentence the numbers are in: "0415, but not 0395",
+ * "and then we will take 0431 separately". Words like those say something about the numbers after
+ * them, and what they say is not for this code to guess. It ends, too, at any of these three that
+ * has a word in it that says no (SAYS_NO).
  *
  * When the motion does not say where its list begins, nothing marks the list off from numbers said
  * before it, so only an unbroken run of numbers is taken: the last run of four or more.
  */
-function findBlockList(tok: Tokens, index: AgendaIndex, from: number, to: number): { items: { lineId: string; at: number }[]; from: number; to: number; unknown: string[]; outOfOrder: string[] } | null {
+function findBlockList(
+  tok: Tokens,
+  index: AgendaIndex,
+  from: number,
+  to: number,
+): { items: { lineId: string; at: number }[]; from: number; to: number; unknown: string[]; outOfOrder: string[]; cutShort: { words: string; numbers: number } | null } | null {
   // `piece`: one or two digits standing alone inside the list. A speech model sometimes writes a file
   // number as two of them ("14, 14," for 1414), and sometimes leaves a stray one behind ("1380, 13, and 1370").
   type Token = { at: number; digits: string; piece: boolean };
@@ -133,11 +143,34 @@ function findBlockList(tok: Tokens, index: AgendaIndex, from: number, to: number
   // When it does, the list is what follows those words, and nothing before them.
   let cue = -1;
   for (let i = from; i + 1 < to; i++) if (tok.plain[i] === "following" && (tok.plain[i + 1] === "items" || tok.plain[i + 1] === "item")) cue = i + 2;
-  // Words since the last number, in a list the motion announced.
-  let since = 0;
+  // A whole file number at `i`, bare ("1830") or in full ("26-1830"): its digits, or null.
+  const whole = (i: number): string | null => {
+    if (!isNumeric(tok.words[i].w)) return null;
+    const number = cleanNumber(tok.words[i].w);
+    return /^\d{3,6}$/.test(number) || /^\d{2,4}[-–]\d{2,5}$/.test(number) ? number.replace(/\D/g, "") : null;
+  };
+  // Inside a list the motion announced, at a word that is not a number: where the list picks up again,
+  // or -1 when it ends here.
+  const resumesAt = (i: number): number => {
+    // A number broken off, with the number said again after it: "26-6— 26-1584".
+    if (/^\d/.test(tok.words[i].w) && tok.dash[i] && i + 1 < to && whole(i + 1) !== null) return i + 1;
+    let j = i;
+    while (j < to && j - i <= LIST_GAP && !/\d/.test(tok.words[j].w)) j++;
+    if (j === i || j >= to || j - i > LIST_GAP) return -1;
+    const next = whole(j);
+    if (next === null) return -1;
+    // Not past a word that says no: "0415, but not 0415 or 0395", "0415. Not those. 0395".
+    for (let k = i; k < j; k++) if (SAYS_NO.has(tok.plain[k])) return -1;
+    // The list started over from a number already read: "26-1685, a series of 26-1685, 1686".
+    if (run.some((token) => !token.piece && (token.digits.endsWith(next) || next.endsWith(token.digits)))) return j;
+    // Something said aside, in a sentence of its own with no number in it: "1741. See back of page. 1728".
+    if (i > 0 && tok.end[i - 1] && tok.end[j - 1]) return j;
+    return -1;
+  };
   const runs: Run[] = [];
   let run: Token[] = [];
   let prefix: string | null = null;
+  let stoppedAt = -1;
   const close = () => {
     if (run.some((token) => !token.piece)) runs.push({ numbers: run, prefix });
     run = [];
@@ -157,21 +190,27 @@ function findBlockList(tok: Tokens, index: AgendaIndex, from: number, to: number
           else if (tok.plain[i - 1] === "series" && /^\d{1,2}$/.test(two)) prefix = two;
         }
         run.push({ at: i, digits: number.replace(/\D/g, ""), piece: false });
-        since = 0;
         continue;
       }
       // A piece of a number, once the list has begun. It does not end the list.
       if (run.length > 0 && /^\d{1,2}$/.test(number)) {
         run.push({ at: i, digits: number, piece: true });
-        since = 0;
         continue;
       }
     }
     if (run.length > 0 && (tok.plain[i] === "and" || tok.plain[i] === "or")) continue;
     // A hesitation in the middle of the list does not end it: "...1606, 1575, uh, 1583, 1334...".
     if (run.length > 0 && HESITATIONS.has(tok.plain[i])) continue;
-    // In a list the motion announced, other words do not end it either, until there are too many of them.
-    if (cue >= 0 && run.length > 0 && ++since <= LIST_GAP) continue;
+    // In a list the motion announced: a number broken off, the list started over, or something said aside.
+    if (cue >= 0 && run.length > 0) {
+      const next = resumesAt(i);
+      if (next > i) {
+        i = next - 1;
+        continue;
+      }
+      // Where the announced list ended, for saying so if numbers go on after it.
+      if (runs.length === 0 && stoppedAt < 0) stoppedAt = i;
+    }
     close();
   }
   close();
@@ -244,7 +283,26 @@ function findBlockList(tok: Tokens, index: AgendaIndex, from: number, to: number
     }
   }
   if (items.length < 3 || items.length < wholeNumbers * 0.6) return null;
-  return { items, from: runs[chosenAt].numbers[0].at, to: lastAt + 1, unknown, outOfOrder };
+  // Numbers that go down the agenda from where the list stopped, after words this code does not read
+  // past ("and hallelujah 1730", "but not 0395"). They are not listed: the words may take them out.
+  // That they are there is said, so that a list cut short does not pass in silence.
+  let cutShort: { words: string; numbers: number } | null = null;
+  if (cue >= 0 && stoppedAt >= 0) {
+    let numbers = 0;
+    let place = lastPlace;
+    for (let i = stoppedAt; i < to; i++) {
+      const digits = whole(i);
+      const lines = digits === null ? undefined : linesFor(digits);
+      if (!lines || placeOf(lines[0]) <= place || items.some((item) => item.lineId === lines[0])) continue;
+      numbers++;
+      place = placeOf(lines[0]);
+    }
+    // The words it stopped at, as far as the next number.
+    let until = stoppedAt;
+    while (until < to && until - stoppedAt < 4 && !/\d/.test(tok.words[until].w)) until++;
+    if (numbers > 0) cutShort = { words: textOf(tok.words, stoppedAt, Math.max(until, stoppedAt + 1)), numbers };
+  }
+  return { items, from: runs[chosenAt].numbers[0].at, to: lastAt + 1, unknown, outOfOrder, cutShort };
 }
 
 /** Items the motion leaves out: "approve the consent calendar except item 6.12". Returns the lines and where they are named. */
@@ -673,6 +731,11 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       for (const entry of block.items) add([entry.lineId], "block-list", spanOf(words, entry.at, entry.at + 1));
       for (const number of block.unknown) notes.push(number.length <= 2 ? `“${number}” was read in the list of items and could not be made out as a file number; the item it stood for, if any, is not listed.` : `${number} was read in the list of items but is not on the agenda.`);
       for (const file of block.outOfOrder) notes.push(`${file} was read in the list of items out of the agenda's order, which the rest of the list follows; it is not listed.`);
+      if (block.cutShort) {
+        notes.push(
+          `The list of items was read as far as “${block.cutShort.words}…”. ${block.cutShort.numbers === 1 ? "One more number that is on the agenda follows those words and is" : `${block.cutShort.numbers} more numbers that are on the agenda follow those words and are`} not listed: the words may take ${block.cutShort.numbers === 1 ? "it" : "them"} out of the motion.`,
+        );
+      }
       const start = tok.sentStart[block.from];
       motionText = textOf(words, start, Math.min(sentenceEnd(tok, block.to - 1), lead.to));
       floorFrom = Math.max(floorStart, start);

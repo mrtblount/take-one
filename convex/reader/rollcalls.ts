@@ -534,6 +534,41 @@ export type Analysis = {
 
 const analysisCache = new WeakMap<Word[], { signature: string; analysis: Analysis }>();
 
+/** Why a member is absent whom the clerk stopped calling: what the tab says. */
+export const NO_LONGER_CALLED = "The clerk did not call this member in this roll call or in any roll call after it, and each count she announced is complete without them.";
+
+/**
+ * A member who leaves a meeting is sometimes never called without an answer: she tells the clerk, and
+ * from the next roll call on the clerk passes over her name. Each of those roll calls then has every
+ * announced vote heard from somebody else and one name missing. One such roll call may be a name the
+ * transcript lost, and is left blank as before. Two or more, running to the end of the meeting, are
+ * the clerk no longer calling her: a clerk calls every member who is in the room. The member is absent
+ * in each of them.
+ *
+ * Refused, and left blank as before: a single roll call at the end; a member called again in any later
+ * roll call; a roll call whose count is not complete without the member, or was not announced; a roll
+ * call that has an answer belonging to nobody, which may be hers; a member whose name is in no roll
+ * call of the meeting at all (rollcalls.ts leaves those blank: they may not be seated).
+ */
+function absentWhenNoLongerCalled(roster: Member[], rollCalls: RollCall[], evidenceAll: Evidence[][], settledAll: Settled[][], callOfAll: (number | null)[][], unnamedAt: boolean[]): void {
+  roster.forEach((member, m) => {
+    const run: number[] = [];
+    for (let d = rollCalls.length - 1; d >= 0; d--) {
+      // A roll call with no names says nothing about who was called.
+      if (unnamedAt[d]) continue;
+      const evidence = evidenceAll[d][m];
+      const settled = settledAll[d][m];
+      const passedOver = rollCalls[d].kind === "vote" && callOfAll[d][m] === null && evidence.kind === "not-called" && evidence.expected && !evidence.unowned && settled.vote === null && settled.fullWithout === true;
+      if (!passedOver) break;
+      run.push(d);
+    }
+    if (run.length < 2) return;
+    for (const d of run) settledAll[d][m] = { vote: "absent", settledBy: "not-called", blank: null, why: NO_LONGER_CALLED };
+    const first = run[run.length - 1];
+    rollCalls[first].problems.push(`${member.lastName} is not called in this roll call or in any of the ${run.length - 1} after it, and each count is complete without them, so they are taken as absent from here on.`);
+  });
+}
+
 /** What about a roster changes the reading: who is seated and how their names are spelled. */
 function rosterSignature(roster: Member[], words: Word[]): string {
   return `${fingerprint(words)}#${roster.map((member) => `${member.id}|${member.lastName}|${(member.aliases ?? []).join(",")}`).join(";")}`;
@@ -874,6 +909,14 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
   }
 
   absentWhenNotCalledAgain(words, roster, rollCalls, evidenceAll, settledAll, callOfAll);
+  absentWhenNoLongerCalled(
+    roster,
+    rollCalls,
+    evidenceAll,
+    settledAll,
+    callOfAll,
+    drafts.map((draft) => draft.unnamed === true),
+  );
 
   const analysis: Analysis = { tok, names, roster, rollCalls, evidence: evidenceAll, settled: settledAll, callOf: callOfAll };
   analysisCache.set(words, { signature, analysis });
