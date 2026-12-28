@@ -18,6 +18,7 @@ import type { Link, LinkedItem } from "./link";
 import { sameKind } from "./noted";
 import { namedInNoRollCall, type Analysis } from "./rollcalls";
 import { clock, spanOf, textOf } from "./text";
+import { on } from "./switches";
 
 type Unit = { key: string; items: LinkedItem[] };
 
@@ -167,10 +168,22 @@ function anyCount(counts: Counts | null): boolean {
  * carried, whatever number of votes it needed. Fewer ayes than that, or no count of the noes, and
  * nothing is stated.
  */
-function resultOf(announcement: RollCall["announcement"], counts: Counts | null, seated: number): { result: "passed" | "failed" | null; resultWords: string | null } {
+function resultOf(announcement: RollCall["announcement"], counts: Counts | null, seated: number, tally: Decision["tally"], doubted: boolean): { result: "passed" | "failed" | null; resultWords: string | null } {
   if (announcement && announcement.result !== null) return { result: announcement.result, resultWords: announcement.resultWords };
   if (counts !== null && counts.ayes !== null && counts.noes === 0 && seated > 0 && counts.ayes * 4 >= seated * 3) {
     return { result: "passed", resultWords: `${counts.ayes} ayes, 0 noes` };
+  }
+  // "With a vote of 8 ayes.": a clerk who counts the noes only when there are some. The ayes she
+  // counted are three quarters of the seated members or more, she counted no noes, and no member is
+  // heard or settled as a no. Not for an item on which votes were noted that the words do not
+  // settle: the count is the calendar's, and that item's own ayes are not known.
+  if (on("TAKE_ONE_RESULT_FROM_THE_AYES") && !doubted && counts !== null && counts.ayes !== null && counts.noes === null && tally.noes === 0 && seated > 0 && counts.ayes * 4 >= seated * 3) {
+    return { result: "passed", resultWords: `${counts.ayes} ayes` };
+  }
+  // Nothing was heard after the last answer, no count and no result. Every seated member's answer is
+  // known, none is a no, and three quarters or more are ayes.
+  if (on("TAKE_ONE_RESULT_FROM_THE_ANSWERS") && !anyCount(counts) && tally.blank === 0 && tally.noes === 0 && seated > 0 && tally.ayes * 4 >= seated * 3) {
+    return { result: "passed", resultWords: `${tally.ayes} ayes heard` };
   }
   return { result: announcement ? announcement.result : null, resultWords: announcement ? announcement.resultWords : null };
 }
@@ -430,7 +443,7 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
       announcedNoes: counts ? counts.noes : null,
       // What became of the item, when a motion to reject it failed; otherwise what was announced, or
       // the count when nobody says a result and no vote was against.
-      ...(saidOfTheItem ? { result: "passed" as const, resultWords: announcement ? announcement.resultWords : null } : resultOf(announcement, counts, roster.length)),
+      ...(saidOfTheItem ? { result: "passed" as const, resultWords: announcement ? announcement.resultWords : null } : resultOf(announcement, counts, roster.length, tally, group.doubt !== null)),
       checks: {
         everyoneAccountedFor: votes.every((vote) => vote.vote !== null || vote.blankReason !== null),
         matchesAnnouncement: matches,

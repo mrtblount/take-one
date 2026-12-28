@@ -14,6 +14,7 @@
 import type { PutOff, Span } from "./types";
 import { agendaNumber, sectionLines, undotted, type AgendaIndex } from "./agenda";
 import { sentenceEnd, spanOf, type Tokens } from "./text";
+import { on } from "./switches";
 
 /** The agenda's consent section: the lines under the heading that says "consent" and has the most items, and that heading's own number. */
 export function consentHeading(index: AgendaIndex): { number: string | null; section: string[] } {
@@ -405,6 +406,33 @@ export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: stri
   return out;
 }
 
+/** Whom a speaker asks to take an item off: "ask you to pull", "urge the council to continue". */
+const ASKED = new Set(["you", "council", "councilmembers", "councilmember", "members", "body", "yall", "everyone"]);
+
+/**
+ * Whether the verb that takes the item at `at` out is something the speaker asks of the council: "we
+ * ask the Council to pull and continue the item as 6.25", "I urge you to pull item 6.10", "please
+ * pull 6.10". Not "I would like to pull 6.21", which a member says of an item she pulls herself, and
+ * not anything said of the item after its number ("that item 6.40 be continued").
+ */
+function askedOfTheCouncil(tok: Tokens, at: number, floor: number): boolean {
+  let verb = -1;
+  for (let i = at - 1; i >= Math.max(floor, at - BEFORE); i--) {
+    if (TAKING_OUT.has(tok.plain[i])) {
+      verb = i;
+      break;
+    }
+    if (!BEFORE_A_NUMBER.has(tok.plain[i]) && !TAKEN_OUT.has(tok.plain[i])) break;
+  }
+  if (verb < 0) return false;
+  // "to pull and continue": back over the verbs joined to it.
+  let k = verb - 1;
+  while (k >= floor && (tok.plain[k] === "and" || tok.plain[k] === "or" || TAKING_OUT.has(tok.plain[k]))) k--;
+  if (k < floor) return false;
+  if (tok.plain[k] === "please" || tok.plain[k] === "you") return true;
+  return tok.plain[k] === "to" && k - 1 >= floor && ASKED.has(tok.plain[k - 1]);
+}
+
 /**
  * Items of the consent section that the meeting said were continued, withdrawn, removed or pulled, in
  * the words between `from` and `to` (before the motion): "the administration is requesting that item
@@ -420,6 +448,9 @@ export function takenOutBefore(tok: Tokens, index: AgendaIndex, section: string[
     const floor = Math.max(from, tok.sentStart[one.at], k > 0 ? named[k - 1].to : from);
     const ceiling = Math.min(to, sentenceEnd(tok, one.to - 1), k + 1 < named.length ? named[k + 1].at : to);
     if (takenOut(tok, one.at, one.to, floor, ceiling) === null) continue;
+    // "…we ask the Council to pull and continue the item as 6.25": somebody asks the council to do it.
+    // The council may not, and when it does the clerk or the motion says so.
+    if (on("TAKE_ONE_ASKED_OF_THE_COUNCIL") && askedOfTheCouncil(tok, one.at, floor)) continue;
     let added = false;
     for (const lineId of one.lineIds) {
       if (lineIds.includes(lineId)) continue;

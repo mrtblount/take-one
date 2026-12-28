@@ -234,9 +234,16 @@ describe("a count that names its bill after it", () => {
     expect(onTowing ? votersOf(onTowing, "aye") : []).toEqual([]);
   });
 
-  it("refuses: an aside with another number in it ends the announcement, and no result is read", () => {
+  it("refuses: an aside with another number in it ends the announcement, and no result is read from it", () => {
     const reading = read(`${streets} ${clarkNo} 4 ayes and 1 no on 847. 1190 too? 5 ayes on all other bills. ${passed}`);
-    expect(reading.decisions.every((decision) => decision.result === null)).toBe(true);
+    // Nothing after the aside is read, so the bill with a no on it has no result.
+    const onTowing = reading.decisions.find((decision) => filesOf(decision).includes("2031-0847"));
+    expect(onTowing?.result).toBeNull();
+    // The other bills have theirs from the answers (since the Oakland round of 2026-12-28): all five
+    // members are heard, none is a no on them, and no count was read for them.
+    const others = reading.decisions.filter((decision) => !filesOf(decision).includes("2031-0847"));
+    expect(others.length).toBeGreaterThan(0);
+    for (const decision of others) expect(decision).toMatchObject({ result: "passed", resultWords: "5 ayes heard" });
   });
 });
 

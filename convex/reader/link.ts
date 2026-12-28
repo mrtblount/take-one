@@ -6,12 +6,13 @@
 // last the item the meeting most recently took up. A roll call none of these reach is left unlinked.
 
 import type { AgendaLine, LinkHow, MotionKind, PutOff, RollCall, Span, TurnedDown } from "./types";
-import { committeeSection, findHeadings, findReadings, findRefs, presentsOthers, spokenSuffixLines, undotted, type AgendaIndex, type Heading, type Ref } from "./agenda";
+import { committeeSection, findHeadings, findReadings, findRefs, presentsOthers, spokenSuffixLines, titleFollows, undotted, type AgendaIndex, type Heading, type Ref } from "./agenda";
 import { countAt, resultIn } from "./announcement";
 import { isTitle, similarity, STRONG } from "./names";
 import { adoptsTheCalendar, announcesTheCalendar, consentHeading, isUrgencyFinding, readConsentMotion, statedAsTakenOut, supplementalLines, takenOutBefore, takesFromTheCalendar, urgencyNamesItems, type ConsentMotion } from "./consent";
 import { cleanNumber, readItemList } from "./noted";
 import { isNumeric, plain, sentenceEnd, smallNumber, spanOf, startsSentence, textOf, type Tokens } from "./text";
+import { on } from "./switches";
 
 export type LinkedItem = { lineId: string; fileNumber: string | null; how: LinkHow; evidence: Span };
 
@@ -239,6 +240,9 @@ const ON_THE_POSTPONEMENT = /\b(roll call|vote|voting) on (the |a |this )?(postp
 
 /** An announced result that says the item was postponed: "Council Resolution 0562 has been postponed to May 18th". */
 const ANNOUNCED_AS_POSTPONED = /\bha(?:s|ve) been postponed\b/i;
+
+/** How far apart, in words, two items read one after another on a calendar may stand with one more between them. */
+const READ_APART = 160;
 
 /** Where lower-case words say a motion puts the item off, with the verb first among what is caught. */
 function putsTheItemOff(text: string): RegExpExecArray | null {
@@ -1398,7 +1402,10 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
       if (heading.at >= lead.from) break;
       for (const lineId of heading.lineIds) if (section.includes(lineId)) namedBefore.add(lineId);
     }
-    if (section.length > 0 && namedBefore.size * 2 < section.length) {
+    // Not when the result itself is announced as the calendar's ("The consent calendar is approved with
+    // 8 ayes"): that is the calendar's vote, whether or not its reading was heard.
+    const announcedAsIt = adopts === "announced" && on("TAKE_ONE_ANNOUNCED_AS_THE_CALENDAR");
+    if (section.length > 0 && namedBefore.size * 2 < section.length && !announcedAsIt) {
       why.push(`The consent calendar has ${section.length} lines, and ${namedBefore.size} of them had been named in the meeting before this roll call: the calendar had not been read out yet, so this is not taken to be the vote on it.`);
       return null;
     }
@@ -1655,6 +1662,45 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
         for (const heading of traces.headings) {
           if (!heading.undotted || heading.at < closedAt || heading.at >= lead.from) continue;
           if (heading.lineIds.every((lineId) => section.includes(lineId))) add(heading.lineIds, heading.how, spanOf(words, heading.at, heading.to));
+        }
+        // "Item 6.4— 6, a resolution for declaration of a local emergency on homelessness", said between
+        // items 6.5 and 6.7; "Item 5— I'm sorry, excuse me, 6.19, a resolution for …", between 6.18 and
+        // 6.20. The clerk reads the calendar in the agenda's order, one sentence that begins "Item" for
+        // each. Such a sentence with no number that takes the reading on, standing between two that do,
+        // reads the one item missing between them when that item's own title is in it.
+        if (on("TAKE_ONE_READ_BETWEEN_ITS_NEIGHBOURS")) {
+          const order = new Map<string, number>();
+          section.forEach((lineId, at) => {
+            const number = index.numberOf.get(lineId);
+            if (number !== undefined && !order.has(number)) order.set(number, at);
+          });
+          // The headings that take the reading on: each further down the agenda than the one before.
+          const placed: { at: number; rank: number }[] = [];
+          for (const heading of read) {
+            if (heading.how !== "agenda-number" || !heading.opens) continue;
+            const number = heading.lineIds.map((lineId) => index.numberOf.get(lineId)).find((value) => value !== undefined);
+            const rank = number === undefined ? undefined : order.get(number);
+            if (rank === undefined) continue;
+            if (placed.length === 0 || rank > placed[placed.length - 1].rank) placed.push({ at: heading.at, rank });
+          }
+          const wasHeard = new Set(items.map((existing) => existing.lineId));
+          for (let k = 0; k + 1 < placed.length; k++) {
+            const before = placed[k];
+            const after = placed[k + 1];
+            if (after.rank - before.rank < 2 || after.at - before.at > READ_APART) continue;
+            // The numbers of the calendar between the two, none of whose lines was heard.
+            const missing = [...order.entries()].filter(([number, rank]) => rank > before.rank && rank < after.rank && !(index.numbered.get(number) ?? []).some((lineId) => wasHeard.has(lineId))).map(([number]) => number);
+            if (missing.length === 0) continue;
+            for (let s = sentenceEnd(tok, before.at); s < after.at; s = Math.max(s + 1, sentenceEnd(tok, s))) {
+              if (tok.plain[s] !== "item" || tok.sentStart[after.at] === s) continue;
+              const titled = missing.filter((number) => titleFollows(tok, index, (index.numbered.get(number) ?? []).filter((lineId) => section.includes(lineId)), s + 1));
+              if (titled.length !== 1) continue;
+              const lineIds = (index.numbered.get(titled[0]) ?? []).filter((lineId) => section.includes(lineId));
+              add(lineIds, "agenda-number", spanOf(words, s, Math.min(sentenceEnd(tok, s), after.at)));
+              for (const lineId of lineIds) wasHeard.add(lineId);
+              notes.push(`${titled[0]} was read out between its neighbours on the calendar, with its title and a number that could not be read as its own (“${textOf(words, s, Math.min(s + 12, sentenceEnd(tok, s), after.at))}…”); it is on the calendar.`);
+            }
+          }
         }
         const skipped = read.filter((heading) => heading.dispensed).flatMap((heading) => heading.lineIds);
         items = items.filter((existing) => !skipped.includes(existing.lineId));

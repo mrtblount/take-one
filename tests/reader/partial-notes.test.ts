@@ -121,7 +121,9 @@ describe("what stands on an item a partial note names", () => {
     const { reading } = consent("noting abstentions on item 4.2 from Councilmember Frost.", allAye, "6 ayes.");
     expect(reading.unlinked).toEqual([]);
     expect(files(reading)).toEqual([["41-0201", "41-0203", "41-0204", "41-0205"]]);
-    expect(reading.decisions[0].result).toBeNull();
+    // The rest carried by the count: six ayes, of six seated, and nobody a no. The count is the
+    // calendar's, and the doubted item's own ayes are not known, so it gives that item nothing.
+    expect(reading.decisions[0]).toMatchObject({ result: "passed", resultWords: "6 ayes" });
     expect(votersOf(reading.decisions[0], "aye")).toEqual(everyone);
     expect(reading.rollCalls[0].problems.some((problem) => problem.startsWith("Nothing is stated about 41-0202:") && problem.endsWith("No result was announced for the roll call either."))).toBe(true);
   });

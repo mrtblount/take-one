@@ -6,6 +6,7 @@ import { tryCall } from "./calls";
 import type { NameIndex } from "./names";
 import type { Counts } from "./count";
 import { isNumeric, sentenceEnd, smallNumber, spanOf, textOf, type Tokens } from "./text";
+import { on } from "./switches";
 
 type CountLabel = "ayes" | "noes" | "abstain" | "excused" | "absent" | "present";
 
@@ -114,6 +115,67 @@ export function postponementResult(tok: Tokens, from: number, limit: number): { 
   return null;
 }
 
+/** Every result between `from` and `to` that is stated as one, in two words or more: "Motion passes", "has been adopted". A stray "approved" is not. */
+function statedResults(tok: Tokens, from: number, to: number): { result: "passed" | "failed"; words: string; at: number }[] {
+  const stated: { result: "passed" | "failed"; words: string; at: number }[] = [];
+  let at = from;
+  while (at < to) {
+    const found = resultIn(tok, at, to);
+    if (!found) break;
+    if (found.words.includes(" ")) stated.push(found);
+    at = found.at + 1;
+  }
+  return stated;
+}
+
+/** How far before the sentence with the count a result may be stated and still be this vote's: "Motion passes. Excuse me. With a vote of 8 ayes." */
+const BEFORE_THE_COUNT = 12;
+
+/** Words with which a clerk takes back what she has just announced: "I'm sorry, it's a tie." */
+const TAKES_IT_BACK = new Set(["sorry", "correction", "apologies", "apologize", "mistake", "recount", "miscounted", "tie", "tied"]);
+/** How soon after the result the words that take it back have to come, and how far the result announced again may be from the last answer. */
+const TAKEN_BACK_WITHIN = 14;
+const ANNOUNCED_AGAIN_WITHIN = 110;
+/** Words that take the meeting on to other business: a result after them is another vote's. */
+const ON_TO_OTHER_BUSINESS = new Set(["next", "moving", "going", "item", "items"]);
+
+/**
+ * A result announced, taken back, and announced again differently: "Motion fails with a vote of 1, 2,
+ * 3 ayes. 1, 2, 3, 4. I'm sorry, it's a tie. 4 and 4. Is the mayor available to break a tie? … Motion
+ * passes with the tie-breaking vote by Mayor Lee." And its mirror: "Motion passes with 5 ayes. I'm
+ * sorry, that is 4 ayes and 4 noes. The motion fails."
+ *
+ * `resultAt` is where the first result stands and `end` where what was read of the announcement
+ * stops. Returns where the words that take it back stand, the later result, where its sentence ends,
+ * and the count of a tie when one is said ("a tie. 4 and 4": 4). Null unless all of this holds: words
+ * that take a result back stand within a few words of the first announcement; a result stated as one
+ * follows them before the meeting moves on; and it is the other result.
+ */
+function announcedAgain(tok: Tokens, resultAt: number, end: number, limit: number, first: "passed" | "failed"): { tookBackAt: number; later: { result: "passed" | "failed"; words: string; at: number }; to: number; tie: number | null } | null {
+  let tookBackAt = -1;
+  for (let i = resultAt + 1; i < Math.min(limit, end + TAKEN_BACK_WITHIN); i++) {
+    if (TAKES_IT_BACK.has(tok.plain[i])) {
+      tookBackAt = i;
+      break;
+    }
+  }
+  if (tookBackAt < 0) return null;
+  const later = statedResults(tok, tookBackAt + 1, limit)[0];
+  if (!later || later.result === first) return null;
+  for (let i = tookBackAt + 1; i < later.at; i++) if (ON_TO_OTHER_BUSINESS.has(tok.plain[i])) return null;
+  // "It's a tie. 4 and 4.": the two sides of a tie, said as one number twice.
+  let tie: number | null = null;
+  for (let i = tookBackAt; i < later.at && tie === null; i++) {
+    if (tok.plain[i] !== "tie" && tok.plain[i] !== "tied") continue;
+    for (let k = i + 1; k + 2 < Math.min(later.at, i + 8); k++) {
+      const one = smallNumber(tok.plain[k]);
+      const other = smallNumber(tok.plain[k + 2]);
+      if (one !== null && other !== null && one === other && one > 0 && one <= 99 && (tok.plain[k + 1] === "and" || tok.plain[k + 1] === "to")) tie = one;
+    }
+  }
+  return { tookBackAt, later, to: Math.min(sentenceEnd(tok, later.at), limit), tie };
+}
+
 export type ReadAnnouncement = {
   announcement: Announcement;
   /** Members the clerk names after a count: "7 ayes, 1 no. Gallo." */
@@ -147,6 +209,10 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
   const disputed = new Set<CountLabel>();
   const heardValues: Record<CountLabel, number[]> = { ayes: [], noes: [], abstain: [], excused: [], absent: [], present: [] };
   let result: { result: "passed" | "failed"; words: string } | null = null;
+  // Where the result's word stands, and every count of the whole vote with its place: for an
+  // announcement that is taken back and made again.
+  let resultAt = -1;
+  const wholeCounts: { label: CountLabel; value: number; at: number }[] = [];
   let start: number;
   let end: number;
 
@@ -278,6 +344,7 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
         }
         if (!forTheItem || ofTheWhole > 0) {
           for (const count of forTheItem ? found.slice(0, ofTheWhole) : found) {
+            wholeCounts.push({ label: count.label, value: count.value, at: count.at });
             const seen = heardValues[count.label];
             if (!seen.includes(count.value)) seen.push(count.value);
             if (disputed.has(count.label)) continue;
@@ -293,13 +360,56 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
         }
         lastCount = found[found.length - 1];
       }
-      if (outcome && !result) result = outcome;
+      if (outcome && !result) {
+        result = outcome;
+        resultAt = outcome.at;
+      }
       if (outcome) lastMark = Math.max(lastMark, outcome.at + 1);
       // A sentence that runs on after the counts ("...1 excused, 5— So we're going to reorder") is cut there.
       // So is one whose next words move the meeting on, however few they are ("…six ayes going to item 5.27").
       const movesOn = lastMark > s && lastMark < e && ["going", "moving"].includes(tok.plain[lastMark]) && lastMark + 1 < e && tok.plain[lastMark + 1] === "to";
       end = e - lastMark > 4 || movesOn ? lastMark : e;
       s = e;
+    }
+    // "Motion passes. Excuse me. With a vote of 8 ayes.": the result is stated before the sentence that
+    // holds the count, with a few words between them at most. Not when two different results stand there.
+    if (!result && start > from && start - from <= BEFORE_THE_COUNT && on("TAKE_ONE_RESULT_BEFORE_THE_COUNT")) {
+      const stated = statedResults(tok, from, start);
+      if (stated.length > 0 && stated.every((one) => one.result === stated[0].result)) {
+        result = stated[0];
+        resultAt = stated[0].at;
+        start = Math.max(from, tok.sentStart[stated[0].at]);
+      }
+    }
+    // A result the clerk takes back and announces again, differently. The later one stands. The counts
+    // she gave before she took it back are not used; those she gave after are, and the count of a tie.
+    const again = result && resultAt >= 0 && on("TAKE_ONE_RESULT_TAKEN_BACK") ? announcedAgain(tok, resultAt, end, Math.min(limit, from + ANNOUNCED_AGAIN_WITHIN, tok.words.length), result.result) : null;
+    if (result && again) {
+      notes.push(
+        `The clerk announced “${result.words}”, took it back (“${textOf(tok.words, tok.sentStart[again.tookBackAt], Math.min(sentenceEnd(tok, again.tookBackAt), limit)).replace(/[.,;:?!]+$/, "")}”) and then announced “${again.later.words}”. The later result is the one stated${again.tie !== null ? `, with the tie as she counted it (${again.tie} and ${again.tie})` : ""}.`,
+      );
+      // What she counts after the place where the reading above stopped, up to the later result's sentence.
+      for (let i = Math.max(end, again.tookBackAt); i < again.to; i++) {
+        const count = countAt(tok, i, again.to);
+        if (!count) continue;
+        wholeCounts.push({ label: count.label, value: count.value, at: i });
+        i += count.length - 1;
+      }
+      for (const label of Object.keys(counts) as CountLabel[]) {
+        const after = wholeCounts.filter((count) => count.label === label && count.at > again.tookBackAt);
+        const values = [...new Set(after.map((count) => count.value))];
+        counts[label] = values.length === 1 ? values[0] : null;
+        heardValues[label] = values;
+        if (values.length > 1) disputed.add(label);
+        else disputed.delete(label);
+      }
+      if (again.tie !== null && counts.ayes === null && counts.noes === null && !disputed.has("ayes") && !disputed.has("noes")) {
+        counts.ayes = again.tie;
+        counts.noes = again.tie;
+      }
+      result = again.later;
+      end = Math.max(end, again.to);
+      lastCount = null;
     }
     // "1 no. Gallo.": the clerk names who it was.
     if (lastCount && lastCount.label !== "ayes" && lastCount.label !== "present" && lastCount.value >= 1 && lastCount.value <= 3) {

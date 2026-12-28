@@ -155,9 +155,17 @@ describe("a count of both sides with no noes, where nobody says the result", () 
     expect(reading.decisions[0]).toMatchObject({ result: "passed", resultWords: "4 ayes, 0 noes" });
   });
 
-  it("refuses: only the ayes were counted", () => {
+  // Until the Oakland round of 2026-12-28 this was refused: only the ayes were counted. An Oakland clerk
+  // counts the noes only when there are some ("With a vote of 8 ayes."), so the count of ayes carries
+  // the motion when no member is a no and three quarters of the seated members are ayes.
+  it("holds when only the ayes were counted, and no member said no", () => {
     const reading = read(`${parks} ${allAye} 5 ayes. ${moving}`);
-    expect(reading.decisions[0]).toMatchObject({ result: null, announcedAyes: 5, announcedNoes: null });
+    expect(reading.decisions[0]).toMatchObject({ result: "passed", resultWords: "5 ayes", announcedAyes: 5, announcedNoes: null });
+  });
+
+  it("refuses: only the ayes were counted, and a member said no", () => {
+    const reading = read(`${parks} Mr. Adams? Aye. Mr. Baker? No. Ms. Clark? Aye. Mr. Davis? Aye. Mr. Evans, President. Aye. 4 ayes. ${moving}`);
+    expect(reading.decisions[0]).toMatchObject({ result: null, announcedAyes: 4, announcedNoes: null });
   });
 
   it("refuses: a no was counted", () => {

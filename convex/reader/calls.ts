@@ -9,6 +9,7 @@ import type { NotesRead } from "./noted";
 import { answerOf, spokenAnswerOf } from "./answers";
 import { isTitle, matchName, soundOfDigits, type NameIndex, type NameMatch } from "./names";
 import { bare, isNumeric, sentenceEnd, startsSentence, type Tokens } from "./text";
+import { on } from "./switches";
 
 /** A name the clerk called, as far as the words alone show it. */
 export type CallShape = {
@@ -198,6 +199,9 @@ const HONORIFICS = new Set(["mr", "mrs", "ms", "miss", "mister", "madam", "madam
 /** Words of apology or correction: what follows them is a fresh start ("sorry, Sawyer?"). */
 const APOLOGY = new Set(["sorry", "pardon", "apologies", "correction", "oops", "rather"]);
 
+/** Words that give "not" force when a member answers with it: "absolutely not". */
+const WITH_FORCE = new Set(["absolutely", "definitely", "certainly"]);
+
 /** Words a clerk uses to state a member's standing instead of waiting for an answer. */
 const STATED: Record<string, Answer> = { excused: "excused", absent: "absent", present: "present", recused: "recused" };
 
@@ -251,6 +255,11 @@ export function tryCall(tok: Tokens, names: NameIndex, at: number, limit: number
     if (said !== null && tok.end[next]) return { ...shape, shape: "answer", answerAt: next, answer: said };
     // "Ramachandran, aye, but no on 5.41.": the answer, and then the member's own vote on particular items.
     if (said !== null && match && ownCarveAt(tok, next + 1, count) !== null) return { ...shape, shape: "answer", answerAt: next, answer: said };
+    // "Fife, absolutely not.": a no said with force, in the answer's place, ending the sentence of a
+    // seated member's call. Two words, and nothing else.
+    if (on("TAKE_ONE_A_NO_SAID_WITH_FORCE") && match && match.strong && tok.comma[next - 1] && WITH_FORCE.has(tok.plain[next]) && next + 1 < count && tok.plain[next + 1] === "not" && tok.end[next + 1]) {
+      return { ...shape, shape: "answer", answerAt: next + 1, answer: "no" };
+    }
     // "Councilmember Fife is excused." / "is also excused."
     if (tok.plain[next] === "is" || tok.plain[next] === "was") {
       let k = next + 1;

@@ -4,6 +4,7 @@
 import type { AgendaLine, LinkHow } from "./types";
 import { cleanNumber } from "./noted";
 import { isNumeric, plain, sentenceEnd, type Tokens } from "./text";
+import { on } from "./switches";
 
 export type AgendaIndex = {
   lines: AgendaLine[];
@@ -415,6 +416,8 @@ export type Heading = {
 
 const HEADING_FILLERS = new Set(["and", "then", "next", "now", "okay", "ok", "so", "also", "um", "uh", "on", "for", "agenda", "council", "the", "our", "your"]);
 const MOVING_WORDS = new Set(["going", "moving", "back", "onto", "reading", "calling", "presents", "presenting", "turning"]);
+/** "That now takes us to item 3.2", "which brings us to item 5.3". */
+const TAKES_US = new Set(["takes", "brings", "moves"]);
 const NOT_NOW_WORDS = new Set(["will", "would", "should", "could", "well", "ill", "like", "want", "wanted", "pull", "hear", "take", "after", "before", "if", "when", "vote", "voting", "no", "abstain", "abstention"]);
 const DISPENSED_WORDS = new Set(["dispensed", "withdrawn", "removed", "pulled", "continued", "postponed", "tabled"]);
 
@@ -429,7 +432,7 @@ function saidOfTheNext(tok: Tokens, at: number, limit: number): boolean {
 }
 
 /** Whether the words straight after a reference repeat the line's title: "Bill 1121, resolution authorizing the City..." */
-function titleFollows(tok: Tokens, index: AgendaIndex, lineIds: string[], after: number): boolean {
+export function titleFollows(tok: Tokens, index: AgendaIndex, lineIds: string[], after: number): boolean {
   if (lineIds.length === 0) return false;
   const until = Math.min(tok.words.length, after + 14);
   const rare = Math.max(3, Math.floor(index.titleWords.size / 5));
@@ -518,10 +521,21 @@ export function findHeadings(tok: Tokens, index: AgendaIndex, refs: Ref[], readi
     let opens = true;
     let moving = false;
     let notNow = false;
+    // "I will read in the item 3.1": the only word that says "not now" is "will", and "read" follows it.
+    let willRead = false;
+    let otherNotNow = false;
+    let willAt = -1;
     for (let i = afterRecommendation(tok, start, ref.at); i < ref.at; i++) {
       const word = tok.plain[i];
       if (MOVING_WORDS.has(word) && ref.at - i <= 6) moving = true;
-      if (NOT_NOW_WORDS.has(word) && ref.at - i <= 8) notNow = true;
+      // "That now takes us to item 3.2", "which brings us to item 5.3": the meeting is moving to it.
+      if (TAKES_US.has(word) && i + 2 < ref.at && tok.plain[i + 1] === "us" && tok.plain[i + 2] === "to" && ref.at - i <= 6 && on("TAKE_ONE_TAKES_US_TO")) moving = true;
+      if (NOT_NOW_WORDS.has(word) && ref.at - i <= 8) {
+        notNow = true;
+        if (word === "will" || word === "ill") willAt = i;
+        else otherNotNow = true;
+      }
+      if (willAt >= 0 && i > willAt && (word === "read" || word === "reading")) willRead = true;
       if (!HEADING_FILLERS.has(word) && !DOC_WORDS.has(word) && !isNumeric(tok.words[i].w)) opens = false;
     }
     // The reader broke off and started again: "…the— or Bill 1199, …", "…the director— I'm sorry, Bill
@@ -556,6 +570,9 @@ export function findHeadings(tok: Tokens, index: AgendaIndex, refs: Ref[], readi
     // number marks it as called even in the middle of a sentence.
     const itemWord = ref.kind === "agenda" && ref.at > 0 && (tok.plain[ref.at - 1] === "item" || tok.plain[ref.at - 1] === "items");
     let strength: 0 | 1 | 2 | null = null;
+    // "I will read in the item 3.1, which is, adopt a resolution adopting the annual budget …": she says
+    // she will read it and its title follows. That is the item being taken up, not put off to later.
+    if (notNow && willRead && !otherNotNow && titled && on("TAKE_ONE_WILL_READ_THE_ITEM")) notNow = false;
     if (notNow && !opens) strength = null;
     else if (titled && (opens || moving || nextItem || itemWord)) strength = 2;
     else if (moving || nextItem || named) strength = 1;
