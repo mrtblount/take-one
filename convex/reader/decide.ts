@@ -16,7 +16,7 @@ import { spokenSuffixLines, withoutLeadingZeros, type AgendaIndex } from "./agen
 import { settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import type { Link, LinkedItem } from "./link";
 import { sameKind } from "./noted";
-import type { Analysis } from "./rollcalls";
+import { namedInNoRollCall, type Analysis } from "./rollcalls";
 import { clock, spanOf, textOf } from "./text";
 
 type Unit = { key: string; items: LinkedItem[] };
@@ -289,7 +289,13 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
     if (override.size === 0) {
       // The roll call as answered. It was checked against the announced count when it was read; only
       // re-check when the count for this decision is a different one.
-      settled = group.counts !== null && group.counts !== topCounts ? settleVotes(baseEvidence, group.counts) : baseSettled.map((s) => ({ ...s }));
+      if (group.counts !== null && group.counts !== topCounts) {
+        settled = settleVotes(baseEvidence, group.counts);
+        // A member named in no roll call of the meeting, by the same rule as when the roll call was read.
+        namedInNoRollCall(baseEvidence, settled, group.counts, analysis.rollCallsWithNames, rollCall.calls.length > 0);
+      } else {
+        settled = baseSettled.map((s) => ({ ...s }));
+      }
     } else if (group.counts !== null) {
       const evidence: Evidence[] = roster.map((member, m) => {
         const exception = override.get(member.id);
@@ -297,6 +303,7 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
         return { kind: "heard", answer: exception.answer, word: textOf(words, exception.evidence.from, exception.evidence.to), source: "exception" };
       });
       settled = settleVotes(evidence, group.counts);
+      namedInNoRollCall(evidence, settled, group.counts, analysis.rollCallsWithNames, rollCall.calls.length > 0);
     } else {
       settled = roster.map((member, m) => {
         const exception = override.get(member.id);

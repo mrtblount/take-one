@@ -9,6 +9,7 @@ import { v } from "convex/values";
 import type { GenericDatabaseReader } from "convex/server";
 import type { DataModel, Doc } from "./_generated/dataModel";
 import { countAddsUp, findQuote, numbersAreSourced, saysNothingAboutVotes } from "./checks";
+import { seatedAt } from "./seated";
 import schema from "./schema";
 import { bump } from "./totals";
 import { loadWords } from "./words";
@@ -124,15 +125,20 @@ export const flyer = defineMachine(
 export async function failedChecks(db: GenericDatabaseReader<DataModel>, row: Doc<"flyers">): Promise<string[]> {
   const meeting = await db.get("meetings", row.meetingId);
   if (!meeting) return ["The meeting is missing."];
-  const city = await db.get("cities", meeting.cityId);
-  const tabs = await db
-    .query("tabs")
-    .withIndex("by_flyer", (q) => q.eq("flyerId", row._id))
-    .take(100);
+  // The members seated on the meeting's own day. A tab made for anybody else (a member not seated yet
+  // when the meeting was read with today's list) is not one of the flyer's tabs.
+  const seated = await seatedAt(db, meeting);
+  const seatedIds = new Set(seated.map((member) => member._id));
+  const tabs = (
+    await db
+      .query("tabs")
+      .withIndex("by_flyer", (q) => q.eq("flyerId", row._id))
+      .take(100)
+  ).filter((tab) => seatedIds.has(tab.memberId));
   const failed: string[] = [];
 
-  // The count adds up.
-  const count = countAddsUp(tabs.map((tab) => tab.vote), city?.seats ?? tabs.length, row.announcedAyes);
+  // The count adds up: one tab for each member seated that day.
+  const count = countAddsUp(tabs.map((tab) => tab.vote), seated.length, row.announcedAyes);
   if (!count.ok && count.why) failed.push(count.why);
 
   // The words are there: each quote is in the recording word for word, inside a turn that code gave

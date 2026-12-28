@@ -44,7 +44,7 @@ are in `data/official/`.
 ## What the test allows the pipeline to see
 
 The evaluation runs **blind**: the pipeline gets the recording, the agenda (item titles and file
-numbers) and the roster of seated members. It does not get the clerk's votes, results, movers or
+numbers) and the roster of the members seated on the day of the meeting. It does not get the clerk's votes, results, movers or
 seconders. This measures what Take One can do for a town that publishes only a video, which is
 most towns.
 
@@ -839,3 +839,55 @@ unseen sets is the same rule that does this. It is being changed so that a roll 
 calendar only when its motion is to adopt it. The reader with this fault has been on the live site
 since 03:07; no meeting there was read by it but Denver's of 30 November, which has no consent
 calendar.
+
+**2026-12-28, 04:15 Eastern. Rosters by date: the reader is handed the members seated on the
+meeting's own day.** Until now `data/cities.json` held one roster per council, today's, and every
+meeting was read with it. Three faults followed. A member not yet seated got a tab, printed blank
+(Mejía in Denver before 30 November 2026). A seated member absent all night could not be told from
+one not yet seated, so nothing was stated for her (the president's 44 blanks in denver-13049). And a
+meeting from before a change of member could not be read at all, because one of its voters was not
+on the list.
+
+*The days.* A member in `data/cities.json` may now carry `from` and `until`, the first and last day
+seated; neither means seated since before the list begins and still seated. The days were learned
+from who appears in each clerk's roll at every full-council meeting from 2025-01-01 to 2026-12-24
+(Denver 96 meetings, Pittsburgh 96, Oakland 54): `from` is the first meeting whose roll has the
+name, `until` the last. That is who was on the council. It is not how anyone voted: the names in
+the rolls were read and nothing else, for the meetings that are set aside as well. Four former
+members were added (Parady in Denver to 2026-08-03; Kail-Smith in Pittsburgh to 2025-12-29; Bas to
+2025-03-18 and Kaplan from 2025-01-08 to 2025-05-06 in Oakland) and four members got a first day
+(Mejía 2026-11-30, Salinetro 2026-01-05, Jenkins 2025-05-14, Wang 2025-05-20). With these days the
+roster of the day is the clerk's roll in 245 of the 246 meetings. The one that does not fit is
+Oakland 9339, one of two meetings on 2025-05-20: its roll names Kaplan where the other meeting of
+that day, and every meeting after, names Wang.
+
+*One function.* `rosterOn(council, date)` in `convex/reader/roster.ts` is the one place a roster is
+taken: by `eval/local.ts`, by `eval/score.ts` (and so `eval/run.ts`), by the scripts that read a
+meeting, bring one in, bring the clerk's record and send a recording to be heard, and by the app,
+where the pipeline hands the reader the roster of the meeting's day, a tab is made only for a member
+seated that day, and the pages and the agents' tools list those members and count those seats.
+
+*The reader's rule.* A member seated that day whom the clerk names in no roll call of the meeting is
+absent in a vote when (1) the meeting has at least two roll calls with names in them and the member
+is in none; (2) the count the clerk announced after that roll call is complete without the member:
+every vote she announced is another member's, heard from them or settled on them by that count;
+(3) no answer in the roll call belongs to nobody. Refused, and left blank as before: a meeting with
+one roll call; a roll call with no count, a count heard two ways, or a count with a vote that is
+nobody's yet; a roll call with an answer nobody owns; a roll call with no names; the opening roll
+call. Tests on made-up words are in `tests/reader/rehearsal-calls.test.ts`, the function's in
+`tests/reader/roster.test.ts`, and the app's in `tests/backend/roster.test.ts`.
+
+Read from files (`npx tsx eval/local.ts`, 34 meetings), before and after:
+
+| | rows found | votes right | wrong | blank |
+|---|---|---|---|---|
+| denver-13049 before | 44 of 45 | 476 of 540 | 0 | 52 |
+| denver-13049 after | 44 of 45 | 518 of 540 | 0 | 10 |
+| all 34 before | 1,021 of 1,098 | 9,687 of 10,881 | 57 | 507 |
+| all 34 after | 1,021 of 1,098 | 9,729 of 10,881 | 57 | 465 |
+
+Nothing else in the table moves. The president is absent in 42 of her 44 rows; the two left blank
+are roll calls where a vote the clerk counted is still nobody's (0:43:49 and 0:56:28). Mejía's
+tabs are not in the table, because she is not in the clerk's roll of those meetings and a tab for
+somebody the clerk does not list was never scored: before, the reader made 281 blank tabs for her
+on the seven Denver meetings from 13 October to 23 November 2026; now it makes none.

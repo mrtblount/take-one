@@ -317,7 +317,7 @@ export const COUNCIL: Tool[] = [
         city: text("The city."),
         cityId: text("The city's id. get_member_votes takes it."),
         council: text("What the council is called."),
-        seats: whole("How many members the council has."),
+        seats: whole("How many members were seated on the council on the day of the meeting."),
         date: text("The day of the meeting, as YYYY-MM-DD."),
         title: text("What the clerk calls the meeting."),
         status: text("posted: the whole meeting is up. Anything else: it is being put up now, and only some decisions are here yet."),
@@ -325,7 +325,7 @@ export const COUNCIL: Tool[] = [
         clerkRecordUrl: text("The clerk's own page for this meeting, where its files are listed."),
         recordingUrl: textOrNull("The official recording."),
       }),
-      members: list(shape({ id: text("The member's id."), name: text("The member's name.") }), "The council's members. get_tab and get_member_votes take an id or a name."),
+      members: list(shape({ id: text("The member's id."), name: text("The member's name.") }), "The council's members on the day of the meeting. get_tab and get_member_votes take an id or a name."),
       decisions: list(decision, "The decisions on the pole, in the order they hang."),
       offThePole: list(
         shape({ fileNumber: textOrNull("The clerk's file number."), title: text("Its headline."), reasons: list({ type: "string" }, "Why it is not up.") }),

@@ -9,7 +9,8 @@
       { "id": "hinds", "name": "Chris Hinds", "lastName": "Hinds" },
       { "id": "kashmann", "name": "Paul Kashmann", "lastName": "Kashmann" },
       { "id": "lewis", "name": "Shontel Lewis", "lastName": "Lewis" },
-      { "id": "mejia", "name": "Melissa Mejía", "lastName": "Mejía" },
+      { "id": "mejia", "name": "Melissa Mejía", "lastName": "Mejía", "from": "2026-11-30" },
+      { "id": "parady", "name": "Sarah Parady", "lastName": "Parady", "until": "2026-08-03" },
       { "id": "romero-campbell", "name": "Diana Romero Campbell", "lastName": "Romero Campbell" },
       { "id": "sandoval", "name": "Amanda Sandoval", "lastName": "Sandoval" },
       { "id": "sawyer", "name": "Amanda Sawyer", "lastName": "Sawyer" },
@@ -23,9 +24,10 @@
       { "id": "charland", "name": "Robert Charland", "lastName": "Charland" },
       { "id": "coghill", "name": "Anthony Coghill", "lastName": "Coghill" },
       { "id": "gross", "name": "Deborah L. Gross", "lastName": "Gross" },
+      { "id": "kail-smith", "name": "Theresa Kail-Smith", "lastName": "Kail-Smith", "until": "2025-12-29" },
       { "id": "lavelle", "name": "R. Daniel Lavelle", "lastName": "Lavelle" },
       { "id": "mosley", "name": "Khari Mosley", "lastName": "Mosley" },
-      { "id": "salinetro", "name": "Kim Salinetro", "lastName": "Salinetro" },
+      { "id": "salinetro", "name": "Kim Salinetro", "lastName": "Salinetro", "from": "2026-01-05" },
       { "id": "strassburger", "name": "Erika Strassburger", "lastName": "Strassburger" },
       { "id": "warwick", "name": "Barbara Warwick", "lastName": "Warwick" },
       { "id": "wilson", "name": "Bobby Wilson", "lastName": "Wilson" }
@@ -34,14 +36,16 @@
   {
     "slug": "oakland", "name": "Oakland", "state": "CA", "body": "City Council", "legistar": "oakland", "seats": 8,
     "members": [
+      { "id": "bas", "name": "Nikki Fortunato Bas", "lastName": "Bas", "until": "2025-03-18" },
       { "id": "brown", "name": "Rowena Brown", "lastName": "Brown" },
       { "id": "fife", "name": "Carroll Fife", "lastName": "Fife" },
       { "id": "gallo", "name": "Noel Gallo", "lastName": "Gallo" },
       { "id": "houston", "name": "Ken Houston", "lastName": "Houston" },
-      { "id": "jenkins", "name": "Kevin Jenkins", "lastName": "Jenkins" },
+      { "id": "jenkins", "name": "Kevin Jenkins", "lastName": "Jenkins", "from": "2025-05-14" },
+      { "id": "kaplan", "name": "Rebecca Kaplan", "lastName": "Kaplan", "from": "2025-01-08", "until": "2025-05-06" },
       { "id": "ramachandran", "name": "Janani Ramachandran", "lastName": "Ramachandran" },
       { "id": "unger", "name": "Zac Unger", "lastName": "Unger" },
-      { "id": "wang", "name": "Charlene Wang", "lastName": "Wang" }
+      { "id": "wang", "name": "Charlene Wang", "lastName": "Wang", "from": "2025-05-20" }
     ]
   }
 ]

@@ -9,8 +9,12 @@
  */
 export type Word = { w: string; s: number; e: number; sp?: string; unsure?: boolean };
 
-/** A seated member of the council. */
-export type Member = { id: string; name: string; lastName: string; aliases?: string[] };
+/**
+ * A member of the council. `from` and `until` are the first and last day seated, where the council's
+ * list gives them (roster.ts). The reader is handed the members seated on the meeting's day and does
+ * not look at these days itself.
+ */
+export type Member = { id: string; name: string; lastName: string; aliases?: string[]; from?: string; until?: string };
 
 /** One line of the public agenda. Nothing here says what happened at the meeting. */
 export type AgendaLine = {

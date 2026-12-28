@@ -43,8 +43,9 @@ live. On a first visit a few handwritten notes name the parts. They leave at the
   the vote and link to the chamber's own file.
 - **The sign** across the top of every page says where you are: the state, who votes, the meeting (in
   Congress, the day), and how many decisions are on the pole. Each part opens a list.
-- **Point at something** on a far pole, or reach it with the keyboard, and it says what it is: which
-  decision and how it came out, what a meeting decided, or who votes there.
+- **Rest the pointer on something** on a far pole, or reach it with the keyboard, and it says what it
+  is: which decision and how it came out, what a meeting decided, or who votes there. A pointer that
+  is only passing over it is not asked anything.
 - **Every vote** (`/votes/denver`) is one sheet per council: every decision down the side, every
   member across the top, and how each voted. A name narrows it to one member. A state's members of
   Congress have a sheet too (`/congress/co/votes`).
@@ -115,7 +116,7 @@ transcribed took about a minute.
 |---|---|
 | The words are there | Every quote is found word for word in the transcript, inside a turn that code gave to that member. |
 | Two models hear each quote | A second speech model hears the same seconds as every quote, and code compares the two hearings word by word. A word of substance heard two ways stays as printed, with a mark and what the second model heard. A smaller difference (a repeated word, a filler, "a" for "an") is kept in the record and not marked. Neither hearing is picked, and no flyer comes down for it. |
-| The name is on the roster | Every tab belongs to a seated member, and every seat has a tab. |
+| The name is on the roster | Every tab belongs to a member seated on the day of the meeting, and every member seated that day has a tab. |
 | The count adds up | The votes heard agree with the number the clerk announces out loud. |
 | The speech models agree | Three models hear every roll call. An answer they hear two ways is not taken as heard. A second hearing can take a vote away; it never adds one. |
 | The headline invents nothing | Any number in it appears in the agenda, the item's own documents, or the debate. It says nothing about how the vote went. |

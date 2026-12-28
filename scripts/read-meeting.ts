@@ -9,7 +9,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readMeeting, toExport } from "../convex/reader/index";
+import { readMeeting, rosterOn, toExport } from "../convex/reader/index";
 import type { AgendaLine, Decision, Member, Reading, RollCall, Word } from "../convex/reader/types";
 
 type City = { slug: string; name: string; members: Member[] };
@@ -88,15 +88,17 @@ function main(argv: string[]): number {
     return 2;
   }
   const { words } = JSON.parse(readFileSync(resolve(root, "data/transcripts", `${meetingKey}.words.json`), "utf8")) as { words: Word[] };
-  const { lines: agenda } = JSON.parse(readFileSync(resolve(root, "data/agenda", `${meetingKey}.json`), "utf8")) as { lines: AgendaLine[] };
+  const { lines: agenda, date } = JSON.parse(readFileSync(resolve(root, "data/agenda", `${meetingKey}.json`), "utf8")) as { lines: AgendaLine[]; date?: string };
   const cities = JSON.parse(readFileSync(resolve(root, "data/cities.json"), "utf8")) as City[];
   const city = cities.find((candidate) => meetingKey.startsWith(`${candidate.slug}-`));
   if (!city) {
     console.error(`No city in data/cities.json matches ${meetingKey}.`);
     return 2;
   }
-  const reading = readMeeting(words, city.members, agenda);
-  console.log(summary(meetingKey, reading, agenda, city.members));
+  // The members seated on the meeting's day (convex/reader/roster.ts), as the pipeline hands them to the reader.
+  const roster = rosterOn(city, date);
+  const reading = readMeeting(words, roster, agenda);
+  console.log(summary(meetingKey, reading, agenda, roster));
   const outFile = outArg ? resolve(process.cwd(), outArg) : resolve(root, "data/decisions", `${meetingKey}.json`);
   mkdirSync(dirname(outFile), { recursive: true });
   writeFileSync(outFile, `${JSON.stringify(toExport(meetingKey, reading), null, 1)}\n`);
