@@ -11,6 +11,8 @@
 //   --whole        needs ASSEMBLYAI_API_KEY on the deployment: upload the recording in one piece and
 //                  send it to AssemblyAI's own API, for speaker labels and the members' names as key
 //                  terms. AssemblyAI calls the app back when it has finished.
+//   --name-speakers with --whole: also tell AssemblyAI how many voices to expect and ask it to name them from
+//                  the roster. What it names is stored on each word; nothing uses it to state who spoke yet.
 //
 // Needs ffmpeg and ffprobe on the PATH and a Convex dev deployment (`npx convex dev --once` has run).
 import { execFile } from "node:child_process";
@@ -49,7 +51,9 @@ if (rest.includes("--whole")) {
   const cities = JSON.parse(await readFile("data/cities.json", "utf8"));
   const city = cities.find((candidate) => meetingKey.startsWith(`${candidate.slug}-`));
   const names = (city?.members ?? []).flatMap((member) => [member.lastName, member.name]);
-  const jobId = await convexRun("assemblyai:transcribeRecording", { meetingKey, storageId, names });
+  // --name-speakers: also ask AssemblyAI how many voices to expect and which label is which member.
+  const speakers = rest.includes("--name-speakers") ? (city?.members ?? []).map((member) => member.name) : undefined;
+  const jobId = await convexRun("assemblyai:transcribeRecording", { meetingKey, storageId, names, ...(speakers ? { speakers } : {}) });
   console.log(`${meetingKey}: ${(duration / 3600).toFixed(2)} hours sent to AssemblyAI as job ${jobId}. It calls the app back when it has finished; then start the run with: npx convex run billposter:begin '{"key":"${meetingKey}"}'`);
   process.exit(0);
 }

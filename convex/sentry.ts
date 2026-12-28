@@ -5,11 +5,19 @@
 import * as Sentry from "@sentry/node";
 import { env } from "./_generated/server";
 
-if (env.SENTRY_DSN && !Sentry.isInitialized()) {
-  Sentry.init({ dsn: env.SENTRY_DSN, tracesSampleRate: 1 });
+/**
+ * Whether reports are sent. Asked each time, and Sentry is started the first time the answer is yes.
+ *
+ * The key used to be read once, when this file was loaded. A Node action stays loaded between calls, so a
+ * key that was set later was never seen: on 2026-12-28, the first night a key existed, the nightly check-in
+ * ran, returned, and nothing reached Sentry.
+ */
+export function reporting(): boolean {
+  const dsn = env.SENTRY_DSN;
+  if (!dsn) return false;
+  if (!Sentry.isInitialized()) Sentry.init({ dsn, tracesSampleRate: 1 });
+  return true;
 }
-
-export const reporting = Boolean(env.SENTRY_DSN);
 
 /** Runs `work` as a span of the meeting's trace, reports what it throws, and sends before returning. */
 export async function traced<T>(
@@ -17,7 +25,7 @@ export async function traced<T>(
   about: { trace?: string; meetingKey?: string },
   work: () => Promise<T>,
 ): Promise<T> {
-  if (!reporting) return await work();
+  if (!reporting()) return await work();
   const run = () =>
     Sentry.withIsolationScope(async () => {
       if (about.meetingKey) {

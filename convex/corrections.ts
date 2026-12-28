@@ -16,7 +16,7 @@ export const file = internalAction({
   handler: async (ctx, { correctionId }): Promise<string | null> => {
     const found = await ctx.runQuery(internal.tabs.correction, { correctionId });
     // With no SENTRY_DSN the note is still stored and still marks the flyer. It is just not filed.
-    if (!found || !reporting) return null;
+    if (!found || !reporting()) return null;
     const { note, headline, meetingKey } = found;
     const sentryId = Sentry.captureFeedback({
       message: `A reader says the ${note.about} is wrong on “${headline}”. ${note.note}`.trim(),
@@ -33,7 +33,7 @@ export const file = internalAction({
 export const checkIn = internalAction({
   args: { status: v.union(v.literal("ok"), v.literal("error")), found: v.number() },
   handler: async (_ctx, { status }) => {
-    if (!reporting) return null;
+    if (!reporting()) return null;
     Sentry.captureCheckIn(
       { monitorSlug: "nightly-look", status },
       { schedule: { type: "crontab", value: "17 11 * * *" }, checkinMargin: 30, maxRuntime: 10 },
