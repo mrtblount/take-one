@@ -14,6 +14,7 @@
 import type { Span } from "./types";
 import { agendaNumber, sectionLines, type AgendaIndex } from "./agenda";
 import { sentenceEnd, spanOf, type Tokens } from "./text";
+import { on } from "./switches";
 
 /** The agenda's consent section: the lines under the heading that says "consent" and has the most items, and that heading's own number. */
 export function consentHeading(index: AgendaIndex): { number: string | null; section: string[] } {
@@ -82,6 +83,24 @@ export function adoptsTheCalendar(leadText: string, announcementText: string, an
   return put && !takesFromIt ? "put" : null;
 }
 
+/**
+ * Whether a motion's own words say it does something to the calendar other than adopt it: takes an
+ * item from it or off it, moves one to the non-consent part, adds one to it, continues or postpones
+ * one of its items, reorders it, suspends the rules, or takes comment on it. "For item 5.21 to be
+ * withdrawn from the consent calendar", "to add the ferry contract to the consent calendar". What an
+ * adopting motion notes in passing ("noting that item 6.5 was removed from the consent calendar") is
+ * not the motion's own act: the act is said as "to …".
+ */
+export function takesFromTheCalendar(leadText: string): boolean {
+  const lead = leadText.toLowerCase().replace(/\s+/g, " ");
+  const calendar = "(?:the |our |this |today's |tonight's )?(?:non-?)?consent(?: (?:calendar|agenda))?";
+  return (
+    new RegExp(`\\bto (?:be )?(?:withdraw|withdrawn|remove|removed|pull|pulled|take|taken|move|moved|add|added|continue|continued|postpone|postponed|defer|deferred|table|tabled|reschedule|rescheduled)\\b[^.?!]{0,80}\\b(?:from|off|out of|to|onto|on|in) ${calendar}\\b`).test(lead) ||
+    new RegExp(`\\bto (?:reorder|rearrange)\\b[^.?!]{0,80}\\b${calendar}\\b`).test(lead) ||
+    (/\bsuspend(?:ed|ing|s)? (?:the )?rules\b/.test(lead) && /\bconsent (?:calendar|agenda)\b/.test(lead))
+  );
+}
+
 /** An item of the consent section named by its agenda number, as spoken. */
 type Named = { at: number; to: number; number: string; lineIds: string[] };
 
@@ -110,6 +129,7 @@ const PUTTING_RIGHT = new Set(["i'm", "im", "i", "am", "sorry", "pardon", "excus
  * 6.12"). Null when no number follows that way.
  */
 function saidAgainAt(tok: Tokens, at: number, limit: number): number | null {
+  if (!on("TAKE_ONE_PUT_RIGHT")) return at < limit && numberAt(tok, at, limit) !== null ? at : null;
   for (let k = at; k < Math.min(limit, at + 5); k++) {
     if (numberAt(tok, k, limit) !== null) return k;
     if (!PUTTING_RIGHT.has(tok.plain[k])) return null;
@@ -248,7 +268,7 @@ export function readConsentMotion(tok: Tokens, index: AgendaIndex, section: stri
       // "the amendment to item 6.21", "the amendments made to item 6.5— I'm sorry, 6.12": said before
       // the number, with nothing between them but the words that lead to a number, a number broken
       // off and the words that put it right.
-      for (let i = first.at - 1; i >= floor && status === "unread"; i--) {
+      for (let i = first.at - 1; on("TAKE_ONE_PUT_RIGHT") && i >= floor && status === "unread"; i--) {
         if (AS_AMENDED.has(tok.plain[i])) status = "amended";
         else if (!BEFORE_A_NUMBER.has(tok.plain[i]) && !TO_AN_ITEM.has(tok.plain[i]) && !PUTTING_RIGHT.has(tok.plain[i]) && !(tok.dash[i] && numberAt(tok, i, to) !== null)) break;
       }
@@ -315,6 +335,7 @@ export function supplementalLines(index: AgendaIndex): Set<string> {
 
 /** Whether the roll call is on an urgency finding: the finding that lets a late item be taken up at all. */
 export function isUrgencyFinding(leadText: string, announcementText: string): boolean {
+  if (!on("TAKE_ONE_URGENCIES")) return /\burgency (motion|finding|findings|statement|vote)\b/i.test(leadText) || /\burgency (finding|findings)\b[^.]*\b(approved|adopted|passes|passed)\b/i.test(announcementText);
   return /\b(urgency (motion|finding|findings|statement|vote)|urgencies)\b/i.test(leadText) || /\b(urgency (finding|findings)|urgencies)\b[^.]*\b(approved|adopted|passes|passed)\b/i.test(announcementText);
 }
 

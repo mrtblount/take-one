@@ -3,6 +3,7 @@
 
 import type { AgendaLine, LinkHow } from "./types";
 import { cleanNumber } from "./noted";
+import { on } from "./switches";
 import { isNumeric, plain, sentenceEnd, type Tokens } from "./text";
 
 export type AgendaIndex = {
@@ -292,6 +293,7 @@ export function findRefs(tok: Tokens, index: AgendaIndex, from: number, to: numb
  * 6.15, "65" for 6.5. Null unless exactly one cut of the digits is a number on the agenda.
  */
 function undotted(index: AgendaIndex, digits: string): string | null {
+  if (!on("TAKE_ONE_UNDOTTED")) return null;
   let only: string | null = null;
   for (let cut = 1; cut < digits.length; cut++) {
     const number = `${digits.slice(0, cut)}.${digits.slice(cut)}`;

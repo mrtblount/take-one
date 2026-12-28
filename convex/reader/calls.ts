@@ -8,6 +8,7 @@ import type { Answer } from "./types";
 import type { NotesRead } from "./noted";
 import { answerOf, spokenAnswerOf } from "./answers";
 import { isTitle, matchName, soundOfDigits, type NameIndex, type NameMatch } from "./names";
+import { on } from "./switches";
 import { bare, isNumeric, sentenceEnd, startsSentence, type Tokens } from "./text";
 
 /** A name the clerk called, as far as the words alone show it. */
@@ -655,7 +656,7 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
 
       const clause = readExceptionClause(tok, i);
       // The member just called answers in sentences that note their own vote on particular items.
-      if (!clause && notesIn && waiting !== null && waiting === current && gap === 0 && !waiting.falseStart && waiting.unclear === null && waiting.exceptions.length === 0 && !tok.end[i]) {
+      if (on("TAKE_ONE_OWN_STATEMENT") && !clause && notesIn && waiting !== null && waiting === current && gap === 0 && !waiting.falseStart && waiting.unclear === null && waiting.exceptions.length === 0 && !tok.end[i]) {
         const own = ownStatement(tok, names, notesIn, i, to, look);
         if (own) {
           for (const exception of own.exceptions) waiting.exceptions.push(exception);

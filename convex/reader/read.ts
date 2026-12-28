@@ -5,6 +5,7 @@ import { indexAgenda, type AgendaIndex } from "./agenda";
 import { buildDecisions, partialNoteRefusals } from "./decide";
 import { linkRollCall, newLinkState, rememberLink, traceAgenda, type AgendaTraces, type Link } from "./link";
 import { analyse, type Analysis } from "./rollcalls";
+import { on } from "./switches";
 import { clock } from "./text";
 
 /** Where the roll call before this one ended, announcement included: the earliest the next item's debate can start. */
@@ -48,7 +49,7 @@ export function workOn(words: Word[], roster: Member[], agenda: AgendaLine[]): M
   // that adopts it, one of them is something else, and the words do not say which. Nothing is stated
   // from either: a calendar left out can be put right, thirty decisions printed from the wrong roll
   // call cannot.
-  const twice = state.calendarVotes.length > 1 ? state.calendarVotes : [];
+  const twice = on("TAKE_ONE_FENCE_ONCE") && state.calendarVotes.length > 1 ? state.calendarVotes : [];
   for (const rollCall of analysis.rollCalls) {
     if (rollCall.kind !== "vote") {
       links.push(null);

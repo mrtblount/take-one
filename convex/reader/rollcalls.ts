@@ -11,6 +11,7 @@ import { acceptable, answerRemark, blankCall, isAnswerSentence, ownStatement, pa
 import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evidence, type Settled } from "./count";
 import { isTitle, nameIndex, type NameIndex } from "./names";
 import { readNotes, saidOtherwiseAfter, type NotesRead } from "./noted";
+import { on } from "./switches";
 import { clock, fingerprint, plain, sentenceEnd, spanOf, startsSentence, textOf, tokenize, type Tokens } from "./text";
 import { asksForTheRoll, findUnnamedRollCalls } from "./unnamed";
 
@@ -92,6 +93,7 @@ const WHILE_A_MEMBER_VOTES = 4 * MAX_GAP;
  * count, result or motion is stated in between.
  */
 function aMemberIsVoting(tok: Tokens, names: NameIndex, group: Pair[], last: Pair, pair: Pair): boolean {
+  if (!on("TAKE_ONE_OWN_STATEMENT")) return false;
   if (pair.nameAt - last.answerAt > WHILE_A_MEMBER_VOTES) return false;
   const at = sentenceEnd(tok, last.answerAt);
   if (at >= pair.nameAt) return false;
@@ -826,7 +828,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     // and the count is not allowed to lean on either.
     const answered = new Map<string, Answer>();
     for (const call of draft.calls) if (call.memberId !== null && call.answer !== null) answered.set(call.memberId, call.answer);
-    const otherwise = kind === "vote" && afterTo > draft.end ? saidOtherwiseAfter(tok, names, draft.end, afterTo, answered) : [];
+    const otherwise = on("TAKE_ONE_SAID_OTHERWISE") && kind === "vote" && afterTo > draft.end ? saidOtherwiseAfter(tok, names, draft.end, afterTo, answered) : [];
     const contested = new Map<string, string>();
     for (const one of otherwise) {
       const call = draft.calls.find((candidate) => candidate.memberId === one.memberId);

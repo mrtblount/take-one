@@ -8,6 +8,7 @@ import { countAt } from "./announcement";
 import { answerOf, notedAnswer } from "./answers";
 import { NOT_A_NAME } from "./calls";
 import { isTitle, matchName, type NameIndex } from "./names";
+import { on } from "./switches";
 import { isNumeric, spanOf, type Tokens } from "./text";
 
 /** A number as spoken, without the punctuation around it: "6.5", "2026-1123". */
@@ -268,7 +269,7 @@ function listEnds(tok: Tokens, at: number, to: number): boolean {
   if (at >= to || tok.end[at - 1] || tok.comma[at - 1]) return true;
   if (["from", "by", "for"].includes(tok.plain[at])) return true;
   if (addsOn(tok, at, to) > 0) return true;
-  if (GIVES_A_REASON.has(tok.plain[at])) return true;
+  if (on("TAKE_ONE_REASON_ENDS_LIST") && GIVES_A_REASON.has(tok.plain[at])) return true;
   if (!ON_TO_THE_NEXT.has(tok.plain[at])) return false;
   let next = at + 1;
   while (next < to && BEFORE_THE_NEXT.has(tok.plain[next])) next++;
