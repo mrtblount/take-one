@@ -121,6 +121,8 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
   // Called, not heard, and every announced vote was heard from somebody else.
   const fullWithout = () => {
     for (const i of silent) if (evidence[i].kind === "silent" && out[i].vote === null) out[i] = { ...out[i], fullWithout: true };
+    // So is the count complete without a member whose name was not heard at all and who had been answering.
+    for (const i of expected) if (out[i].vote === null) out[i] = { ...out[i], fullWithout: true };
   };
 
   const a = heardAye.length;
