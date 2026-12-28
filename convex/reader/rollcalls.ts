@@ -12,6 +12,7 @@ import { settleAttendance, settleUnderEach, settleVotes, type Counts, type Evide
 import { isTitle, nameIndex, type NameIndex } from "./names";
 import { readNotes, saidOtherwiseAfter, type NotesRead } from "./noted";
 import { clock, fingerprint, plain, sentenceEnd, spanOf, startsSentence, textOf, tokenize, type Tokens } from "./text";
+import { on } from "./switches";
 import { asksForTheRoll, findUnnamedRollCalls } from "./unnamed";
 
 /** How a speech model writes "aye" when it does not write "aye". */
@@ -379,7 +380,30 @@ type Draft = {
   notes: string[];
   /** No name could be read: the roll was asked for, bare answers followed, and a result was announced. */
   unnamed?: boolean;
+  /** Where the words begin and end that led into the roll call this one starts over. */
+  startedOver?: { from: number; to: number };
 };
+
+/** Words that say a roll call is being taken again from the top: "let's start the vote over", "we will take that vote again". */
+const STARTS_OVER =
+  /(?<=^| )(?:start(?:ing|ed)? (?:(?:the|this|that) )?(?:vote|voting|roll call|roll) over|start(?:ing)? over|restart(?:ing|ed)? (?:(?:the|this|that) )?(?:vote|voting|roll call|roll)|(?:take|do|redo|call) (?:(?:the|this|that) )?(?:vote|roll call|roll) (?:again|over))(?= |$)/g;
+
+/** The word at which the last such phrase between `from` and `to` begins, or -1 when there is none. */
+function lastPhrase(tok: Tokens, from: number, to: number, phrase: RegExp): number {
+  let text = "";
+  const starts: number[] = [];
+  for (let i = from; i < to; i++) {
+    starts.push(text.length);
+    text += `${tok.plain[i]} `;
+  }
+  let last = -1;
+  for (const match of text.matchAll(phrase)) {
+    let k = 0;
+    while (k + 1 < starts.length && starts[k + 1] <= match.index) k++;
+    last = from + k;
+  }
+  return last;
+}
 
 /** The members a roll call names, in the order called, as far as they are identified. */
 function orderOf(draft: Draft): string[] {
@@ -725,7 +749,8 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
 
   const tok = tokenize(words);
   const names = nameIndex(roster);
-  const groups = clusterPairs(tok, names, findPairs(tok, names));
+  const pairs = findPairs(tok, names);
+  const groups = clusterPairs(tok, names, pairs);
 
   // 1. Where each roll call runs, and its calls as the words alone give them.
   const drafts: Draft[] = [];
@@ -758,6 +783,28 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     const previous = d > 0 ? drafts[d - 1] : null;
     const lower = previous ? (previous.ann ? Math.max(previous.end, previous.ann.announcement.span.to) : previous.end) : 0;
     drafts[d].leadFrom = findLead(tok, drafts[d].firstAt, Math.min(lower, drafts[d].firstAt));
+  }
+  // A roll call that is taken again from the top: "…to continue this item to the next meeting. Council
+  // Member Brown? Aye. Council Member Fife? Aye. … Let's start the vote over. … Going to the vote.
+  // Councilmember Brown? Aye." The motion was stated before the roll call that was broken off, and
+  // the one that counts may be led by words that state none. Those earlier words are kept with it.
+  if (on("TAKE_ONE_STARTED_OVER")) {
+    for (let d = 0; d < drafts.length; d++) {
+      const draft = drafts[d];
+      if (draft.unnamed) continue;
+      const previous = d > 0 ? drafts[d - 1] : null;
+      const lower = previous ? (previous.ann ? Math.max(previous.end, previous.ann.announcement.span.to) : previous.end) : 0;
+      if (lower >= draft.firstAt) continue;
+      const over = lastPhrase(tok, lower, draft.firstAt, STARTS_OVER);
+      if (over < 0) continue;
+      // The roll call that was broken off: a member called and answering before those words, who is
+      // called again in this one.
+      const called = new Set(draft.calls.flatMap((call) => (call.memberId === null ? [] : [call.memberId])));
+      const brokenOff = pairs.filter((pair) => pair.nameAt >= lower && pair.answerAt < over && called.has(pair.memberId));
+      if (brokenOff.length === 0) continue;
+      const from = findLead(tok, brokenOff[0].nameAt, lower);
+      if (from < brokenOff[0].nameAt) draft.startedOver = { from, to: brokenOff[0].nameAt };
+    }
   }
   // A roll call "on the postponement" of an item: its result is said as "has been postponed".
   for (let d = 0; d < drafts.length; d++) {
@@ -1120,6 +1167,7 @@ export function analyse(words: Word[], roster: Member[]): Analysis {
     };
     if (partial.length > 0) rollCall.partialNotes = partial;
     if (unread.length > 0) rollCall.unreadNotes = unread;
+    if (draft.startedOver) rollCall.startedOver = { lead: spanOf(words, draft.startedOver.from, draft.startedOver.to), leadText: textOf(words, draft.startedOver.from, draft.startedOver.to) };
     rollCalls.push(rollCall);
     evidenceAll.push(evidence);
     settledAll.push(settled);

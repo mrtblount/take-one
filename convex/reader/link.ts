@@ -11,6 +11,7 @@ import { countAt, resultIn } from "./announcement";
 import { isTitle, similarity, STRONG } from "./names";
 import { adoptsTheCalendar, announcesTheCalendar, consentHeading, isUrgencyFinding, readConsentMotion, supplementalLines, takenOutBefore, takesFromTheCalendar, urgencyNamesItems, type ConsentMotion } from "./consent";
 import { cleanNumber, readItemList } from "./noted";
+import { on } from "./switches";
 import { isNumeric, plain, sentenceEnd, smallNumber, spanOf, startsSentence, textOf, type Tokens } from "./text";
 
 export type LinkedItem = { lineId: string; fileNumber: string | null; how: LinkHow; evidence: Span };
@@ -107,8 +108,15 @@ const VOTE_TO_REMOVE = /\b(vote|motion|roll call) (vote )?to (remove|withdraw|pu
 
 /** "…to schedule this item to the 12/16 agenda on non-consent", "to continue this item to the January 5th meeting": the item is put off, not passed. */
 const PUTS_THE_ITEM_OFF = /\bto (schedule|reschedule|continue|postpone|refer) (this|that|the) (item|matter)\b/;
+/** The same with a word broken off and said again: "to continue this meet— this item to the next City Council meeting". */
+const PUTS_THE_ITEM_OFF_SAID_AGAIN = /\bto (schedule|reschedule|continue|postpone|refer) (?:this|that|the) \S+[—–-]+,? (this|that|the) (item|matter)\b/;
 /** "Roll call on the postponement of Council Bill 26-1540". */
 const ON_THE_POSTPONEMENT = /\b(roll call|vote|voting) on (the |a |this )?(postponement|motion to postpone)\b/;
+
+/** Where lower-case words say a motion puts the item off, with the verb first among what is caught. */
+function putsTheItemOff(text: string): RegExpExecArray | null {
+  return PUTS_THE_ITEM_OFF.exec(text) ?? (on("TAKE_ONE_BROKEN_OFF_IN_THE_MOTION") ? PUTS_THE_ITEM_OFF_SAID_AGAIN.exec(text) : null);
+}
 
 /**
  * What a motion that puts the item off does to it, from the motion's own words or the words that
@@ -120,10 +128,10 @@ const ON_THE_POSTPONEMENT = /\b(roll call|vote|voting) on (the |a |this )?(postp
 export function putOffBy(leadText: string, announcementText: string): PutOff | null {
   const word = (verb: string): PutOff => (verb === "schedule" ? "scheduled" : verb === "reschedule" ? "rescheduled" : verb === "continue" ? "continued" : verb === "refer" ? "referred" : "postponed");
   const lead = leadText.toLowerCase();
-  const moved = PUTS_THE_ITEM_OFF.exec(lead);
+  const moved = putsTheItemOff(lead);
   if (moved) return word(moved[1]);
   if (ON_THE_POSTPONEMENT.test(lead)) return "postponed";
-  const announced = PUTS_THE_ITEM_OFF.exec(announcementText.toLowerCase());
+  const announced = putsTheItemOff(announcementText.toLowerCase());
   return announced ? word(announced[1]) : null;
 }
 
@@ -160,8 +168,9 @@ export function motionKind(leadText: string, announcementText: string): MotionKi
     /\bexcus(e|ing) (the )?(absence|absences)\b/,
   ];
   if (procedural.some((pattern) => pattern.test(lead))) return "procedural";
-  // The same said when the result is announced: "5 ayes … to schedule this item to the 12/16 agenda".
-  if (PUTS_THE_ITEM_OFF.test(announced)) return "procedural";
+  // The same with a word broken off and said again, and the same said when the result is announced:
+  // "5 ayes … to schedule this item to the 12/16 agenda".
+  if (putsTheItemOff(lead) !== null || putsTheItemOff(announced) !== null) return "procedural";
   if (isUrgencyFinding(leadText, announcementText)) return "procedural";
   // Opening a hearing is a step on the way; closing it together with adopting the item is the decision.
   if (/\bopen(ing)? (the|a|this) (public )?hearing\b/.test(lead) && !/\b(close|adopt|approve|pass)\b/.test(lead.slice(lead.search(/\bopen(ing)? (the|a|this) (public )?hearing\b/)))) {
@@ -1037,14 +1046,20 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   const urgency = urgencyInWords || urgencyByPlace;
   state.urgencyBefore = urgency ? { endedAt: lead.to } : null;
   // A vote to remove or withdraw the item on the floor ("So we will do a roll call vote to remove this item").
-  const voteToRemove = !onConsent && VOTE_TO_REMOVE.test(rollCall.leadText);
-  const motion = onConsent && announcedAsCalendar ? "passage" : meetingBusiness || urgencyByPlace || voteToRemove ? "procedural" : motionKind(rollCall.leadText, announcement ? announcement.text : "");
+  // A roll call taken again from the top whose own words state no motion ("Going to the vote."): its
+  // motion is the one stated before the roll call it starts over.
+  const restated = on("TAKE_ONE_STARTED_OVER") && rollCall.startedOver !== undefined && !onConsent && !STATES_AN_ACTION.test(rollCall.leadText) ? rollCall.startedOver.leadText : null;
+  const motionWords = restated ?? rollCall.leadText;
+  const voteToRemove = !onConsent && VOTE_TO_REMOVE.test(motionWords);
+  const motion = onConsent && announcedAsCalendar ? "passage" : meetingBusiness || urgencyByPlace || voteToRemove ? "procedural" : motionKind(motionWords, announcement ? announcement.text : "");
   // A vote to continue, schedule, postpone or refer the item is a vote on the item, stated as what it
   // does: the item is continued, and nothing says it passed.
-  const putOff = motion === "procedural" && !onConsent && !meetingBusiness && !urgency && !voteToRemove ? putOffBy(rollCall.leadText, announcement ? announcement.text : "") : null;
+  const putOff = motion === "procedural" && !onConsent && !meetingBusiness && !urgency && !voteToRemove ? putOffBy(motionWords, announcement ? announcement.text : "") : null;
 
   let items: LinkedItem[] = [];
-  let motionText = rollCall.leadText;
+  // The motion in the chair's or clerk's words: where it was stated before a roll call that was
+  // started over, those words, and then this roll call's own.
+  let motionText = restated === null ? rollCall.leadText : `${restated} … ${rollCall.leadText}`;
   let floorFrom = floorStart;
   let votedBefore = false;
   // For the rule that a calendar is voted on once (read.ts): a roll call on the calendar that is not

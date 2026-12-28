@@ -116,6 +116,11 @@ export type RollCall = {
   /** What was said just before the first name: what the call is on. */
   lead: Span;
   leadText: string;
+  /**
+   * Set when this roll call is taken again from the top ("we will start the vote over") after one that
+   * was broken off: the words that led into the roll call it starts over, where its motion was stated.
+   */
+  startedOver?: { lead: Span; leadText: string };
   calls: Call[];
   /** Roster members whose names were not called. */
   notCalled: string[];
