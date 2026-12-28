@@ -80,10 +80,12 @@ function score(key: string, cities: City[]): MeetingScore {
   return scoreMeeting(toExport(key, readMeeting(words, city.members, lines)), official, cities);
 }
 
-const COLUMNS = ["meeting", "rows found", "results right", "results wrong", "member votes right", "wrong", "blank", "votes in rows not found"];
+// The last column is in none of the others: bills the reader states a decision on that the clerk's
+// record of the meeting has no vote for (eval/scoring.md). The rest are out of the clerk's rows.
+const COLUMNS = ["meeting", "rows found", "results right", "results wrong", "member votes right", "wrong", "blank", "votes in rows not found", "bills stated, no vote in the record"];
 
 function row(name: string, of: MeetingScore): string[] {
-  return [name, `${of.found} of ${of.rows}`, `${of.resultCorrect} of ${of.resultRows}`, String(of.resultWrong), `${of.correct} of ${of.votes}`, String(of.wrong), String(of.blank), String(of.votesNotFound)];
+  return [name, `${of.found} of ${of.rows}`, `${of.resultCorrect} of ${of.resultRows}`, String(of.resultWrong), `${of.correct} of ${of.votes}`, String(of.wrong), String(of.blank), String(of.votesNotFound), `${of.statedNotRecorded} of ${of.stated}`];
 }
 
 function table(rows: string[][]): string {

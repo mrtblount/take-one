@@ -463,31 +463,36 @@ function linesThrough(tok: Tokens, index: AgendaIndex, first: Ref, second: Ref):
 /**
  * The agenda itself says which bills a committee's report presents: they are listed with it under one
  * heading. When the report's own number is not caught ("presents the 1255, report of the Committee on
- * Finance and Law"), the batch still begins where that committee's bills begin: what was read before
- * them belongs to other parts of the agenda (bills presented and referred, communications received and
- * filed) and is not voted on here.
+ * Finance and Law", "presents 1209, Report of the Committee…"), the batch still begins where that
+ * committee's bills begin: what was read before them belongs to other parts of the agenda (bills
+ * presented and referred, communications received and filed) and is not voted on here.
  *
- * `run` is the list read out before a roll call, in order. The committee is the one that two of the
- * last three bills read belong to. Walking back from the roll call, the batch ends where two bills in
- * a row belong elsewhere; one stray bill inside the committee's own reading is left as it is. Returns
- * the run from the committee's first bill on, or the run unchanged when the agenda has no such group
- * for these bills or the report itself was heard and already starts the run.
+ * `run` is the list read out before a roll call, in order. The committee is the one whose bill was
+ * read last with its title; a number with no title after it may be a slip, so then two of the last
+ * three bills have to agree. Walking back from the roll call, the batch ends where two bills in a row
+ * belong elsewhere; one stray bill inside the committee's own reading is left as it is. Returns the
+ * run from the committee's first bill on, or the run unchanged when the agenda has no such group for
+ * these bills or the report itself was heard and already starts the run.
  */
 function fromItsCommittee(index: AgendaIndex, run: Heading[]): Heading[] {
-  if (run.length < 3) return run;
+  if (run.length < 2) return run;
   const reportHeard = run[0].lineIds.some((lineId) => {
     const agendaLine = index.byId.get(lineId);
     return agendaLine !== undefined && presentsOthers(agendaLine);
   });
   if (reportHeard) return run;
   const within = (heading: Heading, section: Set<string>) => heading.lineIds.length > 0 && heading.lineIds.every((lineId) => section.has(lineId));
-  const tail = run.slice(-3);
-  let section: Set<string> | null = null;
-  for (const heading of tail) {
-    const candidate = heading.lineIds.length > 0 ? committeeSection(index, heading.lineIds[0]) : null;
-    if (candidate !== null && tail.filter((other) => within(other, candidate)).length >= 2) {
-      section = candidate;
-      break;
+  const sectionOf = (heading: Heading) => (heading.lineIds.length > 0 ? committeeSection(index, heading.lineIds[0]) : null);
+  const last = run[run.length - 1];
+  let section: Set<string> | null = last.strength === 2 ? sectionOf(last) : null;
+  if (section === null && last.strength !== 2) {
+    const tail = run.slice(-3);
+    for (const heading of tail) {
+      const candidate = sectionOf(heading);
+      if (candidate !== null && tail.filter((other) => within(other, candidate)).length >= 2) {
+        section = candidate;
+        break;
+      }
     }
   }
   if (section === null) return run;

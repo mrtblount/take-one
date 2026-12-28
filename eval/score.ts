@@ -65,8 +65,45 @@ export type MeetingScore = {
   noFileRows: ClerkRow[];
   /** Decisions in the export that were paired with no row. */
   extraDecisions: number[];
+  /** Bills the reader states a decision on, of any kind: the different file numbers in its decisions. */
+  stated: number;
+  /**
+   * Of those, the bills for which the clerk's record of this meeting has no vote at all. Every number
+   * above is out of the clerk's rows, so none of them sees these: a bill that was only read and
+   * referred, listed under somebody else's roll call, is called decided on a flyer and costs nothing
+   * in the percentages. This count is what shows it.
+   */
+  statedNotRecorded: number;
+  /** Their file numbers, as the reader gave them. Empty in a total. */
+  statedNotRecordedFiles: string[];
   rowScores: RowScore[];
 };
+
+/**
+ * A file number as the reader's decisions and the clerk's rows are compared for `statedNotRecorded`:
+ * without regard to spaces or capitals, and without the century ("2026-1183" and "26-1183" are one bill).
+ */
+export function billKey(fileNumber: string): string {
+  return fileNumber
+    .replace(/\s+/g, "")
+    .toUpperCase()
+    .replace(/^20(?=\d\d\D)/, "");
+}
+
+/**
+ * The bills the reader states a decision on, and those among them that the clerk's record has no vote
+ * for. `recorded` are the file numbers of the clerk's rows that have recorded votes.
+ */
+export function statedBills(decisions: DecisionsExport["decisions"], recorded: string[]): { stated: number; notRecorded: string[] } {
+  const inRecord = new Set(recorded.map(billKey));
+  const stated = new Map<string, string>();
+  for (const decision of decisions) {
+    for (const fileNumber of decision.fileNumbers) if (!stated.has(billKey(fileNumber))) stated.set(billKey(fileNumber), fileNumber);
+  }
+  const notRecorded: string[] = [];
+  for (const [key, fileNumber] of stated) if (!inRecord.has(key)) notRecorded.push(fileNumber);
+  return { stated: stated.size, notRecorded };
+}
 
 function cityFor(meetingKey: string, official: OfficialSnapshot, cities: City[]): City {
   const byClient = official.client ? cities.find((city) => city.legistar === official.client || city.slug === official.client) : undefined;
@@ -84,6 +121,10 @@ export function scoreMeeting(exported: DecisionsExport, official: OfficialSnapsh
   const noFileRows = allRows.filter((row) => row.fileNumber === null);
   const match = matchClerkRows(rows, exported.decisions);
   const nameOf = (memberId: string) => city.members.find((member) => member.id === memberId)?.name ?? memberId;
+  const bills = statedBills(
+    exported.decisions,
+    rows.map((row) => row.fileNumber as string),
+  );
 
   const score: MeetingScore = {
     meetingKey: exported.meetingKey,
@@ -102,6 +143,9 @@ export function scoreMeeting(exported: DecisionsExport, official: OfficialSnapsh
     votesNotFound: 0,
     noFileRows,
     extraDecisions: match.unmatchedDecisions,
+    stated: bills.stated,
+    statedNotRecorded: bills.notRecorded.length,
+    statedNotRecordedFiles: bills.notRecorded,
     rowScores: [],
   };
 
@@ -171,6 +215,9 @@ export function addScores(scores: MeetingScore[], label = "total"): MeetingScore
     votesNotFound: 0,
     noFileRows: [],
     extraDecisions: [],
+    stated: 0,
+    statedNotRecorded: 0,
+    statedNotRecordedFiles: [],
     rowScores: [],
   };
   for (const score of scores) {
@@ -186,6 +233,8 @@ export function addScores(scores: MeetingScore[], label = "total"): MeetingScore
     total.wrong += score.wrong;
     total.blank += score.blank;
     total.votesNotFound += score.votesNotFound;
+    total.stated += score.stated;
+    total.statedNotRecorded += score.statedNotRecorded;
   }
   return total;
 }
@@ -201,13 +250,17 @@ function clock(ms: number | null): string {
   return `${Math.floor(seconds / 3600)}:${pad(Math.floor(seconds / 60) % 60)}:${pad(seconds % 60)}`;
 }
 
-/** The four scored lines for a meeting or a total, with the counts behind every percentage. */
+/**
+ * The four scored lines for a meeting or a total, with the counts behind every percentage, and a
+ * fifth that no percentage contains: the bills the reader calls decided that the clerk has no vote for.
+ */
 export function summaryLines(score: MeetingScore): string[] {
   return [
     `found         ${score.found} of ${score.rows} rows (${percent(score.found, score.rows)})`,
     `result        ${score.resultCorrect} of ${score.resultRows} correct (${percent(score.resultCorrect, score.resultRows)}); ${score.resultWrong} wrong, ${score.resultNone} with no result read, ${score.resultNotFound} in rows not found`,
     `member votes  ${score.correct} of ${score.votes} correct (${percent(score.correct, score.votes)}); ${score.wrong} wrong (${percent(score.wrong, score.votes)}); ${score.votesNotFound} in rows not found`,
     `blanks        ${score.blank} of ${score.votes} (${percent(score.blank, score.votes)}), never counted as correct`,
+    `not recorded  ${score.statedNotRecorded} of the ${score.stated} bills the reader states a decision on have no vote in the clerk's record (${percent(score.statedNotRecorded, score.stated)}); in none of the figures above`,
   ];
 }
 
@@ -229,6 +282,8 @@ export function formatScore(score: MeetingScore): string {
   lines.push(`  rows with votes and no file number (reported, not scored): ${score.noFileRows.length}`);
   for (const row of score.noFileRows) lines.push(`    ${row.title ?? ""} · minutes ${row.sequence} · ${row.action ?? "no action"} · ${tallyOf(row)}`);
   lines.push(`  decisions that match no row (do not affect the percentages): ${score.extraDecisions.length}`);
+  lines.push(`  bills stated with no vote in the clerk's record (do not affect the percentages): ${score.statedNotRecorded}`);
+  for (let at = 0; at < score.statedNotRecordedFiles.length; at += 12) lines.push(`    ${score.statedNotRecordedFiles.slice(at, at + 12).join(", ")}`);
 
   const notFound = score.rowScores.filter((row) => row.decision === null);
   lines.push(`  rows not found: ${notFound.length}`);

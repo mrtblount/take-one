@@ -100,6 +100,10 @@ const rows = byCity.map(({ city, meetings, total }) => ({
   wrong: total.wrong,
   blank: total.blank,
   missed: total.votesNotFound,
+  // Bills the reader states a decision on, and those of them the clerk's record has no vote for. In no
+  // figure above: eval/scoring.md.
+  stated: total.stated,
+  statedNotRecorded: total.statedNotRecorded,
 }));
 if (!existsSync("eval/results")) mkdirSync("eval/results");
 writeFileSync(

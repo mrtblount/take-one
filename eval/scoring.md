@@ -47,7 +47,9 @@ member. A vote can be blank.
 3. A row with votes but no file number ("Block Vote", "Approval of the Consent Agenda") is listed
    in the report and is not part of any number below. The items it stands for have their own rows.
 4. Decisions that are paired with no row are counted and reported. They do not change any
-   percentage.
+   percentage. A decision that lists thirty bills is paired as soon as one of them has a row, so this
+   count does not see a bill listed under the wrong roll call; the count of bills stated with no vote
+   in the record, below, does.
 
 File numbers are compared without regard to spaces or capitals.
 
@@ -70,6 +72,28 @@ The report gives these four lines for each meeting, with the counts behind every
 then lists every row not found, every result that is wrong or missing, every wrong vote and every
 row with blanks, each with its file number, its place in the minutes, the clerk's action and the
 time of the roll call, so it can be looked up in the recording.
+
+## What the four numbers cannot see: bills stated that the clerk has no vote for
+
+Every number above is out of the clerk's rows. So none of them moves when Take One states a decision
+on a bill the council did not vote on at that meeting. A bill that was only read and referred to a
+committee, listed under another committee's roll call, is called "passed" on a flyer, with nine
+members' votes on it, and the percentages are the same as if it were not there.
+
+- **Stated, with no vote in the record.** Take the different file numbers in all of Take One's
+  decisions for a meeting, of every kind of motion. Take away the file numbers of the clerk's rows
+  that have recorded votes. What is left is this count, given as "N of M": N bills with no vote in
+  the clerk's record, out of the M bills a decision is stated on. File numbers are compared without
+  regard to spaces or capitals and without the century ("2026-1183" and "26-1183" are one bill).
+
+It is the fifth line of the report for each meeting and for each total ("not recorded"), the last
+column of the table `eval/local.ts` prints, `stated` and `statedNotRecorded` in `eval/results`, and
+the report lists the file numbers. It changes none of the four numbers. It is not always Take One's
+error: a clerk may leave a vote out of the record, and the count cannot tell that from a bill listed
+under the wrong roll call, so each one has to be looked up. It was added on 2026-12-28, after the
+locked run, when two of Pittsburgh's four locked meetings turned out to list sixty bills that were
+only read and referred (27 of 50 and 33 of 53 bills stated) while scoring 23 of 23 and 20 of 24 rows
+found. `eval/results/locked.json` was written before the count existed and does not have it.
 
 ## What a difference can mean
 
