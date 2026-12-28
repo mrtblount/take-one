@@ -270,6 +270,102 @@ describe.skipIf(!haveOpened)("four Oakland meetings opened after they were score
   });
 });
 
+// Oakland's four of the twelve meetings that were the locked test. They were read blind and scored
+// once on 2026-12-28 (54 of 136 decisions found, five wrong votes) and opened afterwards. What they
+// showed is set out in eval/README.md under that date; the rules are tested on made-up words in
+// one-item-in-doubt.test.ts.
+const lockedOakland = ["oakland-9578", "oakland-9589", "oakland-9597", "oakland-9609"];
+const haveLockedOakland = existsSync(citiesPath) && lockedOakland.every((key) => pathsFor(key).every((path) => existsSync(path)));
+
+describe.skipIf(!haveLockedOakland)("Oakland's four meetings of the locked test, opened after it was run, against the clerk's records", () => {
+  const notFound = (score: MeetingScore) => score.rowScores.filter((row) => row.decision === null).map((row) => row.row.fileNumber);
+  const on = (reading: Reading, fileNumber: string) => reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === fileNumber));
+  const voters = (reading: Reading, fileNumber: string, vote: string | null) =>
+    (on(reading, fileNumber)?.votes ?? [])
+      .filter((entry) => entry.vote === vote)
+      .map((entry) => entry.memberId);
+
+  it("oakland-9578: a consent item named during another item's debate is not what that roll call is on, and a no noted twice is one no", () => {
+    const { reading, score } = load("oakland-9578");
+    expect(reading.rollCalls).toHaveLength(6);
+    expect(reading.unlinked).toEqual([]);
+    expect(counts(score)).toEqual({ rows: 24, found: 24, resultCorrect: 24, resultWrong: 0, resultNone: 0, votes: 192, correct: 192, wrong: 0, blank: 0, votesNotFound: 0 });
+    // A speaker names "item 6.9" while item 5.2 is debated. The clerk announces "Item 5.2 and all 3
+    // pieces of legislation were approved with 7 ayes, 1 no": the roll call is on 5.2's three lines.
+    const agreements = on(reading, "27-0031");
+    expect(agreements?.items.map((item) => item.fileNumber)).toEqual(["27-0031", "27-0032", "27-0033"]);
+    expect(agreements).toMatchObject({ rollCall: 2, motion: "passage", result: "passed", announcedAyes: 7, announcedNoes: 1 });
+    expect(voters(reading, "27-0031", "no")).toEqual(["fife"]);
+    // Item 6.9 is decided with the calendar. "With the no vote for 6.9 from Council Member Fife" before
+    // the roll call, and "noting the 1 no vote on item 6.9" after it, are one no; the 1 is not a count
+    // of the roll call, in which all eight answered aye.
+    expect(on(reading, "27-0018")).toMatchObject({ rollCall: 5, result: "passed" });
+    expect(voters(reading, "27-0018", "no")).toEqual(["fife"]);
+    expect(voters(reading, "27-0018", "aye")).toHaveLength(7);
+    expect(reading.rollCalls[5].announcement).toMatchObject({ ayes: 8, noes: null });
+    // "Item 615" and "Item 617", as the clerk reads the calendar out, are items 6.15 and 6.17.
+    const calendar = reading.decisions.find((decision) => decision.items.length > 10);
+    expect(calendar).toMatchObject({ rollCall: 5, announcedAyes: 8, announcedNoes: null, checks: { matchesAnnouncement: true } });
+    expect(calendar?.items).toHaveLength(17);
+    expect(calendar?.items.map((item) => item.fileNumber)).toEqual(expect.arrayContaining(["27-0024", "27-0026"]));
+  });
+
+  it("oakland-9589: a number the clerk puts right, a no with no name on one item, and two votes said for one member", () => {
+    const { reading, score } = load("oakland-9589");
+    expect(reading.rollCalls).toHaveLength(8);
+    expect(reading.unlinked).toEqual([]);
+    expect(counts(score)).toEqual({ rows: 34, found: 34, resultCorrect: 33, resultWrong: 0, resultNone: 1, votes: 272, correct: 262, wrong: 0, blank: 10, votesNotFound: 0 });
+    // "…noting the amendments made to item 6.5— I'm sorry, 6.12, and Councilmember 5's no vote. On item
+    // 6.5": 6.12 stays in the calendar, and the no on 6.5 has no name that can be read ("5" is Fife).
+    // Item 6.5 is blank for everyone; the other twenty-nine are decided.
+    expect(voters(reading, "27-0033", null)).toHaveLength(8);
+    const calendar = reading.decisions.find((decision) => decision.items.length > 10);
+    expect(calendar?.items).toHaveLength(29);
+    expect(calendar).toMatchObject({ rollCall: 7, result: "passed", announcedAyes: 7 });
+    expect(calendar?.items.map((item) => item.fileNumber)).toContain("27-0049");
+    // The hearing on item 4.1: "Councilmember Fife is excused", then "aye from Councilmember Fife", and
+    // the clerk's record has her aye. Neither is stated, and the count of 6 can no longer say that the
+    // one member whose answer was not heard is the sixth aye.
+    const hearing = reading.decisions.find((decision) => decision.rollCall === 3);
+    expect(hearing?.items.map((item) => item.fileNumber)).toEqual(["27-0037"]);
+    expect(hearing?.votes.filter((vote) => vote.vote === null).map((vote) => vote.memberId)).toEqual(["fife", "jenkins"]);
+    expect(hearing?.votes.find((vote) => vote.memberId === "fife")?.blankReason).toMatch(/^Two different votes were stated for this member in this roll call/);
+  });
+
+  it("oakland-9597: items named while the agenda was modified are not voted on with the item taken up next, and a member's own no in the roll call is read", () => {
+    const { reading, score } = load("oakland-9597");
+    expect(reading.rollCalls).toHaveLength(10);
+    // An urgency finding whose words name no item, after a report with no late item in it.
+    expect(reading.unlinked).toEqual([8]);
+    expect(counts(score)).toEqual({ rows: 40, found: 37, resultCorrect: 37, resultWrong: 0, resultNone: 0, votes: 320, correct: 294, wrong: 0, blank: 2, votesNotFound: 24 });
+    // "Continue items 6.5 and 6.6 to the next council meeting … Skipping to item 5.2": the roll call
+    // that follows is on 5.2 alone. Tied to 6.5 and 6.6 as well, it made four wrong votes.
+    expect(reading.decisions.filter((decision) => decision.rollCall === 1).map((decision) => decision.items.map((item) => item.fileNumber))).toEqual([["27-0129", "27-0130"]]);
+    // The consent motion "includes continuing item 6.5, 6.6, and 6.7". The clerk records the roll
+    // call's votes on those three rows as "Continued"; the reader states nothing about them.
+    expect(notFound(score).sort()).toEqual(["27-0037", "27-0041", "27-0049"]);
+    // "Council Member Fife? I would like to register a no vote on item 6.26 due to the waivers …
+    // Otherwise, aye." The roll call runs from Brown to the chair, through her statement.
+    const calls = reading.rollCalls[9].calls.map((call) => call.memberId);
+    expect(calls).toEqual(["brown", "fife", "gallo", "houston", "unger", "wang", "ramachandran"]);
+    expect(on(reading, "27-0105")).toMatchObject({ rollCall: 9, kind: "decision", result: "passed" });
+    expect(voters(reading, "27-0105", "no")).toEqual(["fife"]);
+    expect(voters(reading, "27-0105", "aye")).toEqual(["brown", "houston", "ramachandran", "unger", "wang"]);
+    const calendar = reading.decisions.find((decision) => decision.items.length > 10);
+    expect(calendar?.items).toHaveLength(30);
+    expect(calendar).toMatchObject({ rollCall: 9, result: "passed", announcedAyes: 6, checks: { matchesAnnouncement: true } });
+    expect(calendar?.votes.find((vote) => vote.memberId === "fife")).toMatchObject({ vote: "aye", settledBy: "heard" });
+  });
+
+  it("oakland-9609: nothing changes; the one row not found is an item the consent motion reschedules", () => {
+    const { reading, score } = load("oakland-9609");
+    expect(reading.rollCalls).toHaveLength(6);
+    expect(reading.unlinked).toEqual([]);
+    expect(counts(score)).toEqual({ rows: 38, found: 37, resultCorrect: 37, resultWrong: 0, resultNone: 0, votes: 304, correct: 296, wrong: 0, blank: 0, votesNotFound: 8 });
+    expect(notFound(score)).toEqual(["27-0199"]);
+  });
+});
+
 // Two of the nine meetings set aside in the rehearsal and opened on 2026-12-28. What they showed is set
 // out in eval/README.md under that date; the rules are tested on made-up words in
 // pittsburgh-round-two.test.ts.
