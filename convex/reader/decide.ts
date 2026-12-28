@@ -322,6 +322,7 @@ export function buildDecisions(analysis: Analysis, index: AgendaIndex, rollCall:
         calledAs: call ? call.calledAs : null,
         heard: ownException ? textOf(words, exception.evidence.from, exception.evidence.to) : call ? call.heard : null,
         settledBy,
+        ...(vote !== null && exception === null && settled[m].why ? { settledWhy: settled[m].why } : {}),
         exceptionEvidence: exception ? exception.evidence : null,
       };
     });

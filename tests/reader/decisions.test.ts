@@ -171,9 +171,15 @@ describe("declining to say", () => {
   it("blanks two members when one aye is missing and either could be it", () => {
     const { reading } = read("denver-13100-late");
     const [proclamation, hearing, bill] = reading.decisions;
-    // Hinds is called, nothing is heard, and 12 ayes are complete without him: not an aye, but nay or absent is unknown.
-    expect(votersOf(proclamation, null)).toEqual(["hinds"]);
-    expect(proclamation.votes.find((vote) => vote.memberId === "hinds")?.blankReason).toContain("No answer could be heard");
+    // Hinds is called, nothing is heard, and 12 ayes are complete without him. That alone left him
+    // blank: not an aye, but nay or absent was unknown. The clerk then calls him in neither of the two
+    // roll calls that follow, so she took him as gone at that unanswered call: he is absent, and the
+    // tab is given the reason. (A long wait after his name is still no reason at all.)
+    expect(votersOf(proclamation, null)).toEqual([]);
+    const hinds = proclamation.votes.find((vote) => vote.memberId === "hinds");
+    expect(hinds).toMatchObject({ vote: "absent", settledBy: null, blankReason: null });
+    expect(hinds?.settledWhy).toContain("no answer came");
+    expect(hinds?.settledWhy).toContain("did not call them again");
     expect(hearing.kind).toBe("together");
     expect(filesOf(hearing)).toEqual(["26-1844", "26-1845"]);
     expect(hearing.announcedAyes).toBe(11);

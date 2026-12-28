@@ -179,16 +179,21 @@ describe.skipIf(!haveDenverOpened)("Denver's meetings opened after they did not 
   it("denver-12987: a run named by its two ends, and a block list with numbers written in pieces", () => {
     const { reading, score } = load("denver-12987");
     expect(reading.unlinked).toEqual([]);
-    expect(counts(score)).toEqual({ rows: 38, found: 38, resultCorrect: 38, resultWrong: 0, resultNone: 0, votes: 456, correct: 426, wrong: 0, blank: 30, votesNotFound: 0 });
+    expect(counts(score)).toEqual({ rows: 38, found: 38, resultCorrect: 38, resultWrong: 0, resultNone: 0, votes: 456, correct: 446, wrong: 0, blank: 10, votesNotFound: 0 });
     // "roll call on Council Resolution 261348 through 261357": ten resolutions, one vote.
     expect(filesAt(reading, "2:30:06")).toHaveLength(10);
     // "...1412, 1413, 13, 14, 14, 14, 15, 14, 16, 1395, ..., 1380, 13, and 1370.": twenty items.
     expect(filesAt(reading, "2:31:46")).toHaveLength(20);
     expect(filesAt(reading, "2:31:46")).toEqual(expect.arrayContaining(["26-1414", "26-1415", "26-1416", "26-1370"]));
-    // The thirty blanks: Gilmore on the twenty block items (called, no answer, eleven ayes complete
-    // without her), and ten where one member's answer was not heard and only one side was counted aloud.
+    // Gilmore is called first in the block vote and does not answer; eleven ayes are complete without
+    // her, and the clerk calls her in none of the three roll calls that follow. She is absent on the
+    // twenty block items. The ten blanks left are where one member's answer was not heard and only one
+    // side was counted aloud.
+    const block = reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === "26-1414"));
+    expect(block?.votes.find((vote) => vote.memberId === "gilmore")).toMatchObject({ vote: "absent", settledBy: null });
+    expect(block?.votes.find((vote) => vote.memberId === "gilmore")?.settledWhy).toContain("did not call them again");
     const blanks = score.rowScores.flatMap((row) => row.votes.filter((vote) => vote.outcome === "blank").map((vote) => vote.memberId));
-    expect(blanks.filter((memberId) => memberId === "gilmore")).toHaveLength(20);
+    expect(blanks.filter((memberId) => memberId === "gilmore")).toHaveLength(0);
   });
 
   it("denver-13009: the first member's “Aye, here.” is read, so the member who did not answer is the one away", () => {
@@ -333,11 +338,11 @@ describe.skipIf(!havePittsburghOpened)("two Pittsburgh meetings opened on 2026-1
 });
 
 describe.skipIf(!haveData)("whole development meetings against the clerks' records", () => {
-  it("denver-13100: every row found, no wrong vote, 19 blanks", () => {
+  it("denver-13100: every row found, no wrong vote, 18 blanks", () => {
     const { reading, score } = load("denver-13100");
     expect(reading.rollCalls).toHaveLength(14);
     expect(reading.unlinked).toEqual([]);
-    expect(counts(score)).toEqual({ rows: 34, found: 34, resultCorrect: 34, resultWrong: 0, resultNone: 0, votes: 442, correct: 423, wrong: 0, blank: 19, votesNotFound: 0 });
+    expect(counts(score)).toEqual({ rows: 34, found: 34, resultCorrect: 34, resultWrong: 0, resultNone: 0, votes: 442, correct: 424, wrong: 0, blank: 18, votesNotFound: 0 });
     expect(score.noFileRows).toHaveLength(1);
     expect(score.extraDecisions).toEqual([]);
   });
@@ -391,7 +396,7 @@ describe.skipIf(!haveData)("whole development meetings against the clerks' recor
 
   it("in total", () => {
     const total = addScores(keys.map((key) => load(key).score));
-    expect(counts(total)).toEqual({ rows: 137, found: 136, resultCorrect: 136, resultWrong: 0, resultNone: 0, votes: 1480, correct: 1448, wrong: 2, blank: 22, votesNotFound: 8 });
+    expect(counts(total)).toEqual({ rows: 137, found: 136, resultCorrect: 136, resultWrong: 0, resultNone: 0, votes: 1480, correct: 1449, wrong: 2, blank: 21, votesNotFound: 8 });
   });
 
   it("stays quick enough to run inside one transaction", () => {

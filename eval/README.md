@@ -409,6 +409,35 @@ asked the council to pull (Oakland 9560; the reader cannot tell who is speaking 
 No recording or transcript of a locked meeting has been read, and the locked set has still not been
 run. Nothing of the new set that is being fetched to be scored and never studied has been seen.
 
+**2026-12-28, about 02:05 Eastern. A member who is called, does not answer, and is never called again
+is absent.** Until now such a member was left blank in the roll call where the answer did not come:
+the count showed they had not voted on the side that was counted aloud, and nothing said whether they
+had voted on the other side or had left. What the clerk does next says it. A clerk calls every member
+who is in the room, and the reader already took a member as away in the later roll calls where the
+clerk skips them. The rule, for every council: a member is absent in a vote when they were called, no
+answer was heard, the announced count is complete without them (met by the answers heard from the
+others), the clerk calls them in no later roll call, and there is at least one later roll call. The
+tab is given the reason in those words.
+
+It refuses, and leaves the tab blank as before: a member the clerk calls again in any later roll call;
+a meeting with no later roll call; a count that is not complete without the member, was heard two
+ways, or was not announced; an unclear word where the answer should be; and a later roll call whose
+own count needs a vote nobody was heard to give, because there a name may have been lost, and "not
+called" is then the transcript's doing, not the clerk's. How long the clerk waited after the name is
+still no evidence of anything: that idea, considered at 01:15, stays refused.
+
+This changes the method after the lock, so it is written down here. It was prompted by development
+meetings (Denver 12987 and 13100). Support, over all twenty-one development meetings read from files
+before and after (`npx tsx eval/local.ts`): it changes two roll calls in two meetings, 21 votes, all
+as the clerk has them (Denver 12987, one member on the twenty bills of the block vote; Denver 13100,
+one member on one proclamation). The three other silent calls of this shape in the twenty-one are
+refused and read as before: two members who are called again later (Denver 13014, Oakland 9559; the
+clerk has the first absent and the second as an aye) and one in the last roll call of a meeting
+(Denver 13025). On top of the note above, member votes right go from 6,084 to 6,105 of 6,486, blanks
+from 185 to 164, and wrong votes are 7 before and after, the same in every meeting. No recording or
+transcript of a locked meeting has been read, and the locked set has not been run.
+||||||| 31bbf9b
+
 **2026-12-28, about 02:00 Eastern. Pittsburgh, second round: a roll call with no names, a bill number
 said without its zeros, and the first two names of the roll.** Two of the nine meetings opened at
 01:30 are Pittsburgh's: 12131 (14 of the clerk's 21 rows found) and 12124 (9 of 19). Their failures
@@ -509,3 +538,4 @@ One thing to know about how this was done: a script that counted how file number
 every file in `data/agenda/`, and two of them (Pittsburgh 12116 and Oakland 9548) are not among the
 twenty-one development meetings. It printed how many file numbers each has and how many begin with a
 zero. Their transcripts and records were not opened.
+||||||| 5008e64
