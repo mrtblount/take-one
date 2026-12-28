@@ -1353,7 +1353,7 @@ describe("what the server says about Congress", () => {
     const { ask, get } = caller(street.t);
     const { instructions } = (await ask("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test", version: "1" } })).body.result;
     for (const said of [
-      "copied every hour from the House Clerk's and the Senate's own published files",
+      "copied from the House Clerk's and the Senate's own published files, last on 2026-12-28. Newer votes are not here.",
       "No model is involved in the Congress record, and it has no audio: the House votes by card",
       "Start with congress_votes",
       "Start with list_poles",
@@ -1362,7 +1362,7 @@ describe("what the server says about Congress", () => {
     }
     const page = await (await get()).text();
     expect(page).toContain("read how city councils and Congress voted");
-    expect(page).toContain("copied every hour from the House Clerk's and");
+    expect(page).toContain("published files, last on 2026-12-28");
     expect(page).toContain("there is no audio: the House votes by card");
     for (const name of NAMES) expect(page).toContain(`  ${name}: `);
   });

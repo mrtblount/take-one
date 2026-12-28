@@ -74,8 +74,8 @@ subject), `congress_roll_call`, `congress_member_votes` and `congress_members`.
   recording and the clerk's record differ it gets both. Where a second speech model heard a quoted
   word differently, it gets both hearings, and whether the site marks the difference. Every answer
   carries the links to check it.
-- The Congress record is every roll call of the House and the Senate in 2026, copied each hour
-  from the chambers' own published files. No model is involved, and there are no voices for it:
+- The Congress record is every roll call of the House and the Senate in 2026, copied from the
+  chambers' own published files, last on 2026-12-28. No model is involved, and there are no voices for it:
   the House votes by card. On the site it hangs on the Washington pole, at the end of every
   state's street.
 - Checked with the official MCP client, which lists the tools and calls each one
@@ -276,7 +276,7 @@ work, HTTP, and the site itself.
 |---|---|---|
 | AssemblyAI | Hears the recording: every word with its timing, from its Universal model through the Convex AI Gateway. Its own API, with speaker labels and the members' names as key terms, has had its key since 2026-12-28 and has heard three whole meetings, to test whether its labels can say who is speaking. Not well enough to print a name yet: see "What it cannot do yet". | [`convex/assemblyai.ts`](convex/assemblyai.ts) |
 | Firecrawl | Wired in to read the document a clerk attaches to an item (a staff report, a presentation), so a flyer can say what the item does: the clerk's API names the attachments, Firecrawl turns one into text, and the text is kept so a meeting read again does not ask twice. **It has not read one on the live site yet.** It needs a key the deployment does not have: Firecrawl answers a call without one from a laptop, and refuses it (429) from Convex's addresses. See "What it cannot do yet". | [`convex/firecrawl.ts`](convex/firecrawl.ts) |
-| Sentry | One trace per meeting across every step. A reader's "this is wrong" is filed as feedback beside it. The nightly job checks in. On for both deployments since 2026-12-28: every meeting read since then is a trace there. | [`convex/sentry.ts`](convex/sentry.ts), [`convex/corrections.ts`](convex/corrections.ts) |
+| Sentry | One trace per meeting across every step. A reader's "this is wrong" is filed as feedback beside it. The nightly job checked in while it ran. On for both deployments since 2026-12-28: every meeting read since then is a trace there. | [`convex/sentry.ts`](convex/sentry.ts), [`convex/corrections.ts`](convex/corrections.ts) |
 
 ## What it cannot do yet
 

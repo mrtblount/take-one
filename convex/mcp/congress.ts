@@ -83,7 +83,7 @@ const through = shape(
     house: orNull(shape({ key: text("The newest House roll call stored."), date: text("Its day in Washington, as YYYY-MM-DD.") })),
     senate: orNull(shape({ key: text("The newest Senate vote stored."), date: text("Its day in Washington, as YYYY-MM-DD.") })),
   },
-  "How far the record goes. It is brought up to date every hour from the chambers' files.",
+  "How far the record goes. It was last brought up to date from the chambers' files on 2026-12-28.",
 );
 
 const delegation = shape(
