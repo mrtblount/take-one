@@ -1769,7 +1769,8 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     // the motion to adopt item two", where item two is the resolution rejecting the slate.
     const said = on("TAKE_ONE_MOTION_TO_REJECT") ? turnsDownIn(tok, motionSpan.from, motionSpan.to) : null;
     if (said !== null) {
-      const ownNumbers = new Set(items.flatMap((one) => [index.numberOf.get(one.lineId) ?? "", (line(one.lineId)?.agendaNumber ?? "").toLowerCase()]).filter((number) => number.length > 0));
+      // The item's own number as the words carry it: "5.6" is "56" there, "S8" is "s8" or "8".
+      const ownNumbers = new Set(items.flatMap((one) => [plain(index.numberOf.get(one.lineId) ?? ""), plain(line(one.lineId)?.agendaNumber ?? "")]).filter((number) => number.length > 0));
       const fate = (one: LinkedItem) => becomesOf(titleOf(one.lineId), said.about, ownNumbers);
       if (!anotherMotionAfter(tok, said.at, motionSpan.to) || (chosen !== null && fate(chosen) === "adopted")) {
         const turned = items.filter((one) => fate(one) === "turned-down");

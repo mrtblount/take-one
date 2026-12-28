@@ -310,7 +310,13 @@ describe.skipIf(!haveOpened)("four Oakland meetings opened after they were score
     expect(reading.unlinked).toEqual([4]);
     // The calendar was read out an hour before its vote, with two urgency findings in between. Jenkins
     // is called in no roll call; the clerk announces "6 ayes and 2 excused" and one other is excused.
-    expect(counts(score)).toEqual({ rows: 59, found: 58, resultCorrect: 56, resultWrong: 0, resultNone: 2, votes: 472, correct: 462, wrong: 0, blank: 2, votesNotFound: 8 });
+    expect(counts(score)).toEqual({ rows: 59, found: 58, resultCorrect: 58, resultWrong: 0, resultNone: 0, votes: 472, correct: 462, wrong: 0, blank: 2, votesNotFound: 8 });
+    // "There was a motion by …, seconded by …, to remove, withdraw item 5.1. … Item number 5.1 was
+    // withdrawn with 5 ayes, 3 excused." It had no result read, and by the count of its ayes a flyer
+    // said both resolutions passed. It is a step that took the item off, and it carried.
+    const withdrawal = reading.decisions.filter((decision) => decision.rollCall === 0);
+    expect(withdrawal.map((decision) => [decision.motion, decision.result, decision.resultWords, decision.items.map((item) => item.fileNumber)])).toEqual([["procedural", "passed", "was withdrawn", ["26-0903", "26-0904"]]]);
+    expect(score.passedNotSo).toBe(0);
     // A member of the public asked the council "to pull and continue the item as 6.25". It was not
     // pulled; the reader cannot tell who is speaking, so the item is left out of the calendar.
     expect(notFound(score)).toEqual(["26-0905"]);
@@ -344,6 +350,16 @@ describe.skipIf(!haveOpened)("four Oakland meetings opened after they were score
     // a step on the way, and no row of the clerk's stands for it.
     expect(reading.unlinked).toEqual([13]);
     expect(counts(score)).toEqual({ rows: 39, found: 39, resultCorrect: 39, resultWrong: 0, resultNone: 0, votes: 312, correct: 312, wrong: 0, blank: 0, votesNotFound: 0 });
+    // Item 5.2, a proposed ballot measure. "There is a motion by …, seconded by …, to continue this
+    // meet— this item to the next City Council meeting", the roll call begins, a member breaks in,
+    // "we will start the vote over", and the roll call that counts is led only by "Going to the vote."
+    // It was stated as the measure passing 5 to 3. It was continued 5 to 3.
+    const measure = reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === "26-0692"));
+    expect(measure).toMatchObject({ rollCall: 1, motion: "procedural", putOff: "continued", result: "passed", announcedAyes: 5, announcedNoes: 3 });
+    expect(outcomeWord(measure!)).toBe("continued");
+    expect(reading.rollCalls[1].leadText).toBe("Going to the vote.");
+    expect(reading.rollCalls[1].startedOver?.leadText).toMatch(/to continue this meet— this item to the next City Council meeting/);
+    expect(score.passedNotSo).toBe(0);
   });
 
   it("oakland-9538: an item the consent motion continues is stated as continued by that vote, and the rest of the calendar is decided", () => {
@@ -381,7 +397,14 @@ describe.skipIf(!haveLockedOakland)("Oakland's four meetings of the locked test,
     const { reading, score } = load("oakland-9578");
     expect(reading.rollCalls).toHaveLength(6);
     expect(reading.unlinked).toEqual([]);
-    expect(counts(score)).toEqual({ rows: 24, found: 24, resultCorrect: 24, resultWrong: 0, resultNone: 0, votes: 192, correct: 192, wrong: 0, blank: 0, votesNotFound: 0 });
+    expect(counts(score)).toEqual({ rows: 24, found: 23, resultCorrect: 23, resultWrong: 0, resultNone: 0, votes: 192, correct: 184, wrong: 0, blank: 0, votesNotFound: 8 });
+    // Item 5.1 is "Adopt One Of The Following": 1) a resolution accepting a slate, or 2) a resolution
+    // rejecting it. "…to approve Item 5.1, Option Number 1 … Item 5.1, Option 1, was approved with 7
+    // ayes, 1 no." Both were stated as passed together. Option 1 passed; nobody voted on option 2, and
+    // nothing is stated about it. The clerk's record gives it the same votes under "Not Adopted".
+    expect(reading.decisions.filter((decision) => decision.rollCall === 1).map((decision) => [decision.motion, decision.result, decision.items.map((item) => item.fileNumber)])).toEqual([["passage", "passed", ["26-0903"]]]);
+    expect(score.rowScores.filter((row) => row.decision === null).map((row) => [row.row.fileNumber, row.row.action])).toEqual([["26-0904", "Not Adopted"]]);
+    expect(score.passedNotSo).toBe(0);
     // A speaker names "item 6.9" while item 5.2 is debated. The clerk announces "Item 5.2 and all 3
     // pieces of legislation were approved with 7 ayes, 1 no": the roll call is on 5.2's three lines.
     const agreements = on(reading, "27-0031");
@@ -432,7 +455,14 @@ describe.skipIf(!haveLockedOakland)("Oakland's four meetings of the locked test,
     expect(counts(score)).toEqual({ rows: 40, found: 40, resultCorrect: 40, resultWrong: 0, resultNone: 0, votes: 320, correct: 318, wrong: 0, blank: 2, votesNotFound: 0 });
     // "Continue items 6.5 and 6.6 to the next council meeting … Skipping to item 5.2": the roll call
     // that follows is on 5.2 alone. Tied to 6.5 and 6.6 as well, it made four wrong votes.
-    expect(reading.decisions.filter((decision) => decision.rollCall === 1).map((decision) => decision.items.map((item) => item.fileNumber))).toEqual([["27-0129", "27-0130"]]);
+    // And on 5.2 it is "a motion to reject the slate. Second. On the motion to adopt item two": item two
+    // is the resolution rejecting the slate, which passes, and the resolution accepting the slate is
+    // rejected by the same eight ayes. Both were stated as passed together.
+    expect(reading.decisions.filter((decision) => decision.rollCall === 1).map((decision) => [decision.items.map((item) => item.fileNumber), decision.motion, outcomeWord(decision)])).toEqual([
+      [["27-0130"], "passage", "passed"],
+      [["27-0129"], "passage", "rejected"],
+    ]);
+    expect(score.passedNotSo).toBe(0);
     // The consent motion "includes continuing item 6.5, 6.6, and 6.7, and the amendment to item 6.21".
     // The clerk records the roll call's votes on those three rows as "Continued", and so does the
     // reader now: one decision on the three, a step on the way, with the calendar's votes.
@@ -546,6 +576,13 @@ describe.skipIf(!haveLateOpened)("three Oakland meetings of late 2025, opened fo
     expect(calendar?.items).toHaveLength(25);
     expect(calendar?.items.map((item) => item.fileNumber)).toEqual(expect.arrayContaining(["26-0139", "26-0167"]));
     expect(calendar?.items.map((item) => item.fileNumber)).not.toContain("26-0059");
+    // Item S8, one resolution accepting a slate of two commissioners. "…moved by …, seconded by …, to
+    // reject the slate. … Motion passes with a vote of 7 ayes, 1 excused." It was stated as the
+    // resolution passing 7 to 0. It was rejected, by seven ayes for rejecting it.
+    const slate = on(reading, "26-0069");
+    expect(slate).toMatchObject({ rollCall: 7, motion: "passage", turnedDown: "rejected", result: "passed", announcedAyes: 7 });
+    expect(outcomeWord(slate!)).toBe("rejected");
+    expect(score.passedNotSo).toBe(0);
     expect(calendar?.votes.find((vote) => vote.memberId === "houston")).toMatchObject({ vote: "aye" });
   });
 
@@ -839,7 +876,14 @@ describe.skipIf(!haveLongLists)("Denver meetings of April to June 2026 read afte
     // Gilmore, absent all evening, is not heard either. Until 2026-12-28 Gilmore was given the twelfth
     // aye and the president was printed absent.
     const { reading, score } = load("denver-12691");
-    expect(counts(score)).toEqual({ rows: 18, found: 17, resultCorrect: 16, resultWrong: 0, resultNone: 1, votes: 234, correct: 176, wrong: 0, blank: 45, votesNotFound: 13 });
+    expect(counts(score)).toEqual({ rows: 18, found: 17, resultCorrect: 17, resultWrong: 0, resultNone: 0, votes: 234, correct: 176, wrong: 0, blank: 45, votesNotFound: 13 });
+    // 0:45:32: "I move to postpone Council Resolution 260562 … roll call on approval only of Council
+    // Resolution 0562 … 11 ayes. Council Resolution 0562 has been postponed to May 18th, 2026." The
+    // words before the roll call were misheard, no result was read, and by the count of its ayes a
+    // flyer said the resolution passed. The result says what the vote was on.
+    const first = reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === "26-0562"));
+    expect(first).toMatchObject({ motion: "procedural", putOff: "postponed", result: "passed", resultWords: "has been postponed" });
+    expect(score.passedNotSo).toBe(0);
     const postponement = reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === "26-0392"));
     for (const member of ["gilmore", "sandoval"]) expect(postponement?.votes.find((vote) => vote.memberId === member)).toMatchObject({ vote: null, settledBy: null });
   });
@@ -874,9 +918,17 @@ describe.skipIf(!haveData)("whole development meetings against the clerks' recor
     expect(reading.rollCalls).toHaveLength(16);
     // The scheduling motion (its file is not on the public agenda) and the opening of the third hearing.
     expect(reading.unlinked).toEqual([7, 12]);
-    expect(counts(score)).toEqual({ rows: 49, found: 48, resultCorrect: 48, resultWrong: 0, resultNone: 0, votes: 392, correct: 382, wrong: 2, blank: 0, votesNotFound: 8 });
+    expect(counts(score)).toEqual({ rows: 49, found: 46, resultCorrect: 46, resultWrong: 0, resultNone: 0, votes: 392, correct: 366, wrong: 2, blank: 0, votesNotFound: 24 });
+    // Item 5.2 has four pieces: a resolution accepting a petition's certification, and then one of
+    // three: A, an ordinance enacting the measure; B, a resolution sending it to the voters; C, a
+    // resolution ordering a report. "…to adopt the resolution accepting the certification …, and to
+    // adopt Option B". All four were stated as passed together, the ordinance among them. The two the
+    // motion names are stated, and nothing about A and C, which the clerk's record has as "No Action
+    // Taken" and "Not Adopted".
+    expect(reading.decisions.filter((decision) => decision.rollCall === 6).map((decision) => [decision.kind, decision.motion, decision.result, decision.items.map((item) => item.fileNumber)])).toEqual([["together", "passage", "passed", ["27-0173", "27-0175"]]]);
+    expect(score.passedNotSo).toBe(0);
     const notFound = score.rowScores.filter((row) => row.decision === null).map((row) => row.row.fileNumber);
-    expect(notFound).toEqual(["27-0302"]);
+    expect(notFound).toEqual(["27-0174", "27-0176", "27-0302"]);
     // Item 6.14: the clerk's record has Houston and Ramachandran abstaining. In the recording the clerk
     // reads out Jenkins and Ramachandran. The reader follows the recording.
     const wrong = score.rowScores.flatMap((row) => row.votes.filter((vote) => vote.outcome === "wrong").map((vote) => [row.row.fileNumber, vote.memberId, vote.clerk, vote.ours]));
@@ -904,7 +956,7 @@ describe.skipIf(!haveData)("whole development meetings against the clerks' recor
 
   it("in total", () => {
     const total = addScores(keys.map((key) => load(key).score));
-    expect(counts(total)).toEqual({ rows: 137, found: 136, resultCorrect: 136, resultWrong: 0, resultNone: 0, votes: 1480, correct: 1448, wrong: 2, blank: 22, votesNotFound: 8 });
+    expect(counts(total)).toEqual({ rows: 137, found: 134, resultCorrect: 134, resultWrong: 0, resultNone: 0, votes: 1480, correct: 1432, wrong: 2, blank: 22, votesNotFound: 24 });
   });
 
   it("stays quick enough to run inside one transaction", () => {

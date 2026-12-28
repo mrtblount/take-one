@@ -17,7 +17,10 @@ file number (sometimes none), a place in the minutes, a pass or fail flag, and o
 the kind of motion (the item itself, an amendment, or a procedural step), a result, and one vote per
 member. A vote can be blank. A procedural step that puts the item off to another day also says what
 it does to the item, in one of five words: continued, scheduled, rescheduled, postponed, referred
-(`putOff`).
+(`putOff`). A motion that turns the item down says so in one of two: rejected, denied
+(`turnedDown`). For both, the result says whether the motion carried, as the clerk's pass flag
+does: a motion to reject that carried is "passed" with the word "rejected", and the clerk's row for
+it is "Not Adopted" with the flag "Pass".
 
 ## Cleaning the clerk's record
 
@@ -55,6 +58,12 @@ it does to the item, in one of five words: continued, scheduled, rescheduled, po
    the one as of the other, and from the end if not. A decision of this kind is never paired with
    any other row, so a vote to continue an item cannot stand for the item's passage. A row of this
    kind that is left over is paired like any other row, below.
+
+   A vote that turns the item down is paired in the same way, after those: the decisions that say
+   so (`turnedDown`), with the rows whose action begins "Not Adopted", "Not Approved", "Denied",
+   "Rejected" or "Defeated". Such a decision is never paired with any other row either, so a
+   rejection cannot stand for the item's passage. ("adopted" with the flag "Fail", as Denver's clerk
+   writes a motion to adopt that lost, is not of this kind: it pairs with a decision that failed.)
 4. The rows that are left are paired with the other decisions. Sometimes several rows share a file
    number: a bill that was amended twice and then passed has a row for each vote.
    - If there are as many decisions as rows, pair them in order: first with first, and so on.
@@ -121,6 +130,34 @@ only read and referred (27 of 50 and 33 of 53 bills stated) while scoring 23 of 
 found. `eval/results/locked.json` was written before the count existed and does not have it;
 `eval/results/from-files.json` has it for every development meeting, read from files
 (`npx tsx eval/local.ts --write`).
+
+## What none of the numbers can see: a row stated as passed that was not adopted
+
+A motion can carry without the item being adopted: it is continued, withdrawn, rejected. The clerk's
+row for such a vote has the flag "Pass", because the motion carried, and an action that says what
+became of the item. When Take One reads that vote as the item's own motion, the row is found, the
+result agrees with the flag and every member's vote is right. All four numbers are perfect, and the
+flyer says the item passed when it did not.
+
+- **Stated as passed, not so in the record.** Take the rows that are paired with a decision. Count
+  those where the decision says the item passed and the clerk's action says it was not adopted at
+  that vote.
+  - The decision says the item passed when it is the item's own motion or an amendment, it carries
+    no word for something else that became of the item (`putOff`, `turnedDown`), and the motion
+    carried. With no result read, it carried when the votes heard have more ayes than noes: that is
+    how a flyer is stamped (`saysPassed` in `convex/reader/read.ts`).
+  - The clerk's action says the item was not adopted at that vote when it begins with one of the
+    words of pairing step 3, or with "No Action Taken", "Withdrawn", "Tabled" or "Held"
+    (`notAdoptedThere` in `convex/reader/match.ts`).
+
+It is the sixth line of the report for each meeting and each total ("passed, not"), the last column
+of the table `eval/local.ts` prints, and `passedNotSo` in `eval/results`, with the file numbers and
+the clerk's action in the report. It changes none of the other numbers. It was added on 2026-12-28,
+after the locked run, when nine such rows were found in the meetings studied: a continuance voted
+after the roll call was started over, two motions to reject a slate, two withdrawals, a postponement
+whose motion was misheard, and three options that a motion did not choose. It sees only what a clerk
+recorded with votes. An item stated as passed that the record lists with no vote at all is in the
+fifth number, and one in a city with no published record is in none.
 
 ## What a difference can mean
 
