@@ -5,6 +5,7 @@ import { indexAgenda, type AgendaIndex } from "./agenda";
 import { buildDecisions, partialNoteRefusals } from "./decide";
 import { linkRollCall, newLinkState, rememberLink, traceAgenda, type AgendaTraces, type Link } from "./link";
 import { analyse, type Analysis } from "./rollcalls";
+import { clock } from "./text";
 
 /** Where the roll call before this one ended, announcement included: the earliest the next item's debate can start. */
 export function floorStartOf(rollCalls: RollCall[], index: number): number {
@@ -31,24 +32,43 @@ export function workOn(words: Word[], roster: Member[], agenda: AgendaLine[]): M
   const decisions: Decision[] = [];
   const unlinked: number[] = [];
   const extra: string[][] = analysis.rollCalls.map(() => []);
+  // First, what each vote roll call is on.
+  const found: (Link | null)[] = [];
+  const whys: string[][] = [];
+  for (const rollCall of analysis.rollCalls) {
+    const why: string[] = [];
+    const link = rollCall.kind === "vote" ? linkRollCall(analysis.tok, index, traces, rollCall, floorStartOf(analysis.rollCalls, rollCall.index), state, why) : null;
+    if (rollCall.kind === "vote") rememberLink(state, link);
+    found.push(link);
+    whys.push(why);
+  }
+  // A consent calendar is voted on once. When two roll calls of a meeting were each read as the vote
+  // that adopts it, one of them is something else, and the words do not say which. Nothing is stated
+  // from either: a calendar left out can be put right, thirty decisions printed from the wrong roll
+  // call cannot.
+  const twice = state.calendarVotes.length > 1 ? state.calendarVotes : [];
   for (const rollCall of analysis.rollCalls) {
     if (rollCall.kind !== "vote") {
       links.push(null);
       continue;
     }
-    const why: string[] = [];
-    const found = linkRollCall(analysis.tok, index, traces, rollCall, floorStartOf(analysis.rollCalls, rollCall.index), state, why);
+    const why = whys[rollCall.index];
+    let linked = found[rollCall.index];
+    if (twice.includes(rollCall.index)) {
+      const others = twice.filter((other) => other !== rollCall.index).map((other) => clock(analysis.rollCalls[other].span.startMs));
+      why.push(`This roll call and the one at ${others.join(" and at ")} were each read as the vote on the consent calendar. A calendar is voted on once, so one of them is something else, and nothing is stated from either.`);
+      linked = null;
+    }
     // A motion that notes someone's vote in words code could not read is not decided by code: a member
     // voted differently on something, and stating everyone's vote as answered would misstate theirs.
     // A note that names its items and not its members is carried on those items alone (decide.ts), as
     // long as each of them is an item of this vote. Otherwise it stops the roll call like any other
     // note that could not be read.
     const unread = (rollCall.unreadNotes ?? []).length > 0;
-    const refusals = found && !unread ? partialNoteRefusals(index, words, rollCall, found.items, found.setAside ?? []) : [];
+    const refusals = linked && !unread ? partialNoteRefusals(index, words, rollCall, linked.items, linked.setAside ?? []) : [];
     const refused = unread || refusals.length > 0;
-    const link = refused ? null : found;
+    const link = refused ? null : linked;
     links.push(link);
-    rememberLink(state, found);
     if (!link) {
       unlinked.push(rollCall.index);
       extra[rollCall.index].push(refused ? "No decisions are made from this roll call, because its motion notes a vote that could not be read." : "This roll call could not be tied to an agenda line.");

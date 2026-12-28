@@ -9,7 +9,7 @@ import type { AgendaLine, LinkHow, MotionKind, RollCall, Span } from "./types";
 import { findHeadings, findReadings, findRefs, presentsOthers, type AgendaIndex, type Heading, type Ref } from "./agenda";
 import { countAt, resultIn } from "./announcement";
 import { isTitle, similarity, STRONG } from "./names";
-import { announcesTheCalendar, consentHeading, isUrgencyFinding, readConsentMotion, supplementalLines, takenOutBefore, type ConsentMotion } from "./consent";
+import { adoptsTheCalendar, announcesTheCalendar, consentHeading, isUrgencyFinding, readConsentMotion, supplementalLines, takenOutBefore, type ConsentMotion } from "./consent";
 import { cleanNumber, readItemList } from "./noted";
 import { isNumeric, plain, sentenceEnd, smallNumber, spanOf, startsSentence, textOf, type Tokens } from "./text";
 
@@ -76,6 +76,9 @@ export function motionKind(leadText: string, announcementText: string): MotionKi
     /\b(roll call|vote|voting) on (the |a |this )?(postponement|motion to postpone)\b/,
     /\bcall(ing)? (for )?the (previous )?question\b/,
     /\bprevious question\b/,
+    // "For item 5.21 to be withdrawn from the consent calendar", "a motion to remove item 7 from the agenda":
+    // the motion takes an item off; it does not adopt it.
+    /\bto (be )?(withdraw|withdrawn|remove|removed|pull|pulled|take|taken) ([a-z0-9.]+ ){0,4}(from|off) (the |this |our |tonight's |today's )?(consent )?(calendar|agenda)\b/,
     /\b(approve|adopt|amend|modify|reorder) the agenda\b/,
     /\bmodifications? to the agenda\b/,
     /\b(enter|go|move|adjourn) into (closed|executive) session\b/,
@@ -499,10 +502,15 @@ type State = {
   decided: Set<string>;
   /** The link of the roll call just before, when that was a vote. */
   previous: Link | null;
+  /**
+   * The roll calls read as the vote that adopts the consent calendar, by index, whether or not any of
+   * its items were left for them to decide. A calendar is voted on once (read.ts).
+   */
+  calendarVotes: number[];
 };
 
 export function newLinkState(): State {
-  return { decided: new Set(), previous: null };
+  return { decided: new Set(), previous: null, calendarVotes: [] };
 }
 
 /**
@@ -522,7 +530,11 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   // while the motion was stated ("…An urgency finding was stated on the record.").
   const consent = consentHeading(index);
   const announcedAsCalendar = announcement !== null && announcement.result !== null && announcesTheCalendar(announcement.text, consent.number);
-  const motion = announcedAsCalendar ? "passage" : motionKind(rollCall.leadText, announcement ? announcement.text : "");
+  // The consent calendar is decided only by the roll call whose motion is to adopt it. A motion that
+  // names the calendar and does something else (withdraws an item from it, moves one off it, takes
+  // comment on it) is not its vote (consent.ts, adoptsTheCalendar).
+  const adopts = consent.section.length > 0 ? adoptsTheCalendar(rollCall.leadText, announcement ? announcement.text : "", announcement !== null && announcement.result !== null, consent.number) : null;
+  const motion = adopts !== null ? "passage" : motionKind(rollCall.leadText, announcement ? announcement.text : "");
 
   let items: LinkedItem[] = [];
   let motionText = rollCall.leadText;
@@ -540,13 +552,27 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   //    The same goes for items a motion leaves out ("except item 6.12"), and for any number in a motion
   //    on the consent calendar: the calendar is the motion, the numbers qualify it.
   const out = leftOut(tok, index, lead.from, lead.to);
-  const onConsent = /\bconsent (calendar|agenda)\b/i.test(rollCall.leadText) || announcedAsCalendar;
+  const onConsent = adopts !== null;
   const partialSpans = (rollCall.partialNotes ?? []).map((note) => note.evidence);
   const notedSpans = [...rollCall.exceptions.map((exception) => exception.evidence), ...partialSpans, ...out.spans];
   // The agenda's consent section, and what the numbers named in a motion on it do to it (consent.ts).
   const section = onConsent ? consent.section : [];
   let consentMotion: ConsentMotion | null = null;
   if (onConsent) {
+    // A second fence, which does not lean on the motion's words. The calendar is voted on after it
+    // has been read out: by the time of its vote the meeting has named its items, one after another.
+    // A roll call that comes before that (a motion about one item while the agenda is being modified)
+    // is not its vote, whatever its words seem to say.
+    const namedBefore = new Set<string>();
+    for (const heading of traces.headings) {
+      if (heading.at >= lead.from) break;
+      for (const lineId of heading.lineIds) if (section.includes(lineId)) namedBefore.add(lineId);
+    }
+    if (namedBefore.size * 2 < section.length) {
+      why.push(`The consent calendar has ${section.length} lines, and ${namedBefore.size} of them had been named in the meeting before this roll call: the calendar had not been read out yet, so this is not taken to be the vote on it.`);
+      return null;
+    }
+    state.calendarVotes.push(rollCall.index);
     // Every item number in a motion on the consent calendar qualifies it: a vote noted on an item, an
     // item left out, an item continued or taken off the calendar, an item adopted as amended. One that
     // is none of these puts that item in doubt, and only that item.
@@ -677,7 +703,6 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
   if (items.length === 0 && onConsent) {
     if (section.length > 0) {
       const read = window.filter((heading) => heading.lineIds.length > 0 && heading.lineIds.every((lineId) => section.includes(lineId)));
-      const at = rollCall.leadText.toLowerCase().search(/\bconsent (calendar|agenda)\b/);
       const said = spanOf(words, lead.from, lead.to);
       // The clerk reading the calendar out just before the vote says what is on it better than the
       // printed agenda does. A few of its items heard since the last roll call, while the public
@@ -689,7 +714,7 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
         const skipped = read.filter((heading) => heading.dispensed).flatMap((heading) => heading.lineIds);
         items = items.filter((existing) => !skipped.includes(existing.lineId));
         floorFrom = Math.max(floorStart, read[0].at);
-      } else if (at >= 0 || announcedAsCalendar) {
+      } else {
         add(section, "section", said);
         const taken = takenOutBefore(tok, index, section, 0, lead.from);
         items = items.filter((existing) => !taken.lineIds.includes(existing.lineId));

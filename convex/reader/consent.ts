@@ -40,6 +40,48 @@ export function announcesTheCalendar(text: string, number: string | null): boole
   return new RegExp(`\\bitem (number )?${number.replace(/\./g, "\\.")}(?![.\\d])[^.]*\\b(approved|adopted|passes|passed|carries|carried)\\b`, "i").test(text);
 }
 
+const THE_CALENDAR = "(?:the |our |this |today's |tonight's )?(?:(?:remainder|balance|rest) of the )?consent (?:calendar|agenda)";
+
+/**
+ * What in a roll call's own words makes it the vote that adopts the consent calendar, or null when
+ * nothing does. Naming the calendar is not enough: "For item 5.21 to be withdrawn from the consent
+ * calendar, moved by …" is a vote about one item, and so is a motion to remove, move, add, continue
+ * or reorder something on the calendar, to suspend the rules for it, or to hear the public on it.
+ * Three things say the calendar itself is adopted:
+ *
+ * "announced": the calendar is what the result is said of. "The consent calendar has been approved
+ * with 8 ayes", "Consent calendar passes as amended", or by its place on the agenda, "Item 6 was
+ * approved". Not "the motion to pull it from the consent calendar passes": there the calendar is
+ * where something is taken from.
+ *
+ * "moved": the motion's own verb is to approve, adopt, pass or accept, and what it approves is the
+ * calendar. "To approve the consent calendar, noting…", "approval of the consent agenda as amended".
+ *
+ * "put": the clerk puts the calendar to the vote in the formula that states a motion or calls the
+ * roll. "On the consent calendar, moved by …", "a motion by …, seconded by … on the consent
+ * calendar", "On roll for the consent calendar". This is the weakest of the three, and it does not
+ * count when the same words take something from the calendar or move it to the non-consent part.
+ */
+export function adoptsTheCalendar(leadText: string, announcementText: string, announcedResult: boolean, number: string | null): "announced" | "moved" | "put" | null {
+  const lead = leadText.toLowerCase().replace(/\s+/g, " ");
+  const announced = announcementText.toLowerCase().replace(/\s+/g, " ");
+  if (announcedResult) {
+    if (announcesTheCalendar(announcementText, number)) return "announced";
+    // The calendar as the subject of the result, not something a preposition hangs on.
+    const subject = new RegExp(`(?:^|[^a-z'])(?:(from|off|of|to|on|in|for|about|regarding|onto|into) )?(${THE_CALENDAR})(?: has| have| had| is| was| be| been| now| hereby)* (?:approved|adopted|passes|passed|passing|carries|carried)\\b`, "g");
+    for (const match of announced.matchAll(subject)) {
+      if (match[1] === undefined && !/\burgency\b/.test(announced)) return "announced";
+    }
+  }
+  if (new RegExp(`\\b(?:to (?:approve|adopt|pass|accept)|(?:approval|adoption|passage|acceptance) of) ${THE_CALENDAR}\\b`).test(lead)) return "moved";
+  const put =
+    new RegExp(`\\bon ${THE_CALENDAR},? (?:we have |there is |there was |was |is |i have |i had )?(?:a )?(?:motion|moved)\\b`).test(lead) ||
+    new RegExp(`\\b(?:seconded|second) by(?: [^ ]+){1,4}? on ${THE_CALENDAR}\\b`).test(lead) ||
+    new RegExp(`\\b(?:roll|roll call|vote|voting) (?:on|for) ${THE_CALENDAR}\\b`).test(lead);
+  const takesFromIt = new RegExp(`\\b(?:from|off|out of) ${THE_CALENDAR}\\b`).test(lead) || /\bto (?:the )?non-?consent\b/.test(lead);
+  return put && !takesFromIt ? "put" : null;
+}
+
 /** An item of the consent section named by its agenda number, as spoken. */
 type Named = { at: number; to: number; number: string; lineIds: string[] };
 
