@@ -433,7 +433,7 @@ as the clerk has them (Denver 12987, one member on the twenty bills of the block
 one member on one proclamation). The three other silent calls of this shape in the twenty-one are
 refused and read as before: two members who are called again later (Denver 13014, Oakland 9559; the
 clerk has the first absent and the second as an aye) and one in the last roll call of a meeting
-(Denver 13025). Member votes right go from 4,933 to 4,954 of 6,486, blanks from 192 to 171, and wrong
-votes are 15 before and after, the same in every meeting. No recording or transcript of a locked
-meeting has been read, and the locked set has not been run.
+(Denver 13025). On top of the note above, member votes right go from 6,084 to 6,105 of 6,486, blanks
+from 185 to 164, and wrong votes are 7 before and after, the same in every meeting. No recording or
+transcript of a locked meeting has been read, and the locked set has not been run.
 ||||||| 31bbf9b
