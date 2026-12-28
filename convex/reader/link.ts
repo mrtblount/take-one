@@ -187,6 +187,18 @@ const TAKES_OUT = new Set([
 /** How many words may stand between two numbers of a list where the reader of the motion starts again or says something aside. */
 const LIST_GAP = 12;
 
+/** What a number may be said as, in a list: "the proclamation, 0643". Each as the agenda would write it. */
+const KINDS_OF_ITEM = new Map([
+  ["proclamation", "proclamation"],
+  ["proclamations", "proclamation"],
+  ["resolution", "resolution"],
+  ["resolutions", "resolution"],
+  ["bill", "bill"],
+  ["bills", "bill"],
+  ["ordinance", "ordinance"],
+  ["ordinances", "ordinance"],
+]);
+
 /** Words that say no. A list is never read on past one of them: what follows may be what the motion leaves out. */
 const SAYS_NO = new Set(["not", "no", "nor", "neither", "but", "except", "excepting", "excluding", "without", "minus", "separately", "apart"]);
 
@@ -277,7 +289,8 @@ function findBlockList(
 } | null {
   // `piece`: one or two digits standing alone inside the list. A speech model sometimes writes a file
   // number as two of them ("14, 14," for 1414), and sometimes leaves a stray one behind ("1380, 13, and 1370").
-  type Token = { at: number; digits: string; piece: boolean };
+  // `saidAs`: the kind of document said straight before the number ("the proclamation, 0643"), if any.
+  type Token = { at: number; digits: string; piece: boolean; saidAs?: string };
   type Run = { numbers: Token[]; prefix: string | null };
   // The motion says where its list begins: "...do pass in a block for the following items: Series 26, 1403, ...".
   // When it does, the list is what follows those words, and nothing before them.
@@ -359,6 +372,15 @@ function findBlockList(
     const bySuffix = index.suffix.get(digits);
     return bySuffix && bySuffix.length === 1 ? bySuffix : undefined;
   };
+  // The kind of document said just before the number at `i`, in its own words: "And the proclamation, 0643."
+  const kindBefore = (i: number): string | undefined => {
+    for (let k = i - 1; k >= Math.max(0, i - 2); k--) {
+      if (tok.end[k]) return undefined;
+      const kind = KINDS_OF_ITEM.get(tok.plain[k]);
+      if (kind) return kind;
+    }
+    return undefined;
+  };
   // The items the meeting names by number outside this motion.
   const elsewhere: Set<string> | null = refs === null || cue < 0 ? null : new Set(refs.filter((ref) => ref.at < cue - 2 || ref.at >= to).flatMap((ref) => ref.lineIds));
   const close = () => {
@@ -379,7 +401,7 @@ function findBlockList(
           if (/^\d{1,2}$/.test(one) && tok.plain[i - 2] === "series") prefix = one;
           else if (tok.plain[i - 1] === "series" && /^\d{1,2}$/.test(two)) prefix = two;
         }
-        run.push({ at: i, digits: number.replace(/\D/g, ""), piece: false });
+        run.push({ at: i, digits: number.replace(/\D/g, ""), piece: false, saidAs: kindBefore(i) });
         continue;
       }
       // A piece of a number, once the list has begun. It does not end the list.
@@ -441,7 +463,7 @@ function findBlockList(
     return lines;
   };
   const placeOf = (lineId: string) => index.lines.findIndex((candidate) => candidate.id === lineId);
-  const items: { lineId: string; at: number }[] = [];
+  const items: { lineId: string; at: number; saidAs?: string }[] = [];
   const unknown: string[] = [];
   let wholeNumbers = 0;
   let saidAgain = 0;
@@ -499,7 +521,7 @@ function findBlockList(
       // In a list the motion announces, a number said again is kept in both places until the agenda's
       // order has chosen between them (below): the list may have started over after it was misheard.
       if (items.some((item) => item.lineId === lines[0])) saidAgain++;
-      for (const lineId of lines) if (cue >= 0 || !items.some((item) => item.lineId === lineId)) items.push({ lineId, at: number.at });
+      for (const lineId of lines) if (cue >= 0 || !items.some((item) => item.lineId === lineId)) items.push({ lineId, at: number.at, saidAs: number.saidAs });
       lastPlace = placeOf(lines[0]);
     }
   };
@@ -508,7 +530,17 @@ function findBlockList(
   // only goes up, so a number said twice is listed once, where it falls in that order.
   const outOfOrder: string[] = [];
   if (cue >= 0) {
-    const kept = inAgendaOrder(items.map((item) => placeOf(item.lineId)));
+    // A number said with what it is, where the agenda agrees ("And the proclamation, 0643", and
+    // 26-0643 is a proclamation), was not misheard: it is from another part of the agenda, read out
+    // of its turn. It is listed, and the agenda's order is asked of the rest.
+    const namedRight = (item: { lineId: string; saidAs?: string }) => {
+      const agendaLine = index.byId.get(item.lineId);
+      return item.saidAs !== undefined && agendaLine !== undefined && new RegExp(`\\b${item.saidAs}\\b`, "i").test(`${agendaLine.matterType ?? ""} ${agendaLine.title}`);
+    };
+    const ordered = items.map((item, i) => (namedRight(item) ? -1 : i)).filter((i) => i >= 0);
+    const keptOfOrdered = inAgendaOrder(ordered.map((i) => placeOf(items[i].lineId)));
+    const kept = new Set<number>(items.map((item, i) => (namedRight(item) ? i : -1)).filter((i) => i >= 0));
+    ordered.forEach((i, position) => keptOfOrdered.has(position) && kept.add(i));
     const listed = new Set(items.filter((_, i) => kept.has(i)).map((item) => item.lineId));
     for (let i = items.length - 1; i >= 0; i--) {
       if (kept.has(i)) continue;
@@ -581,6 +613,13 @@ function findBlockList(
  * not 0395"); the list holds fewer than three of a part's items, or less than three quarters of what
  * the part has left once the items named elsewhere are set aside. An item named by number anywhere
  * else in the meeting, whatever is said of it there, is never one of these.
+ *
+ * A part of which the list read nothing at all is noted too, when the motion names it in its own
+ * words: "I move that resolutions be adopted and bills on final consideration be placed upon final
+ * consideration and do pass in a block for the following items", then the resolutions, "0674, 0675,
+ * Oh my gosh, that's it", and none of the bills (Denver 12718). The words of the part's heading have
+ * to stand in the sentence that announces the list, and nothing else in the meeting may name any
+ * item of the part.
  */
 function unnamedInThePart(tok: Tokens, index: AgendaIndex, refs: Ref[], listed: string[], listFrom: number, listTo: number, motionTo: number): string[] {
   for (let i = listTo; i < motionTo; i++) if (SAYS_NO.has(tok.plain[i])) return [];
@@ -591,17 +630,35 @@ function unnamedInThePart(tok: Tokens, index: AgendaIndex, refs: Ref[], listed: 
   const named = new Set<string>();
   for (const ref of refs) if (ref.at < listFrom || ref.at >= motionTo) for (const lineId of ref.lineIds) named.add(lineId);
   const inList = new Set(listed);
+  // The motion's own words, up to where it announces its list: "I move that resolutions be adopted and
+  // bills on final consideration be placed upon final consideration and do pass in a block for the
+  // following items."
+  let cue = -1;
+  for (let i = Math.max(0, listFrom - 40); i + 1 <= listFrom; i++) if (tok.plain[i] === "following" && (tok.plain[i + 1] === "items" || tok.plain[i + 1] === "item")) cue = i;
+  const motionWords = new Set(cue < 0 ? [] : tok.plain.slice(tok.sentStart[cue], cue));
+  const small = new Set(["for", "of", "the", "and", "on", "to", "a", "an"]);
+  const motionNames = (heading: AgendaLine | null) => {
+    if (heading === null) return false;
+    const headingWords = heading.title.toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length > 0 && !small.has(word));
+    return headingWords.length >= 2 && headingWords.every((word) => motionWords.has(word));
+  };
   const rest: string[] = [];
   let part: AgendaLine[] = [];
+  let heading: AgendaLine | null = null;
   const closePart = () => {
     const held = part.filter((candidate) => inList.has(candidate.id));
     const left = part.filter((candidate) => !inList.has(candidate.id) && !named.has(candidate.id));
     if (held.length >= 3 && left.length > 0 && held.length >= 3 * left.length) for (const candidate of left) rest.push(candidate.id);
+    // A part the motion names in its own words, of which the list read nothing ("0674, 0675, Oh my
+    // gosh, that's it", and the bills on final consideration were not read; Denver 12718).
+    else if (held.length === 0 && left.length > 0 && left.length === part.length && motionNames(heading)) for (const candidate of left) rest.push(candidate.id);
     part = [];
   };
   for (const candidate of index.lines) {
-    if (opensPart(candidate)) closePart();
-    else if (candidate.fileNumber) part.push(candidate);
+    if (opensPart(candidate)) {
+      closePart();
+      heading = candidate;
+    } else if (candidate.fileNumber) part.push(candidate);
   }
   closePart();
   return rest;
@@ -1495,6 +1552,40 @@ export function linkRollCall(tok: Tokens, index: AgendaIndex, traces: AgendaTrac
     } else {
       items = previous.items.map((existing) => ({ ...existing }));
       notes.push("No item is named here; it is taken to be on the same item as the roll call before it.");
+    }
+  }
+
+  // 6. A nomination or an election, which has a line on the agenda and no number anybody says: "I
+  //    nominate Councilmember Gonzalez Gutierrez to serve as acting president pro tem. ... It has been
+  //    moved and seconded. Roll call." for the line "Nomination of Acting President Pro-Tem". Only when
+  //    nothing else ties the roll call, no item has been named by number since the roll call before
+  //    it, its own words do not say what it is on, and exactly one such line's office is said in a
+  //    sentence that nominates or elects.
+  if (items.length === 0 && !onConsent && !saysWhatItIsOn(tok, lead.from, lead.to) && !refsBetween(floorStart, lead.to).some(namedByNumber)) {
+    const offices = index.lines
+      .filter((candidate) => candidate.fileNumber && /^(nomination|election) of /i.test(candidate.title))
+      .map((candidate) => ({ id: candidate.id, office: candidate.title.replace(/^(nomination|election) of /i, "").toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length > 0) }))
+      .filter((candidate) => candidate.office.length > 0);
+    const said: { id: string; words: number; at: number; to: number }[] = [];
+    for (let start = floorStart; start < lead.to && offices.length > 0; start = Math.max(start + 1, sentenceEnd(tok, start))) {
+      const end = Math.min(sentenceEnd(tok, start), lead.to);
+      const plain: string[] = [];
+      for (let i = start; i < end; i++) plain.push(...tok.plain[i].split(/[^a-z0-9]+/).filter((word) => word.length > 0));
+      const nominates = plain.findIndex((word) => /^(nominate|nominates|nominated|nominating|nomination|nominations|elect|elects|elected|election)$/.test(word));
+      if (nominates < 0) continue;
+      for (const candidate of offices) {
+        for (let k = nominates + 1; k + candidate.office.length <= plain.length; k++) {
+          if (candidate.office.every((word, offset) => plain[k + offset] === word)) said.push({ id: candidate.id, words: candidate.office.length, at: start, to: end });
+        }
+      }
+    }
+    // "Council President Pro-Tem" also says "Council President": the longer office is the one meant.
+    const longest = Math.max(0, ...said.map((one) => one.words));
+    const named = [...new Set(said.filter((one) => one.words === longest).map((one) => one.id))];
+    if (named.length === 1) {
+      const where = said.find((one) => one.id === named[0]);
+      add(named, "title", spanOf(words, where ? where.at : lead.from, where ? where.to : lead.to));
+      notes.push("No number is said for this roll call. It is taken to be on the nomination or election on the agenda whose office was named on the floor before it.");
     }
   }
 
