@@ -51,7 +51,7 @@ export const lookForMeetings = internalAction({
             date: event.EventDate.slice(0, 10),
             title: event.EventBodyName.replace(/^\*\s*/, ""),
             sourceUrl: event.EventInSiteURL ?? `https://${city.client}.legistar.com/Calendar.aspx`,
-            // A link for a person to open. The app does not fetch from the video host, whose robots.txt asks robots to stay out.
+            // A link for a person to open. The app itself fetches nothing from the video host; scripts/fetch-recording.mjs does.
             playerUrl: event.EventMedia ? `https://${city.client}.granicus.com/player/clip/${event.EventMedia}` : "",
           }));
         found += await ctx.runMutation(internal.legistar.note, { city: city.slug, meetings });

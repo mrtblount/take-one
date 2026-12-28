@@ -79,10 +79,12 @@ and whose vote (one member). A state legislature would use the same line.
 The recording is public and so, in some cities, is the clerk's record of every vote. Take One reads
 the recording; the clerk's record is the answer key.
 
-0. **Someone brings the recording.** The video host these cities use asks robots to stay out
-   (`robots.txt` disallows every automated client but a few search engines), so Take One does not
-   fetch recordings from it. A person downloads the file from the city's public player and hands it
-   over. Take One fetches by itself only where the host's `robots.txt` allows it.
+0. **Fetch the recording.** A script takes the meeting's sound from the city's public player
+   (`scripts/fetch-recording.mjs`). The video host these cities use asks robots to stay out
+   (`robots.txt` disallows every automated client but a few search engines) and its media server
+   turns away anything that does not say it is a browser. Since 2026-12-27, by the owner's decision,
+   Take One fetches these public recordings all the same: saying it is a browser, one file at a
+   time, one copy of each. Before that a person downloaded each file.
 1. **Listen.** The official recording's audio is transcribed with the millisecond each word starts
    and ends (AssemblyAI). With AssemblyAI's own API the transcript also carries speaker labels and
    is primed with the members' names.
@@ -263,8 +265,11 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
    cities' video host (Granicus). Its `robots.txt` asks automated clients to stay out, which Claude
    read only afterwards. Claude stopped, removed the script, and changed the design so a person
    brings each recording. Tony decided on 2026-12-25 that the four recordings are used for the
-   public poles as they are. Still open: who downloads the twelve recordings the locked evaluation
-   needs.
+   public poles as they are. On 2026-12-27 he decided the rest: asked how the twelve recordings of
+   the locked evaluation should be brought, knowing that fetching them goes against the host's
+   `robots.txt` and means saying the program is a browser, he answered "just grab them... it's on me".
+   The script came back as `scripts/fetch-recording.mjs`, and every public sentence that said Take
+   One does not fetch recordings was changed to say that it does.
 10. **Three speech models on every roll call.** Found on the Denver meeting of 2026-12-14: the first
     model wrote "Torres? Aye." on two amendments the clerk announced as failing with seven nays;
     two other models hear "Nay." The second listen costs a few cents a meeting through the Convex AI

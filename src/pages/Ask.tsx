@@ -118,9 +118,9 @@ export function Waiting({ meetings }: { meetings: WaitingMeeting[] }) {
         Waiting for a recording
       </WoodType>
       <p>
-        The video host these cities use asks robots to stay out, so Take One
-        does not fetch recordings by itself. A person downloads each one from
-        the city&rsquo;s own player and brings it.
+        Take One fetches a recording from the city&rsquo;s own player, but
+        nothing starts that by itself yet: someone has to ask for each meeting.
+        These are waiting.
       </p>
       <ul className="ruled">
         {meetings.map(({ city, date, title, playerUrl }) => (

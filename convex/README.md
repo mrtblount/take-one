@@ -74,9 +74,11 @@ under 6. Each meeting's own times are at the foot of its page.
 
 ## Recordings
 
-The app does not fetch recordings. The video host these cities use publishes a `robots.txt` that
-asks automated clients to stay out, so a person downloads each recording from the city's public
-player and brings it in. `legistar.ts` reads only the clerk's public records API.
+The deployed app does not fetch recordings: a script on a laptop does (`scripts/fetch-recording.mjs`),
+and hands the sound to `scripts/bring-recording.mjs` and `scripts/ingest-audio.mjs`. The video host
+these cities use publishes a `robots.txt` that asks automated clients to stay out; by the owner's
+decision of 2026-12-27 the script fetches these public recordings all the same. `legistar.ts` reads
+only the clerk's public records API.
 
 ## Making a pole
 
