@@ -1,4 +1,4 @@
-// Score what the reader makes of the eight development meetings, read from files on this machine.
+// Score what the reader makes of the twelve development meetings, read from files on this machine.
 //
 //   npx tsx eval/local.ts [--details] [meetingKey ...]
 //
@@ -13,7 +13,8 @@
 // change to it: the same files go in both times, so any difference in the table is the change.
 //
 // Only development meetings are read. The locked meetings (eval/README.md) are not listed here, and
-// their records are in a folder this script never opens.
+// their records are in a folder this script never opens. Nor are the nine meetings kept aside (the
+// `held` set in eval/run.ts): they are scored and never studied, so they are not for comparing changes.
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,8 +24,11 @@ import { addScores, formatScore, scoreMeeting, type City, type MeetingScore, typ
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** The four the reader was shaped on, then the four it first met in the rehearsal of 2026-12-27. */
-const DEVELOPMENT = ["denver-13100", "denver-13112", "pittsburgh-12187", "oakland-9622", "pittsburgh-12200", "pittsburgh-12150", "oakland-9632", "oakland-9636"];
+/** The four the reader was shaped on, then the eight it first met in the rehearsal of 2026-12-27. */
+const DEVELOPMENT = [
+  "denver-13100", "denver-13112", "pittsburgh-12187", "oakland-9622",
+  "pittsburgh-12200", "pittsburgh-12150", "pittsburgh-12138", "oakland-9632", "oakland-9636", "oakland-9634", "denver-13041", "denver-13025",
+];
 
 function json<T>(...parts: string[]): T {
   return JSON.parse(readFileSync(resolve(root, ...parts), "utf8")) as T;
