@@ -1,26 +1,10 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation } from "react-router";
 import { useNewestDay } from "../congress/data";
-import { persisted } from "../lib/persisted";
 import { useAddress } from "../signs/useAddress";
-import { HELD_AT_MOST, letGo, whenDrawing, whenMet } from "./held";
+import { HELD_AT_MOST, letGo, startsEarly, whenDrawing } from "./held";
 import { polesOn, standsAt } from "./street";
 import { wayTo, type Spot } from "./way";
-
-/**
- * Whether this browser starts the clock of a move as the move is made, and not with the frame that first
- * shows it (see held.ts). Such a browser's moves are held at their first frame (src/styles/going.css)
- * until it is drawing again. In about half of Safari's moves the paper was well on its way, or all but
- * there, before anything was seen. Chrome starts the clock as the frame is shown, and is left alone.
- *
- * Which kind a browser is shows in the first move it makes: its animations are met already started, where
- * Chrome's are met not started yet. That is kept in the browser, so the first move of a later visit is held too.
- */
-const startsEarly = persisted<boolean>(
-  "take-one/moves-start-early",
-  false,
-  (value): value is boolean => typeof value === "boolean",
-);
 
 /** The animations of the pictures the browser is holding up, while a move is being shown. */
 const moving = () =>
@@ -72,22 +56,21 @@ export function Going() {
       `${window.scrollY - was.current}px`,
     );
   }, [key]);
-  // A move is seen from its beginning (see `startsEarly`). The stylesheet holds it, and it is let go by
-  // playing each animation. The word that held it is taken off the page later, when nothing is moving:
-  // taking it off at once made a long frame of its own in Safari.
+  // In a browser that starts its clock early (held.ts), a move is held at its first frame so that it is
+  // seen from its beginning. The stylesheet holds it, and it is let go by playing each animation. The word
+  // that held it is taken off the page later, when nothing is moving: taking it off at once made a long
+  // frame of its own in Safari.
   useLayoutEffect(() => {
+    if (!startsEarly()) return;
     const root = document.documentElement;
-    const isHeld = startsEarly.get();
-    if (isHeld) root.dataset.held = "";
-    const isMoving = () => moving().length > 0;
-    const stop = isHeld
-      ? whenDrawing(() => letGo(moving()), isMoving)
-      : whenMet(isMoving, () => {
-          if (moving().some(({ startTime }) => startTime !== null))
-            startsEarly.set(true);
-        });
+    root.dataset.held = "";
+    const stop = whenDrawing(
+      () => letGo(moving()),
+      () => moving().length > 0,
+    );
     // Whatever becomes of the frames, a move is never left held.
     const atMost = setTimeout(() => {
+      stop();
       letGo(moving());
       delete root.dataset.held;
     }, HELD_AT_MOST * 2);

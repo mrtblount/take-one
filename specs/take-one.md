@@ -403,6 +403,9 @@ On 2026-12-25 Tony settled items 6, 9, 14 and 16, and said merges and deploys no
     - **A move is shown from its beginning.** Safari starts the clock of a move as the move is made,
       before it has drawn the first frame of the new page, and a pole takes a while to draw: in about
       half of the moves measured there, the move was well along or all but over before anything was
-      seen. Such a browser's moves are held at their first frame until it is drawing again, for 0.6
-      of a second at most (`src/street/Going.tsx`). The page learns which kind a browser is from the
-      first move it makes there, and keeps that in the browser. Chrome is left alone.
+      seen. In Safari, and in every browser on an iPhone or an iPad, which are Safari underneath, a
+      move is held at its first frame until the browser is drawing again, for 0.6 of a second at most
+      (`src/street/held.ts`). Those browsers are told by the vendor they give, `Apple Computer, Inc.`.
+      Chrome starts the clock with the frame, and is left alone. Paper that comes after the move is
+      over, because the meeting took longer than the 600 ms, is held at its start in the same way, in
+      every browser.

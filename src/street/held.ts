@@ -5,32 +5,27 @@
 import { useLayoutEffect, type RefObject } from "react";
 
 /**
+ * Whether this browser starts the clock early: Safari, and every browser on an iPhone or an iPad, which
+ * are Safari underneath. They are the browsers that give Apple as their vendor. The HTML standard fixes
+ * that word for them, and gives it to no other.
+ *
+ * Learning it from how a browser's first move went was tried first. In 7 runs of 30 that move was met
+ * before its clock had started, which told nothing, and then the move after it went unheld as well.
+ */
+export const startsEarly = () => navigator.vendor === "Apple Computer, Inc.";
+
+/**
  * Two frames no further apart than this, in milliseconds, and the browser is drawing at its own pace again.
  * It is more than a frame at 30 a second, which is all a phone saving its battery draws.
  */
 const FLOWING = 50;
 /** The longest anything is held at its first frame, in milliseconds. */
 export const HELD_AT_MOST = 600;
-/** How many frames a thing is looked for before it is taken that it is not coming. */
-const LOOKS = 6;
 
 /**
- * Calls `then` in the first frame in which `isThere` says that what is looked for is on the page. After a
- * few frames without it, the looking is given up. Returns a way to stop looking.
- */
-export function whenMet(isThere: () => boolean, then: () => void) {
-  let looks = 0;
-  let next = requestAnimationFrame(function look() {
-    if (isThere()) then();
-    else if (++looks < LOOKS) next = requestAnimationFrame(look);
-  });
-  return () => cancelAnimationFrame(next);
-}
-
-/**
- * Calls `then` once the browser is drawing frames one after the other again, or after `HELD_AT_MOST`. While
- * `isThere` says that what is waited for is not on the page, nothing is called, and after a few frames of
- * that the wait is given up. Returns a way to stop waiting.
+ * Calls `then` once the browser is drawing frames one after the other again, or after `HELD_AT_MOST`, and
+ * not before `isThere` says that what is waited for is on the page. It goes on looking until it has called
+ * or is stopped. Returns the way to stop it.
  */
 export function whenDrawing(
   then: () => void,
@@ -38,14 +33,11 @@ export function whenDrawing(
 ) {
   const began = performance.now();
   let before = began;
-  let looks = 0;
   let next = requestAnimationFrame(function look() {
     const now = performance.now();
     const isFlowing = now - before <= FLOWING;
     before = now;
-    if (!isThere()) {
-      if (++looks < LOOKS) next = requestAnimationFrame(look);
-    } else if (isFlowing || now - began > HELD_AT_MOST) then();
+    if (isThere() && (isFlowing || now - began > HELD_AT_MOST)) then();
     else next = requestAnimationFrame(look);
   });
   return () => cancelAnimationFrame(next);
@@ -68,7 +60,10 @@ export function useHeldStart(of: RefObject<HTMLElement | null>, when: boolean) {
     coming.forEach((animation) => animation.pause());
     const stop = whenDrawing(() => letGo(coming));
     // Whatever becomes of the frames, nothing is left held.
-    const atMost = setTimeout(() => letGo(coming), HELD_AT_MOST * 2);
+    const atMost = setTimeout(() => {
+      stop();
+      letGo(coming);
+    }, HELD_AT_MOST * 2);
     return () => {
       stop();
       clearTimeout(atMost);
