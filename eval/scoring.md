@@ -19,6 +19,9 @@ member. A vote can be blank.
 
 ## Cleaning the clerk's record
 
+- The roster is the members seated on the day of the meeting, as the clerk's record dates it
+  (`rosterOn` in `convex/reader/roster.ts`, from the days in `data/cities.json`). A record with no
+  date is scored against today's members.
 - A member is matched to the roster by name. Stray spaces are ignored (the clerk writes "Ken Houston "
   and "Kevin  Jenkins"), and so are accents and capitals. If the full name does not match, the
   surname is used when exactly one seated member has it.

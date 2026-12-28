@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { readMeeting, toExport } from "../../convex/reader/index";
+import { NAMED_IN_NO_ROLL_CALL } from "../../convex/reader/rollcalls";
 import { decisionsOf, excerpt, filesOf, votersOf } from "./helpers";
 
 function read(name: string) {
@@ -61,15 +62,14 @@ describe("linking a roll call to the agenda", () => {
     expect(filesOf(proclamation)).toEqual(["26-1941"]);
     expect(suspend).toMatchObject({ kind: "together", motion: "procedural", result: "passed" });
     expect(filesOf(suspend)).toEqual(["26-1942", "26-1943"]);
-    // Hinds is called in neither roll call of this excerpt, and nothing in it says he is away. The
-    // reader used to print him absent in the second because his name was missing from the first; a
-    // name that is not heard is not a member who is gone. In the whole meeting he is called at the
-    // opening roll call and does not answer, and there the reader still has him absent
-    // (tests/reader/meetings.test.ts).
-    expect(votersOf(suspend, "absent")).toEqual([]);
+    // Hinds is named in neither roll call of this excerpt. He is on the roster of the meeting's day,
+    // so he is a member the clerk passed over twice, and each count she announced is complete without
+    // him: absent in both, by the rule for a member named in no roll call. (Before rosters went by
+    // the day, a member on the list might not have been seated yet, and nothing was stated. In the
+    // whole meeting Hinds is called at the opening roll call and does not answer.)
+    expect(votersOf(suspend, "absent")).toEqual(["hinds"]);
     for (const decision of [proclamation, suspend]) {
-      expect(decision.votes.find((vote) => vote.memberId === "hinds")).toMatchObject({ vote: null, settledBy: null });
-      expect(decision.votes.find((vote) => vote.memberId === "hinds")?.blankReason).toContain("was not heard in any roll call of this meeting");
+      expect(decision.votes.find((vote) => vote.memberId === "hinds")).toMatchObject({ vote: "absent", settledBy: "not-called", settledWhy: NAMED_IN_NO_ROLL_CALL });
     }
   });
 

@@ -16,9 +16,11 @@
 //
 // Needs ffmpeg and ffprobe on the PATH and a Convex dev deployment (`npx convex dev --once` has run).
 import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
+import { rosterOn } from "../convex/reader/roster.ts";
 import { convexRun } from "./convex-run.mjs";
 
 const run = promisify(execFile);
@@ -47,12 +49,16 @@ if (rest.includes("--whole")) {
   const response = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": "audio/mpeg" }, body: await readFile(whole) });
   if (!response.ok) throw new Error(`upload failed: ${response.status}`);
   const { storageId } = await response.json();
-  // The members' names, so the speech model spells them the way the roster does.
+  // The names of the members seated on the meeting's day, so the speech model spells them the way the
+  // roster does. The day is the one on the meeting's public agenda; with no agenda on disk, today's members.
   const cities = JSON.parse(await readFile("data/cities.json", "utf8"));
   const city = cities.find((candidate) => meetingKey.startsWith(`${candidate.slug}-`));
-  const names = (city?.members ?? []).flatMap((member) => [member.lastName, member.name]);
+  const agendaFile = `data/agenda/${meetingKey}.json`;
+  const day = existsSync(agendaFile) ? JSON.parse(await readFile(agendaFile, "utf8")).date : undefined;
+  const seated = city ? rosterOn(city, day) : [];
+  const names = seated.flatMap((member) => [member.lastName, member.name]);
   // --name-speakers: also ask AssemblyAI how many voices to expect and which label is which member.
-  const speakers = rest.includes("--name-speakers") ? (city?.members ?? []).map((member) => member.name) : undefined;
+  const speakers = rest.includes("--name-speakers") ? seated.map((member) => member.name) : undefined;
   const jobId = await convexRun("assemblyai:transcribeRecording", { meetingKey, storageId, names, ...(speakers ? { speakers } : {}) });
   console.log(`${meetingKey}: ${(duration / 3600).toFixed(2)} hours sent to AssemblyAI as job ${jobId}. It calls the app back when it has finished; then start the run with: npx convex run billposter:begin '{"key":"${meetingKey}"}'`);
   process.exit(0);

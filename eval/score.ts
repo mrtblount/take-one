@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { matchClerkRows, normaliseClerkRecord, sameVote, type ClerkItem, type ClerkRow, type ClerkVote } from "../convex/reader/match";
+import { rosterOn } from "../convex/reader/roster";
 import type { Answer, DecisionsExport, Member } from "../convex/reader/types";
 
 export type City = { slug: string; name: string; legistar?: string; members: Member[] };
@@ -116,7 +117,10 @@ function cityFor(meetingKey: string, official: OfficialSnapshot, cities: City[])
 /** Score one meeting. Pure counting: the same inputs always give the same numbers. */
 export function scoreMeeting(exported: DecisionsExport, official: OfficialSnapshot, cities: City[]): MeetingScore {
   const city = cityFor(exported.meetingKey, official, cities);
-  const allRows = normaliseClerkRecord(official.items, official.votesByEventItemId, city.members);
+  // The members seated on the day of the meeting, as the clerk's record dates it. A record with no
+  // date is scored against today's members, as every record was before members carried their days.
+  const roster = rosterOn(city, official.event?.EventDate);
+  const allRows = normaliseClerkRecord(official.items, official.votesByEventItemId, roster);
   const rows = allRows.filter((row) => row.fileNumber !== null);
   const noFileRows = allRows.filter((row) => row.fileNumber === null);
   const match = matchClerkRows(rows, exported.decisions);

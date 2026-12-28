@@ -7,7 +7,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { findTurns, readMeeting, toExport } from "../../convex/reader/index";
+import { findTurns, readMeeting, rosterOn, toExport } from "../../convex/reader/index";
+import { NAMED_IN_NO_ROLL_CALL } from "../../convex/reader/rollcalls";
 import type { AgendaLine, Member, Reading, Word } from "../../convex/reader/index";
 import { addScores, scoreMeeting, type City, type MeetingScore, type OfficialSnapshot } from "../../eval/score";
 import { repoRoot } from "./helpers";
@@ -21,12 +22,14 @@ function load(key: string): { reading: Reading; score: MeetingScore; roster: Mem
   const [wordsPath, agendaPath, officialPath] = pathsFor(key);
   const cities = JSON.parse(readFileSync(citiesPath, "utf8")) as City[];
   const { words } = JSON.parse(readFileSync(wordsPath, "utf8")) as { words: Word[] };
-  const { lines } = JSON.parse(readFileSync(agendaPath, "utf8")) as { lines: AgendaLine[] };
+  const { lines, date } = JSON.parse(readFileSync(agendaPath, "utf8")) as { lines: AgendaLine[]; date?: string };
   const official = JSON.parse(readFileSync(officialPath, "utf8")) as OfficialSnapshot;
   const city = cities.find((candidate) => key.startsWith(`${candidate.slug}-`));
   if (!city) throw new Error(`no city for ${key}`);
-  const reading = readMeeting(words, city.members, lines);
-  return { reading, score: scoreMeeting(toExport(key, reading), official, cities), roster: city.members };
+  // The members seated on the meeting's own day, as the pipeline hands them to the reader.
+  const roster = rosterOn(city, date);
+  const reading = readMeeting(words, roster, lines);
+  return { reading, score: scoreMeeting(toExport(key, reading), official, cities), roster };
 }
 
 function counts(score: MeetingScore) {
@@ -103,8 +106,9 @@ describe.skipIf(!haveAllRehearsal)("the other meetings first read in the rehears
     expect(filesAt(reading, "2:19:07")).toHaveLength(45);
     // "roll call on the motion to adopt the mayor's proposed 2027 budget"
     expect(filesAt(reading, "0:32:14")).toEqual(["26-1547"]);
-    // Mejía is on the roster and in no roll call of this meeting: nothing is stated for her.
-    expect(reading.decisions.every((decision) => decision.votes.find((vote) => vote.memberId === "mejia")?.vote === null)).toBe(true);
+    // Mejía was seated on 30 November 2026, three weeks after this meeting: she is not on its roster,
+    // and no decision has a vote for her, blank or otherwise.
+    expect(reading.decisions.every((decision) => decision.votes.length === 12 && !decision.votes.some((vote) => vote.memberId === "mejia"))).toBe(true);
   });
 
   it("denver-13025: every amendment's roll call is tied to its own amendment", () => {
@@ -228,7 +232,7 @@ describe.skipIf(!haveDenverLocked)("Denver's meetings of the locked test, opened
 
   it("denver-13049: a number broken off in the middle of the list, and a member the clerk stops calling", () => {
     const { reading, score } = load("denver-13049");
-    expect(counts(score)).toEqual({ rows: 45, found: 44, resultCorrect: 44, resultWrong: 0, resultNone: 0, votes: 540, correct: 476, wrong: 0, blank: 52, votesNotFound: 12 });
+    expect(counts(score)).toEqual({ rows: 45, found: 44, resultCorrect: 44, resultWrong: 0, resultNone: 0, votes: 540, correct: 518, wrong: 0, blank: 10, votesNotFound: 12 });
     // "... 26-1621, 26-6— 26-1584, 26-1619 ...": the list goes on past the number broken off.
     expect(blockOf(reading)).toHaveLength(35);
     expect(blockOf(reading)).toContain("26-1582");
@@ -237,8 +241,15 @@ describe.skipIf(!haveDenverLocked)("Denver's meetings of the locked test, opened
     // Gilmore is not called in the last six roll calls, each with ten ayes announced and ten heard.
     const last = reading.decisions[reading.decisions.length - 1];
     expect(last.votes.find((vote) => vote.memberId === "gilmore")).toMatchObject({ vote: "absent", settledBy: "not-called" });
-    // Romero-Campbell is named in no roll call of the meeting: nothing is stated for her.
-    expect(last.votes.find((vote) => vote.memberId === "romero-campbell")).toMatchObject({ vote: null });
+    // Romero-Campbell, the president, is seated that day and named in no roll call of the meeting. She
+    // is absent wherever every vote the clerk announced is another member's: 42 of her 44 rows. In the
+    // two where a vote is still nobody's (0:43:49 and 0:56:28) nothing is stated for her.
+    expect(last.votes.find((vote) => vote.memberId === "romero-campbell")).toMatchObject({ vote: "absent", settledBy: "not-called", settledWhy: NAMED_IN_NO_ROLL_CALL });
+    const hers = reading.decisions.flatMap((decision) => decision.items.map(() => decision.votes.find((vote) => vote.memberId === "romero-campbell")?.vote ?? null));
+    expect(hers.filter((vote) => vote === "absent")).toHaveLength(42);
+    expect(hers.filter((vote) => vote === null)).toHaveLength(2);
+    // Mejía was not seated until two weeks later: she has no tab in this meeting.
+    expect(reading.decisions.every((decision) => !decision.votes.some((vote) => vote.memberId === "mejia"))).toBe(true);
   });
 
   it("denver-13060: a list started over after its first number", () => {
@@ -542,8 +553,9 @@ describe.skipIf(!haveData)("whole development meetings against the clerks' recor
     const [wordsPath, agendaPath] = pathsFor("oakland-9622");
     const cities = JSON.parse(readFileSync(citiesPath, "utf8")) as City[];
     const { words } = JSON.parse(readFileSync(wordsPath, "utf8")) as { words: Word[] };
-    const { lines } = JSON.parse(readFileSync(agendaPath, "utf8")) as { lines: AgendaLine[] };
-    const roster = cities.find((candidate) => candidate.slug === "oakland")?.members ?? [];
+    const { lines, date } = JSON.parse(readFileSync(agendaPath, "utf8")) as { lines: AgendaLine[]; date?: string };
+    const oakland = cities.find((candidate) => candidate.slug === "oakland");
+    const roster = oakland ? rosterOn(oakland, date) : [];
     // A fresh copy of the words, so nothing is reused from the tests above.
     const copy = words.map((word) => ({ ...word }));
     const started = Date.now();
