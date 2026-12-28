@@ -74,6 +74,21 @@ function itemNumber(raw: string): string | null {
   return null;
 }
 
+/** Words that take the meeting to its next business. A sentence with one of them is not the name of the item just voted on. */
+const MOVING_ON = new Set(["next", "moving", "move", "now", "item", "items", "screens", "okay", "thank", "thanks", "turning", "going"]);
+
+/**
+ * Whether a sentence between the counts and the result only says which item the result is about:
+ * the item's number and nothing else, or up to sixteen words with no number and no word that moves
+ * the meeting on.
+ */
+function namesTheItem(tok: Tokens, from: number, to: number, hasNumber: boolean): boolean {
+  if (to - from === 1) return itemNumber(tok.words[from].w) !== null;
+  if (hasNumber || to - from > 16) return false;
+  for (let i = from; i < to; i++) if (MOVING_ON.has(tok.plain[i])) return false;
+  return true;
+}
+
 export type ReadAnnouncement = {
   announcement: Announcement;
   /** Members the clerk names after a count: "7 ayes, 1 no. Gallo." */
@@ -154,6 +169,18 @@ export function readAnnouncement(tok: Tokens, names: NameIndex, from: number, li
           skipped++;
           s = e;
           continue;
+        }
+        // So may the item the result is about, when the very next sentence states that result: its
+        // number alone ("10 ayes. 26-16-73. Councilmember ... has passed."), or its name where the
+        // speech model ended the sentence early ("Seven ayes. ... amendment number one to the mayor's
+        // proposed. 2027 budget has passed."). Not a sentence that moves the meeting on.
+        if (skipped === 0 && e < windowEnd && namesTheItem(tok, s, e, hasNumber)) {
+          const next = resultIn(tok, e, Math.min(sentenceEnd(tok, e), windowEnd));
+          if (next !== null && next.words.includes(" ")) {
+            skipped++;
+            s = e;
+            continue;
+          }
         }
         break;
       }

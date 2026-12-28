@@ -46,7 +46,11 @@ function fold(text: string): string {
     .trim();
 }
 
-/** The answer a clerk's vote value stands for: "Aye", "Nay", "Abstained", "Excused". Null when it is none of these. */
+/**
+ * The answer a clerk's vote value stands for: "Aye", "Nay", "Abstained", "Excused". Null when it is none of these.
+ * "Out of Room" is how Pittsburgh's clerk records a member who was not there for one vote: it belongs
+ * with absent and excused.
+ */
 export function clerkAnswer(value: string | null | undefined): Answer | null {
   switch (fold(value ?? "")) {
     case "aye":
@@ -61,6 +65,7 @@ export function clerkAnswer(value: string | null | undefined): Answer | null {
     case "against":
       return "no";
     case "absent":
+    case "out of room":
       return "absent";
     case "excused":
       return "excused";

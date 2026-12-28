@@ -315,6 +315,25 @@ function readExceptionClause(tok: Tokens, at: number): { answer: Answer; refs: s
   return { answer, refs: isDefault ? [] : refs, isDefault, unreadable: false, to: until };
 }
 
+/**
+ * Where a sentence states the speaker's own answer: "No, my answer is no.", "My vote is aye." Returns
+ * the position of the answer word after "my answer is" or "my vote is", or null when the sentence
+ * does not say that, or when its answer words do not all say the same ("Yes, my answer is no").
+ */
+function ownAnswerAt(tok: Tokens, from: number, to: number): number | null {
+  let found: number | null = null;
+  for (let i = from; i + 3 < to; i++) {
+    if (tok.plain[i] === "my" && (tok.plain[i + 1] === "answer" || tok.plain[i + 1] === "vote") && tok.plain[i + 2] === "is" && answerOf(tok.words[i + 3].w) !== null) found = i + 3;
+  }
+  if (found === null) return null;
+  const said = answerOf(tok.words[found].w);
+  for (let i = from; i < to; i++) {
+    const other = answerOf(tok.words[i].w);
+    if (other !== null && other !== said) return null;
+  }
+  return found;
+}
+
 /** How many words of other talk may sit between a name and the answer that belongs to it. */
 const ATTACH_WITHIN = 3;
 
@@ -356,7 +375,15 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
   // answer mean the answer may belong to a name that was lost in them.
   let gapIsFiller = true;
   let i = from;
-  let fresh = startsSentence(tok, from);
+  // The caller found a call at `from`. It usually opens a sentence; it may also end the sentence that
+  // states the motion ("...on roll for this: Council Member Brown, aye.").
+  let fresh = true;
+  // A name called while the name before it was still waiting for its answer: the later call -> the earlier.
+  const backToBack = new Map<ParsedCall, ParsedCall>();
+  // The member the clerk has just spoken to by name ("Council Member Gallo, you need to unmute
+  // yourself."), and where the next sentence, their reply, starts.
+  let addressed: ParsedCall | null = null;
+  let replyAt = -1;
 
   const giveAnswer = (call: ParsedCall, answer: Answer, at: number, until: number) => {
     if (tok.words[at].unsure) {
@@ -404,6 +431,7 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
             call.leaning = shape.match.memberId;
           }
         }
+        if (waiting !== null && gap === 0 && waiting.answer === null && waiting.unclear === null && !waiting.falseStart) backToBack.set(call, waiting);
         calls.push(call);
         current = call;
         gap = 0;
@@ -426,6 +454,66 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
           if (shape.shape === "address") break;
         }
         continue;
+      }
+
+      // "Council Member Gallo, you need to unmute yourself.": the clerk speaks to a member she has
+      // called and not heard. The sentence after it is that member's.
+      if (shape && shape.shape === "address" && shape.match && shape.match.strong) {
+        const memberId = shape.match.memberId;
+        let pending: ParsedCall | null = null;
+        for (const call of calls) if (call.memberId === memberId && call.answer === null && call.unclear === null) pending = call;
+        if (pending) {
+          addressed = pending;
+          replyAt = sentenceEnd(tok, i);
+        }
+      }
+      // "No, my answer is no.": said by the member the clerk has just spoken to. Every answer word in
+      // the sentence has to say the same.
+      if (addressed !== null && i === replyAt) {
+        const stop = Math.min(sentenceEnd(tok, i), to);
+        const at = ownAnswerAt(tok, i, stop);
+        if (at !== null) {
+          giveAnswer(addressed, answerOf(tok.words[at].w) as Answer, at, at + 1);
+          if (waiting === addressed) waiting = null;
+          addressed = null;
+          gap = 0;
+          gapIsFiller = true;
+          i = stop;
+          fresh = true;
+          continue;
+        }
+        addressed = null;
+      }
+
+      // "Council Member Gallo? My answer is no.": the same, straight after the member's own call.
+      if (waiting !== null && gap === 0 && !waiting.falseStart && waiting.unclear === null && !tok.end[i]) {
+        const stop = Math.min(sentenceEnd(tok, i), to);
+        const at = ownAnswerAt(tok, i, stop);
+        if (at !== null) {
+          giveAnswer(waiting, answerOf(tok.words[at].w) as Answer, at, at + 1);
+          waiting = null;
+          gap = 0;
+          gapIsFiller = true;
+          i = stop;
+          fresh = true;
+          continue;
+        }
+      }
+
+      // "Council Member Fife? Is excused.": the clerk states it in a sentence of its own.
+      if (waiting !== null && gap === 0 && !waiting.falseStart && waiting.unclear === null && (tok.plain[i] === "is" || tok.plain[i] === "was") && !tok.end[i]) {
+        let k = i + 1;
+        if (k < to && (tok.plain[k] === "also" || tok.plain[k] === "still" || tok.plain[k] === "currently")) k++;
+        const stated = k < to ? STATED[tok.plain[k]] : undefined;
+        if (stated !== undefined && sentenceEnd(tok, k) - k <= 3) {
+          giveAnswer(waiting, stated, k, k + 1);
+          waiting = null;
+          gap = 0;
+          gapIsFiller = true;
+          i = Math.min(sentenceEnd(tok, k), to);
+          fresh = true;
+          continue;
+        }
       }
 
       const clause = readExceptionClause(tok, i);
@@ -458,11 +546,21 @@ export function parseCalls(tok: Tokens, names: NameIndex, from: number, to: numb
             giveAnswer(waiting, answer, i, i + 1);
             waiting = null;
           } else {
-            const orphan = blankCall(i, i, "");
-            orphan.orphan = true;
-            giveAnswer(orphan, answer, i, i + 1);
-            calls.push(orphan);
-            current = orphan;
+            // "Alvarez? Flynn? Nay. Nay.": two names back to back, then two answers of the same kind,
+            // one straight after the other. Both members gave that answer, whichever came first. Two
+            // answers that differ are not shared out: the second stays an answer with no name.
+            const later = calls.length > 0 ? calls[calls.length - 1] : null;
+            const earlier = later ? backToBack.get(later) : undefined;
+            if (later && earlier && later.answer === answer && later.answerTo === i && earlier.answer === null && earlier.unclear === null && !tok.words[i].unsure) {
+              giveAnswer(earlier, answer, i, i + 1);
+              backToBack.delete(later);
+            } else {
+              const orphan = blankCall(i, i, "");
+              orphan.orphan = true;
+              giveAnswer(orphan, answer, i, i + 1);
+              calls.push(orphan);
+              current = orphan;
+            }
           }
           gap = 0;
           i++;
