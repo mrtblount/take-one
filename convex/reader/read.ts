@@ -39,6 +39,8 @@ export function workOn(words: Word[], roster: Member[], agenda: AgendaLine[]): M
     const why: string[] = [];
     const link = rollCall.kind === "vote" ? linkRollCall(analysis.tok, index, traces, rollCall, floorStartOf(analysis.rollCalls, rollCall.index), state, why) : null;
     if (rollCall.kind === "vote") rememberLink(state, link);
+    // The opening roll call: the words hold the meeting from its start (link.ts, unnamedInThePart).
+    else state.opened = true;
     found.push(link);
     whys.push(why);
   }

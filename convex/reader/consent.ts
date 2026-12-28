@@ -315,5 +315,11 @@ export function supplementalLines(index: AgendaIndex): Set<string> {
 
 /** Whether the roll call is on an urgency finding: the finding that lets a late item be taken up at all. */
 export function isUrgencyFinding(leadText: string, announcementText: string): boolean {
-  return /\burgency (motion|finding|findings|statement|vote)\b/i.test(leadText) || /\burgency (finding|findings)\b[^.]*\b(approved|adopted|passes|passed)\b/i.test(announcementText);
+  return /\b(urgency (motion|finding|findings|statement|vote)|urgencies)\b/i.test(leadText) || /\b(urgency (finding|findings)|urgencies)\b[^.]*\b(approved|adopted|passes|passed)\b/i.test(announcementText);
+}
+
+/** Whether the words of an urgency finding say which items it is for: "the urgencies for items S5.42, 5.43 and 5.44", "the urgency vote for item 6.15". */
+export function urgencyNamesItems(leadText: string, announcementText: string): boolean {
+  const pattern = /\burgenc(y|ies)\b[^.?!]{0,60}\b(for|on) (the )?items?\b/i;
+  return pattern.test(leadText) || pattern.test(announcementText);
 }

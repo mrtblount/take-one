@@ -1,0 +1,137 @@
+// Which roll call decides the consent calendar.
+//
+// In one council meeting a roll call on withdrawing one item from the consent calendar was read as
+// the vote on the calendar, because its words name the calendar. One member's "nay" on the withdrawal
+// was printed on forty-four items she voted for. Three things now have to hold before a roll call
+// decides the calendar: its own words make it the motion that adopts the calendar; the calendar has
+// been read out by then; and no other roll call of the meeting is taken for the same vote.
+//
+// The council, its members, its agenda and every sentence here are made up.
+
+import { describe, expect, it } from "vitest";
+import { readMeeting } from "../../convex/reader/index";
+import type { AgendaLine, Reading } from "../../convex/reader/index";
+import { filesOf, votersOf } from "./helpers";
+import { allAye, everyone, roster, say } from "./made-up";
+
+const subjects = ["street sweepers", "library roof", "Juniper alley", "park benches", "vehicle towing", "school crossing guards", "boat launch fees", "harbor dredging"];
+/** A calendar of eight items, then one item taken by itself and one added late. */
+const agenda: AgendaLine[] = [
+  { id: "h3", order: 1, agendaNumber: "3", fileNumber: null, title: "MODIFICATIONS TO THE AGENDA", matterType: null },
+  { id: "h4", order: 2, agendaNumber: "4", fileNumber: null, title: "CONSENT CALENDAR", matterType: null },
+  ...subjects.map((subject, at) => ({ id: `c${at + 1}`, order: at + 3, agendaNumber: `4.${at + 1}`, fileNumber: `41-03${String(at + 1).padStart(2, "0")}`, title: `A resolution on ${subject} for the coming year`, matterType: "Resolution" })),
+  { id: "h7", order: 12, agendaNumber: "7", fileNumber: null, title: "REGULAR AGENDA", matterType: null },
+  { id: "trees", order: 13, agendaNumber: "7.1", fileNumber: "41-0360", title: "An ordinance adopting a tree protection plan", matterType: "Ordinance" },
+  { id: "ferry", order: 14, agendaNumber: "S7.2", fileNumber: "41-0361", title: "A resolution approving an emergency ferry contract", matterType: "Resolution" },
+];
+const calendar = subjects.map((_subject, at) => `41-03${String(at + 1).padStart(2, "0")}`);
+const without = (...files: string[]) => calendar.filter((file) => !files.includes(file));
+const read = (text: string): Reading => readMeeting(say(text), roster, agenda);
+const files = (reading: Reading) => reading.decisions.map((decision) => filesOf(decision));
+
+const movedBy = "moved by Councilmember Abel, seconded by Councilmember Boone";
+const motionBy = "There was a motion by Councilmember Abel, seconded by Councilmember Boone,";
+const passes = "Motion passes with a vote of 6 ayes.";
+/** What a member of the public says, long enough that the reading before it is not part of the words that introduce the roll call. */
+const comment =
+  "Good evening. I come to these meetings every month and I want to thank the staff who answer the phones. The crews have been out on our street all week and the neighbors have noticed. I would only ask that the council keep the hours at the branch library as they are, because the children use it after school. Thank you for your time tonight.";
+/** The clerk reads the calendar out, and the public speaks on it. */
+const readOut = `Moving to our consent calendar. ${subjects.map((subject, at) => `Item 4.${at + 1}, a resolution on ${subject} for the coming year.`).join(" ")} We have one speaker on the consent calendar. ${comment} That was our last speaker.`;
+/** A roll call in which Castro votes no. */
+const castroNo = allAye.replace("Councilmember Castro? Aye.", "Councilmember Castro? No.");
+const fiveToOne = "The motion passes with 5 ayes, 1 no.";
+/** The decisions that list more than one line of the calendar. */
+const onTheCalendar = (reading: Reading) => reading.decisions.filter((decision) => filesOf(decision).filter((file) => calendar.includes(file)).length > 1);
+
+describe("a motion that names the consent calendar and does something else", () => {
+  // Each is put to a roll call with one member voting no, after the calendar was read out.
+  const motions: [string, string][] = [
+    ["to withdraw an item from it", `For item 4.5 to be withdrawn from the consent calendar, ${movedBy}. On roll,`],
+    ["to remove an item from it", `${motionBy} to remove item 4.5 from the consent calendar.`],
+    ["to move an item off it", `${motionBy} to move item 4.5 to the non-consent calendar.`],
+    ["to continue one of its items", `${motionBy} to continue item 4.5 on the consent calendar to the next meeting.`],
+    ["to reorder the agenda around it", `${motionBy} to reorder the agenda and hear the consent calendar after the regular agenda.`],
+    ["to add an item to it", `${motionBy} to add the ferry contract to the consent calendar.`],
+    ["to suspend the rules for it", `${motionBy} to suspend the rules and take the consent calendar first.`],
+    ["to hear the public on it", `${motionBy} to take public comment on the consent calendar now.`],
+  ];
+
+  for (const [what, motion] of motions) {
+    it(`${what}: is not the vote on the calendar`, () => {
+      const reading = read(`${readOut} ${motion} ${castroNo} ${fiveToOne}`);
+      // Nothing is decided for the calendar, and Castro's no is printed on no item but the one named.
+      expect(onTheCalendar(reading), motion).toEqual([]);
+      for (const decision of reading.decisions) {
+        expect(filesOf(decision).length, motion).toBeLessThanOrEqual(1);
+        if (votersOf(decision, "no").length > 0) expect(filesOf(decision), motion).toEqual(["41-0305"]);
+      }
+    });
+  }
+
+  it("leaves the calendar to the roll call that adopts it", () => {
+    const withdrawal = `For item 4.5 to be withdrawn from the consent calendar, ${movedBy}. On roll, ${castroNo} ${fiveToOne}`;
+    const adoption = `${motionBy} to approve the consent calendar, noting that item 4.5 was withdrawn from this agenda. ${allAye} ${passes}`;
+    const reading = read(`${readOut} ${withdrawal} Thank you. We will hear the speakers now. ${adoption}`);
+    // The withdrawal is a vote about item 4.5, and a step on the way, not the item's adoption.
+    expect(files(reading)).toEqual([["41-0305"], without("41-0305")]);
+    expect(reading.decisions[0]).toMatchObject({ motion: "procedural", result: "passed" });
+    expect(votersOf(reading.decisions[0], "no")).toEqual(["castro"]);
+    expect(reading.decisions[1]).toMatchObject({ motion: "passage", result: "passed", announcedAyes: 6 });
+    expect(votersOf(reading.decisions[1], "aye")).toEqual(everyone);
+  });
+});
+
+describe("what makes a motion the one that adopts the calendar", () => {
+  const adopted = (reading: Reading, how: string) => {
+    expect(reading.unlinked, how).toEqual([]);
+    expect(files(reading), how).toEqual([calendar]);
+    expect(reading.decisions[0], how).toMatchObject({ motion: "passage", result: "passed" });
+  };
+
+  it("its verb is to approve or adopt, and what it approves is the calendar", () => {
+    for (const motion of [`${motionBy} to approve the consent calendar.`, `${motionBy} to adopt the consent agenda as amended.`, `${motionBy} for approval of the consent calendar.`]) {
+      adopted(read(`${readOut} ${motion} ${allAye} ${passes}`), motion);
+    }
+  });
+
+  it("the clerk puts the calendar to the vote in the words that state a motion or call the roll", () => {
+    for (const motion of [`On the consent calendar, ${movedBy}.`, `On the consent calendar, we have a motion by Councilmember Abel, seconded by Councilmember Boone.`, `I had a motion by Councilmember Abel, seconded by Councilmember Boone on the consent calendar. With that on roll,`]) {
+      adopted(read(`${readOut} ${motion} ${allAye} ${passes}`), motion);
+    }
+  });
+
+  it("the calendar is what the result is announced of", () => {
+    for (const announced of ["The consent calendar has been approved with 6 ayes.", "Consent calendar passes as amended with a vote of 6 ayes.", "Item 4 was approved with 6 ayes."]) {
+      adopted(read(`${readOut} ${motionBy} as it was read into the record. ${allAye} ${announced}`), announced);
+    }
+  });
+
+  it("not a result announced of something taken from the calendar, nor the clerk's words when they take something from it", () => {
+    const announced = read(`${readOut} ${motionBy} as stated. ${castroNo} The motion to pull item 4.5 from the consent calendar passes with 5 ayes, 1 no.`);
+    expect(onTheCalendar(announced)).toEqual([]);
+    const put = read(`${readOut} On the consent calendar, ${movedBy}, to pull item 4.5 from the consent calendar. ${castroNo} ${fiveToOne}`);
+    expect(onTheCalendar(put)).toEqual([]);
+  });
+});
+
+describe("a second fence that does not lean on the motion's words", () => {
+  it("a roll call before the calendar has been read out is not its vote", () => {
+    // The agenda is being modified; one item of the calendar has been named, and that is all.
+    const early = `Moving to item 3, modifications to the agenda. I want to speak to item 4.5. ${motionBy} to approve the consent calendar. ${castroNo} ${fiveToOne}`;
+    const reading = read(early);
+    expect(reading.decisions).toEqual([]);
+    expect(reading.unlinked).toEqual([0]);
+    expect(reading.rollCalls[0].problems.some((problem) => /^The consent calendar has 8 lines, and [01] of them had been named in the meeting before this roll call/.test(problem))).toBe(true);
+    // The same words after the calendar was read out are its vote.
+    expect(files(read(`${readOut} ${motionBy} to approve the consent calendar. ${allAye} ${passes}`))).toEqual([calendar]);
+  });
+
+  it("two roll calls that each read as the vote on the calendar decide nothing", () => {
+    const first = `${motionBy} to approve the consent calendar. ${castroNo} ${fiveToOne}`;
+    const second = `${motionBy} to approve the consent calendar. ${allAye} ${passes}`;
+    const reading = read(`${readOut} ${first} Thank you. We will now hear from the public. ${second}`);
+    expect(reading.decisions).toEqual([]);
+    expect(reading.unlinked).toEqual([0, 1]);
+    for (const rollCall of reading.rollCalls) expect(rollCall.problems.some((problem) => problem.includes("were each read as the vote on the consent calendar"))).toBe(true);
+  });
+});

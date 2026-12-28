@@ -8,7 +8,7 @@ import { countAt } from "./announcement";
 import { answerOf, notedAnswer } from "./answers";
 import { NOT_A_NAME } from "./calls";
 import { isTitle, matchName, type NameIndex } from "./names";
-import { isNumeric, smallNumber, spanOf, type Tokens } from "./text";
+import { isNumeric, spanOf, type Tokens } from "./text";
 
 /** A number as spoken, without the punctuation around it: "6.5", "2026-1123". */
 export function cleanNumber(raw: string): string {
@@ -539,33 +539,6 @@ export function saidOtherwiseAfter(tok: Tokens, names: NameIndex, from: number, 
   return found;
 }
 
-/** A vote already noted in full for a member on some items, by the clerk or by the member. */
-export type KnownNote = { memberId: string; answer: Answer; refs: string[] };
-
-/**
- * The members whose vote a note with no name says again: "…noting the 1 no vote on item 6.9", after
- * the motion was stated "with the no vote for 6.9 from Council Member Fife". Every item it names has
- * to carry a full note of the same vote already, for the same members, and it has to speak of exactly
- * as many votes as are known: the number it gives ("the 1 no vote"), or one when it speaks of a single
- * vote. Then it tells nothing new and puts nothing in doubt. Null when it may be telling something new.
- */
-function saidAgain(tok: Tokens, from: number, half: Half, known: KnownNote[]): string[] | null {
-  if (half.why !== "no-name" || half.refs.length === 0) return null;
-  const a = half.at;
-  const given = a > from ? smallNumber(tok.plain[a - 1]) : null;
-  const several = PLURALS.has(tok.plain[a]) || (a + 1 < tok.words.length && tok.plain[a + 1] === "votes");
-  if (given === null && several) return null;
-  const count = given ?? 1;
-  let members: string[] | null = null;
-  for (const ref of half.refs) {
-    const here = [...new Set(known.filter((note) => sameKind(note.answer, half.answer) && note.refs.includes(ref)).map((note) => note.memberId))].sort();
-    if (here.length !== count) return null;
-    if (members !== null && members.join("|") !== here.join("|")) return null;
-    members = here;
-  }
-  return members;
-}
-
 /** What the words between two points say about votes on particular items, in three piles. */
 export type NotesRead = { noted: Exception[]; partial: PartialNote[]; unread: Span[] };
 
@@ -590,33 +563,52 @@ export type NotesRead = { noted: Exception[]; partial: PartialNote[]; unread: Sp
  * answered in the roll call (`after.answers`, by member), add nothing ("…with Council Member Kaplan
  * abstaining").
  */
-export function readNotes(tok: Tokens, names: NameIndex, from: number, to: number, after?: { answers: Map<string, Answer>; known?: KnownNote[] }): NotesRead {
-  const scanned = scan(tok, names, from, to);
-  const { noted, broken } = scanned;
-  // After the roll call, a note with no name that says again a vote already noted in full is that
-  // vote, for the member it was noted for. It is not a second, unknown member's.
-  const halves: Half[] = [];
-  for (const half of scanned.halves) {
-    const again = after && after.known ? saidAgain(tok, from, half, after.known) : null;
-    if (again === null) halves.push(half);
-    else for (const memberId of again) noted.push({ memberId, answer: half.answer, refs: half.refs, evidence: half.evidence, saidBy: "clerk" });
-  }
+/** An item number as two statements of it are compared: "item 6.9" and "6.9", "1117" and "2026-1117". */
+function sameItem(a: string, b: string): boolean {
+  const x = a.replace(/[^0-9.]/g, "").replace(/\.+$/, "");
+  const y = b.replace(/[^0-9.]/g, "").replace(/\.+$/, "");
+  if (x.length === 0 || y.length === 0) return false;
+  return x === y || (x.length >= 3 && y.length >= 3 && (x.endsWith(y) || y.endsWith(x)));
+}
+
+/**
+ * Whether a half-read note is a count of votes that are already known: its answer word has a number
+ * before it ("1 no on 1117", "the 1 no vote on item 6.9"), and for each item it names exactly that
+ * many members' votes of that kind on the item have been read already, each with its member.
+ */
+function talliesWhatWasStated(tok: Tokens, from: number, to: number, half: Half, stated: { memberId: string; answer: Answer; refs: string[] }[]): boolean {
+  if (half.at <= from) return false;
+  const counted = countAt(tok, half.at - 1, to);
+  if (!counted || counted.length !== 2) return false;
+  return half.refs.every((ref) => {
+    const members = new Set(stated.filter((one) => sameKind(one.answer, half.answer) && one.refs.some((other) => sameItem(other, ref))).map((one) => one.memberId));
+    return members.size === counted.value;
+  });
+}
+
+export function readNotes(tok: Tokens, names: NameIndex, from: number, to: number, after?: { answers: Map<string, Answer>; stated?: { memberId: string; answer: Answer; refs: string[] }[] }): NotesRead {
+  const { noted, halves, broken } = scan(tok, names, from, to);
   const unread: Span[] = [];
   const around = (a: number) => spanOf(tok.words, Math.max(from, a - 4), Math.min(to, a + 6));
   for (const a of broken) unread.push(around(a));
   for (let a = from; a < to; a++) {
     if (!notesAVote(tok, from, a, to) || broken.includes(a)) continue;
     if (noted.some((exception) => a >= exception.evidence.from && a < exception.evidence.to)) continue;
-    if (scanned.halves.some((half) => half.at === a)) continue;
+    if (halves.some((half) => half.at === a)) continue;
     if (after) {
       const counted = (a > from && countAt(tok, a - 1, to)?.length === 2) || countAt(tok, a, to) !== null;
       if (counted || restates(tok, names, from, a, to, after.answers)) continue;
     }
     unread.push(around(a));
   }
+  // After the roll call, "1 no on 1117" may be the clerk's tally of noes already stated: one member
+  // answered "no on 1117", or the motion noted one member's no on it by name. Then it tells nothing new
+  // and is the announcement's business (announcement.ts). When the number is not the number of such
+  // votes already read, somebody's vote differs from their answer and it is not known whose: a note.
+  const partial = after ? halves.filter((half) => !talliesWhatWasStated(tok, from, to, half, after.stated ?? [])) : halves;
   // A complete note and a half-read one that share words cannot both be right about them.
   for (const exception of noted) {
-    if (halves.some((half) => exception.evidence.from < half.evidence.to && exception.evidence.to > half.evidence.from)) unread.push(exception.evidence);
+    if (partial.some((half) => exception.evidence.from < half.evidence.to && exception.evidence.to > half.evidence.from)) unread.push(exception.evidence);
   }
-  return { noted, partial: halves.map(({ answer, refs, named, evidence, why }) => ({ answer, refs, named, evidence, why })), unread };
+  return { noted, partial: partial.map(({ answer, refs, named, evidence, why }) => ({ answer, refs, named, evidence, why })), unread };
 }
