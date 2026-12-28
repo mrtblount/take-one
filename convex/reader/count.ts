@@ -25,9 +25,12 @@ export type Evidence =
    * established that the member was away: in the last roll call that says anything about them they
    * said so, or the clerk counted them away, or their name was not heard, or was called with nothing
    * coming back, while the count was complete without them. A member who is neither expected nor gone
-   * is one the words leave open: the name may be one the transcript lost.
+   * is one the words leave open: the name may be one the transcript lost. `calledOtherwise`, of a
+   * member named in no roll call (`never`): answered calls that matched nobody stand in two or more
+   * roll calls of the meeting, so this member may be the one called by a name the reader cannot
+   * match ("Madam President").
    */
-  | { kind: "not-called"; expected: boolean; unowned?: boolean; never?: boolean; gone?: boolean };
+  | { kind: "not-called"; expected: boolean; unowned?: boolean; never?: boolean; gone?: boolean; calledOtherwise?: boolean };
 
 export type Counts = {
   ayes: number | null;
@@ -110,7 +113,7 @@ export function settleVotes(evidence: Evidence[], announced: Counts | null): Set
     else if (e.kind === "silent") silent.push(i);
     else if (e.unowned) silent.push(i);
     else if (e.expected) expected.push(i);
-    else if (e.gone !== true && e.never !== true) leftOpen.push(i);
+    else if (e.gone !== true && (e.never !== true || e.calledOtherwise === true)) leftOpen.push(i);
     else away.push(i);
   });
   // A count that is short of the answers heard has a remainder: votes somebody cast whom the words do

@@ -787,10 +787,61 @@ describe.skipIf(!haveShortCounts)("Denver meetings in which a count was short an
     // name in the words before the roll call. Kashmann had been "present by count" and was then given
     // an aye at 2:55:48 that was Parady's.
     const { reading, score } = load("denver-12639");
-    expect(counts(score)).toEqual({ rows: 49, found: 20, resultCorrect: 20, resultWrong: 0, resultNone: 0, votes: 637, correct: 250, wrong: 1, blank: 9, votesNotFound: 377 });
+    expect(counts(score)).toEqual({ rows: 49, found: 48, resultCorrect: 48, resultWrong: 0, resultNone: 0, votes: 637, correct: 614, wrong: 1, blank: 9, votesNotFound: 13 });
     expect(voteOf(reading, "26-0207", "kashmann")).toMatchObject({ vote: "absent", settledBy: "not-called" });
     for (const member of ["alvidrez", "lewis", "parady"]) expect(voteOf(reading, "26-0207", member)).toMatchObject({ vote: null, settledBy: null });
     // The one wrong vote left is an answer written "Aye" where the clerk has a no (26-0206, Flynn).
+  });
+});
+
+// Two Denver meetings of April 2026 whose block list the reader had mostly not read, and one of June
+// in which the president is called by her title.
+const longLists = ["denver-12667", "denver-12639", "denver-12691"];
+const haveLongLists = existsSync(citiesPath) && longLists.every((key) => pathsFor(key).every((path) => existsSync(path)));
+
+describe.skipIf(!haveLongLists)("Denver meetings of April to June 2026 read after the first eight were opened, against the clerk's records", () => {
+  const blockOf = (reading: Reading) => reading.decisions.find((decision) => decision.items.filter((item) => item.how === "block-list").length > 10);
+  const notFound = (score: MeetingScore) => score.rowScores.filter((row) => row.decision === null).map((row) => row.row.fileNumber);
+
+  it("denver-12667: the series said again in the middle of the list, and seven numbers written as one word", () => {
+    // "26-0262, 26-0263, the rest series of 26, 0264, 0625, 0266, ..., 0291, 0326047304740493049404950496."
+    // Until 2026-12-28 the list ended at "the rest": 18 of its numbers read, 22 of 58 decisions found.
+    const { reading, score } = load("denver-12667");
+    expect(counts(score)).toEqual({ rows: 58, found: 56, resultCorrect: 56, resultWrong: 0, resultNone: 0, votes: 754, correct: 715, wrong: 0, blank: 13, votesNotFound: 26 });
+    const block = blockOf(reading);
+    expect(block?.items).toHaveLength(52);
+    const files = block?.items.map((item) => item.fileNumber) ?? [];
+    for (const file of ["26-0264", "26-0266", "26-0291", "26-0326", "26-0473", "26-0496"]) expect(files).toContain(file);
+    // "260436" and "0625" are on no agenda: 26-0463 and 26-0265, each with two digits changed places.
+    // Nobody was heard to read those two numbers, so they are not stated; the roll call's notes name them.
+    expect(notFound(score).sort()).toEqual(["26-0265", "26-0463"]);
+    const problems = reading.rollCalls[block?.rollCall ?? 0].problems;
+    expect(problems).toContain("0625 was read in the list of items but is not on the agenda.");
+    expect(problems.some((problem) => problem.includes("has 2 items the list did not name as it could be read: 26-0463, 26-0265"))).toBe(true);
+  });
+
+  it("denver-12639: words of the reader's own inside the list, a number broken off, and two numbers of last year's series", () => {
+    // "..., 0393, scrolling, 0385, ..., 0402, getting stuck here, 0403, ..., 0430. 0388, ..., 0366, 18—
+    // oh, 25, 1861, 25, 2086. 260336." Until 2026-12-28 the reader had the last thirteen numbers, one by
+    // one, and none of the first twenty-eight.
+    const { reading } = load("denver-12639");
+    const block = blockOf(reading);
+    expect(block?.items).toHaveLength(41);
+    expect(block?.items.every((item) => item.how === "block-list")).toBe(true);
+    const files = block?.items.map((item) => item.fileNumber) ?? [];
+    for (const file of ["26-0382", "26-0385", "26-0403", "26-0430", "26-0388", "25-1861", "25-2086", "26-0336"]) expect(files).toContain(file);
+    expect(reading.rollCalls[block?.rollCall ?? 0].problems.filter((problem) => problem.includes("list of items"))).toEqual([]);
+  });
+
+  it("denver-12691: the president, called by her title in every roll call, may own the aye that is missing", () => {
+    // 1:57:56: "Watson? Aye. Madam President, aye." and "12 ayes" with eleven heard. "President" matches
+    // nobody on the roster, in this roll call and in the others, so the president is named in none.
+    // Gilmore, absent all evening, is not heard either. Until 2026-12-28 Gilmore was given the twelfth
+    // aye and the president was printed absent.
+    const { reading, score } = load("denver-12691");
+    expect(counts(score)).toEqual({ rows: 18, found: 17, resultCorrect: 16, resultWrong: 0, resultNone: 1, votes: 234, correct: 176, wrong: 0, blank: 45, votesNotFound: 13 });
+    const postponement = reading.decisions.find((decision) => decision.items.some((item) => item.fileNumber === "26-0392"));
+    for (const member of ["gilmore", "sandoval"]) expect(postponement?.votes.find((vote) => vote.memberId === member)).toMatchObject({ vote: null, settledBy: null });
   });
 });
 

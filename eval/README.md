@@ -1547,3 +1547,103 @@ as it was fetched). The tests on made-up words are in
 `tests/reader/put-off.test.ts`, with the pairing in `tests/reader/match.test.ts`; every one of the
 first two files' tests fails on the reader as it stood before the round. The meetings are pinned in
 `tests/reader/meetings.test.ts`.
+
+**2026-12-28, 06:10 Eastern. Two block lists nobody had fitted anything to: six rules, two of which
+carry to meetings nobody has studied; and how "the list is the whole reading" came back.** Of the 73
+decisions not found in the eight Denver meetings of April to August, 64 were in two block lists.
+What the words have:
+
+- Denver 12667, 0:36:26: "… for the following items: 260436, 260487, 25-1736, 26-0484, …, 26-0262,
+  26-0263, the rest series of 26, 0264, 0625, 0266, …, 0291, 0326047304740493049404950496. And that
+  is it." The list was read as far as "the rest": 18 of 54 numbers.
+- Denver 12639, 0:56:16: "The following items: series of 26, 0382, 0383, 0393, scrolling, 0385, …,
+  0402, getting stuck here, 0403, …, 0430. 0388, …, 0366, 18— oh, 25, 1861, 25, 2086. 260336." The
+  list was read as far as "getting stuck here", nine numbers, and those were dropped for the last
+  thirteen, tied one by one as numbers named before the roll call. The first 28 were lost.
+
+Six rules, each behind its own switch while it was measured:
+
+| rule | what it reads | on the unseen Denver seven |
+| --- | --- | --- |
+| the list reads on | words of the reader's own between two numbers, up to a list's gap of them ("0402, getting stuck here, 0403"), and a number broken off with words after it. A number after such words that the meeting names elsewhere is left out, and the list goes on | carries: one decision |
+| the list and the numbers named one by one | see below | carries: one decision, 13 votes |
+| the series said again | "26-0263, the rest series of 26, 0264, …" | nothing, on or off |
+| many numbers run together | "0326047304740493049404950496": cut into numbers of four digits, or six, and read when each is on the agenda | nothing, on or off |
+| a series said with its number | "25, 1861, 25, 2086" in a list of series 26 | nothing, on or off |
+| a member named in no roll call | below | nothing, on or off |
+
+| on meetings nobody has opened | main | all six |
+| --- | --- | --- |
+| seven Denver meetings of April to July | 317 of 329 found, 3,990 of 4,277 right, 2 wrong, 0 stated with no vote | 322 of 329, 4,043 right, 2 wrong, 0 |
+| the first nine, the second nine, the nine fetched after the locked run, Oakland's four | | each exactly as main |
+
+So two of the six carry to meetings nobody has studied, and nothing is lost or newly stated wrongly
+anywhere. The other four fire only in the meetings they were built from. They do no harm on any
+unseen set, and they are so far patches: one meeting's accident each, read correctly, with no
+second meeting to say they are rules.
+
+*What the list still refuses.* It goes on past words only when none of them says no or takes a
+number out, the number before them ended its clause (a comma or a full stop after it, or "and":
+"0415 goes with 0395" is about 0415), nothing is said about the number after them ("then 0395 is
+for next week" is about 0395), there are no more than twelve of them, and the words hold the
+meeting from its opening roll call. A number after such words whose item the meeting names
+somewhere else is in doubt, because an item taken out of a block is named where it is taken out and
+the words before its number may be what does it here. Until now that ended the list. Now it costs
+that number, and what follows is judged by itself: Denver's items called out for comments are
+named before the block and voted in it, and one of those after a stray word had been costing every
+number after it.
+
+*"The list is the whole reading", in one place.*
+
+- What it guards against. A short announced list stands inside the words that introduce its roll
+  call, where its numbers are also numbers named one by one before the roll call. That reading was
+  taken in place of the list whenever it had more items, with every number in it. So a number the
+  list leaves out came back: "0412, 0413, 0414, 0415, but not 0395, 0396, 0335 or 0370" stated all
+  eight, and a number misheard as an item postponed earlier was stated with the block (Denver 13025
+  with "1515" written "1512"). No meeting read so far does this by itself; the damage study found
+  it.
+- What it cost. Closing it by making the list the whole reading (04:59) took away every number the
+  one-by-one reading had been getting right after words the list reader does not read past: thirty
+  decisions on seven unseen Denver meetings, four in 12639. It was taken out at 05:12 and left out
+  at 05:55.
+- How it was narrowed. Beside the list, the numbers named one by one are tied as well, except those
+  the list has a reason against: a number that steps out of the agenda's order, a number in doubt,
+  a number after a word that says no or takes a number out, and a number said with what it is as in
+  talk ("Council Bill 0230 is up after this"). A list cut short by words it does not read past then
+  keeps the numbers named after them, and "but not 0395, 0396, 0335 or 0370" states four.
+- The three tests that had been stating the gap under `known, not fixed` assert the fix again: two
+  on made-up words in `tests/reader/lists-and-leads-under-damage.test.ts`, and the accident on
+  Denver 13025 in `tests/reader/damage.test.ts`.
+
+*A member named in no roll call* was never a possible owner of a vote a count is short of. In
+Denver 12691 the president is called "Madam President" or "President", which matches nobody on the
+roster, so she is named in no roll call of the meeting. At 1:57:56, "Watson? Aye. Madam President,
+aye." and "12 ayes" with eleven heard: the twelfth went to the one other member not heard, who was
+absent all evening, and the president was printed absent. Now, when answered calls that match
+nobody stand in two or more roll calls of a meeting, a member named in none of them may be the one
+so called, and is a possible owner like any other member not heard. She is never stated a vote
+herself. One such call is not enough: it may be another member's name badly written.
+
+*On the 46 meetings that are studied,* main at `6c12b29` against the six:
+
+| | decisions found | votes right | wrong | blank |
+| --- | --- | --- | ---: | ---: |
+| denver-12667 before | 22 of 58 | 273 of 754 | 0 | 13 |
+| denver-12667 after | 56 of 58 | 715 of 754 | 0 | 13 |
+| denver-12639 before | 20 of 49 | 250 of 637 | 1 | 9 |
+| denver-12639 after | 48 of 49 | 614 of 637 | 1 | 9 |
+| denver-12691 before | 17 of 18 | 176 of 234 | 2 | 43 |
+| denver-12691 after | 17 of 18 | 176 of 234 | 0 | 45 |
+| all 46 before | 1,434 of 1,516 | 14,353 of 15,850 | 11 | 456 |
+| all 46 after | 1,496 of 1,516 | 15,159 of 15,850 | 9 | 458 |
+
+The other 43 read the same, and the bills stated with no vote in the record stay at 6.
+
+*Not found in the eight after this:* eleven decisions. Two in 12667 are numbers written with two
+digits changed places ("260436" for 26-0463, "0625" for 26-0265): on no agenda, so not stated, and
+named in the roll call's notes. Four in 12718 were not read into the motion at all: "0674, 0675, Oh
+my gosh, that's it" ends the list before one resolution and the three bills on final
+consideration. Two in 12817 and one in 12761 are elections, voted with no file number said. One
+each in 12691 and 12639 are single roll calls. The tests on made-up words are in
+`tests/reader/lists-and-leads-under-damage.test.ts` and `tests/reader/every-owner.test.ts`; the
+three meetings are pinned in `tests/reader/meetings.test.ts`.

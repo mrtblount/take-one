@@ -95,7 +95,37 @@ describe("a list the motion announces, with its numbers written as the speech mo
   });
 });
 
-describe("one or two words between two numbers of a list the motion announces", () => {
+describe("a list the motion announces, as two Denver meetings of April 2026 read theirs", () => {
+  it("goes on where the series is said again before bare numbers", () => {
+    // Denver 12667, 0:36:26: "26-0262, 26-0263, the rest series of 26, 0264, 0625, 0266". Until
+    // 2026-12-28 the list ended at "the rest", with 27 numbers still to come.
+    expect(tied(block("31-0412, 31-0413, 31-0414, the rest series of 31, 0415, 0395, 0396, 0335 and 0370."))).toEqual(everything);
+  });
+
+  it("reads any number of its numbers run together, when each is on the agenda", () => {
+    // Denver 12667: "0291, 0326047304740493049404950496." Seven numbers in one word.
+    expect(tied(block("0412, 0413, 0414, 0415039503960335 and 0370."))).toEqual(everything);
+    expect(tied(block("0412, 0413, 0414, 310415310395310396, 0335 and 0370."))).toEqual(everything);
+  });
+
+  it("refuses: digits run together of which one part is not on the agenda", () => {
+    // 0999 is on no agenda: nothing is made of the word, and the list ends at it.
+    const reading = block("0412, 0413, 0414, 0415039509990335 and 0370.");
+    expect(tied(reading)).toEqual(["31-0412", "31-0413", "31-0414"]);
+  });
+
+  it("reads a series said with a number as that file number", () => {
+    // Denver 12639: "0508, 0366, 18— oh, 25, 1861, 25, 2086." in a list of series 26. Here 30-0888 is
+    // on the agenda among series 31.
+    const withOlder: AgendaLine[] = [...agenda.slice(0, 11), { id: "r7", order: 7.5, agendaNumber: null, fileNumber: "30-0888", title: "A resolution approving a proposed easement for the Harbor Trail", matterType: "Resolution" }, ...agenda.slice(11)];
+    const text = `${opening} ${motion} Series 31, 0412, 0413, 0414, 0415, 0395, 0396, 30, 0888, 0335 and 0370. ${reminder} It has been moved and seconded. Madam Secretary, roll call. ${calls} ${passed}`;
+    const reading = readMeeting(say(text), roster, withOlder);
+    expect(tied(reading)).toEqual(["31-0412", "31-0413", "31-0414", "31-0415", "31-0395", "31-0396", "30-0888", "31-0335", "31-0370"]);
+    expect(notes(reading).some((note) => note.includes("could not be made out as a file number"))).toBe(false);
+  });
+});
+
+describe("words of the reader's own between two numbers of a list the motion announces", () => {
   it("goes on to a number that nothing is said about and nothing else in the meeting names", () => {
     // "1729, and hallelujah 1730." The number was read into the motion, last in its sentence.
     expect(tied(block("0412, 0413, 0414, 0415, 0395, 0396, 0335 and hallelujah 0370."))).toEqual(everything);
@@ -104,11 +134,28 @@ describe("one or two words between two numbers of a list the motion announces", 
     expect(tied(block("0412, 0413, 0414, finally 0415, 0395, 0396, 0335 and 0370."))).toEqual(everything);
   });
 
-  it("refuses: the meeting names that item somewhere else", () => {
+  it("goes on past more of them", () => {
+    // Denver 12639, 0:56:16: "0398, 0402, getting stuck here, 0403, 0404". Until 2026-12-28 two words
+    // were the most, and the three ended the list with 32 numbers still to come.
+    expect(tied(block("0412, 0413, 0414, 0415, getting stuck here, 0395, 0396, 0335 and 0370."))).toEqual(everything);
+    expect(tied(block("0412, 0413, 0414, 0415, well then finally 0395, 0396, 0335 and 0370."))).toEqual(everything);
+    // A number broken off stands with the words after it: "0366, 18— oh, 25, 1861".
+    expect(tied(block("0412, 0413, 0414, 0415, 03— oh, 0395, 0396, 0335 and 0370."))).toEqual(everything);
+  });
+
+  it("refuses: more words than a list's gap", () => {
+    const long = "I am sorry I have lost my place on this page and I need a moment to find it again,";
+    expect(tied(block(`0412, 0413, 0414, 0415, ${long} 0395, 0396, 0335 and 0370.`))).toEqual(firstFour);
+  });
+
+  it("leaves out a number after them that the meeting names somewhere else, and reads on", () => {
     // An item taken out of a block is named where it is taken out: postponed before the block...
+    // The words before its number may be what takes it out, so it is not listed. The numbers after it
+    // are judged by themselves: nothing else names them, and they are read. (Until 2026-12-28 the
+    // list ended at the words, and the three numbers after went with the one in doubt.)
     const before = block("0412, 0413, 0414, 0415, then 0395, 0396, 0335 and 0370.", postponed("31-0395"));
-    expect(tied(before)).toEqual(firstFour);
-    expect(notes(before).some((note) => note.includes("The list of items was read as far as “then…”. 4 more numbers that are on the agenda follow those words and are not listed"))).toBe(true);
+    expect(tied(before)).toEqual(["31-0412", "31-0413", "31-0414", "31-0415", "31-0396", "31-0335", "31-0370"]);
+    expect(notes(before)).toContain("31-0395 was read in the list of items after words that are not numbers, and the meeting names it somewhere else as well, where it may have been taken out of this motion; it is not listed.");
     // ...or taken up by itself after it.
     const after = block(
       "0412, 0413, 0414, 0415, 0395, 0396, 0335 and hallelujah 0370.",
@@ -125,9 +172,11 @@ describe("one or two words between two numbers of a list the motion announces", 
     expect(tied(block("0412, 0413, 0414, 0415, but not 0395, 0396, 0335 or 0370."))).toEqual(firstFour);
   });
 
-  it("refuses: something is said about the number, or more than two words stand before it", () => {
+  it("refuses: something is said about the number after them, or the number before them did not end its clause", () => {
     expect(tied(block("0412, 0413, 0414, 0415, then 0395 is for next week, 0396, 0335 and 0370."))).toEqual(firstFour);
-    expect(tied(block("0412, 0413, 0414, 0415, well then finally 0395, 0396, 0335 and 0370."))).toEqual(firstFour);
+    expect(tied(block("0412, 0413, 0414, 0415. We will take 0395 next week. 0396, 0335 and 0370."))).toEqual(firstFour);
+    // "0415 goes with 0395": the words carry on what is said of 0415.
+    expect(tied(block("0412, 0413, 0414, 0415 goes with 0395, 0396, 0335 and 0370."))).toEqual(firstFour);
   });
 
   it("refuses: words that do not hold the meeting from its opening roll call", () => {
@@ -158,24 +207,44 @@ describe("a motion that announces a list which could not be read", () => {
   });
 });
 
-describe("known, not fixed: a short list the motion announces, inside the words that introduce the roll call", () => {
+describe("a list the motion announces, next to its roll call, and the numbers named one by one before it", () => {
   // Without the chair's reminder the numbers stand close enough to the roll call to be read one by
-  // one as numbers named before it, and that reading is taken whenever it gives more items than the
-  // list. So a number the list leaves out comes back. Making the list the whole reading closed this
-  // on 2026-12-28 and cost thirty decisions on meetings nobody had opened: every block whose list is
-  // cut short by words the list reader does not read past ("0402, getting stuck here, 0403, ...")
-  // lost the numbers after those words. It was taken out again. These two state what the reader
-  // does until that can be closed without the loss; when they fail, it has been.
-  it("a number that steps out of the agenda's order is stated with the block", () => {
-    const reading = read(`${opening} ${postponed("31-0395")} ${motion} Series 31, 0412, 0413, 0395, 0414, 0415, 0396, 0335 and 0370. It has been moved and seconded. Madam Secretary, roll call. ${calls} ${passed}`);
-    expect(tied(reading)).toEqual(["31-0412", "31-0413", "31-0395", "31-0414", "31-0415", "31-0396", "31-0335", "31-0370"]);
-    expect(hows(reading)).toEqual(["file-number"]);
+  // one as numbers named before it as well. Until 2026-12-28 that reading was taken in place of the
+  // list whenever it had more items, so a number the list leaves out came back. Making the list the
+  // whole reading closed that and cost every number after words the list reader does not read past:
+  // thirty decisions on meetings nobody had opened. Now both are tied, less what the list has a
+  // reason against.
+  const short = (list: string, before = "", after = "") => read(`${opening} ${before} ${motion} Series 31, ${list} ${after} It has been moved and seconded. Madam Secretary, roll call. ${calls} ${passed}`);
+
+  it("leaves out a number that steps out of the agenda's order", () => {
+    const reading = short("0412, 0413, 0395, 0414, 0415, 0396, 0335 and 0370.", postponed("31-0395"));
+    expect(tied(reading)).toEqual(["31-0412", "31-0413", "31-0414", "31-0415", "31-0396", "31-0335", "31-0370"]);
+    expect(hows(reading)).toEqual(["block-list"]);
+    expect(notes(reading).some((note) => note.includes("31-0395 was read in the list of items out of the agenda's order"))).toBe(true);
   });
 
-  it("the numbers after words that say no are stated with the block", () => {
-    const reading = read(`${opening} ${motion} Series 31, 0412, 0413, 0414, 0415, but not 0395, 0396, 0335 or 0370. It has been moved and seconded. Madam Secretary, roll call. ${calls} ${passed}`);
-    expect(tied(reading)).toEqual(everything);
-    expect(hows(reading)).toEqual(["file-number"]);
+  it("leaves out the numbers after words that say no", () => {
+    // On main the four numbers after "but not" were stated with the block.
+    const reading = short("0412, 0413, 0414, 0415, but not 0395, 0396, 0335 or 0370.");
+    expect(tied(reading)).toEqual(firstFour);
+    expect(notes(reading).some((note) => note.includes("4 more numbers that are on the agenda follow those words and are not listed"))).toBe(true);
+  });
+
+  it("ties the numbers named after words the list does not read past", () => {
+    // Denver 12639: the list reader stops, and the numbers after its stop are still numbers named
+    // before the roll call. Here the words are more than a list's gap. The list has no reason against
+    // what follows them.
+    const long = "I am sorry I have lost my place on this page and I need a moment to find it again,";
+    const reading = short(`0412, 0413, 0414, 0415, ${long} 0395, 0396, 0335 and 0370.`);
+    expect(tied(reading).sort()).toEqual([...everything].sort());
+    expect(hows(reading).sort()).toEqual(["block-list", "file-number"]);
+  });
+
+  it("refuses: a number said with what it is, as in talk", () => {
+    // After the list: "Council Bill 31-0370 is up after this." It is not a number of the list.
+    const reading = short("0412, 0413, 0414, 0415, 0395, 0396 and 0335.", "", "Thank you. Council Bill 31-0370 is up after this.");
+    expect(tied(reading)).toEqual(allButTheLast);
+    expect(hows(reading)).toEqual(["block-list"]);
   });
 });
 
