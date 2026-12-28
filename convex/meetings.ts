@@ -1,7 +1,7 @@
 // Setting up what is known before a meeting is read: the council, its members, the meeting and its
 // public agenda. Internal: run by the scripts that bring a meeting in, never by a visitor.
 import { v } from "convex/values";
-import { clerkAgrees, clerkSaysOtherwise } from "./checks";
+import { clerkAgrees, clerkSaysOtherwise, motionBehind } from "./checks";
 import { flyer as flyerRules } from "./flyers";
 import { internalMutation, internalQuery } from "./functions";
 import { matchClerkRows, type Reading } from "./reader";
@@ -204,11 +204,19 @@ export const compareWithClerk = internalMutation({
     let takenDown = 0;
     for (const flyer of flyers) {
       // Items passed together have a row each in the clerk's record, all paired with the one decision.
-      const theirRows = rows.filter((_, position) => pairing.rows[position] === flyer.decision);
+      const paired = rows.filter((_, position) => pairing.rows[position] === flyer.decision);
+      // A flyer that says its item was continued or rejected is paired only with a row that says so.
+      // When the record has no such row and has another for that file, paired with nothing, the two
+      // disagree about what became of the item, and that row is the one to hold against the flyer.
+      const files = new Set(flyer.items.flatMap((item) => (item.fileNumber ? [item.fileNumber] : [])));
+      const theirRows =
+        paired.length > 0 || motionBehind(flyer.outcome.word) === null
+          ? paired
+          : rows.filter((row, position) => pairing.rows[position] === null && row.fileNumber !== null && files.has(row.fileNumber));
       if (theirRows.length === 0) continue;
       // What was decided. A flyer that says an item passed when the clerk's record says it was not
       // adopted (or the other way round) comes down: code cannot tell which of them is right.
-      const otherwise = clerkSaysOtherwise(flyer.outcome.passed, theirRows);
+      const otherwise = clerkSaysOtherwise(flyer.outcome.passed, theirRows, flyer.outcome.word);
       if (otherwise.length > 0 && (flyer.state.kind === "posted" || flyer.state.kind === "flagged")) {
         await flyerRules.send(ctx, flyer._id, { type: "CONTRADICTED", reason: otherwise.join(" ") });
         takenDown++;

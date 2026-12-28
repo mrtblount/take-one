@@ -462,7 +462,7 @@ describe("get_meeting", () => {
         fileNumber: "26-1762",
         together: null,
         // Seven ayes were heard and the clerk announced eight: the eighth answer could not be made out.
-        result: { word: "ORDERED PUBLISHED", passed: true, ayes: 7, noes: 5, absent: 0, abstain: 0, notMadeOut: 1, announcedAyes: 8 },
+        result: { word: "ORDERED PUBLISHED", passed: true, motion: null, ayes: 7, noes: 5, absent: 0, abstain: 0, notMadeOut: 1, announcedAyes: 8 },
         votes: {
           aye: ["Flynn", "Hinds", "Kashmann", "Sandoval", "Sawyer", "Watson", "Romero Campbell"],
           no: ["Alvidrez", "Gilmore", "Gonzales-Gutierrez", "Lewis", "Mejía"],
@@ -488,7 +488,7 @@ describe("get_meeting", () => {
             { fileNumber: "26-1803", title: "A resolution approving the purchase of snow removal equipment." },
           ],
         },
-        result: { word: "ADOPTED", passed: true, ayes: 13, noes: 0, absent: 0, abstain: 0, notMadeOut: 0, announcedAyes: 13 },
+        result: { word: "ADOPTED", passed: true, motion: null, ayes: 13, noes: 0, absent: 0, abstain: 0, notMadeOut: 0, announcedAyes: 13 },
         votes: {
           aye: ["Flynn", "Hinds", "Kashmann", "Torres", "Alvidrez", "Gilmore", "Gonzales-Gutierrez", "Lewis", "Mejía", "Sandoval", "Sawyer", "Watson", "Romero Campbell"],
           no: [], absent: [], abstain: [], excused: [], recused: [],
@@ -614,7 +614,7 @@ describe("get_member_votes", () => {
     });
     expect(structuredContent.votes).toEqual([
       {
-        decision: street.raises, headline: "Raises for the mayor's appointees", meeting: "denver-13100", date: "2026-12-14", result: "ORDERED PUBLISHED", ayes: 7, noes: 5,
+        decision: street.raises, headline: "Raises for the mayor's appointees", meeting: "denver-13100", date: "2026-12-14", result: "ORDERED PUBLISHED", motion: null, ayes: 7, noes: 5,
         vote: "no", blank: null, said: GILMORE_SAID, clerkDiffers: null, tab: gilmore._id, url: `${SITE}/t/${gilmore._id}`,
       },
       expect.objectContaining({ decision: street.consent, vote: "aye", said: null, date: "2026-12-14" }),
@@ -695,7 +695,7 @@ describe("get_tab", () => {
         summary: "Raises pay for appointed city officers.",
         fileNumber: "26-1762",
         clerkTitle: "A bill for an ordinance concerning the salaries of appointed Charter officers, with a one-time adjustment effective January 1, 2027.",
-        result: { word: "ORDERED PUBLISHED", passed: true, ayes: 7, noes: 5, absent: 0, abstain: 0, notMadeOut: 1, announcedAyes: 8 },
+        result: { word: "ORDERED PUBLISHED", passed: true, motion: null, ayes: 7, noes: 5, absent: 0, abstain: 0, notMadeOut: 1, announcedAyes: 8 },
         flagged: false,
         url: `${SITE}/pole/denver-13100#${street.raises}`,
       },

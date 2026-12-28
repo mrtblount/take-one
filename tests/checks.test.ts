@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { clerkAgrees, clerkSaysOtherwise, countAddsUp, findQuote, numbersAreSourced, numbersIn, plain, quoteIsPlayable, saysNothingAboutVotes, tally, type TimedWord, type Vote } from "../convex/checks";
+import { clerkAgrees, clerkSaysOtherwise, countAddsUp, findQuote, motionBehind, numbersAreSourced, numbersIn, onTheVoteTo, plain, quoteIsPlayable, saysNothingAboutVotes, tally, voteWasTo, type TimedWord, type Vote } from "../convex/checks";
 
 // Fifteen minutes of a real meeting: Denver City Council, 2026-12-14, the debate and roll call on
 // Council Bill 26-1762 (raises for the mayor's appointees), as transcribed with word timings.
@@ -171,5 +171,39 @@ describe("the clerk agrees about what was decided", () => {
   it("says when the record has the vote going the other way", () => {
     expect(clerkSaysOtherwise(true, [{ fileNumber: "26-1540", action: "amended", passed: false }])).toEqual(["The clerk's record says the vote on File 26-1540 failed."]);
     expect(clerkSaysOtherwise(false, [{ fileNumber: null, action: "Adopted", passed: true }])).toEqual(["The clerk's record says the vote on this item passed."]);
+  });
+});
+
+describe("a flyer whose vote was not on adopting the item", () => {
+  it("knows the motion behind its stamp, carried or lost", () => {
+    expect(motionBehind("REJECTED")).toBe("reject");
+    expect(motionBehind("NOT REJECTED")).toBe("reject");
+    expect(motionBehind("DENIED")).toBe("deny");
+    expect(motionBehind("CONTINUED")).toBe("continue");
+    expect(motionBehind("NOT CONTINUED")).toBe("continue");
+    for (const [stamp, verb] of [["SCHEDULED", "schedule"], ["RESCHEDULED", "reschedule"], ["POSTPONED", "postpone"], ["REFERRED", "refer"]]) expect(motionBehind(stamp)).toBe(verb);
+    // Every stamp of a vote on the item itself.
+    for (const stamp of ["PASSED", "FAILED", "ADOPTED", "AMENDED", "ORDERED PUBLISHED", ""]) expect(motionBehind(stamp), stamp).toBeNull();
+  });
+
+  it("says what the vote was in the same words everywhere", () => {
+    expect(voteWasTo("reject")).toBe("A vote to reject it");
+    expect(onTheVoteTo("continue")).toBe("on the vote to continue");
+  });
+
+  it("agrees with a clerk's row that says the same of the item, and with no other", () => {
+    const row = (action: string, passed: boolean | null = true) => [{ fileNumber: "26-0069", action, passed }];
+    // "To reject the slate" carried: the clerk writes "Not Adopted" with the flag "Pass". That used to
+    // take a flyer down, when the flyer said the item passed.
+    expect(clerkSaysOtherwise(true, row("Not Adopted"), "REJECTED")).toEqual([]);
+    expect(clerkSaysOtherwise(true, row("Not Adopted"), "ADOPTED")).toEqual(["The clerk's record says “Not Adopted” for File 26-0069."]);
+    expect(clerkSaysOtherwise(true, row("Adopted"), "REJECTED")).toEqual(["The clerk's record says “Adopted” for File 26-0069."]);
+    // A vote that put the item off, in whichever of the clerks' words.
+    for (const action of ["Continued", "Rescheduled", "postponed to a date certain"]) expect(clerkSaysOtherwise(true, row(action), "CONTINUED"), action).toEqual([]);
+    expect(clerkSaysOtherwise(true, row("Adopted"), "CONTINUED")).toEqual(["The clerk's record says “Adopted” for File 26-0069."]);
+    expect(clerkSaysOtherwise(true, row("Not Adopted"), "CONTINUED")).toEqual(["The clerk's record says “Not Adopted” for File 26-0069."]);
+    // The motion lost, and the clerk's flag says so too: nothing differs.
+    expect(clerkSaysOtherwise(false, row("Not Adopted", false), "NOT REJECTED")).toEqual([]);
+    expect(clerkSaysOtherwise(false, row("Not Adopted", true), "NOT REJECTED")).toEqual(["The clerk's record says the vote on File 26-0069 passed."]);
   });
 });
