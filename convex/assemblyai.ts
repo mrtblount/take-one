@@ -260,8 +260,9 @@ export const listenAgainToQuotes = internalAction({
         try {
           const body = await hear(audio, "mp3", listener, AbortSignal.timeout(PATIENCE_MS));
           const words = (body.words ?? []).map((word) => ({ w: word.word, s: word.start * 1000, e: word.end * 1000 }));
-          // The audio starts a little before the words and ends a little after. What was heard there is left out.
-          const said = words.length > 0 ? withinQuote(words, quote.fromMs, quote.toMs) : (body.text ?? "").trim();
+          // The audio starts a little before the words and ends a little after. What was heard there is left
+          // out. A quote is a few hundred letters; a model that runs on and on is kept to two thousand.
+          const said = (words.length > 0 ? withinQuote(words, quote.fromMs, quote.toMs) : (body.text ?? "").trim()).slice(0, 2000);
           // A listener that wrote nothing has no opinion.
           return said === "" ? { why: `${listener} wrote nothing for the quote.` } : said;
         } catch (error) {
