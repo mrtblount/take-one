@@ -5,6 +5,7 @@ import { useClip, useMoment } from "../audio/usePlayer";
 import { Stamp } from "../flyer/Stamp";
 import { voteWord, type VoicedTab } from "../flyer/votes";
 import { inPassing, marked, type Run } from "./heardAgain";
+import { Roll } from "./Roll";
 
 const NO_WORDS: TimedWord[] = [];
 /** After the last word there is a short gap, and then the clerk calls the member's name. */
@@ -45,7 +46,7 @@ export function Said({ tab }: { tab: VoicedTab }) {
   return (
     <div className="said" data-live={live || undefined}>
       {remark ? (
-        <>
+        <Roll id={id} says={`What ${lastName} said. Scroll for the rest.`}>
           <blockquote className="said-words">
             {runs.map((run) => (
               <Printed
@@ -71,7 +72,7 @@ export function Said({ tab }: { tab: VoicedTab }) {
               {closing}
             </p>
           )}
-        </>
+        </Roll>
       ) : (
         answer.saidBy === "member" && (
           <p className="said-none">

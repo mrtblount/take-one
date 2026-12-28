@@ -24,25 +24,27 @@ export function MemberSlip({ tab, ...hand }: Props) {
       name={ballot.name}
       paper={paperOf(rollCall)}
       {...hand}
+      foot={
+        <>
+          <button type="button" onClick={letGo}>
+            Pocket it
+          </button>
+          <Link
+            to={{
+              pathname: sheetOfVotes(place),
+              search: `?member=${ballot.who}`,
+            }}
+          >
+            All of {ballot.lastName}&rsquo;s votes
+          </Link>
+          <Link to={tabOf(place, rollCall.key, ballot.who)}>Open</Link>
+          <CopyLink address={tabOf(place, rollCall.key, ballot.who)} />
+        </>
+      }
     >
       <SeatAndVote tab={tab} />
       <Source tab={tab} />
       <Office ballot={ballot} />
-      <div className="slip-foot">
-        <button type="button" onClick={letGo}>
-          Pocket it
-        </button>
-        <Link
-          to={{
-            pathname: sheetOfVotes(place),
-            search: `?member=${ballot.who}`,
-          }}
-        >
-          All of {ballot.lastName}&rsquo;s votes
-        </Link>
-        <Link to={tabOf(place, rollCall.key, ballot.who)}>Open</Link>
-        <CopyLink address={tabOf(place, rollCall.key, ballot.who)} />
-      </div>
     </Slip>
   );
 }
